@@ -64,6 +64,9 @@ packages/foundry-cdk/lib/*.d.ts
 .foundry/*
 !.foundry/specs/
 
+# local smoke-test specs (generated during manual verification, not product docs)
+.foundry/specs/readme-dev-server-smoke-test/
+
 # Foundry CLI data directory
 .foundry-data/
 
