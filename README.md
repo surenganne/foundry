@@ -55,6 +55,17 @@ These screens are one mock project, **Northwind Repairs**: a shop desk for booki
 
 ### Local Development
 
+**Option A — Embedded PGlite (no Docker required):**
+
+```bash
+pnpm install
+cp .env.example .env    # Set DATABASE_URL to localhost:5433, generate NEXTAUTH_SECRET, and comment out REDIS_URL
+pnpm db:generate
+pnpm dev:local          # Starts PGlite (:5433) + Next.js (:8637); Ctrl+C stops both
+```
+
+**Option B — Docker PostgreSQL + Redis:**
+
 ```bash
 # Install dependencies
 pnpm install
@@ -71,8 +82,10 @@ pnpm db:migrate:dev
 
 # Start the development server on http://localhost:8637
 pnpm dev
-# Smoke test: with `pnpm dev` running, open http://localhost:8637 — the login page should load
+# Stop: Ctrl+C in the dev terminal, then `docker compose down` to stop DB & Redis
 ```
+
+For full start/stop instructions across Local, Docker, and Production (including the agent daemon), see [Starting and Stopping Services](docs/SERVICES.md).
 
 ### Foundry CLI
 
@@ -118,6 +131,7 @@ prisma/                 # Prisma schema and migrations
 - [Agent Permissions](docs/PERMISSIONS.md)
 - [MCP Tools Reference](docs/MCP_TOOLS.md)
 - [Daemon & Agent Presence](docs/DAEMON.md)
+- [Starting and Stopping Services](docs/SERVICES.md)
 - [Self-Hosting Guide](docs/SELF_HOST.md)
 - [Docker Deployment](docs/DOCKER.md)
 - [Deployment Modes](docs/DEPLOYMENT_MODES.md)
