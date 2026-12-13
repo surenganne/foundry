@@ -3,7 +3,6 @@
   "version": "0.1.0",
   "description": "Foundry Idea workflow: claim ideas, run elaboration rounds, and prepare for proposal creation.",
   "author": "foundry",
-  "license": "AGPL-3.0",
   "keywords": [
     "foundry",
     "idea",

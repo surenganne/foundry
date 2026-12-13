@@ -1,7 +1,6 @@
 ---
 name: foundry-task-reviewer
 description: 'Read-only Foundry task reviewer for Hermes. Runs as a delegate_task child whose context starts with [foundry-reviewer:task]; fetches a task, its acceptance criteria, and the originating proposal documents via MCP, verifies the implementation from the source files and the parent-built evidence bundle, and posts exactly one structured VERDICT comment on the task.'
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

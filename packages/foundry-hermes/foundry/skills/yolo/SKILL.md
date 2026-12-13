@@ -1,7 +1,6 @@
 ---
 name: yolo
 description: Full-auto AI-DLC pipeline in Hermes — from prompt to done. Automates the entire Idea -> Proposal -> Execute -> Verify lifecycle, with delegate_task wave execution and read-only delegate_task reviewers.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

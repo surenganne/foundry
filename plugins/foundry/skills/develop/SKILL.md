@@ -1,7 +1,6 @@
 ---
 name: develop
 description: Foundry Development workflow — claim tasks, report work, and spawn sub-agent workers for parallel execution. (Codex port)
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

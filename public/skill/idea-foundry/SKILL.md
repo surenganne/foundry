@@ -1,7 +1,6 @@
 ---
 name: idea-foundry
 description: Foundry Idea workflow — claim ideas, run elaboration rounds, and prepare for proposal creation.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.17.1"

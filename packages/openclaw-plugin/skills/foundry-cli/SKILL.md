@@ -1,7 +1,6 @@
 ---
 name: foundry-cli
 description: How to install, configure, and use the `foundry` CLI — install it, manage agents with `foundry agents` (add/remove/list), the connection environment variables, and MCP operations via `foundry mcp`. A concise shared reference for any flow that drives Foundry from the shell.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

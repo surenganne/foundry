@@ -1,7 +1,6 @@
 ---
 name: docs-foundry
 description: Foundry documentation router — consult the live Foundry docs site to answer product-usage questions (UI workflow, agent/plugin setup, API/MCP, deployment, operations).
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.17.1"

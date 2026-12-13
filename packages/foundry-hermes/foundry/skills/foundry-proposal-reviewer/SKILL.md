@@ -1,7 +1,6 @@
 ---
 name: foundry-proposal-reviewer
 description: 'Read-only Foundry proposal reviewer for Hermes. Runs as a delegate_task child whose context starts with [foundry-reviewer:proposal]; fetches a proposal via MCP, audits PRD/task drafts against the originating Idea, and posts exactly one structured VERDICT comment on the proposal.'
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

@@ -1,7 +1,6 @@
 ---
 name: openspec-aware-foundry
 description: OpenSpec-mode authoring for Foundry PM workflows on dsh — the default whenever OpenSpec is usable. Consumes the `## Spec Mode` block the foundry-dsh bundle injects (mode resolved once at load by `src/spec-mode.ts`), scaffolds `openspec/changes/<slug>/` on disk, and mirrors Markdown files into Foundry document drafts via `foundry mcp call --arg-file` (package-local `foundry-mcp-call.mjs` wrapper as fallback). When OpenSpec isn't usable the mode resolves to spec-lite (see `spec-lite-foundry`). Required reading for the proposal, develop, and yolo skills.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

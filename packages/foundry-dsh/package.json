@@ -2,7 +2,6 @@
   "name": "@foundry/dsh",
   "version": "0.24.1",
   "description": "Foundry lifecycle, MCP, prompt, and skill bundle for DeepSeek Harness",
-  "license": "AGPL-3.0",
   "homepage": "",
   "repository": {
     "type": "git",

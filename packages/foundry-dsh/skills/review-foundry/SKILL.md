@@ -1,7 +1,6 @@
 ---
 name: review-foundry
 description: Foundry Review workflow — approve/reject proposals, verify tasks, and manage project governance.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

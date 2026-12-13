@@ -1,7 +1,6 @@
 ---
 name: foundry-task-reviewer
 description: 'Read-only Foundry task reviewer. Fetches a task plus its acceptance criteria plus originating proposal documents via MCP, independently verifies the implementation, and posts a structured VERDICT comment. Invoke with spawn_agent({items:[{type:"skill", path:"foundry:foundry-task-reviewer"}, {type:"text", text:"Review task <task-uuid>. Max review rounds: 3. Post VERDICT."}]}).'
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

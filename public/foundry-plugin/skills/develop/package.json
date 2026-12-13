@@ -3,7 +3,6 @@
   "version": "0.1.0",
   "description": "Foundry Development workflow: claim tasks, report work, manage sessions, and integrate with Claude Code Agent Teams.",
   "author": "foundry",
-  "license": "AGPL-3.0",
   "keywords": [
     "foundry",
     "develop",

@@ -1,7 +1,6 @@
 ---
 name: foundry-develop
 description: Foundry Development workflow — claim tasks, report work, manage sessions, and run parallel task execution with Kiro subagents.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

@@ -1,7 +1,6 @@
 ---
 name: idea
 description: Foundry Idea workflow on Hermes — claim ideas, run elaboration rounds (asked in chat, or via @mention when Foundry wakes the gateway), and prepare for proposal creation.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

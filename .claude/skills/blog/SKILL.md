@@ -1,7 +1,6 @@
 ---
 name: blog
 description: Write release blog posts for Foundry — problem-first narrative, bilingual (zh/en), following the project's editorial style.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.1.0"

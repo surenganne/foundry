@@ -1,7 +1,6 @@
 ---
 name: proposal-foundry
 description: Foundry Proposal workflow — create proposals with document and task drafts, manage dependency DAG, validate and submit for review.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

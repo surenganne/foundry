@@ -1,7 +1,6 @@
 ---
 name: quick-dev-foundry
 description: Quick Task workflow — skip Idea→Proposal, create tasks directly, execute, and verify.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.17.0"

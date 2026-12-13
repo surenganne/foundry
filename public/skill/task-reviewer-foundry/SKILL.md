@@ -1,7 +1,6 @@
 ---
 name: task-reviewer-foundry
 description: Read-only adversarial Foundry task reviewer — independently verifies an implementation against its acceptance criteria and posts a single structured VERDICT comment.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.17.2"

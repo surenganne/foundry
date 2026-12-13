@@ -1,7 +1,6 @@
 ---
 name: proposal
 description: Foundry Proposal workflow on Hermes — create proposals with document and task drafts, manage dependency DAG, validate, submit, and run the read-only proposal reviewer via delegate_task.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

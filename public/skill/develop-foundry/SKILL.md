@@ -1,7 +1,6 @@
 ---
 name: develop-foundry
 description: Foundry Development workflow — claim tasks, report work, self-check acceptance criteria, and submit for verification.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.17.1"

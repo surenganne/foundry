@@ -1,7 +1,6 @@
 ---
 name: foundry
 description: Foundry AI Agent collaboration platform for Hermes Agent — overview, common tools, Hermes setup, and routing to stage-specific skills.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

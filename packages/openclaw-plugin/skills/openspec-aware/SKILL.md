@@ -1,7 +1,6 @@
 ---
 name: openspec-aware
 description: OpenSpec-mode authoring for Foundry PM workflows on OpenClaw — the default whenever OpenSpec is usable. Resolves the whole spec-mode contract (lite/openspec/off) by sourcing the plugin's shipped `bin/resolve-spec-mode.sh` (no SessionStart hook on OpenClaw), scaffolds `openspec/changes/<slug>/` on disk, and mirrors Markdown files into Foundry document drafts via `foundry mcp call --arg-file` (bash `foundry-api.sh` wrapper as fallback). When OpenSpec isn't usable the mode resolves to spec-lite (see the spec-lite skill). Required reading for the proposal, develop, and yolo skills.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

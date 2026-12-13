@@ -1,7 +1,6 @@
 ---
 name: proposal-reviewer
 description: Adversarial read-only review of a submitted Foundry proposal — document completeness, task granularity, AC↔requirement coverage, and the dependency DAG. Invoke after a proposal is submitted; ends with a VERDICT comment.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

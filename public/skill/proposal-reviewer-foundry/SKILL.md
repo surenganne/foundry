@@ -1,7 +1,6 @@
 ---
 name: proposal-reviewer-foundry
 description: Read-only adversarial Foundry proposal reviewer — audits PRD/task drafts against the originating Idea and posts a single structured VERDICT comment.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.17.2"

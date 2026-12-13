@@ -1,7 +1,6 @@
 ---
 name: research
 description: Bounded factual research (Hermes) for Foundry Idea clarification, Proposal design, or an explicit pre-development Tracker Research request. Returns evidence and unknowns to the calling workflow.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

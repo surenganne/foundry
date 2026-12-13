@@ -1,7 +1,6 @@
 ---
 name: openspec-aware
 description: OpenSpec-mode authoring for Foundry PM workflows in Hermes. The default whenever OpenSpec is usable; consumes the resolved `## Spec Mode` (never re-detects). Scaffolds `openspec/changes/<slug>/` on disk, and mirrors Markdown files into Foundry document drafts via `foundry mcp call --arg-file` (the native Foundry MCP tool as fallback when the `foundry` CLI is missing). Required reading for the proposal, develop, and yolo skills. When OpenSpec is not the resolved mode, this skill no-ops and the caller follows the resolved mode (spec-lite or free-form).
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

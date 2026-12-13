@@ -391,6 +391,3 @@ such sections.
   `npm:pi-subagents` **before** foundry-pi. Either way, verify with
   `subagent({ action: "list" })` (nicobailon shows `Package/Builtin/User agents`
   sections; bundled does not).
-## License
-
-AGPL-3.0

@@ -1,7 +1,6 @@
 ---
 name: develop
 description: Foundry Development workflow — claim tasks, report work, manage sessions, and integrate with Claude Code Agent Teams.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

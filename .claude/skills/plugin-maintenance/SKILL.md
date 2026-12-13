@@ -1,7 +1,6 @@
 ---
 name: plugin-maintenance
 description: Guide for modifying the Foundry plugin (Claude Code, Codex/TRAE CLI, OpenClaw, Kiro, Pi, dsh, and Hermes ports), updating skill documentation, and releasing new plugin versions.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.5.1"

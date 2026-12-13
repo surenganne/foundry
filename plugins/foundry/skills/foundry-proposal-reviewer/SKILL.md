@@ -1,7 +1,6 @@
 ---
 name: foundry-proposal-reviewer
 description: 'Read-only Foundry proposal reviewer. Fetches a proposal via MCP, audits PRD/task drafts against the originating Idea, and posts a structured VERDICT comment. Invoke with spawn_agent({items:[{type:"skill", path:"foundry:foundry-proposal-reviewer"}, {type:"text", text:"Review proposal <proposal-uuid>. Max review rounds: 3. Post VERDICT."}]}).'
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

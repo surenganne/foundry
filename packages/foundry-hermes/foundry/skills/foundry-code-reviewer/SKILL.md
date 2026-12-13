@@ -1,7 +1,6 @@
 ---
 name: foundry-code-reviewer
 description: 'Read-only Foundry code-review gateway for Hermes — the final ship-time review of an Idea''s aggregate code change (the whole feature across all its tasks, not one task). Runs as a delegate_task child whose context starts with [foundry-reviewer:code]; fetches the Idea, its approved proposals, documents, proposal tasks and linked Quick Tasks via MCP, reviews the aggregate implementation from the source files and the parent-built evidence bundle, and posts exactly one structured VERDICT comment on the Idea.'
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

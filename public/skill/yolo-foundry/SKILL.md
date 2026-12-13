@@ -1,7 +1,6 @@
 ---
 name: yolo-foundry
 description: Full-auto AI-DLC pipeline — drive a single prompt from Idea through Proposal, Execution, and Verification to Done.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.17.3"

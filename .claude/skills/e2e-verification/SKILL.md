@@ -1,7 +1,6 @@
 ---
 name: e2e-verification
 description: Use when manually verifying a Foundry frontend change in a real browser — finding local login credentials, driving the running dev server with the Playwright MCP, logging in, navigating to a page, and capturing snapshots/screenshots for e2e acceptance.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.1.0"

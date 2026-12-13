@@ -2,7 +2,6 @@
   "name": "@foundry/openclaw-plugin",
   "version": "0.24.1",
   "description": "OpenClaw plugin for Foundry AI-DLC collaboration platform — native MCP + SSE real-time events",
-  "license": "MIT",
   "type": "module",
   "main": "src/index.ts",
   "scripts": {

@@ -1,7 +1,6 @@
 ---
 name: foundry-orchestrate
 description: Multi-agent orchestration playbook — coordinate OTHER agents and humans across the AI-DLC lifecycle by delegating ideas and tasks, running independent reviewers, and gatekeeping at the Reversed-Conversation gates.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

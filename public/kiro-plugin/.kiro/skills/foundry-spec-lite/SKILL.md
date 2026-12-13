@@ -1,7 +1,6 @@
 ---
 name: foundry-spec-lite
 description: Lightweight, Foundry-native local specs for Foundry PM workflows in Kiro CLI — a durable local spec `.foundry/specs/<slug>/spec.md` (one per capability/feature) edited in place and NEVER synced (git history is its record), plus one dated folder per change effort `.foundry/specs/<slug>/<YYYY-MM-DD>-<change-slug>/` holding Foundry-typed docs (prd.md, tech_design.md, …) that ARE mirrored 1:1 into persistent Foundry Documents via `--arg-file`. The fallback when OpenSpec isn't in use; a low-token alternative to the heavier foundry-openspec-aware path. Read from foundry-proposal / foundry-develop / foundry-yolo when the spec mode resolves to `lite`.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

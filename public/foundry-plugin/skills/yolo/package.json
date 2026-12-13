@@ -3,7 +3,6 @@
   "version": "0.1.0",
   "description": "Full-auto AI-DLC pipeline — from prompt to done. Automates the entire Idea -> Proposal -> Execute -> Verify lifecycle.",
   "author": "foundry",
-  "license": "AGPL-3.0",
   "keywords": [
     "foundry",
     "yolo",

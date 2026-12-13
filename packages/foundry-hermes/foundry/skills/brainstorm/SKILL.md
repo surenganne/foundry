@@ -1,7 +1,6 @@
 ---
 name: brainstorm
 description: Optional divergent-then-convergent dialogue for fuzzy ideas on Hermes. Invoked from the idea skill as a prelude to structured elaboration; asks one question at a time (in chat, or as single-question elaboration rounds when no human is in chat), produces one ElaborationRound of decision-point Q&A and returns control. Never writes files, never posts summary or transcript comments, never resolves elaboration.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

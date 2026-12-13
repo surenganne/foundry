@@ -132,7 +132,3 @@ npx tsc --noEmit        # TypeScript type check
 pnpm test               # Run Vitest unit & component tests
 pnpm test:coverage      # Run tests with coverage report
 ```
-
-## License
-
-AGPL-3.0 — see [LICENSE.txt](LICENSE.txt) for details.

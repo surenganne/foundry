@@ -1,7 +1,6 @@
 ---
 name: code-reviewer-foundry
 description: Final ship-time review of an Idea's aggregate code change — the whole feature across all its tasks, not one task. Read the integrated code, check cross-task integration / architecture / security / regression / coverage, run tests. Invoke after the last task of an idea-rooted proposal (or the last Quick Task linked to the Idea) is verified; ends with a VERDICT comment on the Idea.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"

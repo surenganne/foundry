@@ -3,7 +3,6 @@
   "version": "0.16.0",
   "description": "Foundry AI Agent collaboration platform skill. Supports PM, Developer, and Admin roles via MCP tools for the Idea-Proposal-Task workflow.",
   "author": "foundry",
-  "license": "AGPL-3.0",
   "keywords": [
     "foundry",
     "skill",

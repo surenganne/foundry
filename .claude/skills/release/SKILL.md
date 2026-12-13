@@ -1,7 +1,6 @@
 ---
 name: release
 description: Release a new version of Foundry — bump version, update CHANGELOG, commit, tag, and create GitHub release.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.1.0"

@@ -1,7 +1,6 @@
 ---
 name: quick-dev
 description: Quick Task workflow — skip Idea→Proposal, create tasks directly, execute, run the task reviewer via Hermes delegate_task, and verify.
-license: AGPL-3.0
 metadata:
   author: foundry
   version: "0.24.1"
