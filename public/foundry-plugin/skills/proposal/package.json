@@ -1,0 +1,36 @@
+{
+  "name": "proposal",
+  "version": "0.1.0",
+  "description": "Foundry Proposal workflow: create proposals with document and task drafts, manage dependency DAG, validate and submit for review.",
+  "author": "foundry",
+  "license": "AGPL-3.0",
+  "keywords": [
+    "foundry",
+    "proposal",
+    "prd",
+    "draft",
+    "task-breakdown",
+    "pm",
+    "mcp"
+  ],
+  "foundry": {
+    "category": "project-management",
+    "mcp_server": "foundry",
+    "files": {
+      "SKILL.md": "SKILL.md"
+    },
+    "requires": {
+      "mcp": ["foundry"]
+    },
+    "triggers": [
+      "proposal",
+      "create proposal",
+      "draft",
+      "submit proposal",
+      "document",
+      "prd",
+      "task breakdown",
+      "task dependency"
+    ]
+  }
+}

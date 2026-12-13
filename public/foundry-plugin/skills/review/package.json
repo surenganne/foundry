@@ -1,0 +1,36 @@
+{
+  "name": "review",
+  "version": "0.1.0",
+  "description": "Foundry Review workflow: approve/reject proposals, verify tasks, and manage project governance.",
+  "author": "foundry",
+  "license": "AGPL-3.0",
+  "keywords": [
+    "foundry",
+    "review",
+    "admin",
+    "approve",
+    "verify",
+    "governance",
+    "mcp"
+  ],
+  "foundry": {
+    "category": "project-management",
+    "mcp_server": "foundry",
+    "files": {
+      "SKILL.md": "SKILL.md"
+    },
+    "requires": {
+      "mcp": ["foundry"]
+    },
+    "triggers": [
+      "verify task",
+      "approve",
+      "reject",
+      "close task",
+      "reopen",
+      "review",
+      "create project",
+      "project group"
+    ]
+  }
+}

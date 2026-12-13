@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+packages
+*.md
+.env
+.env.*
+default_deploy.sh
+default_deploy_local.sh
+!.env.example
+.pglite
+.foundry
+coverage
+.playwright-mcp
+*.tsbuildinfo

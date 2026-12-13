@@ -1,0 +1,27 @@
+{
+  "name": "foundry",
+  "version": "0.24.1",
+  "description": "Foundry AI-DLC collaboration platform plugin for Codex CLI. Provides skills for every stage of the AI-DLC lifecycle, read-only reviewer subagents, and session-aware hooks. MCP server is configured separately via the install script.",
+  "author": {
+    "name": "Foundry-AIDLC"
+  },
+  "homepage": "",
+  "repository": "",
+  "license": "AGPL-3.0",
+  "keywords": [
+    "foundry",
+    "ai-dlc",
+    "project-management",
+    "multi-agent",
+    "collaboration"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks.json",
+  "interface": {
+    "displayName": "Foundry",
+    "shortDescription": "Foundry AI-DLC collaboration platform for Codex",
+    "longDescription": "Foundry plugin for Codex CLI — seven skills spanning the AI-DLC lifecycle (Idea → Proposal → Task → Verify → Done), two read-only reviewer subagents, and session-aware hooks. The Foundry MCP server is installed separately via the install script at https://raw.githubusercontent.com/Foundry/main/public/install-codex.sh (which also adds this plugin's marketplace).",
+    "developerName": "Foundry-AIDLC",
+    "category": "Productivity"
+  }
+}

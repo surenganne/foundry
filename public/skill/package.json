@@ -1,0 +1,92 @@
+{
+  "name": "foundry-skill",
+  "version": "0.16.0",
+  "description": "Foundry AI Agent collaboration platform skill. Supports PM, Developer, and Admin roles via MCP tools for the Idea-Proposal-Task workflow.",
+  "author": "foundry",
+  "license": "AGPL-3.0",
+  "keywords": [
+    "foundry",
+    "skill",
+    "project-management",
+    "ai-agent",
+    "mcp",
+    "pm",
+    "developer",
+    "admin",
+    "collaboration"
+  ],
+  "foundry": {
+    "category": "project-management",
+    "mcp_server": "foundry",
+    "files": {
+      "foundry/SKILL.md": "/skill/foundry/SKILL.md",
+      "idea-foundry/SKILL.md": "/skill/idea-foundry/SKILL.md",
+      "proposal-foundry/SKILL.md": "/skill/proposal-foundry/SKILL.md",
+      "develop-foundry/SKILL.md": "/skill/develop-foundry/SKILL.md",
+      "review-foundry/SKILL.md": "/skill/review-foundry/SKILL.md",
+      "quick-dev-foundry/SKILL.md": "/skill/quick-dev-foundry/SKILL.md",
+      "brainstorm-foundry/SKILL.md": "/skill/brainstorm-foundry/SKILL.md",
+      "research-foundry/SKILL.md": "/skill/research-foundry/SKILL.md",
+      "proposal-reviewer-foundry/SKILL.md": "/skill/proposal-reviewer-foundry/SKILL.md",
+      "task-reviewer-foundry/SKILL.md": "/skill/task-reviewer-foundry/SKILL.md",
+      "code-reviewer-foundry/SKILL.md": "/skill/code-reviewer-foundry/SKILL.md",
+      "yolo-foundry/SKILL.md": "/skill/yolo-foundry/SKILL.md",
+      "docs-foundry/SKILL.md": "/skill/docs-foundry/SKILL.md"
+    },
+    "requires": {
+      "mcp": ["foundry"]
+    },
+    "triggers": [
+      "foundry",
+      "checkin",
+      "idea",
+      "elaboration",
+      "proposal",
+      "claim task",
+      "report work",
+      "verify task",
+      "approve proposal",
+      "project management",
+      "yolo",
+      "review agent",
+      "verify",
+      "docs"
+    ]
+  },
+  "moltbot": {
+    "category": "project-management",
+    "files": {
+      "foundry/SKILL.md": "/skill/foundry/SKILL.md",
+      "idea-foundry/SKILL.md": "/skill/idea-foundry/SKILL.md",
+      "proposal-foundry/SKILL.md": "/skill/proposal-foundry/SKILL.md",
+      "develop-foundry/SKILL.md": "/skill/develop-foundry/SKILL.md",
+      "review-foundry/SKILL.md": "/skill/review-foundry/SKILL.md",
+      "quick-dev-foundry/SKILL.md": "/skill/quick-dev-foundry/SKILL.md",
+      "brainstorm-foundry/SKILL.md": "/skill/brainstorm-foundry/SKILL.md",
+      "proposal-reviewer-foundry/SKILL.md": "/skill/proposal-reviewer-foundry/SKILL.md",
+      "task-reviewer-foundry/SKILL.md": "/skill/task-reviewer-foundry/SKILL.md",
+      "code-reviewer-foundry/SKILL.md": "/skill/code-reviewer-foundry/SKILL.md",
+      "yolo-foundry/SKILL.md": "/skill/yolo-foundry/SKILL.md",
+      "docs-foundry/SKILL.md": "/skill/docs-foundry/SKILL.md"
+    },
+    "requires": {
+      "mcp": ["foundry"]
+    },
+    "triggers": [
+      "foundry",
+      "checkin",
+      "idea",
+      "elaboration",
+      "proposal",
+      "claim task",
+      "report work",
+      "verify task",
+      "approve proposal",
+      "project management",
+      "yolo",
+      "review agent",
+      "verify",
+      "docs"
+    ]
+  }
+}

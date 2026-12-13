@@ -1,0 +1,52 @@
+{
+  "name": "foundry",
+  "description": "Foundry AI-DLC main agent. Drives the full Idea -> Proposal -> Execute -> Verify -> Done workflow against the Foundry MCP server, pre-loads every foundry-* stage skill and the Foundry steering context, spawns the read-only reviewer subagents, and automates session lifecycle (checkin on spawn, heartbeat/checkout on stop, reviewer nudges after workflow MCP calls).",
+  "prompt": "file://./foundry.md",
+  "includeMcpJson": true,
+  "tools": [
+    "read",
+    "write",
+    "shell",
+    "@foundry",
+    "subagent"
+  ],
+  "resources": [
+    "skill://.kiro/skills/foundry-idea/SKILL.md",
+    "skill://.kiro/skills/foundry-proposal/SKILL.md",
+    "skill://.kiro/skills/foundry-develop/SKILL.md",
+    "skill://.kiro/skills/foundry-yolo/SKILL.md",
+    "skill://.kiro/skills/foundry-review/SKILL.md",
+    "skill://.kiro/skills/foundry-quick-dev/SKILL.md",
+    "skill://.kiro/skills/foundry-brainstorm/SKILL.md",
+    "skill://.kiro/skills/foundry-research/SKILL.md",
+    "skill://.kiro/skills/foundry-openspec-aware/SKILL.md",
+    "skill://.kiro/skills/foundry-docs/SKILL.md",
+    "file://.kiro/steering/foundry.md"
+  ],
+  "hooks": {
+    "agentSpawn": [
+      {
+        "command": "__FOUNDRY_BIN__/on-agent-spawn.sh"
+      }
+    ],
+    "stop": [
+      {
+        "command": "__FOUNDRY_BIN__/on-stop.sh"
+      }
+    ],
+    "postToolUse": [
+      {
+        "matcher": "@foundry/foundry_pm_submit_proposal",
+        "command": "__FOUNDRY_BIN__/on-post-submit-proposal.sh"
+      },
+      {
+        "matcher": "@foundry/foundry_submit_for_verify",
+        "command": "__FOUNDRY_BIN__/on-post-submit-for-verify.sh"
+      },
+      {
+        "matcher": "@foundry/foundry_admin_verify_task",
+        "command": "__FOUNDRY_BIN__/on-post-verify-task.sh"
+      }
+    ]
+  }
+}
