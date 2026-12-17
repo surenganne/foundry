@@ -16,7 +16,8 @@
   "files": [
     "foundry.mjs",
     "**/*.mjs",
-    "!**/__tests__/**"
+    "!**/__tests__/**",
+    "!vitest.*.mjs"
   ],
   "scripts": {
     "test": "vitest run",
