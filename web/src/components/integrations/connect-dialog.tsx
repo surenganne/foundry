@@ -35,7 +35,7 @@ export function ConnectDialog({ provider, providerName, onClose, onConnected }: 
     event.preventDefault();
     if (!acknowledged || !complete || busy) return;
     const credentials: Record<string, string> = {};
-    for (const f of fields) credentials[f.name] = (values[f.name] ?? "").trim();
+    for (const f of fields) credentials[f.name === "siteUrl" ? "site" : f.name] = (values[f.name] ?? "").trim();
     const body = {
       provider: provider.key,
       ...(displayName.trim() ? { displayName: displayName.trim() } : {}),
