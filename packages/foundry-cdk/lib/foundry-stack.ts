@@ -4,11 +4,13 @@ import { Network } from './network';
 import { Database } from './database';
 import { Cache } from './cache';
 import { Service } from './service';
-import { DeployMode } from './deploy-mode';
+import { DeployMode, Backend } from './deploy-mode';
 
 export interface FoundryStackProps extends StackProps {
   /** Front-door topology. Defaults to `alb` at the entrypoint. */
   readonly deployMode: DeployMode;
+  /** Application backend; defaults to `legacy` (single Next.js container). */
+  readonly backend?: Backend;
   readonly acmCertificateArn: string;
   readonly customDomain: string;
   readonly superAdminEmail: string;
@@ -39,6 +41,7 @@ export class FoundryStack extends Stack {
       database,
       cache,
       deployMode: props.deployMode,
+      backend: props.backend,
       acmCertificateArn: props.acmCertificateArn,
       customDomain: props.customDomain,
     });
