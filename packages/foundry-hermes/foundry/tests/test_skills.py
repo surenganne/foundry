@@ -54,7 +54,7 @@ def test_frontmatter(path):
     assert fm["name"] == path.parent.name
     assert SKILL_NAME_RE.match(fm["name"])
     assert isinstance(fm.get("description"), str) and fm["description"].strip()
-    root_version = json.loads((REPO_ROOT / "package.json").read_text())["version"]
+    root_version = json.loads((REPO_ROOT / "cli" / "package.json").read_text())["version"]
     assert str(fm["metadata"]["version"]) == root_version
 
 

@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FOUNDRY_PLUGIN_ID, FOUNDRY_MARKETPLACE_NAME } from "../init/foundry-plugin-consts.mjs";
 
-const repo = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
+const repo = dirname(dirname(fileURLToPath(import.meta.url))); // the cli package root
 const roots = [];
 afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
@@ -29,10 +29,9 @@ function installation({ version = "1.0.0", latest = "1.1.0", failInstall = false
   mkdirSync(pkg, { recursive: true });
   mkdirSync(bin, { recursive: true });
   mkdirSync(join(home, ".foundry"), { recursive: true });
-  cpSync(join(repo, "foundry.mjs"), join(pkg, "foundry.mjs"));
-  cpSync(join(repo, "cli"), join(pkg, "cli"), {
+  cpSync(repo, pkg, {
     recursive: true,
-    filter: (path) => !path.includes("__tests__"),
+    filter: (path) => !path.includes("__tests__") && !path.includes("node_modules"),
   });
   writeFileSync(join(pkg, "package.json"), JSON.stringify({
     name: "foundry", version, type: "module", bin: { foundry: "foundry.mjs" },
@@ -64,7 +63,7 @@ else if (args[0] === "install") {
   const data = JSON.parse(fs.readFileSync(p, "utf8"));
   data.version = ${JSON.stringify(mismatch ? version : latest)};
   fs.writeFileSync(p, JSON.stringify(data));
-  if (${removeModule}) fs.rmSync(${JSON.stringify(join(pkg, "cli", "upgrade-plugins.mjs"))});
+  if (${removeModule}) fs.rmSync(${JSON.stringify(join(pkg, "upgrade-plugins.mjs"))});
 } else { console.error("Unexpected fixture npm arguments"); process.exit(8); }
 `;
   writeFileSync(join(bin, "npm"), npmScript, { mode: 0o755 });

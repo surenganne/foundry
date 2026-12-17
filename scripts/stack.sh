@@ -96,10 +96,10 @@ case "$cmd" in
     export NEXTAUTH_URL="http://localhost:8637" NODE_ENV=development COOKIE_SECURE=false
     export FOUNDRY_API_URL="http://127.0.0.1:8000"
     [ -d node_modules ] || pnpm install
-    (cd backend && uv sync && uv run python -m app.migrate)
+    (cd api && uv sync && uv run python -m app.migrate)
     PIDS=""
     trap 'kill $PIDS 2>/dev/null || true' EXIT INT TERM
-    (cd backend && exec uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000) & PIDS="$!"
+    (cd api && exec uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000) & PIDS="$!"
     pnpm dev & PIDS="$PIDS $!"
     echo "UI: http://localhost:8637   API: http://127.0.0.1:8000   (Ctrl+C stops both; 'stack.sh down' stops the database)"
     wait

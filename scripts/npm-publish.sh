@@ -8,7 +8,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-cd "$ROOT_DIR"
+# The CLI is its own package: cli/ (cli/package.json, cli/foundry.mjs).
+cd "$ROOT_DIR/cli"
 
 DRY_RUN=false
 if [[ "${1:-}" == "--dry-run" ]]; then

@@ -27,12 +27,12 @@ const releaseManifest = JSON.parse(
 const packageDefinitions = [
   {
     label: "Foundry CLI",
-    directory: ".",
+    directory: "cli",
     packageName: "foundry",
     requiredFiles: [
       "package.json",
       "foundry.mjs",
-      "cli/daemon.mjs",
+      "daemon.mjs",
     ],
   },
   {
@@ -79,9 +79,9 @@ const expectedLifecycleCommands = {
   "foundry": {
     installCommands: ["pnpm install --frozen-lockfile"],
     checkCommands: [
-      "pnpm exec eslint src cli foundry.mjs scripts/coordinated-npm-release",
-      "pnpm exec tsc --noEmit",
-      "pnpm test",
+      "pnpm -w run lint",
+      "pnpm -w run typecheck",
+      "pnpm -w run test",
     ],
     buildCommands: [],
     packageCommands: [],

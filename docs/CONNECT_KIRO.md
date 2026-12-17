@@ -101,7 +101,7 @@ foundry agents add --agents kiro \
 
 ## Next
 
-- Skill docs (tools reference): the standalone version is served as `/skill/foundry/SKILL.md` on your Foundry instance (from `public/skill/foundry/SKILL.md`); the platform overview also ships as `~/.kiro/steering/foundry.md`.
+- Skill docs (tools reference): the standalone version is served as `/skill/foundry/SKILL.md` on your Foundry instance (from `web/public/skill/foundry/SKILL.md`); the platform overview also ships as `~/.kiro/steering/foundry.md`.
 - Workflow overview: run `/foundry-idea` (or launch `kiro-cli --agent foundry`) inside Kiro.
 - To connect Codex instead, see [CONNECT_CODEX.md](CONNECT_CODEX.md); Claude Code, see [CONNECT_CLAUDE_CODE.md](CONNECT_CLAUDE_CODE.md).
 - For any other MCP-capable agent (Cursor, Continue, custom, etc.), see [CONNECT_OTHER_AGENTS.md](CONNECT_OTHER_AGENTS.md)

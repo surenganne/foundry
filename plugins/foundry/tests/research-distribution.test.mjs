@@ -14,13 +14,13 @@ const root = fileURLToPath(new URL("../../../", import.meta.url));
 const exec = promisify(execFile);
 const json = async (path) => JSON.parse(await readFile(path, "utf8"));
 const surfaces = [
-  ["public/foundry-plugin/skills", "research", "", ""],
+  ["web/public/foundry-plugin/skills", "research", "", ""],
   ["plugins/foundry/skills", "research", "", ""],
   ["packages/openclaw-plugin/skills", "research", "", ""],
-  ["public/kiro-plugin/.kiro/skills", "foundry-research", "foundry-", ""],
+  ["web/public/kiro-plugin/.kiro/skills", "foundry-research", "foundry-", ""],
   ["packages/foundry-pi/skills", "research", "", ""],
   ["packages/foundry-dsh/skills", "research-foundry", "", "-foundry"],
-  ["public/skill", "research-foundry", "", "-foundry"],
+  ["web/public/skill", "research-foundry", "", "-foundry"],
 ];
 
 for (const [directory, name, prefix, suffix] of surfaces) {
@@ -50,7 +50,7 @@ test("Codex manifest and Claude convention expose the research directory", async
     await readFile(join(codex, "skills/research/SKILL.md"), "utf8"),
   );
   // Claude discovers skills/<name>/SKILL.md relative to its plugin root.
-  const claude = join(root, "public/foundry-plugin");
+  const claude = join(root, "web/public/foundry-plugin");
   assert.equal((await json(join(claude, ".claude-plugin/plugin.json"))).name, "foundry");
   assert.ok((await readdir(join(claude, "skills"))).includes("research"));
 });
@@ -65,13 +65,13 @@ test("Kiro installs the real manifest assets and exposes research to its main ag
       fetchImpl: async (url) => {
         const pathname = new URL(url).pathname;
         assert.ok(pathname.startsWith("/kiro-plugin/"));
-        return new Response(await readFile(join(root, "public", pathname), "utf8"));
+        return new Response(await readFile(join(root, "web/public", pathname), "utf8"));
       },
     });
     const installed = join(kiroDir, "skills/foundry-research/SKILL.md");
     assert.equal(
       await readFile(installed, "utf8"),
-      await readFile(join(root, "public/kiro-plugin/.kiro/skills/foundry-research/SKILL.md"), "utf8"),
+      await readFile(join(root, "web/public/kiro-plugin/.kiro/skills/foundry-research/SKILL.md"), "utf8"),
     );
     const agent = await json(join(kiroDir, "agents/foundry.json"));
     assert.ok(agent.resources.includes("skill://.kiro/skills/foundry-research/SKILL.md"));
@@ -86,14 +86,14 @@ test("Kiro installs the real manifest assets and exposes research to its main ag
 });
 
 test("standalone file map resolves research and both callers to their static assets", async () => {
-  const manifest = await json(join(root, "public/skill/package.json"));
+  const manifest = await json(join(root, "web/public/skill/package.json"));
   for (const name of ["research-foundry", "idea-foundry", "proposal-foundry"]) {
     const path = `${name}/SKILL.md`;
     const url = manifest.foundry.files[path];
     assert.equal(url, `/skill/${path}`);
     // This is the static file a manifest-driven client would download.
-    const downloaded = await readFile(join(root, "public", url), "utf8");
-    assert.equal(downloaded, await readFile(join(root, "public/skill", path), "utf8"));
+    const downloaded = await readFile(join(root, "web/public", url), "utf8");
+    assert.equal(downloaded, await readFile(join(root, "web/public/skill", path), "utf8"));
   }
 });
 

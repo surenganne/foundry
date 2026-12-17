@@ -4,8 +4,8 @@ Foundry ships as two container images built from this repository:
 
 | Image | Build | Contents |
 |---|---|---|
-| web | `docker build --build-arg FOUNDRY_API_URL=http://api:8000 -t foundry-web:local .` (root `Dockerfile`) | Next.js UI, listens on 8637, forwards `/api/*` to the API. |
-| api | `docker build --target production -t foundry-api:local backend` | FastAPI service, listens on 8000, applies migrations on start, runs as non-root uid 10001. |
+| web | `docker build -f web/Dockerfile --build-arg FOUNDRY_API_URL=http://api:8000 -t foundry-web:local .` (`web/Dockerfile`, context = repository root) | Next.js UI, listens on 8637, forwards `/api/*` to the API. |
+| api | `docker build --target production -t foundry-api:local api` | FastAPI service, listens on 8000, applies migrations on start, runs as non-root uid 10001. |
 
 PostgreSQL 17 and (optionally) Redis 7 run as separate containers. For the full topology, environment variables and AWS
 deployment see [Deploying Foundry](DEPLOYMENT.md).

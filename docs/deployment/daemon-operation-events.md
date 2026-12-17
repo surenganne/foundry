@@ -32,7 +32,7 @@ existing backend identity and usage semantics.
 The backend suite covers these protocols:
 
 ```sh
-cd backend && uv run pytest -q
+cd api && uv run pytest -q
 ```
 
 The end-to-end suite runs the same flows against the docker stack (`e2e/run.sh up`, then `e2e/run.sh test`); it launches no agents.

@@ -22,7 +22,7 @@ Agent/User → MCP Tool / REST API (FastAPI router)
 
 ## Components
 
-### 1. Event Bus — `backend/app/core/event_bus.py`
+### 1. Event Bus — `api/app/core/event_bus.py`
 
 A process-level singleton (`event_bus`). Every service-layer mutation calls `emit_change()` after the database transaction commits.
 
@@ -43,7 +43,7 @@ event_bus.emit_change(
 
 The bus dispatches to in-process listeners. When Redis is configured (`REDIS_URL`), it also publishes each event on the single `foundry:events` channel and relays events from other instances; each event carries an origin instance id so an instance ignores its own echoes. Without Redis the bus works in-process only, which is correct for a single API instance.
 
-### 2. SSE Endpoint — `backend/app/api/events.py`
+### 2. SSE Endpoint — `api/app/api/events.py`
 
 A FastAPI router that streams server-sent events to the browser (and to daemons).
 
@@ -55,7 +55,7 @@ A FastAPI router that streams server-sent events to the browser (and to daemons)
 - **Headers**: `Content-Type: text/event-stream`, `Cache-Control: no-cache`, `Connection: keep-alive`
 - **Proxy**: The Next.js `/api/*` rewrite in `next.config.ts` forwards the stream to the API with a 15-minute proxy timeout so idle streams survive
 
-### 3. Client Provider — `src/contexts/realtime-context.tsx`
+### 3. Client Provider — `web/src/contexts/realtime-context.tsx`
 
 `RealtimeProvider` manages the `EventSource` connection and triggers UI refreshes.
 
@@ -70,7 +70,7 @@ A FastAPI router that streams server-sent events to the browser (and to daemons)
 
 ### 4. Service Layer Event Emission
 
-Each mutation function in the service layer calls `event_bus.emit_change()` after the database commit. Emitting services in `backend/app/services/` include:
+Each mutation function in the service layer calls `event_bus.emit_change()` after the database commit. Emitting services in `api/app/services/` include:
 
 | Module | Entities |
 |--------|----------|
@@ -87,10 +87,10 @@ The realtime hooks are used in client components such as:
 
 | Component | File |
 |-----------|------|
-| `KanbanBoard` | `src/app/(dashboard)/projects/[uuid]/tasks/kanban-board.tsx` |
-| `TaskDetailPanel` | `src/app/(dashboard)/projects/[uuid]/tasks/task-detail-panel.tsx` |
+| `KanbanBoard` | `web/src/app/(dashboard)/projects/[uuid]/tasks/kanban-board.tsx` |
+| `TaskDetailPanel` | `web/src/app/(dashboard)/projects/[uuid]/tasks/task-detail-panel.tsx` |
 
-Other components subscribe through `useRealtimeEvent()`, `useRealtimeEntityTypeEvent()` and `usePresenceSubscription()` from `src/contexts/realtime-context.tsx`.
+Other components subscribe through `useRealtimeEvent()`, `useRealtimeEntityTypeEvent()` and `usePresenceSubscription()` from `web/src/contexts/realtime-context.tsx`.
 
 ## Multi-Tenancy
 
@@ -104,7 +104,7 @@ Agents also **consume** SSE. The project stream above (`GET /api/events`) is con
 
 ### Two auth paths on the SSE endpoints
 
-Both SSE routes authenticate through `resolve_auth` (`backend/app/auth/dependencies.py`), which checks a Bearer token before falling back to cookies:
+Both SSE routes authenticate through `resolve_auth` (`api/app/auth/dependencies.py`), which checks a Bearer token before falling back to cookies:
 
 | Client | Transport | Auth |
 |--------|-----------|------|
@@ -115,7 +115,7 @@ Both SSE routes authenticate through `resolve_auth` (`backend/app/auth/dependenc
 
 ### Pending-turns recovery (`GET /api/daemon/pending-turns`)
 
-`GET /api/daemon/pending-turns?connectionUuid=…` (Bearer agent key) returns the `pending` (unstarted) turns of sessions whose origin is that daemon connection (`backend/app/api/daemon.py`, `backend/app/services/daemon_pending.py`). It is a **recovery path, not a replacement** for SSE: every turn is persisted in the turn table when it is created, so a wake whose SSE delivery was lost can still be re-derived from that table.
+`GET /api/daemon/pending-turns?connectionUuid=…` (Bearer agent key) returns the `pending` (unstarted) turns of sessions whose origin is that daemon connection (`api/app/api/daemon.py`, `api/app/services/daemon_pending.py`). It is a **recovery path, not a replacement** for SSE: every turn is persisted in the turn table when it is created, so a wake whose SSE delivery was lost can still be re-derived from that table.
 
 When the daemon reads it (`createDeliveryRecovery` in `cli/delivery-recovery.mjs`, wired per connection in `cli/daemon.mjs`):
 
@@ -147,7 +147,7 @@ sequenceDiagram
 
 **Deduplication.** Each daemon connection keeps one in-process `seen` set, shared by its live SSE router and its recovery reads (`const seen = new Set()` in `cli/daemon.mjs`). Turns are keyed `turn:<turnUuid>` and notifications by their uuid. The router marks keys as seen and returns `duplicate` for any key it has already accepted (`EventRouter.#track` / `#accept` in `cli/event-router.mjs`). The recovery path only pre-checks the set and leaves marking to the router (`backfillNotifications` / `backfillPendingTurns` in `cli/backfill.mjs`). So within one daemon process, a turn that reaches both paths is dispatched once, whichever path sees it first (test: `cli/__tests__/backfill-pending-turns.test.mjs` "live deliver_turn (pendingTurnsOnly) then reconnect backfill share the seen set → turn handled at most once").
 
-The scope of that set is limited. It survives SSE reconnects, but not a daemon restart, and the router releases entries when an admission is rejected or cancelled so the turn can be retried (`EventRouter.releaseAccepted`). Starting a turn is separately gated by a status-guarded transition on the server, which only moves an unclaimed `pending` turn to `running` (`backend/app/services/daemon_turns.py`). This section does not describe an end-to-end exactly-once guarantee.
+The scope of that set is limited. It survives SSE reconnects, but not a daemon restart, and the router releases entries when an admission is rejected or cancelled so the turn can be retried (`EventRouter.releaseAccepted`). Starting a turn is separately gated by a status-guarded transition on the server, which only moves an unclaimed `pending` turn to `running` (`api/app/services/daemon_turns.py`). This section does not describe an end-to-end exactly-once guarantee.
 
 ## Scaling Considerations
 
@@ -163,9 +163,9 @@ The SSE endpoint and client code are the same in both modes; only the bus transp
 
 | File | Purpose |
 |------|---------|
-| `backend/app/core/event_bus.py` | Event bus singleton, Redis relay, presence throttling |
-| `backend/app/core/sse.py` | `SseGate` delivery gate (re-validated auth, access-aware delivery) |
-| `backend/app/api/events.py` | SSE endpoint with auth, filtering, heartbeat |
-| `backend/app/api/events_notifications.py` | User-scoped notification stream (`GET /api/events/notifications`) |
-| `backend/app/services/*.py` | Mutations that call `emit_change()` |
-| `src/contexts/realtime-context.tsx` | Client EventSource provider with debounce + visibility handling |
+| `api/app/core/event_bus.py` | Event bus singleton, Redis relay, presence throttling |
+| `api/app/core/sse.py` | `SseGate` delivery gate (re-validated auth, access-aware delivery) |
+| `api/app/api/events.py` | SSE endpoint with auth, filtering, heartbeat |
+| `api/app/api/events_notifications.py` | User-scoped notification stream (`GET /api/events/notifications`) |
+| `api/app/services/*.py` | Mutations that call `emit_change()` |
+| `web/src/contexts/realtime-context.tsx` | Client EventSource provider with debounce + visibility handling |

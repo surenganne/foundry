@@ -207,7 +207,7 @@ if [ -n "$DRY_RUN" ]; then
   if [ "$IMAGE_SOURCE" = pull ]; then
     printf 'Would pull application images %s and %s\n' "$IMAGE" "$API_IMAGE"
   else
-    printf 'Would build the web image from %s as %s and the API image from %s/backend as %s\n' "$ROOT" "$IMAGE" "$ROOT" "$API_IMAGE"
+    printf 'Would build the web image from %s as %s and the API image from %s/api as %s\n' "$ROOT" "$IMAGE" "$ROOT" "$API_IMAGE"
   fi
   printf 'Would pull postgres:17-alpine, create private config at %s, then start LAN-accessible Compose with --wait.\n' "$ENV_FILE"
   printf 'Would hash the super admin password with bcrypt and generate %s for repeat deployments.\n' "$DEPLOY_CONFIG"
@@ -254,8 +254,8 @@ if [ "$IMAGE_SOURCE" = pull ]; then
   docker pull "$IMAGE"
   docker pull "$API_IMAGE"
 else
-  docker build --build-arg FOUNDRY_API_URL=http://api:8000 --file "$ROOT/Dockerfile" --tag "$IMAGE" "$ROOT"
-  docker build --target production --tag "$API_IMAGE" "$ROOT/backend"
+  docker build --build-arg FOUNDRY_API_URL=http://api:8000 --file "$ROOT/web/Dockerfile" --tag "$IMAGE" "$ROOT"
+  docker build --target production --tag "$API_IMAGE" "$ROOT/api"
 fi
 docker pull postgres:17-alpine
 docker pull httpd:2.4-alpine

@@ -5,7 +5,7 @@
 // (`cli/daemon.mjs`) and the OpenClaw plugin — cannot drift in the wire contract.
 //
 // The operations and payload fields this client supports (verified against
-// backend/app/api/daemon.py):
+// api/app/api/daemon.py):
 //   turnAdvance      → POST /api/daemon/turn-advance
 //                      { connectionUuid, sessionId, status, turnUuid?,
 //                        backendSessionId?, entityType?, entityUuid?,

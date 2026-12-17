@@ -1,4 +1,4 @@
-import rootConfig from "../../eslint.config.mjs";
+import rootConfig from "../../web/eslint.config.mjs";
 
 export default [
   ...rootConfig,

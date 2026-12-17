@@ -10,8 +10,8 @@ browser / agents ──► web :8637 (Next.js UI) ──/api/*──► api :800
 
 | Service | Image | Notes |
 |---|---|---|
-| `web` | root `Dockerfile` | UI only. The API address is baked in at build time (`FOUNDRY_API_URL`, a Next rewrite) and also read at run time; rebuild the image if `api` moves. |
-| `api` | `backend/Dockerfile` (target `production`) | FastAPI on uvicorn, runs as uid 10001, applies migrations on start, health check `GET /api/health`. |
+| `web` | `web/Dockerfile` (build context: repository root) | UI only. The API address is baked in at build time (`FOUNDRY_API_URL`, a Next rewrite) and also read at run time; rebuild the image if `api` moves. |
+| `api` | `api/Dockerfile` (target `production`) | FastAPI on uvicorn, runs as uid 10001, applies migrations on start, health check `GET /api/health`. |
 | `db` | `postgres:17-alpine` | Data in a named volume. |
 | `redis` | `redis:7-alpine` | Optional. Without `REDIS_URL` the API uses an in-memory event bus, which is single-instance only. |
 
@@ -47,7 +47,7 @@ host with hot reload. Prerequisites: Docker, uv, pnpm.
 
 ## Configuration
 
-The API reads these environment variables (`backend/app/config.py`).
+The API reads these environment variables (`api/app/config.py`).
 
 | Variable | Purpose |
 |---|---|

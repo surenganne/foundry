@@ -4,12 +4,12 @@
 // uses global fetch (Node 18+) so it adds no dependency.
 //
 // Endpoint: GET /api/events/notifications, Bearer <fnd_ key>. Verified against
-// backend/app/api/events_notifications.py: getAuthContext accepts the Bearer
+// api/app/api/events_notifications.py: getAuthContext accepts the Bearer
 // API key; data lines are `data: <json>\n\n`, heartbeats are `: ...` comments.
 //
 // Self-report: the listener appends ?clientType=claude_code&clientVersion=…&
 // host=…&cwd=…&startedAt=… to the endpoint so the server's DaemonConnection
-// registry (backend/app/services/daemon_connection.py) can
+// registry (api/app/services/daemon_connection.py) can
 // record which client is on the other end. The CLI reports clientType=claude_code
 // (it only drives a local Claude Code subprocess — not a generic "daemon"). These
 // params are display-only metadata; auth remains the unchanged Bearer header.
@@ -34,7 +34,7 @@ const WATCHDOG_TIMEOUT_MS = 75_000;
 const NOOP_LOGGER = { info() {}, warn() {}, error() {} };
 
 // foundry CLI version — read from the package's own package.json (the foundry CLI
-// is `foundry`, whose package.json sits one level above cli/). This
+// is `foundry`, whose package.json sits next to this file). This
 // is the same source `foundry.mjs` uses for `--version`, so the self-reported
 // version always matches the installed CLI rather than a hardcoded literal.
 // Defensive: fall back to "0.0.0" if the file is unreadable for any reason — a
@@ -42,7 +42,7 @@ const NOOP_LOGGER = { info() {}, warn() {}, error() {} };
 function readCliVersion() {
   try {
     const here = dirname(fileURLToPath(import.meta.url));
-    const pkg = JSON.parse(readFileSync(join(here, "..", "package.json"), "utf8"));
+    const pkg = JSON.parse(readFileSync(join(here, "package.json"), "utf8"));
     return typeof pkg.version === "string" && pkg.version ? pkg.version : "0.0.0";
   } catch {
     return "0.0.0";

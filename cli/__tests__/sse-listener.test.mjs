@@ -13,7 +13,7 @@ import { SseListener } from "../sse-listener.mjs";
 // package.json (one level above cli/) — assert against that same source rather
 // than a hardcoded literal, so a version bump doesn't break the test.
 const CLI_VERSION = JSON.parse(
-  readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "package.json"), "utf8")
+  readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "package.json"), "utf8")
 ).version;
 
 /** Build a fetch Response whose body streams the given chunks then ends. */

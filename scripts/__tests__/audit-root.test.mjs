@@ -30,7 +30,7 @@ test("clean audit passes", () => {
 
 test("root high/critical fails", () => {
   for (const severity of ["high", "critical"]) {
-    const r = run([advisory("GHSA-x", severity, [". > next@15.0.0 > pkg@1.0.0"])]);
+    const r = run([advisory("GHSA-x", severity, ["web > next@15.0.0 > pkg@1.0.0"])]);
     assert.equal(r.code, 1);
     assert.match(r.lines.join("\n"), /GHSA-x/);
   }
@@ -38,17 +38,17 @@ test("root high/critical fails", () => {
 
 test("moderate/low and packages/* findings do not fail", () => {
   const r = run([
-    advisory("GHSA-m", "moderate", [". > next@15.0.0 > pkg@1.0.0"]),
+    advisory("GHSA-m", "moderate", ["web > next@15.0.0 > pkg@1.0.0"]),
     advisory("GHSA-l", "high", ["packages/landing > astro@5.0.0 > pkg@1.0.0"]),
   ]);
   assert.equal(r.code, 0);
 });
 
 test("exemption applies only through its allowed dev chains", () => {
-  const ok = run([advisory("GHSA-exempt", "high", [". > eslint-config-next@15.0.0 > pkg@1.0.0"])]);
+  const ok = run([advisory("GHSA-exempt", "high", ["web > eslint-config-next@15.0.0 > pkg@1.0.0"])]);
   assert.equal(ok.code, 0);
   const escaped = run([
-    advisory("GHSA-exempt", "high", [". > eslint-config-next@15.0.0 > pkg@1.0.0", ". > next@15.0.0 > pkg@1.0.0"]),
+    advisory("GHSA-exempt", "high", ["web > eslint-config-next@15.0.0 > pkg@1.0.0", "web > next@15.0.0 > pkg@1.0.0"]),
   ]);
   assert.equal(escaped.code, 1);
   assert.match(escaped.lines.join("\n"), /outside its allowed dev chains/);
@@ -56,7 +56,7 @@ test("exemption applies only through its allowed dev chains", () => {
 
 test("exemption via a package that is not a root devDependency is ignored", () => {
   const r = evaluateAudit(
-    { status: 1, stdout: JSON.stringify({ advisories: { 0: advisory("GHSA-exempt", "high", [". > eslint-config-next@15.0.0 > pkg@1.0.0"]) }, metadata: { vulnerabilities: { high: 1 } } }) },
+    { status: 1, stdout: JSON.stringify({ advisories: { 0: advisory("GHSA-exempt", "high", ["web > eslint-config-next@15.0.0 > pkg@1.0.0"]) }, metadata: { vulnerabilities: { high: 1 } } }) },
     { dependencies: { "eslint-config-next": "15" } },
     EX,
   );

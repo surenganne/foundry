@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { chmodSync, cpSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
-const sourceDir = resolve("plugins/foundry/hooks");
+const sourceDir = resolve(dirname(fileURLToPath(import.meta.url)), "../../plugins/foundry/hooks");
 const tempDirs = [];
 
 function makeHooks(checkinBody = '{"agent":{"name":"test"}}') {

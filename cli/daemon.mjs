@@ -95,7 +95,7 @@ export const DETACHED_ENV = "FOUNDRY_DAEMON_DETACHED";
 /** Read the foundry CLI version from package.json (best-effort; "?" on failure). */
 function readVersion() {
   try {
-    const root = dirname(dirname(fileURLToPath(import.meta.url)));
+    const root = dirname(fileURLToPath(import.meta.url));
     return JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version ?? "?";
   } catch {
     return "?";

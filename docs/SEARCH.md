@@ -20,13 +20,13 @@ Foundry Global Search provides unified search across 6 entity types: Task, Idea,
                    │ GET /api/search?q=...&scope=...
                    ▼
 ┌─────────────────────────────────────────────────┐
-│  REST API (backend/app/api/search.py)            │
+│  REST API (api/app/api/search.py)            │
 │  Auth · Param Validation · Scope Resolution      │
 └──────────────────┬──────────────────────────────┘
                    │
                    ▼
 ┌─────────────────────────────────────────────────┐
-│  Search Service (backend/app/services/search.py) │
+│  Search Service (api/app/services/search.py) │
 │  Per-type SQLAlchemy queries · Snippets          │
 │  Unified Sort · Scope Filtering · Counts         │
 └──────────────────┬──────────────────────────────┘
@@ -40,7 +40,7 @@ Foundry Global Search provides unified search across 6 entity types: Task, Idea,
 
 ┌─────────────────────────────────────────────────┐
 │  MCP Tool (foundry_search)                        │
-│  Backend: backend/app/mcp/tools.py               │
+│  Backend: api/app/mcp/tools.py               │
 │  Same search service backend                     │
 └─────────────────────────────────────────────────┘
 
@@ -172,7 +172,7 @@ foundry_search({
 })
 ```
 
-Implemented in `backend/app/mcp/tools.py`. Entity types are limited to those the agent holds a `:read` permission for (`project_group` follows `project:read`), and results are capped at 50.
+Implemented in `api/app/mcp/tools.py`. Entity types are limited to those the agent holds a `:read` permission for (`project_group` follows `project:read`), and results are capped at 50.
 
 ## 7. Search Execution
 
@@ -256,13 +256,13 @@ Clicking a result navigates to the entity's detail page:
 
 | File | Purpose |
 |------|---------|
-| `backend/app/services/search.py` | Core search logic, scope resolution, snippet generation |
-| `backend/app/api/search.py` | REST API endpoint (`GET /api/search`) |
-| `backend/app/mcp/tools.py` | `foundry_search` MCP tool |
-| `src/components/global-search.tsx` | Cmd+K dialog component |
-| `src/app/(dashboard)/layout.tsx` | Search trigger integration |
+| `api/app/services/search.py` | Core search logic, scope resolution, snippet generation |
+| `api/app/api/search.py` | REST API endpoint (`GET /api/search`) |
+| `api/app/mcp/tools.py` | `foundry_search` MCP tool |
+| `web/src/components/global-search.tsx` | Cmd+K dialog component |
+| `web/src/app/(dashboard)/layout.tsx` | Search trigger integration |
 | `packages/openclaw-plugin/src/tools/common-tools.ts` | OpenClaw proxy tool |
-| `messages/en.json` | i18n keys under `search.*` |
+| `web/messages/en.json` | i18n keys under `search.*` |
 
 ## 10. Multi-tenancy
 

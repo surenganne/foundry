@@ -710,7 +710,7 @@ describe("App Server lifecycle", () => {
     const child = appServerChild();
     await wake(makeSpawner(child));
     expect(child.requests[0].params.clientInfo.version).toBe(
-      JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version,
+      JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version,
     );
   });
 

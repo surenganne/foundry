@@ -98,7 +98,7 @@ BUILD_ARGS=(
 if [ "$NO_PUSH" = true ]; then
   # --load only works for single platform; for multi-arch without push, use --output
   echo "(--no-push mode: building without pushing)"
-  docker "${BUILD_ARGS[@]}" --output type=image,push=false .
+  docker "${BUILD_ARGS[@]}" --file web/Dockerfile --output type=image,push=false .
 else
   # Ensure logged in — but skip the guard in CI or when explicitly assured.
   # docker/login-action writes ~/.docker/config.json which does not always
@@ -110,7 +110,7 @@ else
     echo "Not logged in to Docker Hub. Run 'docker login' first."
     exit 1
   fi
-  docker "${BUILD_ARGS[@]}" --push .
+  docker "${BUILD_ARGS[@]}" --file web/Dockerfile --push .
 fi
 
 echo ""

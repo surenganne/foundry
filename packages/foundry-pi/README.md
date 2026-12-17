@@ -1,6 +1,6 @@
 # foundry-pi — Foundry AI-DLC extension for the Pi coding agent
 
-Foundry AI-DLC collaboration platform extension for [Pi](https://pi.dev). Ported from the Claude Code plugin (`public/foundry-plugin/`) and the Codex port (`plugins/foundry/`) following the same methodology documented in `docs/codex-plugin-plan.md`.
+Foundry AI-DLC collaboration platform extension for [Pi](https://pi.dev). Ported from the Claude Code plugin (`web/public/foundry-plugin/`) and the Codex port (`plugins/foundry/`) following the same methodology documented in `docs/codex-plugin-plan.md`.
 
 ## What this package provides
 
@@ -254,7 +254,7 @@ packages/foundry-pi/
 │   └── subagent/             # pi's official subagent pattern (copied from earendil-works/pi)
 │       ├── index.ts          # registers the `subagent` tool (single / parallel / chain)
 │       └── agents.ts         # agent discovery — incl. this package's own agents/ dir (package-relative, zero copy)
-├── skills/                   # 12 Agent Skills standard SKILL.md (ported from public/foundry-plugin/skills)
+├── skills/                   # 12 Agent Skills standard SKILL.md (ported from web/public/foundry-plugin/skills)
 │   ├── foundry/                # core overview + routing
 │   ├── idea/ proposal/ develop/ review/  # AI-DLC stage workflows
 │   ├── quick-dev/ yolo/       # shortcut + full-auto pipelines

@@ -5,7 +5,7 @@
 # Branch C's sub-agent wording (Codex spawn_agent vs TRAE Agent tool).
 #
 # Mirrors the Claude Code variant at
-# public/foundry-plugin/bin/on-post-verify-task.sh. Three independent
+# web/public/foundry-plugin/bin/on-post-verify-task.sh. Three independent
 # reminder branches share the post-verify trigger:
 #
 #   Branch A — OpenSpec archive trigger (legacy)

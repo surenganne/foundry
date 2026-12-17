@@ -16,7 +16,7 @@ export interface SseNotificationEvent {
 /**
  * The server's post-handshake `connection_registered` data event (carrying the
  * DaemonConnection uuid this stream registered as). Forked to `onConnectionId`,
- * NEVER to the wake path. See backend/app/api/events_notifications.py.
+ * NEVER to the wake path. See api/app/api/events_notifications.py.
  */
 export interface SseControlEvent {
   type: string; // "control" | "connection_registered"

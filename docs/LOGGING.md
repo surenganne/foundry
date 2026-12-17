@@ -6,10 +6,10 @@ Foundry logs as structured JSON. The API (FastAPI) uses Python's standard `loggi
 
 | Module | Path | Runtime | Description |
 |--------|------|---------|-------------|
-| **API Logger** | `backend/app/core/logging.py` | Python (API) | JSON formatter, redaction, `configure_logging()` |
-| **Request Context** | `backend/app/core/request_context.py` | Python (API) | Pure-ASGI middleware: per-request `requestId` and a path-only access log |
-| **UI Server Logger** | `src/lib/logger.ts` | Node.js / Edge | pino logger used by `src/middleware.ts` |
-| **Client Logger** | `src/lib/logger-client.ts` | Browser | Thin wrapper over `console.*` with level gating and `[Foundry]` prefix |
+| **API Logger** | `api/app/core/logging.py` | Python (API) | JSON formatter, redaction, `configure_logging()` |
+| **Request Context** | `api/app/core/request_context.py` | Python (API) | Pure-ASGI middleware: per-request `requestId` and a path-only access log |
+| **UI Server Logger** | `web/src/lib/logger.ts` | Node.js / Edge | pino logger used by `web/src/middleware.ts` |
+| **Client Logger** | `web/src/lib/logger-client.ts` | Browser | Thin wrapper over `console.*` with level gating and `[Foundry]` prefix |
 
 ## API Logger
 
@@ -51,17 +51,17 @@ The `httpx` / `httpcore` loggers are held at `WARNING` because they log full out
 
 ### Request Context
 
-`RequestContextMiddleware` (`backend/app/core/request_context.py`) is a pure ASGI middleware, so it does not interfere with SSE streaming. For every HTTP request it:
+`RequestContextMiddleware` (`api/app/core/request_context.py`) is a pure ASGI middleware, so it does not interfere with SSE streaming. For every HTTP request it:
 
 1. Generates a `requestId` (UUID) and stores it in a `ContextVar`; the JSON formatter adds it to every log line emitted during the request
 2. Logs one `request` line with method, **path only** (never the query string, because credential links carry tokens there), status and duration in milliseconds
 3. Skips logging entirely for the credential-accept paths (`/login/local/accept`, `/api/auth/local/accept`)
 
-MCP tool calls log parameter **names** only, never values, because values can contain PII or secrets (`backend/app/mcp/presence.py`).
+MCP tool calls log parameter **names** only, never values, because values can contain PII or secrets (`api/app/mcp/presence.py`).
 
 ## UI Server Logger
 
-`src/lib/logger.ts` is a pino logger (`service: "foundry"`) used by `src/middleware.ts` through a module-scoped child logger (`module: "middleware"`). It prints pretty output via `pino-pretty` in development and JSON in production; the Edge Runtime always emits JSON.
+`web/src/lib/logger.ts` is a pino logger (`service: "foundry"`) used by `web/src/middleware.ts` through a module-scoped child logger (`module: "middleware"`). It prints pretty output via `pino-pretty` in development and JSON in production; the Edge Runtime always emits JSON.
 
 ## Client Logger
 
@@ -97,13 +97,13 @@ LOG_LEVEL=debug uv run uvicorn app.main:app --port 8000
 
 ## ESLint Enforcement
 
-`eslint.config.mjs` includes:
+`web/eslint.config.mjs` includes:
 
 ```javascript
 { rules: { "no-console": "warn" } }
 ```
 
-Only `src/lib/logger-client.ts` is exempted via inline `eslint-disable` comments (it must wrap `console.*` by design). Other UI code must use `logger` or `clientLogger`.
+Only `web/src/lib/logger-client.ts` is exempted via inline `eslint-disable` comments (it must wrap `console.*` by design). Other UI code must use `logger` or `clientLogger`.
 
 ## Adding Logs to New Code
 

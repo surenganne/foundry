@@ -833,8 +833,8 @@ describe("installHermes (verified against the local `hermes plugins install --he
     expect(lines.join("\n")).not.toContain("fnd_secret_value");
   });
 
-  it("foundryCliVersion reads the root package.json version", async () => {
-    const pkg = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
+  it("foundryCliVersion reads the cli package.json version", async () => {
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
     expect(foundryCliVersion()).toBe(pkg.version);
     expect(foundryCliVersion({ pkgUrl: pathToFileURL(join(tmpdir(), "no-such-foundry-pkg.json")) })).toBeNull();
   });

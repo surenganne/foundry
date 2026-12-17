@@ -10,7 +10,7 @@
 //   <dir>/skills/<name>/SKILL.md            shared
 //
 // Assets come from the connected instance (like the Kiro template): the skill list is
-// public/agent-plugin/manifest.txt, each SKILL.md is the one the Claude Code plugin already serves.
+// web/public/agent-plugin/manifest.txt, each SKILL.md is the one the Claude Code plugin already serves.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -23,7 +23,7 @@ const MANIFEST_DIRS = [".cursor-plugin", ".antigravity-plugin", ".claude-plugin"
 
 function cliVersion() {
   try {
-    return JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version ?? "0.0.0";
+    return JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version ?? "0.0.0";
   } catch {
     return "0.0.0";
   }

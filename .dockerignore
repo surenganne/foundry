@@ -1,7 +1,9 @@
-node_modules
-.next
+**/node_modules
+**/.next
 .git
 packages
+api
+e2e
 *.md
 .env
 .env.*

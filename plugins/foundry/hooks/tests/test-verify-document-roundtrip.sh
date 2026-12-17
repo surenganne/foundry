@@ -71,8 +71,8 @@ run_suite() {
 
 for entry in \
   "codex:$ROOT/hooks/verify-document-roundtrip.sh" \
-  "claude:$REPO_ROOT/public/foundry-plugin/bin/verify-document-roundtrip.sh" \
-  "kiro:$REPO_ROOT/public/kiro-plugin/bin/verify-document-roundtrip.sh"; do
+  "claude:$REPO_ROOT/web/public/foundry-plugin/bin/verify-document-roundtrip.sh" \
+  "kiro:$REPO_ROOT/web/public/kiro-plugin/bin/verify-document-roundtrip.sh"; do
   variant="${entry%%:*}"
   VERIFIER="${entry#*:}"
   run_suite "$variant"
@@ -81,7 +81,7 @@ done
 # install-kiro.sh is now a deprecation stub (retired in favor of `foundry agents add`);
 # the Kiro file-template installer reads its hook list from the manifest, which is
 # the single source of truth for what the plugin ships.
-grep -q '^hook verify-document-roundtrip.sh' "$REPO_ROOT/public/kiro-plugin/manifest.txt" || {
+grep -q '^hook verify-document-roundtrip.sh' "$REPO_ROOT/web/public/kiro-plugin/manifest.txt" || {
   echo "FAIL: Kiro plugin manifest omits verify-document-roundtrip.sh" >&2
   fail=$((fail + 1))
 }

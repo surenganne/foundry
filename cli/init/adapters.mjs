@@ -8,9 +8,9 @@
 // LAYOUT PROVENANCE (binary + config dir), so future edits don't drift into
 // LLM-guessed paths (verified against each agent's real CLI / install-*.sh):
 //   - claude   : bin `claude`;   dir ~/.claude              (this machine + docs/CONNECT_CLAUDE_CODE.md)
-//   - codex    : bin `codex`;    dir ~/.codex               (public/install-codex.sh: CODEX_HOME=$HOME/.codex)
-//   - kiro     : bin `kiro`;     dir ~/.kiro                (public/install-kiro.sh: ~/.kiro global)
-//   - opencode : bin `opencode`; dir ~/.config/opencode     (public/install-opencode.sh: OPENCODE_CONFIG_DIR)
+//   - codex    : bin `codex`;    dir ~/.codex               (web/public/install-codex.sh: CODEX_HOME=$HOME/.codex)
+//   - kiro     : bin `kiro`;     dir ~/.kiro                (web/public/install-kiro.sh: ~/.kiro global)
+//   - opencode : bin `opencode`; dir ~/.config/opencode     (web/public/install-opencode.sh: OPENCODE_CONFIG_DIR)
 //   - openclaw : bin `openclaw`; dir ~/.openclaw|~/.config/openclaw  (NOT independently verified — probe both; see NOTE)
 //   - pi       : bin `pi`;       dir ~/.pi|~/.config/pi       (NOT independently verified — probe both; see NOTE)
 //   - dsh      : bin `dsh`;      dir $DSH_HOME|~/.dsh         ($DSH_HOME per dsh integration; see NOTE)

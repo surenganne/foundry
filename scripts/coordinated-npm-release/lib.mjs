@@ -10,7 +10,7 @@ export const artifactDirectory = resolve(repositoryRoot, ".release-artifacts/npm
 export const prepareResultPath = resolve(artifactDirectory, "prepare-result.json");
 
 const expectedPackages = [
-  [".", "foundry"],
+  ["cli", "foundry"],
   ["packages/openclaw-plugin", "@foundry/openclaw-plugin"],
   ["packages/foundry-dsh", "@foundry/dsh"],
   ["packages/foundry-pi", "@foundry/pi"],

@@ -59,7 +59,7 @@ git add path/to/file1 path/to/file2
 
 **Note**: Next.js paths need shell escaping:
 ```bash
-git add src/app/\(dashboard\)/projects/\[uuid\]/file.tsx
+git add web/src/app/\(dashboard\)/projects/\[uuid\]/file.tsx
 ```
 
 Commit with HEREDOC for clean multi-line messages:
@@ -124,7 +124,7 @@ Common failure types and fixes:
 | Failure | Local repro | Fix |
 |---------|------------|-----|
 | Test assertion | `npx vitest run path/to/test.ts` | Update test expectations to match new behavior |
-| Type error | `npx tsc --noEmit` | Fix types; check only your errors with `\| grep {keyword}` |
+| Type error | `pnpm typecheck` | Fix types; check only your errors with `\| grep {keyword}` |
 | Lint error | `pnpm lint` | Auto-fix or manual fix |
 | Missing test update | `grep -r "changedField" src/**/__tests__/` | Update test fixtures/helpers using the old field |
 
@@ -159,7 +159,7 @@ git checkout main && git pull
 ## Checklist
 
 Before opening PR:
-- [ ] `npx tsc --noEmit` passes (or no new errors)
+- [ ] `pnpm typecheck` passes (or no new errors)
 - [ ] Related tests pass locally
 - [ ] No screenshots, temp files, or debug logs in working tree
 - [ ] Grep test files for any changed field/function names

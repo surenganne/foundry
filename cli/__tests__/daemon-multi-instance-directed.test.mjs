@@ -21,10 +21,10 @@
 //   decision → keyFor/lineage → WakeQueue → spawn args is the REAL wired code.
 //
 //   SERVER↔DAEMON SEAM = ASSERTED AT THE SSE-EVENT BOUNDARY (a full server↔daemon process
-//   harness is impractical: the server resolver is Python (backend/) while
+//   harness is impractical: the server resolver is Python (api/) while
 //   the daemon is plain ESM — they cannot share one process cheaply, and the SSE
 //   transport between them is a Redis/in-memory eventBus, not an in-test call). The server's turn
-//   resolution is unit-tested in backend/tests (test_notifications.py). HERE we feed the daemon the
+//   resolution is unit-tested in api/tests (test_notifications.py). HERE we feed the daemon the
 //   EXACT stamped event shape the server emits, so the SSE-event-stamp → daemon-suppression
 //   seam is proven end-to-end. The shape is the verified server contract:
 //
@@ -35,8 +35,8 @@
 //     offline_pin    | null                    | true    (pinned, NO online match)
 //     none           | null                    | false   (agent fully offline)
 //
-//   (backend/app/services/notification_turn.py createTurnAndResolveTarget;
-//    backend/app/services/notification_create.py emit block stamps `targetConnectionUuid` +
+//   (api/app/services/notification_turn.py createTurnAndResolveTarget;
+//    api/app/services/notification_create.py emit block stamps `targetConnectionUuid` +
 //    `suppressWake` on the `new_notification` event — lines 238-253 / 338-357.)
 
 import { describe, it, expect, vi } from "vitest";

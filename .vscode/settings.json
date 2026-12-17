@@ -1,6 +1,6 @@
 {
   "i18n-ally.localesPaths": [
-    "messages",
-    "src/i18n"
+    "web/messages",
+    "web/src/i18n"
   ]
 }

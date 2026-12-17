@@ -6,7 +6,7 @@ This document covers all tools provided by the Foundry MCP Server, including too
 
 Tool visibility is driven by a **fine-grained permission model**: 5 resources (`idea`, `proposal`, `document`, `task`, `project`) × 3 actions (`read`, `write`, `admin`) = **15 permissions**. Each gated tool declares a single **required permission**. Public tools (discover, comment, session) are always registered; their calls still enforce applicable resource capabilities and project access.
 
-Agents may use a **role preset** (`developer_agent`, `pm_agent`, `admin_agent`) that expands to a fixed permission set, and/or **custom permissions** added on top. The effective permission set is the union of preset + custom. See `backend/app/auth/permissions.py` for the authoritative preset mapping, `backend/app/mcp/permissions.py` for the tool → permission map, and [ARCHITECTURE.md §6.3](./ARCHITECTURE.md#63-permission-model) for the conceptual overview.
+Agents may use a **role preset** (`developer_agent`, `pm_agent`, `admin_agent`) that expands to a fixed permission set, and/or **custom permissions** added on top. The effective permission set is the union of preset + custom. See `api/app/auth/permissions.py` for the authoritative preset mapping, `api/app/mcp/permissions.py` for the tool → permission map, and [ARCHITECTURE.md §6.3](./ARCHITECTURE.md#63-permission-model) for the conceptual overview.
 
 ### Role Preset → Permission Set
 
@@ -210,14 +210,14 @@ Foundry ships **six first-class agent-runtime plugin surfaces** that all speak t
 
 All surfaces are configured with the one-command CLI — install it globally, then run `foundry agents add`: `npm install -g foundry` then `foundry agents add` (see each CONNECT guide).
 
-1. **Claude Code** — `public/foundry-plugin/` (marketplace-installed). See [CONNECT_CLAUDE_CODE.md](./CONNECT_CLAUDE_CODE.md).
+1. **Claude Code** — `web/public/foundry-plugin/` (marketplace-installed). See [CONNECT_CLAUDE_CODE.md](./CONNECT_CLAUDE_CODE.md).
 2. **Codex** — `plugins/foundry/`, configured via `foundry agents add`. See [CONNECT_CODEX.md](./CONNECT_CODEX.md).
 3. **OpenClaw** — `packages/openclaw-plugin/` (TypeScript SSE/MCP runtime).
-4. **Kiro CLI** — `public/kiro-plugin/.kiro/` template tree, installed by `foundry agents add` (native cross-platform file-template; global `~/.kiro/` or `<cwd>/.kiro/`). See [CONNECT_KIRO.md](./CONNECT_KIRO.md).
+4. **Kiro CLI** — `web/public/kiro-plugin/.kiro/` template tree, installed by `foundry agents add` (native cross-platform file-template; global `~/.kiro/` or `<cwd>/.kiro/`). See [CONNECT_KIRO.md](./CONNECT_KIRO.md).
 5. **dsh** — public npm bundle `@foundry/dsh`, installed into a dsh profile with `dsh plugin --profile <name> add` (orchestrated by `foundry agents add`). See [CONNECT_DSH.md](./CONNECT_DSH.md). (Unattended daemon wakes via `--agent dsh` are temporarily offline.)
 6. **Hermes Agent** — `packages/foundry-hermes/` (a native plugin `foundry/` + a portable MCP package `foundry-mcp/`), installed from GitHub pinned to the release tag's commit SHA by `foundry agents add --agents hermes`. Scheduled online through its own gateway platform (client type `hermes`), not the daemon. See [CONNECT_HERMES.md](./CONNECT_HERMES.md).
 
-For any other MCP-capable agent (Cursor, Continue, custom), see the standalone skill at `public/skill/` and [CONNECT_OTHER_AGENTS.md](./CONNECT_OTHER_AGENTS.md).
+For any other MCP-capable agent (Cursor, Continue, custom), see the standalone skill at `web/public/skill/` and [CONNECT_OTHER_AGENTS.md](./CONNECT_OTHER_AGENTS.md).
 
 ---
 
@@ -312,7 +312,7 @@ A project the caller cannot see returns the same `Project not found` error as a 
 |-----------|------|----------|-------------|
 | projectUuid | string | Yes | Project UUID |
 
-**Output**: `{ "team": ProjectAgentTeamDto | null }`. An accessible project with no personal binding returns `{ "team": null }`; ownerless agents also receive `{ "team": null }`, never another user's Team. Source of truth: `src/types/project-agent-team.ts`.
+**Output**: `{ "team": ProjectAgentTeamDto | null }`. An accessible project with no personal binding returns `{ "team": null }`; ownerless agents also receive `{ "team": null }`, never another user's Team. Source of truth: `web/src/types/project-agent-team.ts`.
 
 | DTO field | Type | Description |
 |-----------|------|-------------|
@@ -364,7 +364,7 @@ Lifecycle handoffs (proposal submitted / approved, task submitted for verificati
 
 Product/development behavior is unchanged: eligible → online, development reopen affinity → minimum load → dependency affinity → `lead_decision` on ties. Their empty/ineligible and offline cases retain manual handling (`role_empty_or_ineligible`, `role_offline`) or their eligible-online orchestrator fallback; do not apply the review fallback to those roles.
 
-**Dispatch protocol:** self → fresh matching reviewer sub-agent now; another agent → one review-request comment on the target mentioning the reviewer, then end the turn. Requests/forwarded findings never start a line with `VERDICT:`. For VERDICT mention recipients, current-round approval/verification gates, last-task aggregate review, stable finding IDs, the 3-round cap and no acknowledgement-only mentions, see [Team review routing](../public/foundry-plugin/skills/orchestrate/SKILL.md#team-review-routing).
+**Dispatch protocol:** self → fresh matching reviewer sub-agent now; another agent → one review-request comment on the target mentioning the reviewer, then end the turn. Requests/forwarded findings never start a line with `VERDICT:`. For VERDICT mention recipients, current-round approval/verification gates, last-task aggregate review, stable finding IDs, the 3-round cap and no acknowledgement-only mentions, see [Team review routing](../web/public/foundry-plugin/skills/orchestrate/SKILL.md#team-review-routing).
 
 #### foundry_delegate_team_product
 **Input**: `{ ideaUuid, agentUuid }`. The current orchestrator (or the Team owner) delegates elaboration and proposal authoring to an eligible product member and @mentions it. The delegate may start elaboration and create/submit the Idea's proposal; it cannot claim/release/reassign the Idea, resolve elaboration, approve or verify. Reassigning the Idea revokes the delegation.
@@ -404,7 +404,7 @@ Product/development behavior is unchanged: eligible → online, development reop
 
 > Plugin post-verify hooks (Claude Code, Codex/TRAE, Kiro, Hermes) gate the whole-Idea code-review gateway on `derivedStatus == "done"`, so a mixed idea (proposal tasks + linked Quick Tasks) only triggers the final review once both sides are complete. Older servers without the field fall back to the hooks' own task-count check.
 
-> Entity → root-idea lineage resolution is **not** an MCP tool. It is a standalone REST endpoint, `GET /api/entities/{type}/{uuid}/root-idea`, callable with any valid auth (including an agent API key) — implemented in `backend/app/api/entities.py`.
+> Entity → root-idea lineage resolution is **not** an MCP tool. It is a standalone REST endpoint, `GET /api/entities/{type}/{uuid}/root-idea`, callable with any valid auth (including an agent API key) — implemented in `api/app/api/entities.py`.
 
 ### foundry_get_documents
 

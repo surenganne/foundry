@@ -75,8 +75,8 @@ docker compose version >/dev/null
 docker info >/dev/null
 compose config --quiet
 if [ "$IMAGE_SOURCE" = build ]; then
-  docker build --build-arg FOUNDRY_API_URL=http://api:8000 --file "$ROOT/Dockerfile" --tag "$IMAGE" "$ROOT"
-  docker build --target production --tag "$API_IMAGE" "$ROOT/backend"
+  docker build --build-arg FOUNDRY_API_URL=http://api:8000 --file "$ROOT/web/Dockerfile" --tag "$IMAGE" "$ROOT"
+  docker build --target production --tag "$API_IMAGE" "$ROOT/api"
 else
   docker pull "$IMAGE"
   docker pull "$API_IMAGE"

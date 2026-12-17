@@ -130,14 +130,14 @@ origins fail closed; genuinely projectless human conversations remain available.
 
 ## Verification
 
-Access rules are covered by the backend tests `backend/tests/test_project_groups.py`
-and `backend/tests/test_project_access.py`. They need a disposable PostgreSQL
+Access rules are covered by the backend tests `api/tests/test_project_groups.py`
+and `api/tests/test_project_access.py`. They need a disposable PostgreSQL
 server in `FOUNDRY_TEST_DATABASE_URL`; each test clones a database migrated with
 the Alembic schema and drops it afterwards, so never point the variable at a live
 database. Without it the database tests are skipped.
 
 ```sh
-cd backend
+cd api
 FOUNDRY_TEST_DATABASE_URL='postgresql://postgres:YOUR_PASSWORD@127.0.0.1:5432/postgres' \
   uv run pytest tests/test_project_groups.py tests/test_project_access.py
 ```

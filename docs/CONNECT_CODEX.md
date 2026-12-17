@@ -117,7 +117,7 @@ foundry agents add --agents codex \
 
 ## Next
 
-- Skill docs (tools reference): `plugins/foundry/skills/foundry/SKILL.md` (the standalone version served as `/skill/foundry/SKILL.md` on your Foundry instance comes from `public/skill/foundry/SKILL.md`)
+- Skill docs (tools reference): `plugins/foundry/skills/foundry/SKILL.md` (the standalone version served as `/skill/foundry/SKILL.md` on your Foundry instance comes from `web/public/skill/foundry/SKILL.md`)
 - Workflow overview: run `$foundry` inside Codex
 - To connect Claude Code instead, see [CONNECT_CLAUDE_CODE.md](CONNECT_CLAUDE_CODE.md)
 - TRAE CLI (a Codex fork) uses this same plugin package, see [CONNECT_TRAE.md](CONNECT_TRAE.md)
