@@ -40,9 +40,9 @@ async def test_fresh_database_is_created_then_rerun_is_a_noop(
 ) -> None:
     point_at(fresh_db_url)
     await migrate.migrate()
-    assert await _version(fresh_db_url) == "0001"
+    assert await _version(fresh_db_url) == "0002"
     await migrate.migrate()  # idempotent
-    assert await _version(fresh_db_url) == "0001"
+    assert await _version(fresh_db_url) == "0002"
 
 
 def test_ssl_option_is_spelled_the_way_asyncpg_expects() -> None:

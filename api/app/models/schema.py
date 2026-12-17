@@ -1,6 +1,6 @@
-"""SQLAlchemy models for the 38 Foundry tables.
+"""SQLAlchemy models for the 43 Foundry tables.
 
-Hand-maintained and checked against the Alembic baseline (PostgreSQL 17) by tests/test_schema_drift.py. Column names
+Hand-maintained and checked against the Alembic migrations (PostgreSQL 17) by tests/test_schema_drift.py. Column names
 are camelCase.
 
 The schema has no database foreign keys; referential integrity and cascades are enforced in the service layer. Do not
@@ -1070,3 +1070,138 @@ class UserCredentialToken(Base):
         TIMESTAMP(precision=3), nullable=False, server_default=text("CURRENT_TIMESTAMP")
     )
     usedAt: Mapped[Optional[datetime.datetime]] = mapped_column(TIMESTAMP(precision=3))
+
+
+# ---- connectors (migration 0002): two-way task sync with external trackers --------------------------------------
+class IntegrationConnection(Base):
+    __tablename__ = "IntegrationConnection"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="IntegrationConnection_pkey"),
+        Index("IntegrationConnection_companyUuid_idx", "companyUuid"),
+        Index("IntegrationConnection_uuid_key", "uuid", unique=True),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    uuid: Mapped[str] = mapped_column(Text, nullable=False)
+    companyUuid: Mapped[str] = mapped_column(Text, nullable=False)
+    provider: Mapped[str] = mapped_column(Text, nullable=False)  # linear | jira | asana | monday
+    displayName: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'active'::text"))
+    authType: Mapped[str] = mapped_column(Text, nullable=False)  # oauth | token
+    credentialsEnc: Mapped[str] = mapped_column(Text, nullable=False)  # versioned AES-GCM envelope, never plaintext
+    config: Mapped[object] = mapped_column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
+    createdByUuid: Mapped[str] = mapped_column(Text, nullable=False)
+    createdAt: Mapped[datetime.datetime] = mapped_column(
+        TIMESTAMP(precision=3), nullable=False, server_default=text("CURRENT_TIMESTAMP")
+    )
+    updatedAt: Mapped[datetime.datetime] = mapped_column(TIMESTAMP(precision=3), nullable=False)
+    webhookSecretEnc: Mapped[Optional[str]] = mapped_column(Text)
+    lastSyncAt: Mapped[Optional[datetime.datetime]] = mapped_column(TIMESTAMP(precision=3))
+    lastError: Mapped[Optional[str]] = mapped_column(Text)
+
+
+class IntegrationProjectLink(Base):
+    __tablename__ = "IntegrationProjectLink"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="IntegrationProjectLink_pkey"),
+        Index("IntegrationProjectLink_companyUuid_idx", "companyUuid"),
+        Index("IntegrationProjectLink_connectionUuid_projectUuid_key", "connectionUuid", "projectUuid", unique=True),
+        Index("IntegrationProjectLink_projectUuid_idx", "projectUuid"),
+        Index("IntegrationProjectLink_uuid_key", "uuid", unique=True),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    uuid: Mapped[str] = mapped_column(Text, nullable=False)
+    companyUuid: Mapped[str] = mapped_column(Text, nullable=False)
+    connectionUuid: Mapped[str] = mapped_column(Text, nullable=False)
+    projectUuid: Mapped[str] = mapped_column(Text, nullable=False)
+    externalContainerId: Mapped[str] = mapped_column(Text, nullable=False)
+    externalContainerName: Mapped[str] = mapped_column(Text, nullable=False)
+    statusMapping: Mapped[object] = mapped_column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
+    pushEnabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))
+    pullEnabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))
+    syncComments: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    importNew: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))
+    createdAt: Mapped[datetime.datetime] = mapped_column(
+        TIMESTAMP(precision=3), nullable=False, server_default=text("CURRENT_TIMESTAMP")
+    )
+    updatedAt: Mapped[datetime.datetime] = mapped_column(TIMESTAMP(precision=3), nullable=False)
+    externalWebhookId: Mapped[Optional[str]] = mapped_column(Text)
+    cursor: Mapped[Optional[str]] = mapped_column(Text)
+    lastPolledAt: Mapped[Optional[datetime.datetime]] = mapped_column(TIMESTAMP(precision=3))
+
+
+class ExternalLink(Base):
+    __tablename__ = "ExternalLink"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="ExternalLink_pkey"),
+        Index("ExternalLink_companyUuid_idx", "companyUuid"),
+        Index("ExternalLink_connectionUuid_entityUuid_key", "connectionUuid", "entityUuid", unique=True),
+        Index("ExternalLink_connectionUuid_externalId_key", "connectionUuid", "externalId", unique=True),
+        Index("ExternalLink_entityUuid_idx", "entityUuid"),
+        Index("ExternalLink_uuid_key", "uuid", unique=True),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    uuid: Mapped[str] = mapped_column(Text, nullable=False)
+    companyUuid: Mapped[str] = mapped_column(Text, nullable=False)
+    connectionUuid: Mapped[str] = mapped_column(Text, nullable=False)
+    entityType: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'task'::text"))
+    entityUuid: Mapped[str] = mapped_column(Text, nullable=False)
+    externalId: Mapped[str] = mapped_column(Text, nullable=False)
+    createdAt: Mapped[datetime.datetime] = mapped_column(
+        TIMESTAMP(precision=3), nullable=False, server_default=text("CURRENT_TIMESTAMP")
+    )
+    updatedAt: Mapped[datetime.datetime] = mapped_column(TIMESTAMP(precision=3), nullable=False)
+    externalKey: Mapped[Optional[str]] = mapped_column(Text)
+    externalUrl: Mapped[Optional[str]] = mapped_column(Text)
+    lastPushedHash: Mapped[Optional[str]] = mapped_column(Text)
+    lastExternalUpdatedAt: Mapped[Optional[datetime.datetime]] = mapped_column(TIMESTAMP(precision=3))
+
+
+class IntegrationOutbox(Base):
+    __tablename__ = "IntegrationOutbox"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="IntegrationOutbox_pkey"),
+        Index("IntegrationOutbox_companyUuid_idx", "companyUuid"),
+        Index("IntegrationOutbox_connectionUuid_idx", "connectionUuid"),
+        Index("IntegrationOutbox_status_nextAttemptAt_idx", "status", "nextAttemptAt"),
+        Index("IntegrationOutbox_uuid_key", "uuid", unique=True),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    uuid: Mapped[str] = mapped_column(Text, nullable=False)
+    companyUuid: Mapped[str] = mapped_column(Text, nullable=False)
+    connectionUuid: Mapped[str] = mapped_column(Text, nullable=False)
+    entityType: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'task'::text"))
+    entityUuid: Mapped[str] = mapped_column(Text, nullable=False)
+    op: Mapped[str] = mapped_column(Text, nullable=False)  # create | update | comment
+    payload: Mapped[object] = mapped_column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    nextAttemptAt: Mapped[datetime.datetime] = mapped_column(
+        TIMESTAMP(precision=3), nullable=False, server_default=text("CURRENT_TIMESTAMP")
+    )
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'pending'::text"))
+    createdAt: Mapped[datetime.datetime] = mapped_column(
+        TIMESTAMP(precision=3), nullable=False, server_default=text("CURRENT_TIMESTAMP")
+    )
+    lastError: Mapped[Optional[str]] = mapped_column(Text)
+
+
+class IntegrationInbound(Base):
+    __tablename__ = "IntegrationInbound"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="IntegrationInbound_pkey"),
+        Index("IntegrationInbound_companyUuid_idx", "companyUuid"),
+        Index("IntegrationInbound_connectionUuid_deliveryId_key", "connectionUuid", "deliveryId", unique=True),
+        Index("IntegrationInbound_receivedAt_idx", "receivedAt"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    companyUuid: Mapped[str] = mapped_column(Text, nullable=False)
+    connectionUuid: Mapped[str] = mapped_column(Text, nullable=False)
+    deliveryId: Mapped[str] = mapped_column(Text, nullable=False)
+    receivedAt: Mapped[datetime.datetime] = mapped_column(
+        TIMESTAMP(precision=3), nullable=False, server_default=text("CURRENT_TIMESTAMP")
+    )
