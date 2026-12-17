@@ -2,7 +2,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+
+const root = fileURLToPath(new URL("../../../../", import.meta.url)); // repository root (this file is web/src/lib/__tests__)
+const repo = (path: string) => join(root, path);
 
 const composeAvailable = spawnSync("docker", ["compose", "version"], {
   stdio: "ignore",
@@ -10,13 +14,13 @@ const composeAvailable = spawnSync("docker", ["compose", "version"], {
 
 describe("PostgreSQL deployment recommendations", () => {
   it("defaults the self-host template and recommended Compose files to PostgreSQL 17", () => {
-    expect(readFileSync("deploy/self-host/.env.example", "utf8")).toContain("POSTGRES_IMAGE=postgres:17-alpine\n");
-    expect(readFileSync("deploy/self-host/compose.yml", "utf8")).toContain("${POSTGRES_IMAGE:-postgres:17-alpine}");
-    expect(readFileSync("docker-compose.yml", "utf8")).toContain("image: postgres:17-alpine");
+    expect(readFileSync(repo("deploy/self-host/.env.example"), "utf8")).toContain("POSTGRES_IMAGE=postgres:17-alpine\n");
+    expect(readFileSync(repo("deploy/self-host/compose.yml"), "utf8")).toContain("${POSTGRES_IMAGE:-postgres:17-alpine}");
+    expect(readFileSync(repo("docker-compose.yml"), "utf8")).toContain("image: postgres:17-alpine");
     for (const directory of [".", "deploy/self-host"]) {
-      for (const filename of readdirSync(directory).filter(name => /\.ya?ml$/.test(name) && name !== "pnpm-lock.yaml")) {
+      for (const filename of readdirSync(repo(directory)).filter(name => /\.ya?ml$/.test(name) && name !== "pnpm-lock.yaml")) {
         const path = join(directory, filename);
-        expect(readFileSync(path, "utf8"), path).not.toMatch(/postgres:16(?:\D|$)/);
+        expect(readFileSync(repo(path), "utf8"), path).not.toMatch(/postgres:16(?:\D|$)/);
       }
     }
   });
@@ -25,7 +29,7 @@ describe("PostgreSQL deployment recommendations", () => {
     "docs/ARCHITECTURE.md", "docs/DOCKER.md",
     "docs/SELF_HOST.md", 
   ])("recommends PostgreSQL 17 in %s", path => {
-    const content = readFileSync(path, "utf8");
+    const content = readFileSync(repo(path), "utf8");
     expect(content).toMatch(/PostgreSQL 17|postgres:17-alpine/);
     expect(content).not.toContain("postgres:16-alpine");
   });
@@ -34,7 +38,7 @@ describe("PostgreSQL deployment recommendations", () => {
     ["docs/SELF_HOST.md", "cannot open an existing PostgreSQL 16 data volume", "fresh volume", "Never run"],
     ["docs/DOCKER.md", "cannot open a PostgreSQL 16 data volume", "fresh volume", "never run"]
   ])("warns against reusing PG16 volumes or deleting recovery data in %s", (path, warning, freshVolume, prohibition) => {
-    const content = readFileSync(path, "utf8");
+    const content = readFileSync(repo(path), "utf8");
     expect(content).toContain(warning);
     expect(content).toContain(freshVolume);
     expect(content).toContain("`pg_dump`");
@@ -45,7 +49,7 @@ describe("PostgreSQL deployment recommendations", () => {
 
 describe.skipIf(!composeAvailable)("portable self-host Compose contract", () => {
   let fixture: string;
-  const configDirectory = resolve("deploy/self-host");
+  const configDirectory = repo("deploy/self-host");
   const environment: NodeJS.ProcessEnv = {
     NODE_ENV: "test",
     PATH: process.env.PATH,

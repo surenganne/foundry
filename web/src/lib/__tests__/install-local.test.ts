@@ -3,8 +3,9 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync,
 import { tmpdir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
-const root = resolve(".");
+const root = fileURLToPath(new URL("../../../../", import.meta.url)); // repository root (this file is web/src/lib/__tests__)
 const installer = join(root, "install.sh");
 const image = "example.invalid/foundry:v1.2.3";
 const apiImage = "example.invalid/foundry-api:v1.2.3";

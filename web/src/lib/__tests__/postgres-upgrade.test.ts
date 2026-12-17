@@ -2,10 +2,11 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { chmodSync, existsSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-const root = resolve(".");
+const root = fileURLToPath(new URL("../../../../", import.meta.url)); // repository root (this file is web/src/lib/__tests__)
 const script = join(root, "deploy/self-host/migrate-pg16-to-17.sh");
 
 describe("offline PostgreSQL upgrade safeguards", () => {
