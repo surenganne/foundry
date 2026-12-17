@@ -1,7 +1,7 @@
 """Differential oracle: each scenario's normalised responses must equal the recorded golden.
 
-Record once against the legacy backend:  E2E_RECORD=1 ./run.sh test
-Then the identical suite runs unchanged against FastAPI; any diff is a regression or needs an accepted-diffs entry.
+Re-record only for an intended API contract change:  ./run.sh record
+Otherwise any diff is a regression.
 """
 import json
 import os
@@ -16,6 +16,6 @@ def test_matches_golden(runner, scenario):
         GOLDEN_DIR.mkdir(exist_ok=True)
         path.write_text(json.dumps(actual, indent=2, sort_keys=True) + "\n")
         return
-    assert path.exists(), f"no golden for {scenario['name']}; record with E2E_RECORD=1 against the legacy backend"
+    assert path.exists(), f"no golden for {scenario['name']}; record with ./run.sh record"
     diffs = compare(json.loads(path.read_text()), actual)
     assert not diffs, f"{len(diffs)} difference(s) vs golden:\n" + "\n".join(diffs[:40])

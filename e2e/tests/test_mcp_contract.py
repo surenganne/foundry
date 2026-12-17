@@ -1,4 +1,4 @@
-"""Live MCP `tools/list` over HTTP must equal the profile snapshot in contract/mcp-tools.legacy.json.
+"""Live MCP `tools/list` over HTTP must equal the profile snapshot in contract/mcp-tools.json.
 
 The seeded agent has role pm_agent and no custom permissions, so it must see exactly the `preset:pm_agent` tool set.
 """
@@ -8,7 +8,7 @@ from pathlib import Path
 
 import httpx
 
-SNAPSHOT = Path(__file__).resolve().parents[2] / "contract" / "mcp-tools.legacy.json"
+SNAPSHOT = Path(__file__).resolve().parents[2] / "contract" / "mcp-tools.json"
 HEADERS = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
 
 

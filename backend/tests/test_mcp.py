@@ -9,7 +9,7 @@ import pytest
 from app.mcp.server import list_tools
 from app.mcp.validate import validate_arguments
 
-SNAPSHOT = Path(__file__).resolve().parents[2] / "contract" / "mcp-tools.legacy.json"
+SNAPSHOT = Path(__file__).resolve().parents[2] / "contract" / "mcp-tools.json"
 PROFILES = json.loads(SNAPSHOT.read_text())["profiles"] if SNAPSHOT.exists() else {}
 
 

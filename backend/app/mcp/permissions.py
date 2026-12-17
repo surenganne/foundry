@@ -3,7 +3,7 @@
 A tool in this map (TOOL_PERMISSIONS plus three team read tools from TOOL_READ_PERMISSIONS) is listed, and callable,
 only when the agent's effective permissions contain its bit; every other tool is always registered (read tools are
 checked per call against the project instead). `tests/test_mcp.py` checks the result against all 20 permission
-profiles of contract/mcp-tools.legacy.json.
+profiles of contract/mcp-tools.json.
 """
 
 TOOL_PERMISSIONS: dict[str, str] = {

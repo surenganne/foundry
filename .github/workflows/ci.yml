@@ -26,7 +26,7 @@ jobs:
       - run: npx tsc --noEmit
       - run: pnpm test
 
-  # Backend-agnostic HTTP suite + golden (differential) recordings. Phase 1: runs against the legacy backend.
+  # HTTP contract suite: golden recordings + determinism + MCP tool catalogue against the API in docker compose.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -35,14 +35,8 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - name: Start stack and seed
         run: ./e2e/run.sh up
-      - name: Run e2e (golden + determinism + MCP contract)
+      - name: Run e2e
         run: ./e2e/run.sh test
-      # The same recordings must pass against the FastAPI backend (shared database, adopted by app.migrate).
-      - name: Start FastAPI backend
-        run: ./e2e/run.sh up-api
-      - name: Run e2e against FastAPI (golden + determinism + MCP contract)
-        env: { E2E_BASE_URL: "http://localhost:18638" }
-        run: ./e2e/run.sh test tests/test_golden.py tests/test_determinism.py tests/test_mcp_contract.py
       - name: Dump logs on failure
         if: failure()
         run: ./e2e/run.sh logs
