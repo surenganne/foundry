@@ -30,7 +30,7 @@ interface RealtimeEvent {
 type EntitySubscriber = (event: RealtimeEvent) => void;
 
 // Re-export backend PresenceEvent with SSE `type` discriminator
-export type { PresenceEvent as PresenceEventBase } from "@/lib/event-bus";
+export type { PresenceEvent as PresenceEventBase } from "@/types/api";
 export interface PresenceEvent {
   type: "presence";
   companyUuid: string;

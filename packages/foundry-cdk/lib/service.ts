@@ -27,7 +27,7 @@ import path from 'path';
 import { Database, DB_NAME } from './database';
 import { Network } from './network';
 import { Cache } from './cache';
-import { DeployMode, Backend } from './deploy-mode';
+import { DeployMode } from './deploy-mode';
 
 const SERVICE_PORT = 8637;
 
@@ -41,11 +41,6 @@ export interface ServiceProps {
    * `cloudfront` puts an internal load balancer behind a CloudFront VPC origin.
    */
   readonly deployMode: DeployMode;
-  /**
-   * `legacy` (default): the single Next.js container. `fastapi`: one task with two containers, `web` (UI, behind the
-   * load balancer) and `api` (FastAPI) reached by `web` on 127.0.0.1:8000 (awsvpc tasks share a network namespace).
-   */
-  readonly backend?: Backend;
   readonly acmCertificateArn: string;
   readonly customDomain: string;
   readonly desiredCount?: number;
@@ -246,7 +241,6 @@ export class Service extends Construct {
       },
     );
 
-    const isFastApi = props.backend === 'fastapi';
     const rootDir = path.join(__dirname, '../../..');
     const rootExclude = [
       'packages',
@@ -305,89 +299,62 @@ export class Service extends Construct {
         } : {}),
       };
 
-    if (!isFastApi) {
-      // Docker image from project root (../../.. from packages/foundry-cdk/lib/)
-      const containerImage = ecs.ContainerImage.fromDockerImageAsset(
-        new ecr_assets.DockerImageAsset(this, 'Image', {
+    const taskMemory = props.taskMemoryMiB ?? 2048;
+    const apiContainer = taskDefinition.addContainer('Api', {
+      image: ecs.ContainerImage.fromDockerImageAsset(
+        new ecr_assets.DockerImageAsset(this, 'ApiImage', {
+          directory: path.join(rootDir, 'backend'),
+          platform: ecr_assets.Platform.LINUX_AMD64,
+          target: 'production',
+        }),
+      ),
+      memoryLimitMiB: Math.floor(taskMemory / 2),
+      // Migrations run in the container entrypoint under a Postgres advisory lock, so two tasks starting together are safe.
+      environment: { ...appEnvironment, NODE_ENV: 'production' },
+      secrets: appSecrets,
+      healthCheck: {
+        command: [
+          'CMD-SHELL',
+          "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4).status == 200 else 1)\"",
+        ],
+        interval: Duration.seconds(15),
+        timeout: Duration.seconds(5),
+        retries: 5,
+        startPeriod: Duration.seconds(60),
+      },
+      logging: ecs.LogDrivers.awsLogs({
+        streamPrefix: 'foundry-api',
+        logRetention: logs.RetentionDays.ONE_WEEK,
+      }),
+    });
+
+    // Only for CDK's awsvpc validation: the load balancer targets `web`; `web` reaches the API on localhost.
+    apiContainer.addPortMappings({ containerPort: 8000 });
+
+    // FOUNDRY_API_URL is baked into the UI build (Next rewrite) and also read at run time by the server-side API client.
+    const webContainer = taskDefinition.addContainer('Web', {
+      image: ecs.ContainerImage.fromDockerImageAsset(
+        new ecr_assets.DockerImageAsset(this, 'WebImage', {
           directory: rootDir,
           file: 'Dockerfile',
           platform: ecr_assets.Platform.LINUX_AMD64,
+          target: 'web',
+          buildArgs: { FOUNDRY_API_URL: 'http://127.0.0.1:8000' },
           exclude: rootExclude,
         }),
-      );
-
-      const container = taskDefinition.addContainer('App', {
-        image: containerImage,
-        memoryLimitMiB: props.taskMemoryMiB ?? 2048,
-        environment: appEnvironment,
-        secrets: appSecrets,
-        logging: ecs.LogDrivers.awsLogs({
-          streamPrefix: 'foundry',
-          logRetention: logs.RetentionDays.ONE_WEEK,
-        }),
-      });
-
-      container.addPortMappings({
-        containerPort: SERVICE_PORT,
-      });
-    } else {
-      const taskMemory = props.taskMemoryMiB ?? 2048;
-      const apiContainer = taskDefinition.addContainer('Api', {
-        image: ecs.ContainerImage.fromDockerImageAsset(
-          new ecr_assets.DockerImageAsset(this, 'ApiImage', {
-            directory: path.join(rootDir, 'backend'),
-            platform: ecr_assets.Platform.LINUX_AMD64,
-            target: 'production',
-          }),
-        ),
-        memoryLimitMiB: Math.floor(taskMemory / 2),
-        // Migrations run in the container entrypoint under a Postgres advisory lock, so two tasks starting together are safe.
-        environment: { ...appEnvironment, NODE_ENV: 'production' },
-        secrets: appSecrets,
-        healthCheck: {
-          command: [
-            'CMD-SHELL',
-            "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4).status == 200 else 1)\"",
-          ],
-          interval: Duration.seconds(15),
-          timeout: Duration.seconds(5),
-          retries: 5,
-          startPeriod: Duration.seconds(60),
-        },
-        logging: ecs.LogDrivers.awsLogs({
-          streamPrefix: 'foundry-api',
-          logRetention: logs.RetentionDays.ONE_WEEK,
-        }),
-      });
-
-      // Only for CDK's awsvpc validation: the load balancer targets `web`; `web` reaches the API on localhost.
-      apiContainer.addPortMappings({ containerPort: 8000 });
-
-      // FOUNDRY_API_URL is baked into the UI build (Next rewrite) and also read at run time by the server-side API client.
-      const webContainer = taskDefinition.addContainer('Web', {
-        image: ecs.ContainerImage.fromDockerImageAsset(
-          new ecr_assets.DockerImageAsset(this, 'WebImage', {
-            directory: rootDir,
-            file: 'Dockerfile',
-            platform: ecr_assets.Platform.LINUX_AMD64,
-            target: 'web',
-            buildArgs: { FOUNDRY_API_URL: 'http://127.0.0.1:8000' },
-            exclude: rootExclude,
-          }),
-        ),
-        memoryLimitMiB: Math.ceil(taskMemory / 2),
-        environment: { FOUNDRY_API_URL: 'http://127.0.0.1:8000' },
-        logging: ecs.LogDrivers.awsLogs({
-          streamPrefix: 'foundry-web',
-          logRetention: logs.RetentionDays.ONE_WEEK,
-        }),
-      });
-      webContainer.addContainerDependencies({
-        container: apiContainer,
-        condition: ecs.ContainerDependencyCondition.HEALTHY,
-      });
-      webContainer.addPortMappings({ containerPort: SERVICE_PORT });
-    }
+      ),
+      memoryLimitMiB: Math.ceil(taskMemory / 2),
+      environment: { FOUNDRY_API_URL: 'http://127.0.0.1:8000' },
+      logging: ecs.LogDrivers.awsLogs({
+        streamPrefix: 'foundry-web',
+        logRetention: logs.RetentionDays.ONE_WEEK,
+      }),
+    });
+    webContainer.addContainerDependencies({
+      container: apiContainer,
+      condition: ecs.ContainerDependencyCondition.HEALTHY,
+    });
+    webContainer.addPortMappings({ containerPort: SERVICE_PORT });
 
     const service = new ecs.FargateService(this, 'FargateService', {
       cluster,
@@ -403,13 +370,8 @@ export class Service extends Construct {
     service.node.addDependency(props.database.dbResource);
 
     targetGroup.addTarget(
-      isFastApi
-        ? // The first container added (Api) would otherwise become the target.
-          service.loadBalancerTarget({
-            containerName: 'Web',
-            containerPort: SERVICE_PORT,
-          })
-        : service,
+      // The first container added (Api) would otherwise become the target.
+      service.loadBalancerTarget({ containerName: 'Web', containerPort: SERVICE_PORT }),
     );
 
     new CfnOutput(this, 'portalURL', {

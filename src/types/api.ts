@@ -154,3 +154,18 @@ export type AcceptanceCriterionResponse = { uuid: string; description: string; r
 export type AcceptanceSummary = { total: number; required: number; passed: number; failed: number; pending: number; requiredPassed: number; requiredFailed: number; requiredPending: number };
 
 export type MoveIdeaCounts = { ideas: number; proposals: number; documents: number; tasks: number; activities: number };
+
+/** Agent presence signal delivered over the realtime stream. */
+export interface PresenceEvent {
+  companyUuid: string;
+  projectUuid: string;
+  entityType: "task" | "idea" | "proposal" | "document";
+  entityUuid: string;
+  /** Optional sub-entity for nested resources (e.g., draft within a proposal) */
+  subEntityType?: string;
+  subEntityUuid?: string;
+  agentUuid: string;
+  agentName: string;
+  action: "view" | "mutate";
+  timestamp: number;
+}

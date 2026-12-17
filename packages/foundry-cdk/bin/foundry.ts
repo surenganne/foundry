@@ -8,8 +8,6 @@ import {
   DEFAULT_DEPLOY_MODE,
   DEPLOY_MODES,
   DeployMode,
-  BACKENDS,
-  Backend,
 } from '../lib/deploy-mode';
 
 const app = new cdk.App();
@@ -32,15 +30,6 @@ if (!DEPLOY_MODES.includes(deployMode)) {
     `deployMode "${deployModeRaw}" is not supported. Accepted values are: ${DEPLOY_MODES.join(
       ', ',
     )}. Pass it via -c deployMode=cloudfront`,
-  );
-}
-
-// Backend: absent or empty keeps the single Next.js container; `fastapi` is opt-in. A typo is a hard synth error.
-const backendRaw = String(app.node.tryGetContext('backend') || '').trim();
-const backend = (backendRaw || 'legacy') as Backend;
-if (!BACKENDS.includes(backend)) {
-  throw new Error(
-    `backend "${backendRaw}" is not supported. Accepted values are: ${BACKENDS.join(', ')}. Pass it via -c backend=fastapi`,
   );
 }
 
@@ -103,7 +92,6 @@ const superAdminPasswordHash = bcrypt.hashSync(superAdminPassword, 10);
 
 new FoundryStack(app, stackName, {
   deployMode,
-  backend,
   acmCertificateArn,
   customDomain,
   superAdminEmail,
