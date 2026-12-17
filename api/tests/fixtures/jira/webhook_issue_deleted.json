@@ -1,0 +1,17 @@
+{
+  "timestamp": 1772359531999,
+  "webhookEvent": "jira:issue_deleted",
+  "issue": {
+    "id": "10042",
+    "key": "FND-7",
+    "fields": {
+      "project": {
+        "self": "https://acme.atlassian.net/rest/api/3/project/10000",
+        "id": "10000",
+        "key": "FND",
+        "name": "Foundry",
+        "projectTypeKey": "software"
+      }
+    }
+  }
+}

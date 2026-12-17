@@ -1,0 +1,17 @@
+{
+  "self": "https://acme.atlassian.net/rest/api/3/project/search?startAt=0&maxResults=50",
+  "nextPage": "https://acme.atlassian.net/rest/api/3/project/search?startAt=1&maxResults=50",
+  "maxResults": 50,
+  "startAt": 0,
+  "total": 2,
+  "isLast": false,
+  "values": [
+    {
+      "self": "https://acme.atlassian.net/rest/api/3/project/10000",
+      "id": "10000",
+      "key": "FND",
+      "name": "Foundry",
+      "projectTypeKey": "software"
+    }
+  ]
+}

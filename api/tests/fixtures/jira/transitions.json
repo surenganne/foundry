@@ -1,0 +1,69 @@
+{
+  "expand": "transitions",
+  "transitions": [
+    {
+      "id": "11",
+      "name": "Start",
+      "hasScreen": true,
+      "isAvailable": true,
+      "to": {
+        "self": "https://acme.atlassian.net/rest/api/3/status/10001",
+        "id": "10001",
+        "name": "In Progress",
+        "statusCategory": {
+          "id": 1,
+          "key": "indeterminate",
+          "name": "In Progress"
+        }
+      }
+    },
+    {
+      "id": "21",
+      "name": "Finish",
+      "hasScreen": false,
+      "isAvailable": true,
+      "to": {
+        "self": "https://acme.atlassian.net/rest/api/3/status/10002",
+        "id": "10002",
+        "name": "Done",
+        "statusCategory": {
+          "id": 1,
+          "key": "done",
+          "name": "Done"
+        }
+      }
+    },
+    {
+      "id": "31",
+      "name": "Finish with resolution",
+      "hasScreen": true,
+      "isAvailable": true,
+      "to": {
+        "self": "https://acme.atlassian.net/rest/api/3/status/10002",
+        "id": "10002",
+        "name": "Done",
+        "statusCategory": {
+          "id": 1,
+          "key": "done",
+          "name": "Done"
+        }
+      }
+    },
+    {
+      "id": "41",
+      "name": "Hidden",
+      "hasScreen": false,
+      "isAvailable": false,
+      "to": {
+        "self": "https://acme.atlassian.net/rest/api/3/status/10003",
+        "id": "10003",
+        "name": "Triage",
+        "statusCategory": {
+          "id": 1,
+          "key": "indeterminate",
+          "name": "Triage"
+        }
+      }
+    }
+  ]
+}
