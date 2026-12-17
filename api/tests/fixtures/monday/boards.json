@@ -1,0 +1,5 @@
+{"data": {"boards": [
+  {"id": "1001", "name": "Roadmap", "type": "board"},
+  {"id": "1002", "name": "Subitems of Roadmap", "type": "sub_items_board"},
+  {"id": "1003", "name": "Bugs", "type": "board"}
+]}}

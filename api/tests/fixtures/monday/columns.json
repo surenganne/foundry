@@ -1,0 +1,10 @@
+{"data": {"boards": [{"columns": [
+  {"id": "name", "type": "name", "settings": {}},
+  {"id": "priority_col", "type": "status", "settings": {"type": "status", "labels": [
+    {"id": 0, "label": "Low", "color": "working_orange", "index": 0, "is_done": false}]}},
+  {"id": "status2", "type": "status", "settings": {"type": "status", "labels": [
+    {"id": 0, "label": "Working on it", "color": "working_orange", "index": 0, "is_done": false},
+    {"id": 1, "label": "Done", "color": "done_green", "index": 1, "is_done": true},
+    {"id": 2, "label": "Stuck", "color": "stuck_red", "index": 2, "is_done": false},
+    {"id": 7, "label": "Hidden", "color": "bright_blue", "index": 3, "is_deactivated": true}]}}
+]}]}}
