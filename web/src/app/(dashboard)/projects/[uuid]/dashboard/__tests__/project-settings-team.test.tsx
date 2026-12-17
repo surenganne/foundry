@@ -52,11 +52,11 @@ async function dirtyTeam(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("Project Settings Team integration", () => {
-  it("opens the team deep link with three tabs and loads data only upon activation", async () => {
+  it("opens the team deep link with four tabs and loads data only upon activation", async () => {
     query.value = "settings=agent-cwds";
     const user = userEvent.setup();
     mount();
-    expect(screen.getAllByRole("tab")).toHaveLength(3);
+    expect(screen.getAllByRole("tab")).toHaveLength(4);
     expect(screen.getByRole("tab", { name: "General" })).toHaveAttribute("aria-selected", "true");
     expect(authFetch).not.toHaveBeenCalled();
     await user.click(screen.getByRole("tab", { name: "Team" }));

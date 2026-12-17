@@ -17,6 +17,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
+import { ProjectIntegrationsTab } from "@/components/integrations/project-integrations-tab";
 import { ProjectTeamTab } from "@/components/agent-team/project-team-tab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -202,6 +203,7 @@ export function ProjectSettingsModal({
             <TabsTrigger value="general">{t("projectAccess.tabs.general")}</TabsTrigger>
             <TabsTrigger value="access">{t("projectAccess.tabs.access")}</TabsTrigger>
             <TabsTrigger value="team">{t("projectTeam.tab")}</TabsTrigger>
+            <TabsTrigger value="integrations">{t("integrations.project.title")}</TabsTrigger>
           </TabsList>
         </div>
         <TabsContent value="general" className="min-h-0 overflow-y-auto">
@@ -376,6 +378,11 @@ export function ProjectSettingsModal({
         <TabsContent value="team" className="min-h-0 overflow-y-auto">
           <div className="p-5 sm:p-7">
             <ProjectTeamTab projectUuid={projectUuid} onDirtyChange={setTeamDirty} onBusyChange={setTeamBusy} />
+          </div>
+        </TabsContent>
+        <TabsContent value="integrations" className="min-h-0 overflow-y-auto">
+          <div className="p-5 sm:p-7">
+            {activeTab === "integrations" && <ProjectIntegrationsTab projectUuid={projectUuid} />}
           </div>
         </TabsContent>
         </Tabs>
