@@ -1,0 +1,865 @@
+{
+  "scenario": "74-references-entities",
+  "steps": [
+    {
+      "id": "mk-P",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Refs Project",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-I",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Ref idea",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-child",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": "<uuid:2>",
+            "status": "open",
+            "title": "Child idea",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:4>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "root-child",
+      "request": {
+        "method": "GET",
+        "path": "/api/entities/idea/<uuid:4>/root-idea"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "directIdeaUuid": "<uuid:4>",
+            "lineage": [
+              {
+                "title": "Child idea",
+                "type": "idea",
+                "uuid": "<uuid:4>"
+              },
+              {
+                "title": "Ref idea",
+                "type": "idea",
+                "uuid": "<uuid:2>"
+              }
+            ],
+            "resolvedVia": "root_idea",
+            "rootIdeaUuid": "<uuid:2>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "root-root",
+      "request": {
+        "method": "GET",
+        "path": "/api/entities/idea/<uuid:2>/root-idea"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "directIdeaUuid": "<uuid:2>",
+            "lineage": [
+              {
+                "title": "Ref idea",
+                "type": "idea",
+                "uuid": "<uuid:2>"
+              }
+            ],
+            "resolvedVia": "root_idea",
+            "rootIdeaUuid": "<uuid:2>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "root-bad-type",
+      "request": {
+        "method": "GET",
+        "path": "/api/entities/widget/<uuid:2>/root-idea"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid entity type \"widget\". Expected one of: task, document, proposal, idea."
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "root-missing",
+      "request": {
+        "method": "GET",
+        "path": "/api/entities/idea/00000000-0000-4000-8000-000000000000/root-idea"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "directIdeaUuid": null,
+            "lineage": [],
+            "resolvedVia": "not_found",
+            "rootIdeaUuid": null
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "root-task-missing",
+      "request": {
+        "method": "GET",
+        "path": "/api/entities/task/00000000-0000-4000-8000-000000000000/root-idea"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "directIdeaUuid": null,
+            "lineage": [],
+            "resolvedVia": "not_found",
+            "rootIdeaUuid": null
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "root-noauth",
+      "request": {
+        "method": "GET",
+        "path": "/api/entities/idea/<uuid:2>/root-idea"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "ref-create",
+      "request": {
+        "method": "POST",
+        "path": "/api/references"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "notes": "n1",
+            "targetType": "idea",
+            "targetUuid": "<uuid:2>",
+            "title": "Spec",
+            "type": "docs",
+            "updatedAt": "<ts>",
+            "url": "https://example.test/spec",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "ref-create-2",
+      "request": {
+        "method": "POST",
+        "path": "/api/references"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "notes": null,
+            "targetType": "idea",
+            "targetUuid": "<uuid:2>",
+            "title": "Repo",
+            "type": "repo",
+            "updatedAt": "<ts>",
+            "url": "https://example.test/spec2",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "ref-bad-url",
+      "request": {
+        "method": "POST",
+        "path": "/api/references"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid reference url: ftp://x"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "ref-bad-type",
+      "request": {
+        "method": "POST",
+        "path": "/api/references"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid reference type: nope"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "ref-missing-target",
+      "request": {
+        "method": "POST",
+        "path": "/api/references"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Target idea with UUID 00000000-0000-4000-8000-000000000000 not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "ref-blank-title",
+      "request": {
+        "method": "POST",
+        "path": "/api/references"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "title": "Title is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "ref-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/references?targetType=idea&targetUuid=<uuid:2>?targetType=idea&targetUuid=<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "references": [
+              {
+                "createdAt": "<ts>",
+                "createdBy": {
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "notes": "n1",
+                "targetType": "idea",
+                "targetUuid": "<uuid:2>",
+                "title": "Spec",
+                "type": "docs",
+                "updatedAt": "<ts>",
+                "url": "https://example.test/spec",
+                "uuid": "<uuid:5>"
+              },
+              {
+                "createdAt": "<ts>",
+                "createdBy": {
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "notes": null,
+                "targetType": "idea",
+                "targetUuid": "<uuid:2>",
+                "title": "Repo",
+                "type": "repo",
+                "updatedAt": "<ts>",
+                "url": "https://example.test/spec2",
+                "uuid": "<uuid:6>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "ref-list-bad-type",
+      "request": {
+        "method": "GET",
+        "path": "/api/references?targetType=widget&targetUuid=<uuid:2>?targetType=widget&targetUuid=<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "targetType": "Invalid target type"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "ref-get",
+      "request": {
+        "method": "GET",
+        "path": "/api/references/<uuid:5>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "notes": "n1",
+            "targetType": "idea",
+            "targetUuid": "<uuid:2>",
+            "title": "Spec",
+            "type": "docs",
+            "updatedAt": "<ts>",
+            "url": "https://example.test/spec",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "ref-patch",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/references/<uuid:5>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "notes": null,
+            "targetType": "idea",
+            "targetUuid": "<uuid:2>",
+            "title": "Spec v2",
+            "type": "docs",
+            "updatedAt": "<ts>",
+            "url": "https://example.test/spec",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "ref-patch-bad-url",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/references/<uuid:5>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid reference url: nope"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "ref-patch-missing",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/references/00000000-0000-4000-8000-000000000000"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Reference not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "ref-delete",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/references/<uuid:6>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "ref-get-deleted",
+      "request": {
+        "method": "GET",
+        "path": "/api/references/<uuid:6>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Reference not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "ref-list-after",
+      "request": {
+        "method": "GET",
+        "path": "/api/references?targetType=idea&targetUuid=<uuid:2>?targetType=idea&targetUuid=<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "references": [
+              {
+                "createdAt": "<ts>",
+                "createdBy": {
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "notes": null,
+                "targetType": "idea",
+                "targetUuid": "<uuid:2>",
+                "title": "Spec v2",
+                "type": "docs",
+                "updatedAt": "<ts>",
+                "url": "https://example.test/spec",
+                "uuid": "<uuid:5>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "activity",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/activity"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "action": "reference_added",
+              "actor": {
+                "avatarSeed": "<uuid:3>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "idea",
+              "targetUuid": "<uuid:2>",
+              "uuid": "<uuid:7>",
+              "value": {
+                "referenceUuid": "<uuid:6>",
+                "title": "Repo",
+                "type": "repo",
+                "url": "https://example.test/spec2"
+              }
+            },
+            {
+              "action": "reference_added",
+              "actor": {
+                "avatarSeed": "<uuid:3>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "idea",
+              "targetUuid": "<uuid:2>",
+              "uuid": "<uuid:8>",
+              "value": {
+                "referenceUuid": "<uuid:5>",
+                "title": "Spec",
+                "type": "docs",
+                "url": "https://example.test/spec"
+              }
+            },
+            {
+              "action": "created",
+              "actor": {
+                "avatarSeed": "<uuid:3>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "project",
+              "targetUuid": "<uuid:1>",
+              "uuid": "<uuid:9>",
+              "value": {
+                "visibility": "public"
+              }
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 3
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "conns",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-connections"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "connections": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "cwd-options",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/agent-cwd-options"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "agents": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "cwd-project",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/agent-cwds"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "agents": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "cwd-put-missing-fields",
+      "request": {
+        "method": "PUT",
+        "path": "/api/projects/<uuid:1>/agent-cwds"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "validationRequestUuid": [
+                  "Invalid input: expected string, received undefined"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "cwd-put-stale",
+      "request": {
+        "method": "PUT",
+        "path": "/api/projects/<uuid:1>/agent-cwds"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Resource not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "cwd-delete",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/projects/<uuid:1>/agent-cwds"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "cleared": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "create-with-bad-cwd",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "details": {
+              "agentUuid": "00000000-0000-4000-8000-000000000000"
+            },
+            "message": "Agent not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    }
+  ]
+}

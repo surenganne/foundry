@@ -1,0 +1,65 @@
+{
+  "scenario": "50-matrix-entities",
+  "steps": [
+    {
+      "id": "anon:GET /api/entities/{type}/{uuid}/root-idea",
+      "request": {
+        "method": "GET",
+        "path": "/api/entities/x/00000000-0000-4000-8000-0000000000fe/root-idea"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/entities/{type}/{uuid}/root-idea",
+      "request": {
+        "method": "GET",
+        "path": "/api/entities/x/00000000-0000-4000-8000-0000000000fe/root-idea"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid entity type \"x\". Expected one of: task, document, proposal, idea."
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "user:GET /api/entities/{type}/{uuid}/root-idea",
+      "request": {
+        "method": "GET",
+        "path": "/api/entities/x/00000000-0000-4000-8000-0000000000fe/root-idea"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid entity type \"x\". Expected one of: task, document, proposal, idea."
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    }
+  ]
+}

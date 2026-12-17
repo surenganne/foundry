@@ -1,0 +1,189 @@
+{
+  "name": "70-project-views",
+  "session": "shared",
+  "steps": [
+    {
+      "id": "mk-project",
+      "method": "POST",
+      "path": "/api/projects",
+      "auth": "session",
+      "json": {
+        "name": "Views"
+      },
+      "capture": {
+        "P": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-idea",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/ideas",
+      "auth": "session",
+      "json": {
+        "title": "Open idea",
+        "content": "c"
+      },
+      "capture": {
+        "I": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-idea2",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/ideas",
+      "auth": "session",
+      "json": {
+        "title": "Second idea"
+      },
+      "capture": {
+        "I2": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-T1",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "T1",
+        "priority": "low"
+      },
+      "capture": {
+        "T1": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-T2",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "T2",
+        "priority": "high",
+        "ideaUuid": "{{I}}"
+      },
+      "capture": {
+        "T2": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-T3",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "T3",
+        "ideaUuid": "{{I}}"
+      },
+      "capture": {
+        "T3": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-T4",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "T4",
+        "priority": "medium"
+      },
+      "capture": {
+        "T4": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "dep",
+      "method": "POST",
+      "path": "/api/tasks/{{T3}}/dependencies",
+      "auth": "session",
+      "json": {
+        "dependsOnUuid": "{{T2}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "avail-user",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/available",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "avail-agent",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/available",
+      "auth": "api_key",
+      "expect_status": 200
+    },
+    {
+      "id": "avail-missing",
+      "method": "GET",
+      "path": "/api/projects/00000000-0000-4000-8000-000000000000/available",
+      "auth": "session",
+      "expect_status": 404
+    },
+    {
+      "id": "avail-unauth",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/available",
+      "auth": "none",
+      "expect_status": 401
+    },
+    {
+      "id": "graph-user",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/resource-graph",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "graph-agent",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/resource-graph",
+      "auth": "api_key",
+      "expect_status": 200
+    },
+    {
+      "id": "graph-missing",
+      "method": "GET",
+      "path": "/api/projects/00000000-0000-4000-8000-000000000000/resource-graph",
+      "auth": "session",
+      "expect_status": 404
+    },
+    {
+      "id": "mk-empty",
+      "method": "POST",
+      "path": "/api/projects",
+      "auth": "session",
+      "json": {
+        "name": "Empty views"
+      },
+      "capture": {
+        "E": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "graph-empty",
+      "method": "GET",
+      "path": "/api/projects/{{E}}/resource-graph",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "avail-empty",
+      "method": "GET",
+      "path": "/api/projects/{{E}}/available",
+      "auth": "session",
+      "expect_status": 200
+    }
+  ]
+}

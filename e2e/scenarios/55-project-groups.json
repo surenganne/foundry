@@ -1,0 +1,550 @@
+{
+ "name": "55-project-groups",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "create-private",
+   "method": "POST",
+   "path": "/api/project-groups",
+   "auth": "session",
+   "json": {
+    "name": "  Platform  ",
+    "description": "  Shared tooling  ",
+    "visibility": "private"
+   },
+   "capture": {
+    "GROUP": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "create-public",
+   "method": "POST",
+   "path": "/api/project-groups",
+   "auth": "session",
+   "json": {
+    "name": "Open Space"
+   },
+   "capture": {
+    "PUB": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "create-no-name",
+   "method": "POST",
+   "path": "/api/project-groups",
+   "auth": "session",
+   "json": {
+    "description": "x"
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "create-blank-name",
+   "method": "POST",
+   "path": "/api/project-groups",
+   "auth": "session",
+   "json": {
+    "name": "   "
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "create-bad-visibility",
+   "method": "POST",
+   "path": "/api/project-groups",
+   "auth": "session",
+   "json": {
+    "name": "V",
+    "visibility": "secret"
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "create-null-visibility",
+   "method": "POST",
+   "path": "/api/project-groups",
+   "auth": "session",
+   "json": {
+    "name": "V",
+    "visibility": null
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "create-bad-json",
+   "method": "POST",
+   "path": "/api/project-groups",
+   "auth": "session",
+   "expect_status": 400,
+   "raw_body": "{not json",
+   "headers": {
+    "content-type": "application/json"
+   }
+  },
+  {
+   "id": "list",
+   "method": "GET",
+   "path": "/api/project-groups",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "get-private",
+   "method": "GET",
+   "path": "/api/project-groups/{{GROUP}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "get-public",
+   "method": "GET",
+   "path": "/api/project-groups/{{PUB}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "get-unknown",
+   "method": "GET",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "dashboard-empty",
+   "method": "GET",
+   "path": "/api/project-groups/{{GROUP}}/dashboard",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "dashboard-unknown",
+   "method": "GET",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/dashboard",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "members",
+   "method": "GET",
+   "path": "/api/project-groups/{{GROUP}}/members",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "members-unknown-group",
+   "method": "GET",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "invite-bob",
+   "method": "POST",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "json": {
+    "username": "bob-groups",
+    "email": "bob-groups@example.test",
+    "name": "Bob"
+   },
+   "capture": {
+    "BOB": "data.user.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "add-invited-user",
+   "method": "POST",
+   "path": "/api/project-groups/{{GROUP}}/members",
+   "auth": "session",
+   "json": {
+    "userUuid": "{{BOB}}",
+    "role": "viewer"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "add-self-again",
+   "method": "POST",
+   "path": "/api/project-groups/{{GROUP}}/members",
+   "auth": "session",
+   "json": {
+    "userUuid": "{{USER_A}}",
+    "role": "editor"
+   },
+   "expect_status": 409
+  },
+  {
+   "id": "add-unknown-user",
+   "method": "POST",
+   "path": "/api/project-groups/{{GROUP}}/members",
+   "auth": "session",
+   "json": {
+    "userUuid": "00000000-0000-4000-8000-0000000000fd",
+    "role": "viewer"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "add-bad-role",
+   "method": "POST",
+   "path": "/api/project-groups/{{GROUP}}/members",
+   "auth": "session",
+   "json": {
+    "userUuid": "{{USER_A}}",
+    "role": "owner"
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "add-missing-user",
+   "method": "POST",
+   "path": "/api/project-groups/{{GROUP}}/members",
+   "auth": "session",
+   "json": {
+    "role": "viewer"
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "add-non-string-user",
+   "method": "POST",
+   "path": "/api/project-groups/{{GROUP}}/members",
+   "auth": "session",
+   "json": {
+    "userUuid": 7,
+    "role": "viewer"
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "add-to-unknown-group",
+   "method": "POST",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members",
+   "auth": "session",
+   "json": {
+    "userUuid": "{{USER_A}}",
+    "role": "viewer"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "demote-last-admin",
+   "method": "PATCH",
+   "path": "/api/project-groups/{{GROUP}}/members/{{USER_A}}",
+   "auth": "session",
+   "json": {
+    "role": "editor"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "remove-last-admin",
+   "method": "DELETE",
+   "path": "/api/project-groups/{{GROUP}}/members/{{USER_A}}",
+   "auth": "session",
+   "expect_status": 400
+  },
+  {
+   "id": "update-non-member",
+   "method": "PATCH",
+   "path": "/api/project-groups/{{GROUP}}/members/00000000-0000-4000-8000-0000000000fd",
+   "auth": "session",
+   "json": {
+    "role": "editor"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "update-bad-role",
+   "method": "PATCH",
+   "path": "/api/project-groups/{{GROUP}}/members/{{USER_A}}",
+   "auth": "session",
+   "json": {
+    "role": "x"
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "update-same-role",
+   "method": "PATCH",
+   "path": "/api/project-groups/{{GROUP}}/members/{{USER_A}}",
+   "auth": "session",
+   "json": {
+    "role": "admin"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "public-members-implicit",
+   "method": "GET",
+   "path": "/api/project-groups/{{PUB}}/members",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "patch-name-desc",
+   "method": "PATCH",
+   "path": "/api/project-groups/{{GROUP}}",
+   "auth": "session",
+   "json": {
+    "name": "  Platform Team ",
+    "description": "  New text "
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "patch-null-description",
+   "method": "PATCH",
+   "path": "/api/project-groups/{{GROUP}}",
+   "auth": "session",
+   "json": {
+    "description": null
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "patch-empty",
+   "method": "PATCH",
+   "path": "/api/project-groups/{{GROUP}}",
+   "auth": "session",
+   "json": {},
+   "expect_status": 200
+  },
+  {
+   "id": "patch-blank-name",
+   "method": "PATCH",
+   "path": "/api/project-groups/{{GROUP}}",
+   "auth": "session",
+   "json": {
+    "name": " "
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "patch-null-name",
+   "method": "PATCH",
+   "path": "/api/project-groups/{{GROUP}}",
+   "auth": "session",
+   "json": {
+    "name": null
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "patch-bad-visibility",
+   "method": "PATCH",
+   "path": "/api/project-groups/{{GROUP}}",
+   "auth": "session",
+   "json": {
+    "visibility": "x"
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "patch-initialize-access",
+   "method": "PATCH",
+   "path": "/api/project-groups/{{GROUP}}",
+   "auth": "session",
+   "json": {
+    "initializeAccess": true
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "patch-unknown",
+   "method": "PATCH",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "json": {
+    "name": "n"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "preview-to-private",
+   "method": "GET",
+   "path": "/api/project-groups/{{PUB}}/access-preview",
+   "auth": "session",
+   "query": {
+    "visibility": "private"
+   },
+   "capture": {
+    "TOKEN": "data.confirmationToken"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "preview-same",
+   "method": "GET",
+   "path": "/api/project-groups/{{PUB}}/access-preview",
+   "auth": "session",
+   "query": {
+    "visibility": "public"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "preview-bad-visibility",
+   "method": "GET",
+   "path": "/api/project-groups/{{PUB}}/access-preview",
+   "auth": "session",
+   "query": {
+    "visibility": "nope"
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "preview-no-visibility",
+   "method": "GET",
+   "path": "/api/project-groups/{{PUB}}/access-preview",
+   "auth": "session",
+   "expect_status": 422
+  },
+  {
+   "id": "preview-unknown-group",
+   "method": "GET",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/access-preview",
+   "auth": "session",
+   "query": {
+    "visibility": "private"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "visibility-without-token",
+   "method": "PATCH",
+   "path": "/api/project-groups/{{PUB}}",
+   "auth": "session",
+   "json": {
+    "visibility": "private"
+   },
+   "expect_status": 409
+  },
+  {
+   "id": "visibility-bad-token",
+   "method": "PATCH",
+   "path": "/api/project-groups/{{PUB}}",
+   "auth": "session",
+   "json": {
+    "visibility": "private",
+    "confirmationToken": "abc"
+   },
+   "expect_status": 409
+  },
+  {
+   "id": "visibility-confirmed",
+   "method": "PATCH",
+   "path": "/api/project-groups/{{PUB}}",
+   "auth": "session",
+   "json": {
+    "visibility": "private",
+    "confirmationToken": "{{TOKEN}}"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "visibility-token-reuse",
+   "method": "PATCH",
+   "path": "/api/project-groups/{{PUB}}",
+   "auth": "session",
+   "json": {
+    "visibility": "public",
+    "confirmationToken": "{{TOKEN}}"
+   },
+   "expect_status": 409
+  },
+  {
+   "id": "list-after",
+   "method": "GET",
+   "path": "/api/project-groups",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "agent-list",
+   "method": "GET",
+   "path": "/api/project-groups",
+   "auth": "api_key",
+   "expect_status": 200
+  },
+  {
+   "id": "agent-create",
+   "method": "POST",
+   "path": "/api/project-groups",
+   "auth": "api_key",
+   "json": {
+    "name": "By Agent",
+    "visibility": "private"
+   },
+   "capture": {
+    "AGENT_GROUP": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "agent-get",
+   "method": "GET",
+   "path": "/api/project-groups/{{AGENT_GROUP}}",
+   "auth": "api_key",
+   "expect_status": 200
+  },
+  {
+   "id": "agent-members",
+   "method": "GET",
+   "path": "/api/project-groups/{{AGENT_GROUP}}/members",
+   "auth": "api_key",
+   "expect_status": 200
+  },
+  {
+   "id": "agent-delete",
+   "method": "DELETE",
+   "path": "/api/project-groups/{{AGENT_GROUP}}",
+   "auth": "api_key",
+   "expect_status": 200
+  },
+  {
+   "id": "delete-flag-false",
+   "method": "DELETE",
+   "path": "/api/project-groups/{{PUB}}",
+   "auth": "session",
+   "query": {
+    "deleteProjects": "false"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "delete-with-projects-flag",
+   "method": "DELETE",
+   "path": "/api/project-groups/{{GROUP}}",
+   "auth": "session",
+   "query": {
+    "deleteProjects": "true"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "get-deleted",
+   "method": "GET",
+   "path": "/api/project-groups/{{GROUP}}",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "delete-again",
+   "method": "DELETE",
+   "path": "/api/project-groups/{{GROUP}}",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "list-final",
+   "method": "GET",
+   "path": "/api/project-groups",
+   "auth": "session",
+   "expect_status": 200
+  }
+ ]
+}

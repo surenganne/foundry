@@ -1,0 +1,379 @@
+{
+  "scenario": "52-identify",
+  "steps": [
+    {
+      "id": "local-by-email",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/identify"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "company": {
+              "name": "Acme Test Co",
+              "uuid": "00000000-0000-4000-8000-000000000001"
+            },
+            "type": "local"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "local-by-email-upper-and-space",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/identify"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "company": {
+              "name": "Acme Test Co",
+              "uuid": "00000000-0000-4000-8000-000000000001"
+            },
+            "type": "local"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "local-by-identifier-username",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/identify"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "company": {
+              "name": "Acme Test Co",
+              "uuid": "00000000-0000-4000-8000-000000000001"
+            },
+            "type": "local"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "local-by-identifier-email",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/identify"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "company": {
+              "name": "Acme Test Co",
+              "uuid": "00000000-0000-4000-8000-000000000001"
+            },
+            "type": "local"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "other-tenant-local",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/identify"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "company": {
+              "name": "Globex Test Co",
+              "uuid": "00000000-0000-4000-8000-000000000002"
+            },
+            "type": "local"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "unknown-email",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/identify"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "message": "No organization found for this identifier",
+            "type": "not_found"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "unknown-identifier",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/identify"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "message": "No organization found for this identifier",
+            "type": "not_found"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "identifier-with-space",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/identify"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "message": "No organization found for this identifier",
+            "type": "not_found"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "identifier-too-long",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/identify"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "message": "No organization found for this identifier",
+            "type": "not_found"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "identifier-non-string",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/identify"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "message": "No organization found for this identifier",
+            "type": "not_found"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "email-missing",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/identify"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "email": "Email is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "email-not-a-string",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/identify"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "email": "Email is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "email-bad-format",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/identify"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "email": "Invalid email format"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "identifier-wins-over-email",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/identify"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "company": {
+              "name": "Acme Test Co",
+              "uuid": "00000000-0000-4000-8000-000000000001"
+            },
+            "type": "local"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "company-oidc-missing-params",
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/company-oidc"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "email": "email is required",
+              "uuid": "uuid is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "company-oidc-missing-email",
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/company-oidc?uuid=00000000-0000-4000-8000-000000000001?uuid=00000000-0000-4000-8000-000000000001"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "email": "email is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "company-oidc-local-company-is-not-a-candidate",
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/company-oidc?uuid=00000000-0000-4000-8000-000000000001&email=admin%40example.test?uuid=00000000-0000-4000-8000-000000000001&email=admin%40example.test"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Company not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    }
+  ]
+}

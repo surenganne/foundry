@@ -1,0 +1,1222 @@
+{
+  "scenario": "54-local-users",
+  "steps": [
+    {
+      "id": "create-alice",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "credentialLink": {
+              "expiresAt": "<ts>",
+              "purpose": "invite",
+              "url": "/login/local/accept?token=<link-token>"
+            },
+            "user": {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "<ts>",
+              "email": "alice@example.test",
+              "name": "Alice",
+              "status": "invited",
+              "username": "alice-test",
+              "uuid": "<uuid:1>",
+              "workspaceAdmin": false
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "create-dup-username",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Username or email already exists in this workspace"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "create-dup-email",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Username or email already exists in this workspace"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "create-missing-username",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid account input"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "create-null-identity",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Username is required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "create-number-email",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Email is required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "create-extra-key",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid account input"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "create-bad-email",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Valid email is required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "create-bad-username",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Username must be 3-64 ASCII letters, numbers, dots, underscores or hyphens, without @"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "create-short-username",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Username must be 3-64 ASCII letters, numbers, dots, underscores or hyphens, without @"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "create-name-null",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid account input"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "create-admin-flag-string",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid account input"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "create-invalid-json",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid JSON body"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "create-bob-admin",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "credentialLink": {
+              "expiresAt": "<ts>",
+              "purpose": "invite",
+              "url": "/login/local/accept?token=<link-token>"
+            },
+            "user": {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "<ts>",
+              "email": "bob@example.test",
+              "name": null,
+              "status": "invited",
+              "username": "bob-admin",
+              "uuid": "<uuid:2>",
+              "workspaceAdmin": true
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-default",
+      "request": {
+        "method": "GET",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "<ts>",
+              "email": "bob@example.test",
+              "name": null,
+              "status": "invited",
+              "username": "bob-admin",
+              "uuid": "<uuid:2>",
+              "workspaceAdmin": true
+            },
+            {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "<ts>",
+              "email": "alice@example.test",
+              "name": "Alice",
+              "status": "invited",
+              "username": "alice-test",
+              "uuid": "<uuid:1>",
+              "workspaceAdmin": false
+            },
+            {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "email": "admin@example.test",
+              "name": "E2E Admin",
+              "status": "active",
+              "username": "e2e-admin",
+              "uuid": "00000000-0000-4000-8000-000000000011",
+              "workspaceAdmin": true
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 3
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-page-2-size-2",
+      "request": {
+        "method": "GET",
+        "path": "/api/workspace/users?page=2&pageSize=2"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "email": "admin@example.test",
+              "name": "E2E Admin",
+              "status": "active",
+              "username": "e2e-admin",
+              "uuid": "00000000-0000-4000-8000-000000000011",
+              "workspaceAdmin": true
+            }
+          ],
+          "meta": {
+            "page": 2,
+            "pageSize": 2,
+            "total": 3
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-bad-pagination-0",
+      "request": {
+        "method": "GET",
+        "path": "/api/workspace/users?page=0"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid pagination"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "list-bad-pagination-1",
+      "request": {
+        "method": "GET",
+        "path": "/api/workspace/users?page=1.5"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid pagination"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "list-bad-pagination-2",
+      "request": {
+        "method": "GET",
+        "path": "/api/workspace/users?page=abc"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid pagination"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "list-bad-pagination-3",
+      "request": {
+        "method": "GET",
+        "path": "/api/workspace/users?page="
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid pagination"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "list-bad-pagination-4",
+      "request": {
+        "method": "GET",
+        "path": "/api/workspace/users?pageSize=101"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid pagination"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "list-bad-pagination-5",
+      "request": {
+        "method": "GET",
+        "path": "/api/workspace/users?pageSize=0"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid pagination"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "list-bad-pagination-6",
+      "request": {
+        "method": "GET",
+        "path": "/api/workspace/users?pageSize=-1"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid pagination"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "patch-alice-name",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/workspace/users/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "credentialLink": {
+              "expiresAt": "<ts>",
+              "purpose": "invite",
+              "url": "/login/local/accept?token=<link-token>"
+            },
+            "user": {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "<ts>",
+              "email": "alice@example.test",
+              "name": "Alice B",
+              "status": "invited",
+              "username": "alice-test",
+              "uuid": "<uuid:1>",
+              "workspaceAdmin": false
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "patch-alice-activate-invited",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/workspace/users/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Accept an invitation before activating this user"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "patch-alice-empty",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/workspace/users/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid account input"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "patch-alice-bad-status",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/workspace/users/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid account input"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "patch-alice-blank-name",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/workspace/users/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid account input"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "patch-alice-extra-key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/workspace/users/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid account input"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "patch-alice-dup-username",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/workspace/users/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Username or email already exists in this workspace"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "patch-alice-identity",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/workspace/users/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "credentialLink": {
+              "expiresAt": "<ts>",
+              "purpose": "invite",
+              "url": "/login/local/accept?token=<link-token>"
+            },
+            "user": {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "<ts>",
+              "email": "alice2@example.test",
+              "name": "Alice B",
+              "status": "invited",
+              "username": "alice-2",
+              "uuid": "<uuid:1>",
+              "workspaceAdmin": false
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "patch-alice-disable",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/workspace/users/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "user": {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "<ts>",
+              "email": "alice2@example.test",
+              "name": "Alice B",
+              "status": "disabled",
+              "username": "alice-2",
+              "uuid": "<uuid:1>",
+              "workspaceAdmin": false
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "patch-alice-reenable-as-invited",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/workspace/users/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "credentialLink": {
+              "expiresAt": "<ts>",
+              "purpose": "invite",
+              "url": "/login/local/accept?token=<link-token>"
+            },
+            "user": {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "<ts>",
+              "email": "alice2@example.test",
+              "name": "Alice B",
+              "status": "invited",
+              "username": "alice-2",
+              "uuid": "<uuid:1>",
+              "workspaceAdmin": false
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "cred-alice-reset-while-invited",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users/<uuid:1>/credentials"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invitation requires an invited user; reset requires an active user"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "cred-alice-invite",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users/<uuid:1>/credentials"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "credentialLink": {
+              "expiresAt": "<ts>",
+              "purpose": "invite",
+              "url": "/login/local/accept?token=<link-token>"
+            },
+            "user": {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "<ts>",
+              "email": "alice2@example.test",
+              "name": "Alice B",
+              "status": "invited",
+              "username": "alice-2",
+              "uuid": "<uuid:1>",
+              "workspaceAdmin": false
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "cred-bad-purpose",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users/<uuid:1>/credentials"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid account input"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "cred-extra-key",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users/<uuid:1>/credentials"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid account input"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "cred-empty",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users/<uuid:1>/credentials"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid account input"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "cred-admin-invite-not-invited",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users/00000000-0000-4000-8000-000000000011/credentials"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invitation requires an invited user; reset requires an active user"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "patch-self-demote",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/workspace/users/00000000-0000-4000-8000-000000000011"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Cannot remove the last effective Workspace Admin"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "patch-self-disable",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/workspace/users/00000000-0000-4000-8000-000000000011"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Cannot remove the last effective Workspace Admin"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "delete-self",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/workspace/users/00000000-0000-4000-8000-000000000011"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Cannot remove the last effective Workspace Admin"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "patch-cross-tenant",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/workspace/users/00000000-0000-4000-8000-000000000012"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Local user not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "delete-cross-tenant",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/workspace/users/00000000-0000-4000-8000-000000000012"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Local user not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "cred-cross-tenant",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users/00000000-0000-4000-8000-000000000012/credentials"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Local user not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "patch-unknown",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/workspace/users/not-a-uuid"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Local user not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "delete-bob-invited-admin",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/workspace/users/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "user": {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "<ts>",
+              "email": "bob@example.test",
+              "name": null,
+              "status": "deleted",
+              "username": "",
+              "uuid": "<uuid:2>",
+              "workspaceAdmin": false
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "delete-alice",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/workspace/users/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "user": {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "<ts>",
+              "email": "alice2@example.test",
+              "name": "Alice B",
+              "status": "deleted",
+              "username": "",
+              "uuid": "<uuid:1>",
+              "workspaceAdmin": false
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "delete-alice-again",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/workspace/users/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Local user not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "create-alice-name-reused",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "credentialLink": {
+              "expiresAt": "<ts>",
+              "purpose": "invite",
+              "url": "/login/local/accept?token=<link-token>"
+            },
+            "user": {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "<ts>",
+              "email": "alice@example.test",
+              "name": null,
+              "status": "invited",
+              "username": "alice-test",
+              "uuid": "<uuid:3>",
+              "workspaceAdmin": false
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-final",
+      "request": {
+        "method": "GET",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "<ts>",
+              "email": "alice@example.test",
+              "name": null,
+              "status": "invited",
+              "username": "alice-test",
+              "uuid": "<uuid:3>",
+              "workspaceAdmin": false
+            },
+            {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "email": "admin@example.test",
+              "name": "E2E Admin",
+              "status": "active",
+              "username": "e2e-admin",
+              "uuid": "00000000-0000-4000-8000-000000000011",
+              "workspaceAdmin": true
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 2
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

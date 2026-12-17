@@ -1,0 +1,16 @@
+{
+  "name": "10-auth-session",
+  "steps": [
+    {"id": "me-anonymous", "method": "GET", "path": "/api/auth/me", "auth": "none", "expect_status": 401},
+    {"id": "login-malformed-body", "method": "POST", "path": "/api/auth/local/login", "json": {"nope": 1}, "expect_status": 401},
+    {"id": "login-wrong-password", "method": "POST", "path": "/api/auth/local/login",
+     "json": {"companyUuid": "{{COMPANY_A}}", "identifier": "e2e-admin", "password": "definitely-wrong"}, "expect_status": 401},
+    {"id": "login-ok", "method": "POST", "path": "/api/auth/local/login",
+     "json": {"companyUuid": "{{COMPANY_A}}", "identifier": "e2e-admin", "password": "{{ADMIN_PASSWORD}}"}, "expect_status": 200},
+    {"id": "me-session", "method": "GET", "path": "/api/auth/me", "auth": "session", "expect_status": 200},
+    {"id": "session-get", "method": "GET", "path": "/api/session", "auth": "session"},
+    {"id": "projects-as-user", "method": "GET", "path": "/api/projects", "auth": "session"},
+    {"id": "logout", "method": "POST", "path": "/api/auth/logout", "auth": "session"},
+    {"id": "me-after-logout", "method": "GET", "path": "/api/auth/me", "auth": "session"}
+  ]
+}

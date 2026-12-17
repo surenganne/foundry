@@ -1,0 +1,65 @@
+{
+  "scenario": "50-matrix-search",
+  "steps": [
+    {
+      "id": "anon:GET /api/search",
+      "request": {
+        "method": "GET",
+        "path": "/api/search"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/search",
+      "request": {
+        "method": "GET",
+        "path": "/api/search"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Query parameter 'q' is required and cannot be empty"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "user:GET /api/search",
+      "request": {
+        "method": "GET",
+        "path": "/api/search"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Query parameter 'q' is required and cannot be empty"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    }
+  ]
+}

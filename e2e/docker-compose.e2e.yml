@@ -1,0 +1,74 @@
+# E2E stack (backend-under-test + db + redis). Secrets come from e2e/.e2e.env (generated per run, git-ignored).
+# Phase 1: backend = legacy Next.js app. Later phases add the FastAPI `api` service behind the same port.
+name: foundry-e2e
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: foundry
+      POSTGRES_PASSWORD: ${E2E_DB_PASSWORD:?run e2e/run.sh up}
+      POSTGRES_DB: foundry
+    tmpfs: [/var/lib/postgresql/data]
+    ports: ["127.0.0.1:15432:5432"]  # loopback only; used by backend schema-drift tests
+    volumes: ["./seed:/seed:ro"]  # reset.sh loads this via psql inside the container
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U foundry -d foundry"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--requirepass", "${E2E_REDIS_PASSWORD:?run e2e/run.sh up}"]
+    ports: ["127.0.0.1:16379:6379"]  # loopback only; used by backend throttle tests
+    environment:
+      REDIS_PW: ${E2E_REDIS_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PW\" ping | grep -q PONG"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      target: production
+    image: foundry-legacy:e2e
+    ports: ["18637:8637"]
+    environment:
+      DATABASE_URL: postgresql://foundry:${E2E_DB_PASSWORD}@db:5432/foundry
+      REDIS_URL: redis://default:${E2E_REDIS_PASSWORD}@redis:6379
+      NEXTAUTH_SECRET: ${E2E_JWT_SECRET:?run e2e/run.sh up}
+      NEXTAUTH_URL: http://localhost:18637
+      COOKIE_SECURE: "false"
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8637/api/health >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+
+  # FastAPI backend. Phase 2: only the foundation routes exist (/api/health). It shares the legacy `app`'s schema,
+  # so it starts after `app` is healthy (migrations done). Run goldens against it with E2E_BASE_URL=http://localhost:18638.
+  api:
+    build:
+      context: ../backend
+      target: production
+    image: foundry-api:e2e
+    ports: ["18638:8000"]
+    environment:
+      DATABASE_URL: postgresql://foundry:${E2E_DB_PASSWORD}@db:5432/foundry
+      REDIS_URL: redis://default:${E2E_REDIS_PASSWORD}@redis:6379
+      NEXTAUTH_SECRET: ${E2E_JWT_SECRET:?run e2e/run.sh up}
+      NEXTAUTH_URL: http://localhost:18638
+      COOKIE_SECURE: "false"
+      NODE_ENV: production
+    depends_on:
+      app: {condition: service_healthy}
+    profiles: ["api"]  # opt-in: `docker compose --profile api up -d api`
+
+  # The seed is loaded by ./reset.sh (psql inside `db`) once `app` is healthy, i.e. after migrations ran.

@@ -1,0 +1,388 @@
+{
+ "name": "59-ideas-read",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "mk-project",
+   "method": "POST",
+   "path": "/api/projects",
+   "auth": "session",
+   "json": {
+    "name": "Ideas R"
+   },
+   "capture": {
+    "P": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-private",
+   "method": "POST",
+   "path": "/api/projects",
+   "auth": "session",
+   "json": {
+    "name": "Ideas R private",
+    "visibility": "private"
+   },
+   "capture": {
+    "PP": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "list-empty",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "tracker-empty",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/ideas/tracker",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "mk-theme",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "Theme",
+    "isContainer": true,
+    "content": "c"
+   },
+   "capture": {
+    "T": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-k1",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "Kid 1",
+    "parentUuid": "{{T}}"
+   },
+   "capture": {
+    "K1": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-k2",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "Kid 2",
+    "parentUuid": "{{T}}"
+   },
+   "capture": {
+    "K2": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-grand",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "Grand",
+    "parentUuid": "{{K1}}"
+   },
+   "capture": {
+    "G": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-solo",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "Solo",
+    "attachments": [
+     {
+      "type": "file",
+      "name": "a"
+     }
+    ]
+   },
+   "capture": {
+    "S": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-private-idea",
+   "method": "POST",
+   "path": "/api/projects/{{PP}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "Hidden"
+   },
+   "capture": {
+    "H": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "k1-elaborating",
+   "method": "PATCH",
+   "path": "/api/ideas/{{K1}}",
+   "auth": "session",
+   "json": {
+    "status": "elaborating"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "list",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "list-agent",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "api_key",
+   "expect_status": 200
+  },
+  {
+   "id": "list-filter",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "query": {
+    "status": "elaborating"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "list-filter-none",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "query": {
+    "status": "elaborated"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "list-page1",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "query": {
+    "page": "1",
+    "pageSize": "2"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "list-page3",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "query": {
+    "page": "3",
+    "pageSize": "2"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "list-zero",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "query": {
+    "page": "0",
+    "pageSize": "0"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "list-anon",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "none",
+   "expect_status": 401
+  },
+  {
+   "id": "list-unknown-project",
+   "method": "GET",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/ideas",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "list-other-company",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_B}}/ideas",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "tracker",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/ideas/tracker",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "tracker-agent",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/ideas/tracker",
+   "auth": "api_key",
+   "expect_status": 200
+  },
+  {
+   "id": "tracker-anon",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/ideas/tracker",
+   "auth": "none",
+   "expect_status": 401
+  },
+  {
+   "id": "tracker-unknown",
+   "method": "GET",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/ideas/tracker",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "tracker-other-company",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_B}}/ideas/tracker",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "detail-theme",
+   "method": "GET",
+   "path": "/api/ideas/{{T}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "detail-kid",
+   "method": "GET",
+   "path": "/api/ideas/{{K1}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "detail-grand",
+   "method": "GET",
+   "path": "/api/ideas/{{G}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "detail-solo",
+   "method": "GET",
+   "path": "/api/ideas/{{S}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "detail-agent",
+   "method": "GET",
+   "path": "/api/ideas/{{S}}",
+   "auth": "api_key",
+   "expect_status": 200
+  },
+  {
+   "id": "detail-private",
+   "method": "GET",
+   "path": "/api/ideas/{{H}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "detail-anon",
+   "method": "GET",
+   "path": "/api/ideas/{{S}}",
+   "auth": "none",
+   "expect_status": 401
+  },
+  {
+   "id": "detail-unknown",
+   "method": "GET",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "detail-other-company",
+   "method": "GET",
+   "path": "/api/ideas/{{IDEA_B}}",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "seed-list",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/ideas",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "seed-tracker",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/ideas/tracker",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "seed-detail",
+   "method": "GET",
+   "path": "/api/ideas/{{IDEA_A}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "delete-kid",
+   "method": "DELETE",
+   "path": "/api/ideas/{{K1}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "detail-theme-after",
+   "method": "GET",
+   "path": "/api/ideas/{{T}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "detail-grand-after",
+   "method": "GET",
+   "path": "/api/ideas/{{G}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "cleanup",
+   "method": "DELETE",
+   "path": "/api/projects/{{P}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "cleanup-private",
+   "method": "DELETE",
+   "path": "/api/projects/{{PP}}",
+   "auth": "session",
+   "expect_status": 200
+  }
+ ]
+}

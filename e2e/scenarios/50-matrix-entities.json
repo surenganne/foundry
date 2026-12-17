@@ -1,0 +1,24 @@
+{
+ "name": "50-matrix-entities",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:GET /api/entities/{type}/{uuid}/root-idea",
+   "method": "GET",
+   "path": "/api/entities/x/00000000-0000-4000-8000-0000000000fe/root-idea",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/entities/{type}/{uuid}/root-idea",
+   "method": "GET",
+   "path": "/api/entities/x/00000000-0000-4000-8000-0000000000fe/root-idea",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/entities/{type}/{uuid}/root-idea",
+   "method": "GET",
+   "path": "/api/entities/x/00000000-0000-4000-8000-0000000000fe/root-idea",
+   "auth": "session"
+  }
+ ]
+}

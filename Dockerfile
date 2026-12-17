@@ -117,3 +117,30 @@ ENV PORT=8637
 
 ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["node", "server.js"]
+
+# ─── UI-only image for the FastAPI topology (web + api) ──────────────────────────────────────────────────────────────
+# FOUNDRY_API_URL is read at BUILD time by next.config.ts (rewrites /api/* to the API) and at run time by the server-side
+# API client. Build with: --build-arg FOUNDRY_API_URL=http://api:8000
+FROM node:22-alpine AS web-builder
+RUN apk add --no-cache openssl && corepack enable
+WORKDIR /app
+COPY package.json pnpm-lock.yaml* ./
+RUN pnpm install --frozen-lockfile || pnpm install
+COPY . .
+ARG FOUNDRY_API_URL
+ENV FOUNDRY_API_URL=${FOUNDRY_API_URL}
+RUN test -n "$FOUNDRY_API_URL" || { echo "FOUNDRY_API_URL build arg is required for the web image" >&2; exit 1; }
+RUN pnpm build
+
+FROM node:22-alpine AS web
+WORKDIR /app
+ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=8637
+COPY --from=web-builder --chown=node:node /app/.next/standalone ./
+COPY --from=web-builder --chown=node:node /app/.next/static ./.next/static
+COPY --from=web-builder --chown=node:node /app/public ./public
+USER node
+EXPOSE 8637
+# Goes through the rewrite, so a green check also proves web -> api connectivity.
+HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=10 \
+  CMD wget -qO- http://127.0.0.1:8637/api/health >/dev/null || exit 1
+CMD ["node", "server.js"]

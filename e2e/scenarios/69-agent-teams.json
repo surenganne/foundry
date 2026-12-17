@@ -1,0 +1,239 @@
+{
+  "name": "69-agent-teams",
+  "session": "shared",
+  "steps": [
+    {
+      "id": "agent-admin",
+      "method": "POST",
+      "path": "/api/agents",
+      "auth": "session",
+      "json": {
+        "name": "Team Boss",
+        "roles": [
+          "admin_agent"
+        ]
+      },
+      "capture": {
+        "A1": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "agent-dev",
+      "method": "POST",
+      "path": "/api/agents",
+      "auth": "session",
+      "json": {
+        "name": "Team Dev",
+        "roles": [
+          "developer_agent"
+        ]
+      },
+      "capture": {
+        "A2": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "teams-by-agent",
+      "method": "GET",
+      "path": "/api/agent-teams",
+      "auth": "api_key",
+      "expect_status": 403
+    },
+    {
+      "id": "candidates",
+      "method": "GET",
+      "path": "/api/agent-teams/candidates",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "create-ineligible-lead",
+      "method": "POST",
+      "path": "/api/agent-teams",
+      "auth": "session",
+      "json": {
+        "name": "Bad",
+        "members": [
+          {
+            "role": "lead",
+            "agentUuid": "{{A2}}"
+          }
+        ]
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "create-unknown-agent",
+      "method": "POST",
+      "path": "/api/agent-teams",
+      "auth": "session",
+      "json": {
+        "name": "Bad",
+        "members": [
+          {
+            "role": "lead",
+            "agentUuid": "00000000-0000-4000-8000-000000000000"
+          }
+        ]
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "create-invalid-json",
+      "method": "POST",
+      "path": "/api/agent-teams",
+      "auth": "session",
+      "raw_body": "{nope",
+      "expect_status": 422
+    },
+    {
+      "id": "create-team",
+      "method": "POST",
+      "path": "/api/agent-teams",
+      "auth": "session",
+      "json": {
+        "name": "  Squad  ",
+        "description": " first ",
+        "members": [
+          {
+            "role": "lead",
+            "agentUuid": "{{A1}}"
+          },
+          {
+            "role": "development",
+            "agentUuid": "{{A2}}"
+          }
+        ]
+      },
+      "capture": {
+        "T1": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "get-team",
+      "method": "GET",
+      "path": "/api/agent-teams/{{T1}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "get-bad-uuid",
+      "method": "GET",
+      "path": "/api/agent-teams/not-a-uuid",
+      "auth": "session",
+      "expect_status": 404
+    },
+    {
+      "id": "list-teams",
+      "method": "GET",
+      "path": "/api/agent-teams",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "patch-name",
+      "method": "PATCH",
+      "path": "/api/agent-teams/{{T1}}",
+      "auth": "session",
+      "json": {
+        "name": "Squad Two",
+        "description": ""
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "patch-members",
+      "method": "PATCH",
+      "path": "/api/agent-teams/{{T1}}",
+      "auth": "session",
+      "json": {
+        "members": [
+          {
+            "role": "review",
+            "agentUuid": "{{A2}}"
+          }
+        ]
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "patch-ineligible",
+      "method": "PATCH",
+      "path": "/api/agent-teams/{{T1}}",
+      "auth": "session",
+      "json": {
+        "members": [
+          {
+            "role": "lead",
+            "agentUuid": "{{A2}}"
+          }
+        ]
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "patch-missing-team",
+      "method": "PATCH",
+      "path": "/api/agent-teams/00000000-0000-4000-8000-000000000000",
+      "auth": "session",
+      "json": {
+        "name": "Z"
+      },
+      "expect_status": 404
+    },
+    {
+      "id": "preset-unknown",
+      "method": "POST",
+      "path": "/api/agent-teams/presets",
+      "auth": "session",
+      "json": {
+        "presetId": "nope"
+      },
+      "expect_status": 404
+    },
+    {
+      "id": "preset-create",
+      "method": "POST",
+      "path": "/api/agent-teams/presets",
+      "auth": "session",
+      "json": {
+        "presetId": "foundry-hybrid"
+      },
+      "capture": {
+        "T2": "data.team.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "delete-team",
+      "method": "DELETE",
+      "path": "/api/agent-teams/{{T1}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "delete-again",
+      "method": "DELETE",
+      "path": "/api/agent-teams/{{T1}}",
+      "auth": "session",
+      "expect_status": 404
+    },
+    {
+      "id": "delete-preset-team",
+      "method": "DELETE",
+      "path": "/api/agent-teams/{{T2}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "list-after",
+      "method": "GET",
+      "path": "/api/agent-teams",
+      "auth": "session",
+      "expect_status": 200
+    }
+  ]
+}

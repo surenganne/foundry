@@ -1,0 +1,96 @@
+{
+  "scenario": "50-matrix-session",
+  "steps": [
+    {
+      "id": "anon:GET /api/session",
+      "request": {
+        "method": "GET",
+        "path": "/api/session"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "No active session"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/session",
+      "request": {
+        "method": "GET",
+        "path": "/api/session"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "No active session"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "user:GET /api/session",
+      "request": {
+        "method": "GET",
+        "path": "/api/session"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "company": {
+              "name": "Acme Test Co",
+              "uuid": "00000000-0000-4000-8000-000000000001"
+            },
+            "user": {
+              "avatarSeed": "<uuid:1>",
+              "email": "admin@example.test",
+              "name": "E2E Admin",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "user:DELETE /api/session",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/session"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "message": "Logged out"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json",
+          "set-cookie": [
+            "user_refresh=; Path=/; Max-Age=0; HttpOnly; SameSite=lax",
+            "user_session=; Path=/; Max-Age=0; HttpOnly; SameSite=lax"
+          ]
+        },
+        "status": 200
+      }
+    }
+  ]
+}

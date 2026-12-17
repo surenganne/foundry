@@ -1,0 +1,45 @@
+{
+ "name": "50-matrix-mentionables",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:GET /api/mentionables",
+   "method": "GET",
+   "path": "/api/mentionables",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/mentionables",
+   "method": "GET",
+   "path": "/api/mentionables",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/mentionables",
+   "method": "GET",
+   "path": "/api/mentionables",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/mentionables/resolve",
+   "method": "POST",
+   "path": "/api/mentionables/resolve",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/mentionables/resolve",
+   "method": "POST",
+   "path": "/api/mentionables/resolve",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/mentionables/resolve",
+   "method": "POST",
+   "path": "/api/mentionables/resolve",
+   "auth": "session",
+   "json": {}
+  }
+ ]
+}

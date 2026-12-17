@@ -1,0 +1,372 @@
+{
+ "name": "62-documents",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "mk-project",
+   "method": "POST",
+   "path": "/api/projects",
+   "auth": "session",
+   "json": {
+    "name": "Docs"
+   },
+   "capture": {
+    "P": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-D1",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/documents",
+   "auth": "session",
+   "json": {
+    "type": "prd",
+    "title": "  Spec  ",
+    "content": "  hello  "
+   },
+   "capture": {
+    "D1": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-D2",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/documents",
+   "auth": "session",
+   "json": {
+    "type": "tech_design",
+    "title": "Design"
+   },
+   "capture": {
+    "D2": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-D3",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/documents",
+   "auth": "session",
+   "json": {
+    "type": "report",
+    "title": "Report",
+    "content": "r"
+   },
+   "capture": {
+    "D3": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-D4",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/documents",
+   "auth": "api_key",
+   "json": {
+    "type": "prd",
+    "title": "By agent",
+    "content": "a"
+   },
+   "capture": {
+    "D4": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "create-no-type",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/documents",
+   "auth": "session",
+   "json": {
+    "title": "x"
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "create-blank-type",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/documents",
+   "auth": "session",
+   "json": {
+    "type": "  ",
+    "title": "x"
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "create-no-title",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/documents",
+   "auth": "session",
+   "json": {
+    "type": "prd"
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "create-blank-title",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/documents",
+   "auth": "session",
+   "json": {
+    "type": "prd",
+    "title": "  "
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "create-bad-json",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/documents",
+   "auth": "session",
+   "raw_body": "{x",
+   "headers": {
+    "content-type": "application/json"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "create-unknown-project",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/documents",
+   "auth": "session",
+   "json": {
+    "type": "prd",
+    "title": "x"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "create-anon",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/documents",
+   "auth": "none",
+   "json": {
+    "type": "prd",
+    "title": "x"
+   },
+   "expect_status": 401
+  },
+  {
+   "id": "list",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/documents",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "list-filter",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/documents",
+   "auth": "session",
+   "query": {
+    "type": "prd"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "list-page",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/documents",
+   "auth": "session",
+   "query": {
+    "page": "2",
+    "pageSize": "2"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "list-agent",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/documents",
+   "auth": "api_key",
+   "expect_status": 200
+  },
+  {
+   "id": "list-unknown-project",
+   "method": "GET",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/documents",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "list-anon",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/documents",
+   "auth": "none",
+   "expect_status": 401
+  },
+  {
+   "id": "get",
+   "method": "GET",
+   "path": "/api/documents/{{D1}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "get-agent",
+   "method": "GET",
+   "path": "/api/documents/{{D4}}",
+   "auth": "api_key",
+   "expect_status": 200
+  },
+  {
+   "id": "get-unknown",
+   "method": "GET",
+   "path": "/api/documents/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "get-anon",
+   "method": "GET",
+   "path": "/api/documents/{{D1}}",
+   "auth": "none",
+   "expect_status": 401
+  },
+  {
+   "id": "update-empty",
+   "method": "PATCH",
+   "path": "/api/documents/{{D1}}",
+   "auth": "session",
+   "json": {},
+   "expect_status": 200
+  },
+  {
+   "id": "update-title",
+   "method": "PATCH",
+   "path": "/api/documents/{{D1}}",
+   "auth": "session",
+   "json": {
+    "title": "  Renamed  "
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "update-content-blank",
+   "method": "PATCH",
+   "path": "/api/documents/{{D2}}",
+   "auth": "session",
+   "json": {
+    "content": "   "
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "update-bump",
+   "method": "PATCH",
+   "path": "/api/documents/{{D1}}",
+   "auth": "session",
+   "json": {
+    "content": "v2",
+    "incrementVersion": true
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "update-bump-falsy",
+   "method": "PATCH",
+   "path": "/api/documents/{{D1}}",
+   "auth": "session",
+   "json": {
+    "incrementVersion": 0
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "update-blank-title",
+   "method": "PATCH",
+   "path": "/api/documents/{{D1}}",
+   "auth": "session",
+   "json": {
+    "title": " "
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "update-by-agent",
+   "method": "PATCH",
+   "path": "/api/documents/{{D4}}",
+   "auth": "api_key",
+   "json": {
+    "title": "Agent edit"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "update-unknown",
+   "method": "PATCH",
+   "path": "/api/documents/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "json": {
+    "title": "x"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "update-bad-json",
+   "method": "PATCH",
+   "path": "/api/documents/{{D1}}",
+   "auth": "session",
+   "raw_body": "{x",
+   "headers": {
+    "content-type": "application/json"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "update-anon",
+   "method": "PATCH",
+   "path": "/api/documents/{{D1}}",
+   "auth": "none",
+   "json": {
+    "title": "x"
+   },
+   "expect_status": 401
+  },
+  {
+   "id": "delete",
+   "method": "DELETE",
+   "path": "/api/documents/{{D2}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "delete-again",
+   "method": "DELETE",
+   "path": "/api/documents/{{D2}}",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "get-deleted",
+   "method": "GET",
+   "path": "/api/documents/{{D2}}",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "delete-by-agent",
+   "method": "DELETE",
+   "path": "/api/documents/{{D4}}",
+   "auth": "api_key",
+   "expect_status": 200
+  },
+  {
+   "id": "delete-anon",
+   "method": "DELETE",
+   "path": "/api/documents/{{D1}}",
+   "auth": "none",
+   "expect_status": 401
+  },
+  {
+   "id": "list-after",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/documents",
+   "auth": "session",
+   "expect_status": 200
+  }
+ ]
+}

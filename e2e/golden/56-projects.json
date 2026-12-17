@@ -1,0 +1,1872 @@
+{
+  "scenario": "56-projects",
+  "steps": [
+    {
+      "id": "list-seed",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 1,
+                "proposals": 0,
+                "tasks": 1
+              },
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "description": "Seed project A1",
+              "groupUuid": null,
+              "name": "Alpha Project",
+              "updatedAt": "2025-01-01T00:00:00.000Z",
+              "uuid": "00000000-0000-4000-8000-000000000041",
+              "visibility": "public"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "create-public",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": "first",
+            "groupUuid": null,
+            "name": "Delta",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "create-private",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Echo",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "create-group",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "accessInitialized": true,
+            "accessLevel": "admin",
+            "canCreateProject": true,
+            "canManage": true,
+            "createdAt": "<ts>",
+            "description": "",
+            "explicitRole": "admin",
+            "implicitAdmin": false,
+            "name": "Proj Group",
+            "projectCount": 0,
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "create-in-group",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": "<uuid:3>",
+            "name": "Foxtrot",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:4>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "create-public-in-private-group",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "A private group cannot contain public projects"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "create-unknown-group",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "create-bad-visibility",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "visibility": "Must be 'public' or 'private'"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-no-name",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "name": "Name is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-blank-name",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "name": "Name is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-bad-agentcwds",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "agentCwds": "Invalid or duplicate Agent cwd selection"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-dup-agentcwds",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "agentCwds": "Invalid or duplicate Agent cwd selection"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-bad-json",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid JSON body"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "list-after",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 0,
+                "proposals": 0,
+                "tasks": 0
+              },
+              "createdAt": "<ts>",
+              "description": null,
+              "groupUuid": "<uuid:3>",
+              "name": "Foxtrot",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:4>",
+              "visibility": "private"
+            },
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 0,
+                "proposals": 0,
+                "tasks": 0
+              },
+              "createdAt": "<ts>",
+              "description": null,
+              "groupUuid": null,
+              "name": "Echo",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:2>",
+              "visibility": "private"
+            },
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 0,
+                "proposals": 0,
+                "tasks": 0
+              },
+              "createdAt": "<ts>",
+              "description": "first",
+              "groupUuid": null,
+              "name": "Delta",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:1>",
+              "visibility": "public"
+            },
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 1,
+                "proposals": 0,
+                "tasks": 1
+              },
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "description": "Seed project A1",
+              "groupUuid": null,
+              "name": "Alpha Project",
+              "updatedAt": "2025-01-01T00:00:00.000Z",
+              "uuid": "00000000-0000-4000-8000-000000000041",
+              "visibility": "public"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 4
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-page",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects?page=2&pageSize=2"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 0,
+                "proposals": 0,
+                "tasks": 0
+              },
+              "createdAt": "<ts>",
+              "description": "first",
+              "groupUuid": null,
+              "name": "Delta",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:1>",
+              "visibility": "public"
+            },
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 1,
+                "proposals": 0,
+                "tasks": 1
+              },
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "description": "Seed project A1",
+              "groupUuid": null,
+              "name": "Alpha Project",
+              "updatedAt": "2025-01-01T00:00:00.000Z",
+              "uuid": "00000000-0000-4000-8000-000000000041",
+              "visibility": "public"
+            }
+          ],
+          "meta": {
+            "page": 2,
+            "pageSize": 2,
+            "total": 4
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-bad-page",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects?page=0&pageSize=500"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 0,
+                "proposals": 0,
+                "tasks": 0
+              },
+              "createdAt": "<ts>",
+              "description": null,
+              "groupUuid": "<uuid:3>",
+              "name": "Foxtrot",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:4>",
+              "visibility": "private"
+            },
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 0,
+                "proposals": 0,
+                "tasks": 0
+              },
+              "createdAt": "<ts>",
+              "description": null,
+              "groupUuid": null,
+              "name": "Echo",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:2>",
+              "visibility": "private"
+            },
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 0,
+                "proposals": 0,
+                "tasks": 0
+              },
+              "createdAt": "<ts>",
+              "description": "first",
+              "groupUuid": null,
+              "name": "Delta",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:1>",
+              "visibility": "public"
+            },
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 1,
+                "proposals": 0,
+                "tasks": 1
+              },
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "description": "Seed project A1",
+              "groupUuid": null,
+              "name": "Alpha Project",
+              "updatedAt": "2025-01-01T00:00:00.000Z",
+              "uuid": "00000000-0000-4000-8000-000000000041",
+              "visibility": "public"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 100,
+            "total": 4
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "accessLevel": "admin",
+            "counts": {
+              "activities": 1,
+              "documents": 0,
+              "ideas": 0,
+              "proposals": 0,
+              "tasks": 0
+            },
+            "createdAt": "<ts>",
+            "description": "first",
+            "groupUuid": null,
+            "name": "Delta",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-private",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "accessLevel": "admin",
+            "counts": {
+              "activities": 1,
+              "documents": 0,
+              "ideas": 0,
+              "proposals": 0,
+              "tasks": 0
+            },
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Echo",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-unknown",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "get-other-company",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000042"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "patch-name",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": "new",
+            "name": "Delta 2",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "patch-null-description",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "name": "Delta 2",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "patch-empty",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "name": "Delta 2",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "patch-blank-name",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "name": "Name cannot be empty"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "patch-bad-visibility",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "visibility": "Visibility must be public or private"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "patch-unknown",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "preview-private",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/access-preview?visibility=private"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "changes": [],
+            "companyAccess": "closed",
+            "confirmationToken": "<access-token>",
+            "fromVisibility": "public",
+            "name": "Delta 2",
+            "projectUuid": "<uuid:1>",
+            "summary": {
+              "affectedProjectCount": 1,
+              "affectedUserCount": 0,
+              "decreasedPermissionsCount": 0,
+              "gainedAccessCount": 0,
+              "increasedPermissionsCount": 0,
+              "lostAccessCount": 0
+            },
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "preview-same",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/access-preview?visibility=public"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "changes": [],
+            "companyAccess": "unchanged",
+            "confirmationToken": "<access-token>",
+            "fromVisibility": "public",
+            "name": "Delta 2",
+            "projectUuid": "<uuid:1>",
+            "summary": {
+              "affectedProjectCount": 0,
+              "affectedUserCount": 0,
+              "decreasedPermissionsCount": 0,
+              "gainedAccessCount": 0,
+              "increasedPermissionsCount": 0,
+              "lostAccessCount": 0
+            },
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "preview-bad",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/access-preview?visibility=x"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "visibility": "Visibility must be public or private"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "preview-unknown",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/access-preview?visibility=private"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "visibility-no-token",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Access changed or confirmation is missing; review a fresh access preview"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "visibility-confirmed",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "name": "Delta Private",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "visibility-token-reuse",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Access changed or confirmation is missing; review a fresh access preview"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "members",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/members"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "members": [
+              {
+                "avatarSeed": "<uuid:6>",
+                "createdAt": "<ts>",
+                "email": "admin@example.test",
+                "name": "E2E Admin",
+                "role": "admin",
+                "userUuid": "00000000-0000-4000-8000-000000000011",
+                "uuid": "<uuid:5>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "members-group-project",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:4>/members"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "members": [
+              {
+                "avatarSeed": "<uuid:6>",
+                "createdAt": "<ts>",
+                "directRole": "admin",
+                "effectiveRole": "admin",
+                "email": "admin@example.test",
+                "inheritedRole": "admin",
+                "name": "E2E Admin",
+                "role": "admin",
+                "source": "both",
+                "userUuid": "00000000-0000-4000-8000-000000000011",
+                "uuid": "<uuid:7>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "members-unknown",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "invite",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "credentialLink": {
+              "expiresAt": "<ts>",
+              "purpose": "invite",
+              "url": "/login/local/accept?token=<link-token>"
+            },
+            "user": {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "<ts>",
+              "email": "carol-proj@example.test",
+              "name": null,
+              "status": "invited",
+              "username": "carol-proj",
+              "uuid": "<uuid:8>",
+              "workspaceAdmin": false
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "add-invited",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "User not found in this company"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "add-self",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "User is already a member of this project"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "add-missing-fields",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "role": "Role must be viewer, editor, or admin",
+              "userUuid": "userUuid is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "add-bad-role",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "role": "Role must be viewer, editor, or admin"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "add-blank-user",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "userUuid": "userUuid is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "add-unknown-user",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "User not found in this company"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "update-last-admin",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/<uuid:1>/members/00000000-0000-4000-8000-000000000011"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "A project must keep at least one admin"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "update-same",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/<uuid:1>/members/00000000-0000-4000-8000-000000000011"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "role": "admin",
+            "userUuid": "00000000-0000-4000-8000-000000000011",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "update-bad-role",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/<uuid:1>/members/00000000-0000-4000-8000-000000000011"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "role": "Role must be viewer, editor, or admin"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "update-non-member",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/<uuid:1>/members/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Member not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "remove-last-admin",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/projects/<uuid:1>/members/00000000-0000-4000-8000-000000000011"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "A project must keep at least one admin"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "remove-non-member",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/projects/<uuid:1>/members/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Member not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "move-bad-body",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/<uuid:2>/group"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "groupUuid": "A group UUID or null is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "move-bad-type",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/<uuid:2>/group"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "groupUuid": "A group UUID or null is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "move-to-private-group-no-token",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/<uuid:2>/group"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Access changed or confirmation is missing; review a fresh access preview"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "move-unknown-group",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/<uuid:2>/group"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "move-noop",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/<uuid:4>/group"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "groupUuid": "<uuid:3>",
+            "name": "Foxtrot",
+            "uuid": "<uuid:4>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "move-unknown-project",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/group"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "group-after",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/<uuid:3>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "accessInitialized": true,
+            "accessLevel": "admin",
+            "canCreateProject": true,
+            "canManage": true,
+            "createdAt": "<ts>",
+            "description": "",
+            "explicitRole": "admin",
+            "implicitAdmin": false,
+            "name": "Proj Group",
+            "projectCount": 1,
+            "projects": [
+              {
+                "description": null,
+                "name": "Foxtrot",
+                "uuid": "<uuid:4>"
+              }
+            ],
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "agent-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 0,
+                "proposals": 0,
+                "tasks": 0
+              },
+              "createdAt": "<ts>",
+              "description": null,
+              "groupUuid": null,
+              "name": "Delta Private",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:1>",
+              "visibility": "private"
+            },
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 0,
+                "proposals": 0,
+                "tasks": 0
+              },
+              "createdAt": "<ts>",
+              "description": null,
+              "groupUuid": "<uuid:3>",
+              "name": "Foxtrot",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:4>",
+              "visibility": "private"
+            },
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 0,
+                "proposals": 0,
+                "tasks": 0
+              },
+              "createdAt": "<ts>",
+              "description": null,
+              "groupUuid": null,
+              "name": "Echo",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:2>",
+              "visibility": "private"
+            },
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 1,
+                "proposals": 0,
+                "tasks": 1
+              },
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "description": "Seed project A1",
+              "groupUuid": null,
+              "name": "Alpha Project",
+              "updatedAt": "2025-01-01T00:00:00.000Z",
+              "uuid": "00000000-0000-4000-8000-000000000041",
+              "visibility": "public"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 4
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "agent-create",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "By Agent",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:9>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "agent-get",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:9>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "accessLevel": "admin",
+            "counts": {
+              "activities": 1,
+              "documents": 0,
+              "ideas": 0,
+              "proposals": 0,
+              "tasks": 0
+            },
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "By Agent",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:9>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "agent-members",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:9>/members"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "members": [
+              {
+                "avatarSeed": "<uuid:6>",
+                "createdAt": "<ts>",
+                "email": "admin@example.test",
+                "name": "E2E Admin",
+                "role": "admin",
+                "userUuid": "00000000-0000-4000-8000-000000000011",
+                "uuid": "<uuid:10>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "agent-delete",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/projects/<uuid:9>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "delete",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/projects/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "delete-again",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/projects/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "delete-unknown",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/projects/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "delete-other-company",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000042"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "delete-group-project",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/projects/<uuid:4>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "delete-group-after",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-groups/<uuid:3>?deleteProjects=true"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-final",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 0,
+                "proposals": 0,
+                "tasks": 0
+              },
+              "createdAt": "<ts>",
+              "description": null,
+              "groupUuid": null,
+              "name": "Echo",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:2>",
+              "visibility": "private"
+            },
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 1,
+                "proposals": 0,
+                "tasks": 1
+              },
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "description": "Seed project A1",
+              "groupUuid": null,
+              "name": "Alpha Project",
+              "updatedAt": "2025-01-01T00:00:00.000Z",
+              "uuid": "00000000-0000-4000-8000-000000000041",
+              "visibility": "public"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 2
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

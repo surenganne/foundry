@@ -1,0 +1,144 @@
+{
+ "name": "50-matrix-notifications",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:GET /api/notifications",
+   "method": "GET",
+   "path": "/api/notifications",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/notifications",
+   "method": "GET",
+   "path": "/api/notifications",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/notifications",
+   "method": "GET",
+   "path": "/api/notifications",
+   "auth": "session"
+  },
+  {
+   "id": "anon:PATCH /api/notifications/{uuid}/archive",
+   "method": "PATCH",
+   "path": "/api/notifications/00000000-0000-4000-8000-0000000000fe/archive",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/notifications/{uuid}/archive",
+   "method": "PATCH",
+   "path": "/api/notifications/00000000-0000-4000-8000-0000000000fe/archive",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/notifications/{uuid}/archive",
+   "method": "PATCH",
+   "path": "/api/notifications/00000000-0000-4000-8000-0000000000fe/archive",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:PATCH /api/notifications/{uuid}/read",
+   "method": "PATCH",
+   "path": "/api/notifications/00000000-0000-4000-8000-0000000000fe/read",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/notifications/{uuid}/read",
+   "method": "PATCH",
+   "path": "/api/notifications/00000000-0000-4000-8000-0000000000fe/read",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/notifications/{uuid}/read",
+   "method": "PATCH",
+   "path": "/api/notifications/00000000-0000-4000-8000-0000000000fe/read",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/notifications/preferences",
+   "method": "GET",
+   "path": "/api/notifications/preferences",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/notifications/preferences",
+   "method": "GET",
+   "path": "/api/notifications/preferences",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/notifications/preferences",
+   "method": "GET",
+   "path": "/api/notifications/preferences",
+   "auth": "session"
+  },
+  {
+   "id": "anon:PUT /api/notifications/preferences",
+   "method": "PUT",
+   "path": "/api/notifications/preferences",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PUT /api/notifications/preferences",
+   "method": "PUT",
+   "path": "/api/notifications/preferences",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PUT /api/notifications/preferences",
+   "method": "PUT",
+   "path": "/api/notifications/preferences",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/notifications/read-all",
+   "method": "POST",
+   "path": "/api/notifications/read-all",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/notifications/read-all",
+   "method": "POST",
+   "path": "/api/notifications/read-all",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/notifications/read-all",
+   "method": "POST",
+   "path": "/api/notifications/read-all",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/notifications/unread-count",
+   "method": "GET",
+   "path": "/api/notifications/unread-count",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/notifications/unread-count",
+   "method": "GET",
+   "path": "/api/notifications/unread-count",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/notifications/unread-count",
+   "method": "GET",
+   "path": "/api/notifications/unread-count",
+   "auth": "session"
+  }
+ ]
+}

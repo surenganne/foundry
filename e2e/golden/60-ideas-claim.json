@@ -1,0 +1,1301 @@
+{
+  "scenario": "60-ideas-claim",
+  "steps": [
+    {
+      "id": "mk-project",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Claims",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-A",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Idea A",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-B",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Idea B",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:4>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-C",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Idea C",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-D",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Idea D",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-E",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Idea E",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:7>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "claim-self",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:2>/claim"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": {
+              "assignedAt": "<ts>",
+              "assignedBy": {
+                "avatarSeed": "<uuid:3>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "project": {
+              "name": "Claims",
+              "uuid": "<uuid:1>"
+            },
+            "status": "elaborating",
+            "title": "Idea A",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "claim-again",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:2>/claim"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "ALREADY_CLAIMED",
+            "message": "Resource is already claimed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "claim-again-agent",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:2>/claim"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "ALREADY_CLAIMED",
+            "message": "Resource is already claimed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "claim-no-body",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:4>/claim"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid JSON body"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "claim-bad-json",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:4>/claim"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid JSON body"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "claim-assign-agent",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:4>/claim"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": {
+              "assignedAt": "<ts>",
+              "assignedBy": {
+                "avatarSeed": "<uuid:3>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "name": "e2e-pm-agent",
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            },
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "project": {
+              "name": "Claims",
+              "uuid": "<uuid:1>"
+            },
+            "status": "elaborating",
+            "title": "Idea B",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:4>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "claim-unknown-agent",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:5>/claim"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Agent not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "claim-unknown-instance",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:5>/claim"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Agent instance not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "claim-instance-ignored-for-self",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:5>/claim"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": {
+              "assignedAt": "<ts>",
+              "assignedBy": {
+                "avatarSeed": "<uuid:3>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "project": {
+              "name": "Claims",
+              "uuid": "<uuid:1>"
+            },
+            "status": "elaborating",
+            "title": "Idea C",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "claim-by-agent",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:6>/claim"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": {
+              "assignedAt": "<ts>",
+              "assignedBy": null,
+              "name": "e2e-pm-agent",
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            },
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "project": {
+              "name": "Claims",
+              "uuid": "<uuid:1>"
+            },
+            "status": "elaborating",
+            "title": "Idea D",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "claim-unknown-idea",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/claim"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Idea not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "claim-other-company",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/00000000-0000-4000-8000-000000000052/claim"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Idea not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "claim-anon",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:7>/claim"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "release-agent-owner-arm",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:2>/release"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "project": {
+              "name": "Claims",
+              "uuid": "<uuid:1>"
+            },
+            "status": "open",
+            "title": "Idea A",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "release-agent-own",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:6>/release"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "project": {
+              "name": "Claims",
+              "uuid": "<uuid:1>"
+            },
+            "status": "open",
+            "title": "Idea D",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "release-agent-assigned-by-user",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:4>/release"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "project": {
+              "name": "Claims",
+              "uuid": "<uuid:1>"
+            },
+            "status": "open",
+            "title": "Idea B",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:4>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "release-user-any",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:2>/release"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "project": {
+              "name": "Claims",
+              "uuid": "<uuid:1>"
+            },
+            "status": "open",
+            "title": "Idea A",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "release-unassigned-user",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:2>/release"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "project": {
+              "name": "Claims",
+              "uuid": "<uuid:1>"
+            },
+            "status": "open",
+            "title": "Idea A",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "release-agent-unassigned",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:2>/release"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "PERMISSION_DENIED",
+            "message": "Permission denied: Only assignee can release this idea"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "release-unknown",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/release"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Idea not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "release-anon",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:5>/release"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "release-other-company",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/00000000-0000-4000-8000-000000000052/release"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Idea not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "elaborate",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/<uuid:7>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "project": {
+              "name": "Claims",
+              "uuid": "<uuid:1>"
+            },
+            "status": "elaborating",
+            "title": "Idea E",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:7>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "elaborated",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/<uuid:7>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "project": {
+              "name": "Claims",
+              "uuid": "<uuid:1>"
+            },
+            "status": "elaborated",
+            "title": "Idea E",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:7>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "claim-elaborated-agent-reassign-skip",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:5>/release"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "project": {
+              "name": "Claims",
+              "uuid": "<uuid:1>"
+            },
+            "status": "open",
+            "title": "Idea C",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "release-elaborated",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:7>/release"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "project": {
+              "name": "Claims",
+              "uuid": "<uuid:1>"
+            },
+            "status": "elaborated",
+            "title": "Idea E",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:7>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "detail-after",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:7>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "children": [],
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "descendantUuids": [],
+            "isContainer": false,
+            "parent": null,
+            "parentUuid": null,
+            "project": {
+              "name": "Claims",
+              "uuid": "<uuid:1>"
+            },
+            "reports": [],
+            "status": "elaborated",
+            "title": "Idea E",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:7>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "tracker",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/ideas/tracker"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "done": 0,
+              "human_conduct_required": 0,
+              "in_progress": 1,
+              "todo": 4
+            },
+            "groups": {
+              "done": [],
+              "human_conduct_required": [],
+              "in_progress": [
+                {
+                  "badgeHint": "planning",
+                  "childCount": 0,
+                  "childProgress": null,
+                  "createdAt": "<ts>",
+                  "derivedStatus": "in_progress",
+                  "isContainer": false,
+                  "parentUuid": null,
+                  "referenceCount": 0,
+                  "status": "elaborated",
+                  "title": "Idea E",
+                  "uuid": "<uuid:7>"
+                }
+              ],
+              "todo": [
+                {
+                  "badgeHint": "open",
+                  "childCount": 0,
+                  "childProgress": null,
+                  "createdAt": "<ts>",
+                  "derivedStatus": "todo",
+                  "isContainer": false,
+                  "parentUuid": null,
+                  "referenceCount": 0,
+                  "status": "open",
+                  "title": "Idea D",
+                  "uuid": "<uuid:6>"
+                },
+                {
+                  "badgeHint": "open",
+                  "childCount": 0,
+                  "childProgress": null,
+                  "createdAt": "<ts>",
+                  "derivedStatus": "todo",
+                  "isContainer": false,
+                  "parentUuid": null,
+                  "referenceCount": 0,
+                  "status": "open",
+                  "title": "Idea C",
+                  "uuid": "<uuid:5>"
+                },
+                {
+                  "badgeHint": "open",
+                  "childCount": 0,
+                  "childProgress": null,
+                  "createdAt": "<ts>",
+                  "derivedStatus": "todo",
+                  "isContainer": false,
+                  "parentUuid": null,
+                  "referenceCount": 0,
+                  "status": "open",
+                  "title": "Idea B",
+                  "uuid": "<uuid:4>"
+                },
+                {
+                  "badgeHint": "open",
+                  "childCount": 0,
+                  "childProgress": null,
+                  "createdAt": "<ts>",
+                  "derivedStatus": "todo",
+                  "isContainer": false,
+                  "parentUuid": null,
+                  "referenceCount": 0,
+                  "status": "open",
+                  "title": "Idea A",
+                  "uuid": "<uuid:2>"
+                }
+              ]
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 0,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:3>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": null,
+              "reportCount": 0,
+              "status": "elaborated",
+              "title": "Idea E",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:7>"
+            },
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 0,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:3>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": null,
+              "reportCount": 0,
+              "status": "open",
+              "title": "Idea D",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:6>"
+            },
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 0,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:3>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": null,
+              "reportCount": 0,
+              "status": "open",
+              "title": "Idea C",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:5>"
+            },
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 0,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:3>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": null,
+              "reportCount": 0,
+              "status": "open",
+              "title": "Idea B",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:4>"
+            },
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 0,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:3>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": null,
+              "reportCount": 0,
+              "status": "open",
+              "title": "Idea A",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:2>"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 5
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "activity",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/activity"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "action": "created",
+              "actor": {
+                "avatarSeed": "<uuid:3>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "project",
+              "targetUuid": "<uuid:1>",
+              "uuid": "<uuid:8>",
+              "value": {
+                "visibility": "public"
+              }
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "cleanup",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/projects/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

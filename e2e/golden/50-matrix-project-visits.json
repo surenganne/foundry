@@ -1,0 +1,311 @@
+{
+  "scenario": "50-matrix-project-visits",
+  "steps": [
+    {
+      "id": "anon:DELETE /api/project-visits",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-visits"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:DELETE /api/project-visits",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-visits"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "This operation requires user authentication"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:DELETE /api/project-visits",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-visits"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid JSON body"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "anon:GET /api/project-visits",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-visits"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/project-visits",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-visits"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "This operation requires user authentication"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:GET /api/project-visits",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-visits"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "pinned": [],
+            "recent": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:DELETE /api/project-visits/pin",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-visits/pin"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:DELETE /api/project-visits/pin",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-visits/pin"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "This operation requires user authentication"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:DELETE /api/project-visits/pin",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-visits/pin"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid JSON body"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "anon:PUT /api/project-visits/pin",
+      "request": {
+        "method": "PUT",
+        "path": "/api/project-visits/pin"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:PUT /api/project-visits/pin",
+      "request": {
+        "method": "PUT",
+        "path": "/api/project-visits/pin"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "This operation requires user authentication"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:PUT /api/project-visits/pin",
+      "request": {
+        "method": "PUT",
+        "path": "/api/project-visits/pin"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "projectUuid": "projectUuid is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "anon:POST /api/project-visits/visit",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-visits/visit"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/project-visits/visit",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-visits/visit"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "This operation requires user authentication"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:POST /api/project-visits/visit",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-visits/visit"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "projectUuid": "projectUuid is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "scenario": "10-auth-session",
+  "steps": [
+    {
+      "id": "me-anonymous",
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "login-malformed-body",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/local/login"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Invalid credentials"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "login-wrong-password",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/local/login"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Invalid credentials"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "login-ok",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/local/login"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "user": {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "email": "admin@example.test",
+              "name": "E2E Admin",
+              "uuid": "00000000-0000-4000-8000-000000000011",
+              "workspaceAdmin": true
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json",
+          "set-cookie": [
+            "oidc_access_token=; Path=/; Max-Age=0; HttpOnly; SameSite=lax",
+            "oidc_client_id=; Path=/; Max-Age=0; HttpOnly; SameSite=lax",
+            "oidc_issuer=; Path=/; Max-Age=0; HttpOnly; SameSite=lax",
+            "oidc_refresh_token=; Path=/; Max-Age=0; HttpOnly; SameSite=lax",
+            "user_session=<set>; Path=/; Max-Age=3600; HttpOnly; SameSite=lax"
+          ]
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "me-session",
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "company": {
+              "localAuthEnabled": true,
+              "name": "Acme Test Co",
+              "uuid": "00000000-0000-4000-8000-000000000001"
+            },
+            "user": {
+              "authType": "local",
+              "avatarSeed": "<uuid:1>",
+              "email": "admin@example.test",
+              "name": "E2E Admin",
+              "uuid": "00000000-0000-4000-8000-000000000011",
+              "workspaceAdmin": true
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "session-get",
+      "request": {
+        "method": "GET",
+        "path": "/api/session"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "company": {
+              "name": "Acme Test Co",
+              "uuid": "00000000-0000-4000-8000-000000000001"
+            },
+            "user": {
+              "avatarSeed": "<uuid:1>",
+              "email": "admin@example.test",
+              "name": "E2E Admin",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "projects-as-user",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 1,
+                "proposals": 0,
+                "tasks": 1
+              },
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "description": "Seed project A1",
+              "groupUuid": null,
+              "name": "Alpha Project",
+              "updatedAt": "2025-01-01T00:00:00.000Z",
+              "uuid": "00000000-0000-4000-8000-000000000041",
+              "visibility": "public"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "logout",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/logout"
+      },
+      "response": {
+        "body": {
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json",
+          "set-cookie": [
+            "oidc_access_token=; Path=/; Max-Age=0; HttpOnly; SameSite=lax",
+            "oidc_client_id=; Path=/; Max-Age=0; HttpOnly; SameSite=lax",
+            "oidc_issuer=; Path=/; Max-Age=0; HttpOnly; SameSite=lax",
+            "oidc_refresh_token=; Path=/; Max-Age=0; HttpOnly; SameSite=lax",
+            "user_refresh=; Path=/; Max-Age=0; HttpOnly; SameSite=lax",
+            "user_session=; Path=/; Max-Age=0; HttpOnly; SameSite=lax"
+          ]
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "me-after-logout",
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    }
+  ]
+}

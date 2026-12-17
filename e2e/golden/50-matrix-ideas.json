@@ -1,0 +1,684 @@
+{
+  "scenario": "50-matrix-ideas",
+  "steps": [
+    {
+      "id": "anon:DELETE /api/ideas/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:DELETE /api/ideas/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can delete ideas"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:DELETE /api/ideas/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Idea not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:GET /api/ideas/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/00000000-0000-4000-8000-000000000051"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/ideas/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/00000000-0000-4000-8000-000000000051"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "children": [],
+            "content": "Synthetic idea content",
+            "createdAt": "2025-01-01T00:00:00.000Z",
+            "createdBy": {
+              "avatarSeed": "<uuid:1>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "descendantUuids": [],
+            "isContainer": false,
+            "parent": null,
+            "parentUuid": null,
+            "project": {
+              "name": "Alpha Project",
+              "uuid": "00000000-0000-4000-8000-000000000041"
+            },
+            "reports": [],
+            "status": "open",
+            "title": "Seed idea A1",
+            "updatedAt": "2025-01-01T00:00:00.000Z",
+            "uuid": "00000000-0000-4000-8000-000000000051"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "user:GET /api/ideas/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/00000000-0000-4000-8000-000000000051"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "children": [],
+            "content": "Synthetic idea content",
+            "createdAt": "2025-01-01T00:00:00.000Z",
+            "createdBy": {
+              "avatarSeed": "<uuid:1>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "descendantUuids": [],
+            "isContainer": false,
+            "parent": null,
+            "parentUuid": null,
+            "project": {
+              "name": "Alpha Project",
+              "uuid": "00000000-0000-4000-8000-000000000041"
+            },
+            "reports": [],
+            "status": "open",
+            "title": "Seed idea A1",
+            "updatedAt": "2025-01-01T00:00:00.000Z",
+            "uuid": "00000000-0000-4000-8000-000000000051"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:PATCH /api/ideas/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:PATCH /api/ideas/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Idea not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:PATCH /api/ideas/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Idea not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:POST /api/ideas/{uuid}/claim",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/claim"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/ideas/{uuid}/claim",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/claim"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Idea not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:POST /api/ideas/{uuid}/claim",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/claim"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Idea not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:PATCH /api/ideas/{uuid}/move",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/move"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:PATCH /api/ideas/{uuid}/move",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/move"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "targetProjectUuid is required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "user:PATCH /api/ideas/{uuid}/move",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/move"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "targetProjectUuid is required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "anon:GET /api/ideas/{uuid}/move/preview",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/00000000-0000-4000-8000-000000000051/move/preview"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/ideas/{uuid}/move/preview",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/00000000-0000-4000-8000-000000000051/move/preview"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "targetProjectUuid is required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "user:GET /api/ideas/{uuid}/move/preview",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/00000000-0000-4000-8000-000000000051/move/preview"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "targetProjectUuid is required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "anon:PATCH /api/ideas/{uuid}/parent",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/parent"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:PATCH /api/ideas/{uuid}/parent",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/parent"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "parentUuid is required (use null to detach)"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "user:PATCH /api/ideas/{uuid}/parent",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/parent"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "parentUuid is required (use null to detach)"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "anon:POST /api/ideas/{uuid}/release",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/release"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/ideas/{uuid}/release",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/release"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Idea not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:POST /api/ideas/{uuid}/release",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/release"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Idea not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:GET /api/ideas/{uuid}/wake-preview",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/00000000-0000-4000-8000-000000000051/wake-preview"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/ideas/{uuid}/wake-preview",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/00000000-0000-4000-8000-000000000051/wake-preview"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can preview the wake target"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:GET /api/ideas/{uuid}/wake-preview",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/00000000-0000-4000-8000-000000000051/wake-preview"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assigneeAgentUuid": null,
+            "onlineInstances": [],
+            "outcome": "direct"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:POST /api/ideas/conversational",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/conversational"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/ideas/conversational",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/conversational"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "agentUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "connectionUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "descriptionText": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "projectUuid": [
+                  "Invalid input: expected string, received undefined"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:POST /api/ideas/conversational",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/conversational"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "agentUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "connectionUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "descriptionText": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "projectUuid": [
+                  "Invalid input: expected string, received undefined"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    }
+  ]
+}

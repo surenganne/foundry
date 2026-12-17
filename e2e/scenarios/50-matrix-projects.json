@@ -1,0 +1,696 @@
+{
+ "name": "50-matrix-projects",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:GET /api/projects",
+   "method": "GET",
+   "path": "/api/projects",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects",
+   "method": "GET",
+   "path": "/api/projects",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects",
+   "method": "GET",
+   "path": "/api/projects",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/projects",
+   "method": "POST",
+   "path": "/api/projects",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/projects",
+   "method": "POST",
+   "path": "/api/projects",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/projects",
+   "method": "POST",
+   "path": "/api/projects",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:DELETE /api/projects/{uuid}",
+   "method": "DELETE",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:DELETE /api/projects/{uuid}",
+   "method": "DELETE",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:DELETE /api/projects/{uuid}",
+   "method": "DELETE",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/projects/{uuid}",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects/{uuid}",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects/{uuid}",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}",
+   "auth": "session"
+  },
+  {
+   "id": "anon:PATCH /api/projects/{uuid}",
+   "method": "PATCH",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/projects/{uuid}",
+   "method": "PATCH",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/projects/{uuid}",
+   "method": "PATCH",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/projects/{uuid}/access-preview",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/access-preview",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects/{uuid}/access-preview",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/access-preview",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects/{uuid}/access-preview",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/access-preview",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/projects/{uuid}/activity",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/activity",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects/{uuid}/activity",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/activity",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects/{uuid}/activity",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/activity",
+   "auth": "session"
+  },
+  {
+   "id": "anon:DELETE /api/projects/{uuid}/agent-cwds",
+   "method": "DELETE",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/agent-cwds",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:DELETE /api/projects/{uuid}/agent-cwds",
+   "method": "DELETE",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/agent-cwds",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:DELETE /api/projects/{uuid}/agent-cwds",
+   "method": "DELETE",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/agent-cwds",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/projects/{uuid}/agent-cwds",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/agent-cwds",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects/{uuid}/agent-cwds",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/agent-cwds",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects/{uuid}/agent-cwds",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/agent-cwds",
+   "auth": "session"
+  },
+  {
+   "id": "anon:PUT /api/projects/{uuid}/agent-cwds",
+   "method": "PUT",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/agent-cwds",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PUT /api/projects/{uuid}/agent-cwds",
+   "method": "PUT",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/agent-cwds",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PUT /api/projects/{uuid}/agent-cwds",
+   "method": "PUT",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/agent-cwds",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/projects/{uuid}/available",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/available",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects/{uuid}/available",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/available",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects/{uuid}/available",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/available",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/projects/{uuid}/documents",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/documents",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects/{uuid}/documents",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/documents",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects/{uuid}/documents",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/documents",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/projects/{uuid}/documents",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/documents",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/projects/{uuid}/documents",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/documents",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/projects/{uuid}/documents",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/documents",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:PATCH /api/projects/{uuid}/group",
+   "method": "PATCH",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/group",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/projects/{uuid}/group",
+   "method": "PATCH",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/group",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/projects/{uuid}/group",
+   "method": "PATCH",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/group",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/projects/{uuid}/group/preview",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/group/preview",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects/{uuid}/group/preview",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/group/preview",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects/{uuid}/group/preview",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/group/preview",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/projects/{uuid}/ideas",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/ideas",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects/{uuid}/ideas",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/ideas",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects/{uuid}/ideas",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/ideas",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/projects/{uuid}/ideas",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/ideas",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/projects/{uuid}/ideas",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/ideas",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/projects/{uuid}/ideas",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/ideas",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/projects/{uuid}/ideas/tracker",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/ideas/tracker",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects/{uuid}/ideas/tracker",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/ideas/tracker",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects/{uuid}/ideas/tracker",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/ideas/tracker",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/projects/{uuid}/members",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/members",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects/{uuid}/members",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/members",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects/{uuid}/members",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/members",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/projects/{uuid}/members",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/members",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/projects/{uuid}/members",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/members",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/projects/{uuid}/members",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/members",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:DELETE /api/projects/{uuid}/members/{userUuid}",
+   "method": "DELETE",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/members/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:DELETE /api/projects/{uuid}/members/{userUuid}",
+   "method": "DELETE",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/members/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:DELETE /api/projects/{uuid}/members/{userUuid}",
+   "method": "DELETE",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/members/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:PATCH /api/projects/{uuid}/members/{userUuid}",
+   "method": "PATCH",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/members/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/projects/{uuid}/members/{userUuid}",
+   "method": "PATCH",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/members/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/projects/{uuid}/members/{userUuid}",
+   "method": "PATCH",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/members/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/projects/{uuid}/proposals",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/proposals",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects/{uuid}/proposals",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/proposals",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects/{uuid}/proposals",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/proposals",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/projects/{uuid}/proposals",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/proposals",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/projects/{uuid}/proposals",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/proposals",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/projects/{uuid}/proposals",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/proposals",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/projects/{uuid}/proposals/{proposalUuid}/validate",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/proposals/00000000-0000-4000-8000-0000000000fe/validate",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects/{uuid}/proposals/{proposalUuid}/validate",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/proposals/00000000-0000-4000-8000-0000000000fe/validate",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects/{uuid}/proposals/{proposalUuid}/validate",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/proposals/00000000-0000-4000-8000-0000000000fe/validate",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/projects/{uuid}/proposals/summary",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/proposals/summary",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects/{uuid}/proposals/summary",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/proposals/summary",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects/{uuid}/proposals/summary",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/proposals/summary",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/projects/{uuid}/resource-graph",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/resource-graph",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects/{uuid}/resource-graph",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/resource-graph",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects/{uuid}/resource-graph",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/resource-graph",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/projects/{uuid}/stats",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/stats",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects/{uuid}/stats",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/stats",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects/{uuid}/stats",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/stats",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/projects/{uuid}/tasks",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/tasks",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects/{uuid}/tasks",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/tasks",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects/{uuid}/tasks",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/tasks",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/projects/{uuid}/tasks",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/tasks",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/projects/{uuid}/tasks",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/tasks",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/projects/{uuid}/tasks",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/tasks",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/projects/{uuid}/tasks/dependencies",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/tasks/dependencies",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects/{uuid}/tasks/dependencies",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/tasks/dependencies",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects/{uuid}/tasks/dependencies",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/tasks/dependencies",
+   "auth": "session"
+  },
+  {
+   "id": "anon:DELETE /api/projects/{uuid}/team",
+   "method": "DELETE",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/team",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:DELETE /api/projects/{uuid}/team",
+   "method": "DELETE",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/team",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:DELETE /api/projects/{uuid}/team",
+   "method": "DELETE",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/team",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/projects/{uuid}/team",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/team",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects/{uuid}/team",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/team",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects/{uuid}/team",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/team",
+   "auth": "session"
+  },
+  {
+   "id": "anon:PUT /api/projects/{uuid}/team",
+   "method": "PUT",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/team",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PUT /api/projects/{uuid}/team",
+   "method": "PUT",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/team",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PUT /api/projects/{uuid}/team",
+   "method": "PUT",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/team",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/projects/{uuid}/team/handoff",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/team/handoff",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/projects/{uuid}/team/handoff",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/team/handoff",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/projects/{uuid}/team/handoff",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/team/handoff",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/projects/agent-cwd-options",
+   "method": "GET",
+   "path": "/api/projects/agent-cwd-options",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/projects/agent-cwd-options",
+   "method": "GET",
+   "path": "/api/projects/agent-cwd-options",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/projects/agent-cwd-options",
+   "method": "GET",
+   "path": "/api/projects/agent-cwd-options",
+   "auth": "session"
+  }
+ ]
+}

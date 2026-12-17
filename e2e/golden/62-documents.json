@@ -1,0 +1,1158 @@
+{
+  "scenario": "62-documents",
+  "steps": [
+    {
+      "id": "mk-project",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Docs",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-D1",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/documents"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "content": "hello",
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "proposalUuid": null,
+            "title": "Spec",
+            "type": "prd",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>",
+            "version": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-D2",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/documents"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "proposalUuid": null,
+            "title": "Design",
+            "type": "tech_design",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>",
+            "version": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-D3",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/documents"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "content": "r",
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "proposalUuid": null,
+            "title": "Report",
+            "type": "report",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:4>",
+            "version": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-D4",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/documents"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "content": "a",
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "e2e-pm-agent",
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            },
+            "proposalUuid": null,
+            "title": "By agent",
+            "type": "prd",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>",
+            "version": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "create-no-type",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/documents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "type": "Type is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-blank-type",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/documents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "type": "Type is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-no-title",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/documents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "title": "Title is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-blank-title",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/documents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "title": "Title is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-bad-json",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/documents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid JSON body"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "create-unknown-project",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/documents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "create-anon",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/documents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "list",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/documents"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "name": "e2e-pm-agent",
+                "type": "agent",
+                "uuid": "00000000-0000-4000-8000-000000000021"
+              },
+              "proposalUuid": null,
+              "title": "By agent",
+              "type": "prd",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:5>",
+              "version": 1
+            },
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "proposalUuid": null,
+              "title": "Report",
+              "type": "report",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:4>",
+              "version": 1
+            },
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "proposalUuid": null,
+              "title": "Design",
+              "type": "tech_design",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:3>",
+              "version": 1
+            },
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "proposalUuid": null,
+              "title": "Spec",
+              "type": "prd",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:2>",
+              "version": 1
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 4
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-filter",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/documents?type=prd"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "name": "e2e-pm-agent",
+                "type": "agent",
+                "uuid": "00000000-0000-4000-8000-000000000021"
+              },
+              "proposalUuid": null,
+              "title": "By agent",
+              "type": "prd",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:5>",
+              "version": 1
+            },
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "proposalUuid": null,
+              "title": "Spec",
+              "type": "prd",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:2>",
+              "version": 1
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 2
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-page",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/documents?page=2&pageSize=2"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "proposalUuid": null,
+              "title": "Design",
+              "type": "tech_design",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:3>",
+              "version": 1
+            },
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "proposalUuid": null,
+              "title": "Spec",
+              "type": "prd",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:2>",
+              "version": 1
+            }
+          ],
+          "meta": {
+            "page": 2,
+            "pageSize": 2,
+            "total": 4
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-agent",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/documents"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "name": "e2e-pm-agent",
+                "type": "agent",
+                "uuid": "00000000-0000-4000-8000-000000000021"
+              },
+              "proposalUuid": null,
+              "title": "By agent",
+              "type": "prd",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:5>",
+              "version": 1
+            },
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "proposalUuid": null,
+              "title": "Report",
+              "type": "report",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:4>",
+              "version": 1
+            },
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "proposalUuid": null,
+              "title": "Design",
+              "type": "tech_design",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:3>",
+              "version": 1
+            },
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "proposalUuid": null,
+              "title": "Spec",
+              "type": "prd",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:2>",
+              "version": 1
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 4
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-unknown-project",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/documents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "list-anon",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/documents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "get",
+      "request": {
+        "method": "GET",
+        "path": "/api/documents/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "content": "hello",
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "project": {
+              "name": "Docs",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "title": "Spec",
+            "type": "prd",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>",
+            "version": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-agent",
+      "request": {
+        "method": "GET",
+        "path": "/api/documents/<uuid:5>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "content": "a",
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "e2e-pm-agent",
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            },
+            "project": {
+              "name": "Docs",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "title": "By agent",
+            "type": "prd",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>",
+            "version": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-unknown",
+      "request": {
+        "method": "GET",
+        "path": "/api/documents/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Document not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "get-anon",
+      "request": {
+        "method": "GET",
+        "path": "/api/documents/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "update-empty",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/documents/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "content": "hello",
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "project": {
+              "name": "Docs",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "title": "Spec",
+            "type": "prd",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>",
+            "version": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "update-title",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/documents/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "content": "hello",
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "project": {
+              "name": "Docs",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "title": "Renamed",
+            "type": "prd",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>",
+            "version": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "update-content-blank",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/documents/<uuid:3>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "project": {
+              "name": "Docs",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "title": "Design",
+            "type": "tech_design",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>",
+            "version": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "update-bump",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/documents/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "content": "v2",
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "project": {
+              "name": "Docs",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "title": "Renamed",
+            "type": "prd",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>",
+            "version": 2
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "update-bump-falsy",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/documents/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "content": "v2",
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "project": {
+              "name": "Docs",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "title": "Renamed",
+            "type": "prd",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>",
+            "version": 2
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "update-blank-title",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/documents/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "title": "Title cannot be empty"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "update-by-agent",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/documents/<uuid:5>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "content": "a",
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "e2e-pm-agent",
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            },
+            "project": {
+              "name": "Docs",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "title": "Agent edit",
+            "type": "prd",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>",
+            "version": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "update-unknown",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/documents/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Document not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "update-bad-json",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/documents/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid JSON body"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "update-anon",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/documents/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "delete",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/documents/<uuid:3>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "delete-again",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/documents/<uuid:3>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Document not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "get-deleted",
+      "request": {
+        "method": "GET",
+        "path": "/api/documents/<uuid:3>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Document not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "delete-by-agent",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/documents/<uuid:5>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "delete-anon",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/documents/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "list-after",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/documents"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "proposalUuid": null,
+              "title": "Renamed",
+              "type": "prd",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:2>",
+              "version": 2
+            },
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "proposalUuid": null,
+              "title": "Report",
+              "type": "report",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:4>",
+              "version": 1
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 2
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

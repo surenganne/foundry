@@ -1,0 +1,816 @@
+{
+  "scenario": "70-project-views",
+  "steps": [
+    {
+      "id": "mk-project",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Views",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-idea",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": "c",
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Open idea",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-idea2",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Second idea",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:4>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-T1",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/tasks"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "low",
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "T1",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-T2",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/tasks"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": "<uuid:2>",
+            "priority": "high",
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "T2",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-T3",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/tasks"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": "<uuid:2>",
+            "priority": "medium",
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "T3",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:7>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-T4",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/tasks"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "T4",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:8>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "dep",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:7>/dependencies"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "dependsOnUuid": "<uuid:6>",
+            "taskUuid": "<uuid:7>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "avail-user",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/available"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "ideas": [
+              {
+                "content": null,
+                "createdAt": "<ts>",
+                "createdBy": {
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "parentUuid": null,
+                "status": "open",
+                "title": "Second idea",
+                "uuid": "<uuid:4>"
+              },
+              {
+                "content": "c",
+                "createdAt": "<ts>",
+                "createdBy": {
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "parentUuid": null,
+                "status": "open",
+                "title": "Open idea",
+                "uuid": "<uuid:2>"
+              }
+            ],
+            "project": {
+              "name": "Views",
+              "uuid": "<uuid:1>"
+            },
+            "tasks": [
+              {
+                "createdAt": "<ts>",
+                "createdBy": {
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "description": null,
+                "priority": "medium",
+                "status": "open",
+                "title": "T4",
+                "uuid": "<uuid:8>"
+              },
+              {
+                "createdAt": "<ts>",
+                "createdBy": {
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "description": null,
+                "priority": "medium",
+                "status": "open",
+                "title": "T3",
+                "uuid": "<uuid:7>"
+              },
+              {
+                "createdAt": "<ts>",
+                "createdBy": {
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "description": null,
+                "priority": "low",
+                "status": "open",
+                "title": "T1",
+                "uuid": "<uuid:5>"
+              },
+              {
+                "createdAt": "<ts>",
+                "createdBy": {
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "description": null,
+                "priority": "high",
+                "status": "open",
+                "title": "T2",
+                "uuid": "<uuid:6>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "avail-agent",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/available"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "ideas": [
+              {
+                "content": null,
+                "createdAt": "<ts>",
+                "createdBy": {
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "parentUuid": null,
+                "status": "open",
+                "title": "Second idea",
+                "uuid": "<uuid:4>"
+              },
+              {
+                "content": "c",
+                "createdAt": "<ts>",
+                "createdBy": {
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "parentUuid": null,
+                "status": "open",
+                "title": "Open idea",
+                "uuid": "<uuid:2>"
+              }
+            ],
+            "project": {
+              "name": "Views",
+              "uuid": "<uuid:1>"
+            },
+            "tasks": [
+              {
+                "createdAt": "<ts>",
+                "createdBy": {
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "description": null,
+                "priority": "medium",
+                "status": "open",
+                "title": "T4",
+                "uuid": "<uuid:8>"
+              },
+              {
+                "createdAt": "<ts>",
+                "createdBy": {
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "description": null,
+                "priority": "medium",
+                "status": "open",
+                "title": "T3",
+                "uuid": "<uuid:7>"
+              },
+              {
+                "createdAt": "<ts>",
+                "createdBy": {
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "description": null,
+                "priority": "low",
+                "status": "open",
+                "title": "T1",
+                "uuid": "<uuid:5>"
+              },
+              {
+                "createdAt": "<ts>",
+                "createdBy": {
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "description": null,
+                "priority": "high",
+                "status": "open",
+                "title": "T2",
+                "uuid": "<uuid:6>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "avail-missing",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000000/available"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "avail-unauth",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/available"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "graph-user",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/resource-graph"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "edges": [
+              {
+                "from": "<uuid:2>",
+                "kind": "derive",
+                "to": "<uuid:6>"
+              },
+              {
+                "from": "<uuid:6>",
+                "kind": "depends",
+                "to": "<uuid:7>"
+              }
+            ],
+            "nodes": [
+              {
+                "parentIdeaUuid": null,
+                "status": "building",
+                "title": "Open idea",
+                "type": "idea",
+                "uuid": "<uuid:2>"
+              },
+              {
+                "parentIdeaUuid": null,
+                "status": "open",
+                "title": "Second idea",
+                "type": "idea",
+                "uuid": "<uuid:4>"
+              },
+              {
+                "ideaUuid": null,
+                "proposalUuid": null,
+                "status": "open",
+                "title": "T1",
+                "type": "task",
+                "uuid": "<uuid:5>"
+              },
+              {
+                "ideaUuid": "<uuid:2>",
+                "proposalUuid": null,
+                "status": "open",
+                "title": "T2",
+                "type": "task",
+                "uuid": "<uuid:6>"
+              },
+              {
+                "ideaUuid": "<uuid:2>",
+                "proposalUuid": null,
+                "status": "open",
+                "title": "T3",
+                "type": "task",
+                "uuid": "<uuid:7>"
+              },
+              {
+                "ideaUuid": null,
+                "proposalUuid": null,
+                "status": "open",
+                "title": "T4",
+                "type": "task",
+                "uuid": "<uuid:8>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "graph-agent",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/resource-graph"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "edges": [
+              {
+                "from": "<uuid:2>",
+                "kind": "derive",
+                "to": "<uuid:6>"
+              },
+              {
+                "from": "<uuid:6>",
+                "kind": "depends",
+                "to": "<uuid:7>"
+              }
+            ],
+            "nodes": [
+              {
+                "parentIdeaUuid": null,
+                "status": "building",
+                "title": "Open idea",
+                "type": "idea",
+                "uuid": "<uuid:2>"
+              },
+              {
+                "parentIdeaUuid": null,
+                "status": "open",
+                "title": "Second idea",
+                "type": "idea",
+                "uuid": "<uuid:4>"
+              },
+              {
+                "ideaUuid": null,
+                "proposalUuid": null,
+                "status": "open",
+                "title": "T1",
+                "type": "task",
+                "uuid": "<uuid:5>"
+              },
+              {
+                "ideaUuid": "<uuid:2>",
+                "proposalUuid": null,
+                "status": "open",
+                "title": "T2",
+                "type": "task",
+                "uuid": "<uuid:6>"
+              },
+              {
+                "ideaUuid": "<uuid:2>",
+                "proposalUuid": null,
+                "status": "open",
+                "title": "T3",
+                "type": "task",
+                "uuid": "<uuid:7>"
+              },
+              {
+                "ideaUuid": null,
+                "proposalUuid": null,
+                "status": "open",
+                "title": "T4",
+                "type": "task",
+                "uuid": "<uuid:8>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "graph-missing",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000000/resource-graph"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "mk-empty",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Empty views",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:9>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "graph-empty",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:9>/resource-graph"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "edges": [],
+            "nodes": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "avail-empty",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:9>/available"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "ideas": [],
+            "project": {
+              "name": "Empty views",
+              "uuid": "<uuid:9>"
+            },
+            "tasks": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

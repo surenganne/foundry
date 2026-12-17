@@ -1,0 +1,102 @@
+{
+ "name": "50-matrix-references",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:GET /api/references",
+   "method": "GET",
+   "path": "/api/references",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/references",
+   "method": "GET",
+   "path": "/api/references",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/references",
+   "method": "GET",
+   "path": "/api/references",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/references",
+   "method": "POST",
+   "path": "/api/references",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/references",
+   "method": "POST",
+   "path": "/api/references",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/references",
+   "method": "POST",
+   "path": "/api/references",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:DELETE /api/references/{uuid}",
+   "method": "DELETE",
+   "path": "/api/references/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:DELETE /api/references/{uuid}",
+   "method": "DELETE",
+   "path": "/api/references/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:DELETE /api/references/{uuid}",
+   "method": "DELETE",
+   "path": "/api/references/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/references/{uuid}",
+   "method": "GET",
+   "path": "/api/references/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/references/{uuid}",
+   "method": "GET",
+   "path": "/api/references/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/references/{uuid}",
+   "method": "GET",
+   "path": "/api/references/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:PATCH /api/references/{uuid}",
+   "method": "PATCH",
+   "path": "/api/references/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/references/{uuid}",
+   "method": "PATCH",
+   "path": "/api/references/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/references/{uuid}",
+   "method": "PATCH",
+   "path": "/api/references/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "json": {}
+  }
+ ]
+}

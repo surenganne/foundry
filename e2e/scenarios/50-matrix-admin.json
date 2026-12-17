@@ -1,0 +1,219 @@
+{
+ "name": "50-matrix-admin",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:GET /api/admin/companies",
+   "method": "GET",
+   "path": "/api/admin/companies",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/admin/companies",
+   "method": "GET",
+   "path": "/api/admin/companies",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/admin/companies",
+   "method": "GET",
+   "path": "/api/admin/companies",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/admin/companies",
+   "method": "POST",
+   "path": "/api/admin/companies",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/admin/companies",
+   "method": "POST",
+   "path": "/api/admin/companies",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/admin/companies",
+   "method": "POST",
+   "path": "/api/admin/companies",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:DELETE /api/admin/companies/{uuid}",
+   "method": "DELETE",
+   "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:DELETE /api/admin/companies/{uuid}",
+   "method": "DELETE",
+   "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:DELETE /api/admin/companies/{uuid}",
+   "method": "DELETE",
+   "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/admin/companies/{uuid}",
+   "method": "GET",
+   "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/admin/companies/{uuid}",
+   "method": "GET",
+   "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/admin/companies/{uuid}",
+   "method": "GET",
+   "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:PATCH /api/admin/companies/{uuid}",
+   "method": "PATCH",
+   "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/admin/companies/{uuid}",
+   "method": "PATCH",
+   "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/admin/companies/{uuid}",
+   "method": "PATCH",
+   "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/admin/companies/{uuid}/initial-admin",
+   "method": "GET",
+   "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe/initial-admin",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/admin/companies/{uuid}/initial-admin",
+   "method": "GET",
+   "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe/initial-admin",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/admin/companies/{uuid}/initial-admin",
+   "method": "GET",
+   "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe/initial-admin",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/admin/companies/{uuid}/initial-admin",
+   "method": "POST",
+   "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe/initial-admin",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/admin/companies/{uuid}/initial-admin",
+   "method": "POST",
+   "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe/initial-admin",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/admin/companies/{uuid}/initial-admin",
+   "method": "POST",
+   "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe/initial-admin",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/admin/companies/local",
+   "method": "POST",
+   "path": "/api/admin/companies/local",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/admin/companies/local",
+   "method": "POST",
+   "path": "/api/admin/companies/local",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/admin/companies/local",
+   "method": "POST",
+   "path": "/api/admin/companies/local",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/admin/login",
+   "method": "POST",
+   "path": "/api/admin/login",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/admin/login",
+   "method": "POST",
+   "path": "/api/admin/login",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/admin/login",
+   "method": "POST",
+   "path": "/api/admin/login",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:DELETE /api/admin/session",
+   "method": "DELETE",
+   "path": "/api/admin/session",
+   "auth": "none"
+  },
+  {
+   "id": "key:DELETE /api/admin/session",
+   "method": "DELETE",
+   "path": "/api/admin/session",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:DELETE /api/admin/session",
+   "method": "DELETE",
+   "path": "/api/admin/session",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/admin/session",
+   "method": "GET",
+   "path": "/api/admin/session",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/admin/session",
+   "method": "GET",
+   "path": "/api/admin/session",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/admin/session",
+   "method": "GET",
+   "path": "/api/admin/session",
+   "auth": "session"
+  }
+ ]
+}

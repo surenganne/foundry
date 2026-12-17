@@ -1,0 +1,1496 @@
+{
+  "scenario": "55-project-groups",
+  "steps": [
+    {
+      "id": "create-private",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "accessInitialized": true,
+            "accessLevel": "admin",
+            "canCreateProject": true,
+            "canManage": true,
+            "createdAt": "<ts>",
+            "description": "Shared tooling",
+            "explicitRole": "admin",
+            "implicitAdmin": false,
+            "name": "Platform",
+            "projectCount": 0,
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "create-public",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "accessInitialized": true,
+            "accessLevel": "admin",
+            "canCreateProject": true,
+            "canManage": true,
+            "createdAt": "<ts>",
+            "description": "",
+            "explicitRole": "admin",
+            "implicitAdmin": false,
+            "name": "Open Space",
+            "projectCount": 0,
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "create-no-name",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "name": "Name is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-blank-name",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "name": "Name is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-bad-visibility",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "visibility": "Invalid visibility"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-null-visibility",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "visibility": "Invalid visibility"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-bad-json",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid JSON body"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "list",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "groups": [
+              {
+                "accessInitialized": true,
+                "accessLevel": "admin",
+                "canCreateProject": true,
+                "canManage": true,
+                "createdAt": "<ts>",
+                "description": "Shared tooling",
+                "explicitRole": "admin",
+                "implicitAdmin": false,
+                "name": "Platform",
+                "projectCount": 0,
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:1>",
+                "visibility": "private"
+              },
+              {
+                "accessInitialized": true,
+                "accessLevel": "admin",
+                "canCreateProject": true,
+                "canManage": true,
+                "createdAt": "<ts>",
+                "description": "",
+                "explicitRole": "admin",
+                "implicitAdmin": false,
+                "name": "Open Space",
+                "projectCount": 0,
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:2>",
+                "visibility": "public"
+              }
+            ],
+            "total": 2,
+            "ungroupedCount": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-private",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "accessInitialized": true,
+            "accessLevel": "admin",
+            "canCreateProject": true,
+            "canManage": true,
+            "createdAt": "<ts>",
+            "description": "Shared tooling",
+            "explicitRole": "admin",
+            "implicitAdmin": false,
+            "name": "Platform",
+            "projectCount": 0,
+            "projects": [],
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-public",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "accessInitialized": true,
+            "accessLevel": "admin",
+            "canCreateProject": true,
+            "canManage": true,
+            "createdAt": "<ts>",
+            "description": "",
+            "explicitRole": "admin",
+            "implicitAdmin": false,
+            "name": "Open Space",
+            "projectCount": 0,
+            "projects": [],
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-unknown",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "dashboard-empty",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/<uuid:1>/dashboard"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "group": {
+              "accessInitialized": true,
+              "accessLevel": "admin",
+              "canCreateProject": true,
+              "canManage": true,
+              "description": "Shared tooling",
+              "explicitRole": "admin",
+              "implicitAdmin": false,
+              "name": "Platform",
+              "uuid": "<uuid:1>",
+              "visibility": "private"
+            },
+            "projects": [],
+            "recentActivity": [],
+            "stats": {
+              "activeProposals": 0,
+              "completedTasks": 0,
+              "completionRate": 0,
+              "openIdeas": 0,
+              "projectCount": 0,
+              "totalTasks": 0
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "dashboard-unknown",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/dashboard"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "members",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/<uuid:1>/members"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "members": [
+              {
+                "addedByUuid": "00000000-0000-4000-8000-000000000011",
+                "avatarSeed": "<uuid:4>",
+                "createdAt": "<ts>",
+                "email": "admin@example.test",
+                "name": "E2E Admin",
+                "role": "admin",
+                "updatedAt": "<ts>",
+                "userUuid": "00000000-0000-4000-8000-000000000011",
+                "uuid": "<uuid:3>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "members-unknown-group",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "invite-bob",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "credentialLink": {
+              "expiresAt": "<ts>",
+              "purpose": "invite",
+              "url": "/login/local/accept?token=<link-token>"
+            },
+            "user": {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "<ts>",
+              "email": "bob-groups@example.test",
+              "name": "Bob",
+              "status": "invited",
+              "username": "bob-groups",
+              "uuid": "<uuid:5>",
+              "workspaceAdmin": false
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "add-invited-user",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups/<uuid:1>/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "User not found in this company"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "add-self-again",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups/<uuid:1>/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Group member already exists"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "add-unknown-user",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups/<uuid:1>/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "User not found in this company"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "add-bad-role",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups/<uuid:1>/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "member": "User UUID and valid role required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "add-missing-user",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups/<uuid:1>/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "member": "User UUID and valid role required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "add-non-string-user",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups/<uuid:1>/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "member": "User UUID and valid role required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "add-to-unknown-group",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "demote-last-admin",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/<uuid:1>/members/00000000-0000-4000-8000-000000000011"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Cannot remove or demote the last group Admin"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "remove-last-admin",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-groups/<uuid:1>/members/00000000-0000-4000-8000-000000000011"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Cannot remove or demote the last group Admin"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "update-non-member",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/<uuid:1>/members/00000000-0000-4000-8000-0000000000fd"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "User not found in this company"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "update-bad-role",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/<uuid:1>/members/00000000-0000-4000-8000-000000000011"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "role": "Invalid role"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "update-same-role",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/<uuid:1>/members/00000000-0000-4000-8000-000000000011"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "addedByUuid": "00000000-0000-4000-8000-000000000011",
+            "companyUuid": "00000000-0000-4000-8000-000000000001",
+            "createdAt": "<ts>",
+            "groupUuid": "<uuid:1>",
+            "id": 1,
+            "role": "admin",
+            "updatedAt": "<ts>",
+            "userUuid": "00000000-0000-4000-8000-000000000011",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "public-members-implicit",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/<uuid:2>/members"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "members": [
+              {
+                "addedByUuid": "00000000-0000-4000-8000-000000000011",
+                "avatarSeed": "<uuid:4>",
+                "createdAt": "<ts>",
+                "email": "admin@example.test",
+                "name": "E2E Admin",
+                "role": "admin",
+                "updatedAt": "<ts>",
+                "userUuid": "00000000-0000-4000-8000-000000000011",
+                "uuid": "<uuid:6>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "patch-name-desc",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "accessInitialized": true,
+            "accessLevel": "admin",
+            "canCreateProject": true,
+            "canManage": true,
+            "createdAt": "<ts>",
+            "description": "New text",
+            "explicitRole": "admin",
+            "implicitAdmin": false,
+            "name": "Platform Team",
+            "projectCount": 0,
+            "projects": [],
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "patch-null-description",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "accessInitialized": true,
+            "accessLevel": "admin",
+            "canCreateProject": true,
+            "canManage": true,
+            "createdAt": "<ts>",
+            "description": "New text",
+            "explicitRole": "admin",
+            "implicitAdmin": false,
+            "name": "Platform Team",
+            "projectCount": 0,
+            "projects": [],
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "patch-empty",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "accessInitialized": true,
+            "accessLevel": "admin",
+            "canCreateProject": true,
+            "canManage": true,
+            "createdAt": "<ts>",
+            "description": "New text",
+            "explicitRole": "admin",
+            "implicitAdmin": false,
+            "name": "Platform Team",
+            "projectCount": 0,
+            "projects": [],
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "patch-blank-name",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "name": "Name is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "patch-null-name",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "name": "Name is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "patch-bad-visibility",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "visibility": "Invalid visibility"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "patch-initialize-access",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "initializeAccess": "Legacy group Admins are assigned automatically; manual initialization is unsupported"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "patch-unknown",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "preview-to-private",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/<uuid:2>/access-preview?visibility=private"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "companyAccess": "closed",
+            "confirmationToken": "<access-token>",
+            "fromVisibility": "public",
+            "groupUuid": "<uuid:2>",
+            "projects": [],
+            "summary": {
+              "affectedProjectCount": 0,
+              "affectedUserCount": 1,
+              "decreasedPermissionsCount": 0,
+              "gainedAccessCount": 0,
+              "increasedPermissionsCount": 0,
+              "lostAccessCount": 1
+            },
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "preview-same",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/<uuid:2>/access-preview?visibility=public"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "companyAccess": "unchanged",
+            "confirmationToken": "<access-token>",
+            "fromVisibility": "public",
+            "groupUuid": "<uuid:2>",
+            "projects": [],
+            "summary": {
+              "affectedProjectCount": 0,
+              "affectedUserCount": 0,
+              "decreasedPermissionsCount": 0,
+              "gainedAccessCount": 0,
+              "increasedPermissionsCount": 0,
+              "lostAccessCount": 0
+            },
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "preview-bad-visibility",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/<uuid:2>/access-preview?visibility=nope"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "visibility": "Invalid visibility"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "preview-no-visibility",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/<uuid:2>/access-preview"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "visibility": "Invalid visibility"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "preview-unknown-group",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/access-preview?visibility=private"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "visibility-without-token",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Access changed or confirmation is missing; review a fresh access preview"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "visibility-bad-token",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Access changed or confirmation is missing; review a fresh access preview"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "visibility-confirmed",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "accessInitialized": true,
+            "accessLevel": "admin",
+            "canCreateProject": true,
+            "canManage": true,
+            "createdAt": "<ts>",
+            "description": "",
+            "explicitRole": "admin",
+            "implicitAdmin": false,
+            "name": "Open Space",
+            "projectCount": 0,
+            "projects": [],
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "visibility-token-reuse",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Access changed or confirmation is missing; review a fresh access preview"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "list-after",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "groups": [
+              {
+                "accessInitialized": true,
+                "accessLevel": "admin",
+                "canCreateProject": true,
+                "canManage": true,
+                "createdAt": "<ts>",
+                "description": "New text",
+                "explicitRole": "admin",
+                "implicitAdmin": false,
+                "name": "Platform Team",
+                "projectCount": 0,
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:1>",
+                "visibility": "private"
+              },
+              {
+                "accessInitialized": true,
+                "accessLevel": "admin",
+                "canCreateProject": true,
+                "canManage": true,
+                "createdAt": "<ts>",
+                "description": "",
+                "explicitRole": "admin",
+                "implicitAdmin": false,
+                "name": "Open Space",
+                "projectCount": 0,
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:2>",
+                "visibility": "private"
+              }
+            ],
+            "total": 2,
+            "ungroupedCount": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "agent-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "groups": [
+              {
+                "accessInitialized": true,
+                "accessLevel": "admin",
+                "canCreateProject": true,
+                "canManage": true,
+                "createdAt": "<ts>",
+                "description": "New text",
+                "explicitRole": "admin",
+                "implicitAdmin": false,
+                "name": "Platform Team",
+                "projectCount": 0,
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:1>",
+                "visibility": "private"
+              },
+              {
+                "accessInitialized": true,
+                "accessLevel": "admin",
+                "canCreateProject": true,
+                "canManage": true,
+                "createdAt": "<ts>",
+                "description": "",
+                "explicitRole": "admin",
+                "implicitAdmin": false,
+                "name": "Open Space",
+                "projectCount": 0,
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:2>",
+                "visibility": "private"
+              }
+            ],
+            "total": 2,
+            "ungroupedCount": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "agent-create",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "accessInitialized": true,
+            "accessLevel": "admin",
+            "canCreateProject": true,
+            "canManage": true,
+            "createdAt": "<ts>",
+            "description": "",
+            "explicitRole": "admin",
+            "implicitAdmin": false,
+            "name": "By Agent",
+            "projectCount": 0,
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:7>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "agent-get",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/<uuid:7>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "accessInitialized": true,
+            "accessLevel": "admin",
+            "canCreateProject": true,
+            "canManage": true,
+            "createdAt": "<ts>",
+            "description": "",
+            "explicitRole": "admin",
+            "implicitAdmin": false,
+            "name": "By Agent",
+            "projectCount": 0,
+            "projects": [],
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:7>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "agent-members",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/<uuid:7>/members"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "members": [
+              {
+                "addedByUuid": "00000000-0000-4000-8000-000000000011",
+                "avatarSeed": "<uuid:4>",
+                "createdAt": "<ts>",
+                "email": "admin@example.test",
+                "name": "E2E Admin",
+                "role": "admin",
+                "updatedAt": "<ts>",
+                "userUuid": "00000000-0000-4000-8000-000000000011",
+                "uuid": "<uuid:8>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "agent-delete",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-groups/<uuid:7>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "delete-flag-false",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-groups/<uuid:2>?deleteProjects=false"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "delete-with-projects-flag",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-groups/<uuid:1>?deleteProjects=true"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-deleted",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "delete-again",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-groups/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "list-final",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "groups": [],
+            "total": 0,
+            "ungroupedCount": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

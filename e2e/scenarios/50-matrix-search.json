@@ -1,0 +1,24 @@
+{
+ "name": "50-matrix-search",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:GET /api/search",
+   "method": "GET",
+   "path": "/api/search",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/search",
+   "method": "GET",
+   "path": "/api/search",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/search",
+   "method": "GET",
+   "path": "/api/search",
+   "auth": "session"
+  }
+ ]
+}

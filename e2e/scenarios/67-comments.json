@@ -1,0 +1,374 @@
+{
+  "name": "67-comments",
+  "session": "shared",
+  "steps": [
+    {
+      "id": "mk-project",
+      "method": "POST",
+      "path": "/api/projects",
+      "auth": "session",
+      "json": {
+        "name": "Comments"
+      },
+      "capture": {
+        "P": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-idea",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/ideas",
+      "auth": "session",
+      "json": {
+        "title": "Idea"
+      },
+      "capture": {
+        "I": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-task",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "Task"
+      },
+      "capture": {
+        "T": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-doc",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/documents",
+      "auth": "session",
+      "json": {
+        "type": "prd",
+        "title": "Doc"
+      },
+      "capture": {
+        "D": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "c1",
+      "method": "POST",
+      "path": "/api/comments",
+      "auth": "session",
+      "json": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}",
+        "content": "  comment 1  "
+      },
+      "capture": {
+        "C1": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "c2",
+      "method": "POST",
+      "path": "/api/comments",
+      "auth": "session",
+      "json": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}",
+        "content": "  comment 2  "
+      },
+      "capture": {
+        "C2": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "c3",
+      "method": "POST",
+      "path": "/api/comments",
+      "auth": "session",
+      "json": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}",
+        "content": "  comment 3  "
+      },
+      "capture": {
+        "C3": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "c4",
+      "method": "POST",
+      "path": "/api/comments",
+      "auth": "session",
+      "json": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}",
+        "content": "  comment 4  "
+      },
+      "capture": {
+        "C4": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "c-agent",
+      "method": "POST",
+      "path": "/api/comments",
+      "auth": "api_key",
+      "json": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}",
+        "content": "from agent"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "c-task",
+      "method": "POST",
+      "path": "/api/comments",
+      "auth": "session",
+      "json": {
+        "targetType": "task",
+        "targetUuid": "{{T}}",
+        "content": "on task"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "c-doc",
+      "method": "POST",
+      "path": "/api/comments",
+      "auth": "session",
+      "json": {
+        "targetType": "document",
+        "targetUuid": "{{D}}",
+        "content": "on doc"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "bad-type",
+      "method": "POST",
+      "path": "/api/comments",
+      "auth": "session",
+      "json": {
+        "targetType": "bogus",
+        "targetUuid": "{{I}}",
+        "content": "x"
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "no-type",
+      "method": "POST",
+      "path": "/api/comments",
+      "auth": "session",
+      "json": {
+        "targetUuid": "{{I}}",
+        "content": "x"
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "no-uuid",
+      "method": "POST",
+      "path": "/api/comments",
+      "auth": "session",
+      "json": {
+        "targetType": "idea",
+        "content": "x"
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "blank",
+      "method": "POST",
+      "path": "/api/comments",
+      "auth": "session",
+      "json": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}",
+        "content": "   "
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "unknown-target",
+      "method": "POST",
+      "path": "/api/comments",
+      "auth": "session",
+      "json": {
+        "targetType": "idea",
+        "targetUuid": "00000000-0000-4000-8000-000000000000",
+        "content": "x"
+      },
+      "expect_status": 404
+    },
+    {
+      "id": "list-offset",
+      "method": "GET",
+      "path": "/api/comments",
+      "auth": "session",
+      "query": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "list-offset-page",
+      "method": "GET",
+      "path": "/api/comments",
+      "auth": "session",
+      "query": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}",
+        "page": "2",
+        "pageSize": "2"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "list-cursor-1",
+      "method": "GET",
+      "path": "/api/comments",
+      "auth": "session",
+      "query": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}",
+        "limit": "2"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "list-cursor-2",
+      "method": "GET",
+      "path": "/api/comments",
+      "auth": "session",
+      "query": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}",
+        "limit": "2",
+        "cursor": "{{C3}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "list-cursor-stale",
+      "method": "GET",
+      "path": "/api/comments",
+      "auth": "session",
+      "query": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}",
+        "limit": "1",
+        "cursor": "00000000-0000-4000-8000-000000000000"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "list-cursor-only",
+      "method": "GET",
+      "path": "/api/comments",
+      "auth": "session",
+      "query": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}",
+        "cursor": "{{C4}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "list-limit-bad",
+      "method": "GET",
+      "path": "/api/comments",
+      "auth": "session",
+      "query": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}",
+        "limit": "0"
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "list-limit-word",
+      "method": "GET",
+      "path": "/api/comments",
+      "auth": "session",
+      "query": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}",
+        "limit": "abc"
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "list-limit-big",
+      "method": "GET",
+      "path": "/api/comments",
+      "auth": "session",
+      "query": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}",
+        "limit": "101"
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "list-task",
+      "method": "GET",
+      "path": "/api/comments",
+      "auth": "session",
+      "query": {
+        "targetType": "task",
+        "targetUuid": "{{T}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "list-doc-agent",
+      "method": "GET",
+      "path": "/api/comments",
+      "auth": "api_key",
+      "query": {
+        "targetType": "document",
+        "targetUuid": "{{D}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "list-missing-params",
+      "method": "GET",
+      "path": "/api/comments",
+      "auth": "session",
+      "expect_status": 422
+    },
+    {
+      "id": "list-bad-type",
+      "method": "GET",
+      "path": "/api/comments",
+      "auth": "session",
+      "query": {
+        "targetType": "x",
+        "targetUuid": "{{I}}"
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "list-unknown",
+      "method": "GET",
+      "path": "/api/comments",
+      "auth": "session",
+      "query": {
+        "targetType": "idea",
+        "targetUuid": "00000000-0000-4000-8000-000000000000"
+      },
+      "expect_status": 404
+    }
+  ]
+}

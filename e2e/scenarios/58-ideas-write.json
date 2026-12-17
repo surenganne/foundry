@@ -1,0 +1,537 @@
+{
+ "name": "58-ideas-write",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "mk-project",
+   "method": "POST",
+   "path": "/api/projects",
+   "auth": "session",
+   "json": {
+    "name": "Ideas W"
+   },
+   "capture": {
+    "P": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-project2",
+   "method": "POST",
+   "path": "/api/projects",
+   "auth": "session",
+   "json": {
+    "name": "Ideas W2"
+   },
+   "capture": {
+    "P2": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-private",
+   "method": "POST",
+   "path": "/api/projects",
+   "auth": "session",
+   "json": {
+    "name": "Ideas Priv",
+    "visibility": "private"
+   },
+   "capture": {
+    "PP": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "create",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "  First  ",
+    "content": "  body  ",
+    "attachments": [
+     {
+      "type": "file",
+      "name": "a"
+     }
+    ]
+   },
+   "capture": {
+    "I1": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "create-minimal",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "Second"
+   },
+   "capture": {
+    "I2": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "create-container",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "Box",
+    "isContainer": true,
+    "content": "   "
+   },
+   "capture": {
+    "I3": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "create-child",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "Child",
+    "parentUuid": "{{I1}}"
+   },
+   "capture": {
+    "I4": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "create-falsy-attachments",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "F",
+    "attachments": 0
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "create-agent",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "api_key",
+   "json": {
+    "title": "By agent"
+   },
+   "capture": {
+    "IA": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "create-no-title",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "json": {},
+   "expect_status": 422
+  },
+  {
+   "id": "create-blank-title",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "   "
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "create-title-zero",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": 0
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "create-bad-json",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "raw_body": "{x",
+   "headers": {
+    "content-type": "application/json"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "create-unknown-parent",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "x",
+    "parentUuid": "00000000-0000-4000-8000-0000000000fe"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "create-cross-project-parent",
+   "method": "POST",
+   "path": "/api/projects/{{P2}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "x",
+    "parentUuid": "{{I1}}"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "create-unknown-project",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/ideas",
+   "auth": "session",
+   "json": {
+    "title": "x"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "create-other-company",
+   "method": "POST",
+   "path": "/api/projects/{{PROJECT_B}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "x"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "create-anon",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "none",
+   "json": {
+    "title": "x"
+   },
+   "expect_status": 401
+  },
+  {
+   "id": "update",
+   "method": "PATCH",
+   "path": "/api/ideas/{{I1}}",
+   "auth": "session",
+   "json": {
+    "title": " Renamed ",
+    "content": " new "
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "update-clear-content",
+   "method": "PATCH",
+   "path": "/api/ideas/{{I1}}",
+   "auth": "session",
+   "json": {
+    "content": ""
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "update-container",
+   "method": "PATCH",
+   "path": "/api/ideas/{{I2}}",
+   "auth": "session",
+   "json": {
+    "isContainer": true
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "update-empty",
+   "method": "PATCH",
+   "path": "/api/ideas/{{I2}}",
+   "auth": "session",
+   "json": {},
+   "expect_status": 200
+  },
+  {
+   "id": "update-blank-title",
+   "method": "PATCH",
+   "path": "/api/ideas/{{I1}}",
+   "auth": "session",
+   "json": {
+    "title": " "
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "update-status",
+   "method": "PATCH",
+   "path": "/api/ideas/{{I2}}",
+   "auth": "session",
+   "json": {
+    "status": "elaborating"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "update-status-invalid",
+   "method": "PATCH",
+   "path": "/api/ideas/{{I2}}",
+   "auth": "session",
+   "json": {
+    "status": "open"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "update-status-skip",
+   "method": "PATCH",
+   "path": "/api/ideas/{{I1}}",
+   "auth": "session",
+   "json": {
+    "status": "elaborated"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "update-agent-not-assignee",
+   "method": "PATCH",
+   "path": "/api/ideas/{{I1}}",
+   "auth": "api_key",
+   "json": {
+    "status": "elaborating"
+   },
+   "expect_status": 403
+  },
+  {
+   "id": "update-agent-fields",
+   "method": "PATCH",
+   "path": "/api/ideas/{{IA}}",
+   "auth": "api_key",
+   "json": {
+    "title": "Agent edit"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "update-unknown",
+   "method": "PATCH",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "json": {
+    "title": "x"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "update-other-company",
+   "method": "PATCH",
+   "path": "/api/ideas/{{IDEA_B}}",
+   "auth": "session",
+   "json": {
+    "title": "x"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "update-anon",
+   "method": "PATCH",
+   "path": "/api/ideas/{{I1}}",
+   "auth": "none",
+   "json": {
+    "title": "x"
+   },
+   "expect_status": 401
+  },
+  {
+   "id": "parent-set",
+   "method": "PATCH",
+   "path": "/api/ideas/{{I3}}/parent",
+   "auth": "session",
+   "json": {
+    "parentUuid": "{{I2}}"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "parent-same",
+   "method": "PATCH",
+   "path": "/api/ideas/{{I3}}/parent",
+   "auth": "session",
+   "json": {
+    "parentUuid": "{{I2}}"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "parent-self",
+   "method": "PATCH",
+   "path": "/api/ideas/{{I3}}/parent",
+   "auth": "session",
+   "json": {
+    "parentUuid": "{{I3}}"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "parent-cycle",
+   "method": "PATCH",
+   "path": "/api/ideas/{{I2}}/parent",
+   "auth": "session",
+   "json": {
+    "parentUuid": "{{I3}}"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "parent-cross-project",
+   "method": "PATCH",
+   "path": "/api/ideas/{{I3}}/parent",
+   "auth": "session",
+   "json": {
+    "parentUuid": "{{I1}}"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "parent-missing-key",
+   "method": "PATCH",
+   "path": "/api/ideas/{{I3}}/parent",
+   "auth": "session",
+   "json": {},
+   "expect_status": 400
+  },
+  {
+   "id": "parent-unknown-parent",
+   "method": "PATCH",
+   "path": "/api/ideas/{{I3}}/parent",
+   "auth": "session",
+   "json": {
+    "parentUuid": "00000000-0000-4000-8000-0000000000fe"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "parent-unknown-idea",
+   "method": "PATCH",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/parent",
+   "auth": "session",
+   "json": {
+    "parentUuid": null
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "parent-detach",
+   "method": "PATCH",
+   "path": "/api/ideas/{{I3}}/parent",
+   "auth": "session",
+   "json": {
+    "parentUuid": null
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "parent-agent",
+   "method": "PATCH",
+   "path": "/api/ideas/{{IA}}/parent",
+   "auth": "api_key",
+   "json": {
+    "parentUuid": "{{I1}}"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "parent-anon",
+   "method": "PATCH",
+   "path": "/api/ideas/{{I3}}/parent",
+   "auth": "none",
+   "json": {
+    "parentUuid": null
+   },
+   "expect_status": 401
+  },
+  {
+   "id": "delete-agent",
+   "method": "DELETE",
+   "path": "/api/ideas/{{IA}}",
+   "auth": "api_key",
+   "expect_status": 403
+  },
+  {
+   "id": "delete-anon",
+   "method": "DELETE",
+   "path": "/api/ideas/{{I1}}",
+   "auth": "none",
+   "expect_status": 401
+  },
+  {
+   "id": "delete-parent",
+   "method": "DELETE",
+   "path": "/api/ideas/{{I1}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "delete-again",
+   "method": "DELETE",
+   "path": "/api/ideas/{{I1}}",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "delete-unknown",
+   "method": "DELETE",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "delete-other-company",
+   "method": "DELETE",
+   "path": "/api/ideas/{{IDEA_B}}",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "project-stats",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/stats",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "project-activity",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/activity",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "cleanup-p",
+   "method": "DELETE",
+   "path": "/api/projects/{{P}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "cleanup-p2",
+   "method": "DELETE",
+   "path": "/api/projects/{{P2}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "cleanup-pp",
+   "method": "DELETE",
+   "path": "/api/projects/{{PP}}",
+   "auth": "session",
+   "expect_status": 200
+  }
+ ]
+}

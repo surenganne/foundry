@@ -1,0 +1,23 @@
+{
+  "scenario": "00-health",
+  "steps": [
+    {
+      "id": "health",
+      "request": {
+        "method": "GET",
+        "path": "/api/health"
+      },
+      "response": {
+        "body": {
+          "database": "connected",
+          "status": "ok",
+          "timestamp": "<ts>"
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    }
+  ]
+}
