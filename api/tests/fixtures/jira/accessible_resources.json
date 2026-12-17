@@ -1,0 +1,22 @@
+[
+  {
+    "id": "11111111-2222-3333-4444-555555555555",
+    "name": "Acme Confluence",
+    "url": "https://acme.atlassian.net",
+    "scopes": [
+      "read:confluence-content.all"
+    ],
+    "avatarUrl": "https://example.test/a.png"
+  },
+  {
+    "id": "1324a887-45db-1bf4-1e99-ef0ff456d421",
+    "name": "Acme",
+    "url": "https://acme.atlassian.net",
+    "scopes": [
+      "write:jira-work",
+      "read:jira-user",
+      "read:jira-work"
+    ],
+    "avatarUrl": "https://example.test/b.png"
+  }
+]
