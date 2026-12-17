@@ -51,6 +51,7 @@ from app.api import (
 )
 from app.auth.throttle import AuthThrottle
 from app.config import Settings, get_settings
+from app.core.body_limit import BodyLimitMiddleware
 from app.core.errors import install_error_handlers
 from app.core.event_bus import event_bus
 from app.core.logging import configure_logging
@@ -114,6 +115,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.db = None  # also valid when the lifespan has not run (e.g. in tests)
+    app.add_middleware(BodyLimitMiddleware, max_bytes=settings.MAX_REQUEST_BODY_BYTES)
     app.add_middleware(RequestContextMiddleware)
     install_error_handlers(app, settings)
 

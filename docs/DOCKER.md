@@ -87,6 +87,9 @@ If `DATABASE_URL` is not set, the connection string is built from these variable
 | `AUTH_TRUST_PROXY`, `AUTH_TRUST_PROXY_HOPS` | Trust `X-Forwarded-For` for login throttling (`true`, hops 1 to 16). Enable only behind a proxy chain you control. |
 | `LOG_LEVEL` | Log verbosity (default `info`). |
 | `FOUNDRY_API_DOCS` | `true` serves `/api/docs` and `/api/openapi.json`. Off by default. |
+| `MAX_REQUEST_BODY_BYTES` | Largest accepted request body in bytes (default 16 MiB); larger requests get `413`. `0` disables the limit. |
+| `DB_STATEMENT_TIMEOUT_MS` | Server-side cap per SQL statement (default `30000`); `0` disables it. |
+| `DB_POOL_SIZE` / `DB_MAX_OVERFLOW` | Database connections per API process (defaults `10` / `5`). Keep `replicas x (pool + overflow)` below PostgreSQL `max_connections`. |
 | `FOUNDRY_SKIP_MIGRATIONS` | `1` skips start-up migrations when they run as a separate task. |
 
 ### Web

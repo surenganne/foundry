@@ -56,6 +56,9 @@ The API reads these environment variables (`backend/app/config.py`).
 | `AUTH_TRUST_PROXY`, `AUTH_TRUST_PROXY_HOPS` | `true` makes login throttling trust `X-Forwarded-For`; hops (1 to 16, default 1) are counted from the right. Enable only behind a proxy chain you control. |
 | `LOG_LEVEL` | Default `info`. |
 | `FOUNDRY_API_DOCS` | `true` serves `/api/docs` and `/api/openapi.json`; off by default. |
+| `MAX_REQUEST_BODY_BYTES` | Largest accepted request body in bytes (default 16 MiB); larger requests get `413`. `0` disables the limit. |
+| `DB_STATEMENT_TIMEOUT_MS` | Server-side cap per SQL statement (default `30000`); `0` disables it. |
+| `DB_POOL_SIZE` / `DB_MAX_OVERFLOW` | Database connections per API process (defaults `10` / `5`). Keep `replicas x (pool + overflow)` below PostgreSQL `max_connections`. |
 | `NODE_ENV` | `production` by default; only `development` exposes raw 500 messages. |
 | `FOUNDRY_SKIP_MIGRATIONS` | Set to `1` when migrations run as a separate one-off task. |
 

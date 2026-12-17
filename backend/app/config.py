@@ -56,6 +56,10 @@ class Settings(BaseSettings):
     AUTH_TRUST_PROXY: str | None = None  # only the literal "true" trusts X-Forwarded-For
     AUTH_TRUST_PROXY_HOPS: str | None = None  # integer 1..16, default 1
     NODE_ENV: str = "production"  # only "development" exposes raw 500 messages
+    MAX_REQUEST_BODY_BYTES: int = 16 * 1024 * 1024  # larger request bodies get 413; 0 disables the limit
+    DB_STATEMENT_TIMEOUT_MS: int = 30_000  # server-side cap per statement; 0 disables it
+    DB_POOL_SIZE: int = 10  # connections kept per API process
+    DB_MAX_OVERFLOW: int = 5  # extra connections allowed under burst
     FOUNDRY_API_DOCS: bool = False  # /api/docs + /api/openapi.json are off unless explicitly enabled
 
     @property

@@ -10,8 +10,13 @@ from app.config import Settings
 
 
 class Database:
-    def __init__(self, dsn: str) -> None:
-        self.engine: AsyncEngine = create_async_engine(dsn, pool_pre_ping=True, pool_size=10, max_overflow=5)
+    def __init__(self, dsn: str, *, pool_size: int = 10, max_overflow: int = 5, statement_timeout_ms: int = 0) -> None:
+        connect_args: dict[str, object] = {}
+        if statement_timeout_ms > 0:
+            connect_args["server_settings"] = {"statement_timeout": str(statement_timeout_ms)}
+        self.engine: AsyncEngine = create_async_engine(
+            dsn, pool_pre_ping=True, pool_size=pool_size, max_overflow=max_overflow, connect_args=connect_args
+        )
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
 
     async def check(self) -> None:
@@ -24,4 +29,11 @@ class Database:
 
 def build_database(settings: Settings) -> Database | None:
     dsn = settings.database_dsn
-    return Database(dsn.get_secret_value()) if dsn is not None else None
+    if dsn is None:
+        return None
+    return Database(
+        dsn.get_secret_value(),
+        pool_size=settings.DB_POOL_SIZE,
+        max_overflow=settings.DB_MAX_OVERFLOW,
+        statement_timeout_ms=settings.DB_STATEMENT_TIMEOUT_MS,
+    )
