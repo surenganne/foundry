@@ -33,13 +33,18 @@ set_var() { # set_var NAME VALUE: replace or append in the env file
 }
 
 ensure_env() {
-  [ -f "$ENV_FILE" ] && return 0
+  if [ -f "$ENV_FILE" ]; then
+    # Older env files predate connectors; add the key once, never rotate it (stored credentials depend on it).
+    grep -q '^INTEGRATIONS_ENCRYPTION_KEY=' "$ENV_FILE" || set_var INTEGRATIONS_ENCRYPTION_KEY "$(openssl rand 32 | base64 | tr '+/' '-_')"
+    return 0
+  fi
   need openssl "install OpenSSL to generate secrets"
   umask 077
   : > "$ENV_FILE"
   set_var FOUNDRY_DB_PASSWORD "$(rand 24)"
   set_var FOUNDRY_REDIS_PASSWORD "$(rand 24)"
   set_var NEXTAUTH_SECRET "$(openssl rand -base64 32)"
+  set_var INTEGRATIONS_ENCRYPTION_KEY "$(openssl rand 32 | base64 | tr '+/' '-_')"
   set_var COOKIE_SECURE false
   set_var FOUNDRY_PORT 8637
   set_var DEFAULT_USER "admin@foundry.local"
