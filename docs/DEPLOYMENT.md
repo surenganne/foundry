@@ -18,26 +18,32 @@ browser / agents ──► web :8637 (Next.js UI) ──/api/*──► api :800
 Other guides: [Docker](DOCKER.md), [Self-host on Linux or macOS](SELF_HOST.md), [AWS deployment modes](DEPLOYMENT_MODES.md),
 [PostgreSQL 16 to 17](POSTGRES_UPGRADE.md), [Starting and stopping services](SERVICES.md).
 
-## Start with Docker Compose
-
-The root `docker-compose.yml` builds both images and starts all four services.
+## Start with `scripts/stack.sh`
 
 ```bash
-export FOUNDRY_DB_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=')
-export FOUNDRY_REDIS_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=')
-export NEXTAUTH_SECRET=$(openssl rand -base64 32)   # signs session JWTs; changing it logs everyone out
-export COOKIE_SECURE=false                          # only for plain-http local use
-export DEFAULT_USER=YOUR_LOGIN_EMAIL DEFAULT_PASSWORD=YOUR_LONG_PASSPHRASE   # optional default login
-docker compose up -d --build
+scripts/stack.sh up                                     # http://localhost:8637
+scripts/stack.sh up --url https://foundry.example.com   # behind your TLS proxy: secure cookies, public origin
+scripts/stack.sh up --port 9000                         # different published port
+scripts/stack.sh logs | status | down                   # `down --volumes` deletes the data
 ```
 
-Open `http://localhost:8637`. Compose refuses to start when `FOUNDRY_DB_PASSWORD`, `FOUNDRY_REDIS_PASSWORD` or
-`NEXTAUTH_SECRET` is missing; none of them has a default. Keep the values in a secret manager or a mode-600 env file,
-never in the compose file, a URL or a log. `FOUNDRY_PORT` changes the published port (default 8637). Optionally set
-`SUPER_ADMIN_EMAIL` with `SUPER_ADMIN_PASSWORD_HASH` (a bcrypt hash, never the password) for the `/admin` account.
+On the first run the script generates `FOUNDRY_DB_PASSWORD`, `FOUNDRY_REDIS_PASSWORD`, `NEXTAUTH_SECRET` and a default
+login into `.env.stack` (mode 600, git-ignored) and reuses them afterwards. Treat that file as a secret: keep it out of
+version control and logs. `NEXTAUTH_SECRET` signs session JWTs, so changing it logs everyone out. For production put
+the file's values in a secret manager and set `SUPER_ADMIN_EMAIL` with `SUPER_ADMIN_PASSWORD_HASH` (a bcrypt hash,
+never the password) for the `/admin` account.
 
-The `pnpm docker:up`, `pnpm docker:down` and `pnpm docker:logs` scripts wrap `docker compose up -d --build`,
-`docker compose down` and `docker compose logs -f api web`.
+### Plain Docker Compose
+
+The script is a thin wrapper over the root `docker-compose.yml` (`docker compose --env-file .env.stack ...`). To run
+compose yourself, export `FOUNDRY_DB_PASSWORD`, `FOUNDRY_REDIS_PASSWORD` and `NEXTAUTH_SECRET` (none has a default, and
+compose refuses to start without them), plus `COOKIE_SECURE=false` for plain-http local use or `FOUNDRY_PUBLIC_URL` for
+an https origin, then `docker compose up -d --build`.
+
+### Development
+
+`scripts/stack.sh dev` runs the database and Redis in Docker (loopback ports 55432 and 56379) and the API and UI on the
+host with hot reload. Prerequisites: Docker, uv, pnpm.
 
 ## Configuration
 

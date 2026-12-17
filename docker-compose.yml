@@ -1,14 +1,14 @@
 # Foundry topology: `web` (Next.js UI) + `api` (FastAPI) + Postgres + Redis. One published port (web).
 # The browser only talks to `web`; it forwards /api/* (REST, SSE, MCP) to `api` via a build-time Next rewrite.
 #
-#   export FOUNDRY_DB_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=')
-#   export FOUNDRY_REDIS_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=')
-#   export NEXTAUTH_SECRET=$(openssl rand -base64 32)        # signs session JWTs; rotating it logs everyone out
-#   docker compose -f docker-compose.yml up -d --build
+#   scripts/stack.sh up        generates secrets into .env.stack (git-ignored) and starts everything
+#   scripts/stack.sh up --url https://foundry.example.com    same, behind your TLS proxy (secure cookies)
 #
-# Nothing has a default on purpose: a missing secret stops compose instead of starting with a guessable one.
+# Running compose by hand: nothing has a default on purpose, a missing secret stops compose instead of starting
+# with a guessable one. Required: FOUNDRY_DB_PASSWORD, FOUNDRY_REDIS_PASSWORD, NEXTAUTH_SECRET (openssl rand -base64 32).
 # Optional: DEFAULT_USER / DEFAULT_PASSWORD (default login), SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD_HASH (bcrypt),
-# COOKIE_SECURE=false for plain-http local use, FOUNDRY_PORT (default 8637). Operator guide: docs/DEPLOYMENT.md
+# COOKIE_SECURE=false for plain-http local use, FOUNDRY_PORT (default 8637), FOUNDRY_PUBLIC_URL (https origin).
+# Operator guide: docs/DEPLOYMENT.md
 name: foundry
 services:
   web:
@@ -33,7 +33,7 @@ services:
       DATABASE_URL: postgresql://foundry:${FOUNDRY_DB_PASSWORD:?set FOUNDRY_DB_PASSWORD}@db:5432/foundry
       REDIS_URL: redis://default:${FOUNDRY_REDIS_PASSWORD:?set FOUNDRY_REDIS_PASSWORD}@redis:6379
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?set NEXTAUTH_SECRET (openssl rand -base64 32)}
-      NEXTAUTH_URL: http://localhost:${FOUNDRY_PORT:-8637}
+      NEXTAUTH_URL: ${FOUNDRY_PUBLIC_URL:-http://localhost:${FOUNDRY_PORT:-8637}}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       NODE_ENV: production
       DEFAULT_USER: ${DEFAULT_USER:-}

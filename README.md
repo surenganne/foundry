@@ -49,42 +49,29 @@ The Next.js app serves the UI and forwards every `/api/*` request to the FastAPI
 
 ## Quick Start
 
-### Run with Docker Compose
-
-Prerequisites: Docker with Compose v2 and OpenSSL. Compose requires three secrets and has no defaults for them:
+One script covers local use, development and a single-host production deployment. It needs Docker with Compose v2 and OpenSSL; secrets are generated once into `.env.stack` (git-ignored, mode 0600) and reused.
 
 ```bash
-export FOUNDRY_DB_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=')
-export FOUNDRY_REDIS_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=')
-export NEXTAUTH_SECRET=$(openssl rand -base64 32)   # signs session JWTs; changing it logs everyone out
-export COOKIE_SECURE=false                          # only for plain-http local use
-export DEFAULT_USER=YOUR_LOGIN_EMAIL DEFAULT_PASSWORD=YOUR_LONG_PASSPHRASE   # optional default login
-docker compose up -d --build
+scripts/stack.sh up                      # build and start web + api + db + redis on http://localhost:8637
+scripts/stack.sh up --url https://foundry.example.com   # same, behind your TLS proxy (secure cookies)
+scripts/stack.sh logs | status | down    # `down --volumes` also deletes the data
 ```
 
-Open http://localhost:8637. Keep secret values out of the compose file, shell history shared with others, and logs. See [Deploying Foundry](docs/DEPLOYMENT.md) for every setting.
+The first run prints the default login (`admin@foundry.local`); the generated password is stored as `DEFAULT_PASSWORD` in `.env.stack`.
 
-### Development setup
+### Development
 
-Prerequisites: Node.js 22+, pnpm 9.15+, Python 3.12+, [uv](https://docs.astral.sh/uv/) and a PostgreSQL 17 database (optionally Redis 7).
-
-**Backend** (from `backend/`):
+Prerequisites: Node.js 22+, pnpm 9.15+, Python 3.12+, [uv](https://docs.astral.sh/uv/), Docker.
 
 ```bash
-uv sync
-export DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/foundry   # your own database and credentials
-export NEXTAUTH_SECRET=$(openssl rand -base64 32)
-export NODE_ENV=development COOKIE_SECURE=false
-uv run alembic upgrade head
-uv run uvicorn app.main:app --reload     # API on :8000
+scripts/stack.sh dev    # db + redis in Docker; API (:8000) and UI (:8637) on the host with hot reload; Ctrl+C stops both
 ```
 
-**UI** (from the repository root; the dev server proxies `/api/*` to `http://localhost:8000`, override with `FOUNDRY_API_URL`):
+### Other production targets
 
-```bash
-pnpm install
-pnpm dev                                 # UI on http://localhost:8637
-```
+- LAN or tunnel self-hosting with optional HTTPS: `deploy/self-host/install-local.sh` ([docs/SELF_HOST.md](docs/SELF_HOST.md)).
+- AWS (ECS Fargate behind ALB or CloudFront): `./install.sh` ([docs/DEPLOYMENT_MODES.md](docs/DEPLOYMENT_MODES.md)).
+- Every setting: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 For the agent daemon and per-environment start/stop instructions see [Starting and Stopping Services](docs/SERVICES.md).
 

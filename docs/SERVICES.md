@@ -22,18 +22,18 @@ Builds and runs `web`, `api`, `db` and `redis` from the repository root `docker-
 
 **Start:**
 ```bash
-pnpm docker:up          # Equivalent to: docker compose up -d --build
+pnpm stack:up           # Equivalent to: scripts/stack.sh up
 ```
 
 **View logs / status:**
 ```bash
-pnpm docker:logs        # Equivalent to: docker compose logs -f api web
+pnpm stack:logs         # Equivalent to: scripts/stack.sh logs
 docker compose ps
 ```
 
 **Stop:**
 ```bash
-pnpm docker:down        # Equivalent to: docker compose down (keeps DB/Redis volumes)
+pnpm stack:down         # Equivalent to: scripts/stack.sh down (keeps DB/Redis volumes)
 ```
 
 **Stop and wipe all data (destructive):**

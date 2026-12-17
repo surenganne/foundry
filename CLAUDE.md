@@ -83,7 +83,8 @@ pnpm test               # Vitest
 pnpm test:watch         # Vitest in watch mode
 
 # Full stack and end-to-end
-docker compose up -d --build   # web + api + db + redis (needs FOUNDRY_DB_PASSWORD, FOUNDRY_REDIS_PASSWORD, NEXTAUTH_SECRET)
+scripts/stack.sh up            # web + api + db + redis; generates secrets into .env.stack
+scripts/stack.sh dev           # db + redis in Docker, API and UI on the host with reload
 e2e/run.sh up                  # Build and start the e2e stack with generated credentials
 e2e/run.sh test                # Reset the seed, run the pytest suite against it
 e2e/run.sh down                # Stop the stack and delete its volumes
