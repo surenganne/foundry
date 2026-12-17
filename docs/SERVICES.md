@@ -28,7 +28,7 @@ pnpm stack:up           # Equivalent to: scripts/stack.sh up
 **View logs / status:**
 ```bash
 pnpm stack:logs         # Equivalent to: scripts/stack.sh logs
-docker compose ps
+scripts/stack.sh status
 ```
 
 **Stop:**
