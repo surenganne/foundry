@@ -33,7 +33,12 @@ The Web UI's setup wizard (**Settings → Setup Guide → Open setup guide → O
 
 The skill doc at `/skill/foundry/SKILL.md` describes how to register Foundry as an MCP server in the agent's config. The exact mechanism depends on the client:
 
-- **Cursor / Continue / Zed**: add an entry under their `mcpServers` config (JSON or settings UI).
+- **Cursor, Antigravity, Devin, Qoder**: `foundry agents add --agents cursor` (or `antigravity`, `devin`, `qoder`) installs the
+  Foundry plugin (the same skills as the Claude Code plugin) and writes the MCP entry. The plugin lands in
+  `~/.cursor/plugins/local/foundry` for Cursor and is registered with `agy plugin install` / `devin plugins install --local`
+  for Antigravity and Devin. For Qoder the bundle is written to `~/.foundry/plugins/foundry`; import it from Plugins in the IDE.
+  The API key is never written into the plugin.
+- **Continue / Zed**: add an entry under their `mcpServers` config (JSON or settings UI).
 - **Custom agent using `@modelcontextprotocol/sdk`**: open an HTTP streamable transport to `FOUNDRY_URL/api/mcp` with `Authorization: Bearer <API_KEY>`.
 - **OpenAI Agents SDK / LangChain / etc.**: wire Foundry as an MCP tool source and pass the same URL + header.
 

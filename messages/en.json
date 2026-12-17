@@ -1655,26 +1655,26 @@
         "description": "Copy the prompt below and send it to your AI agent to configure the Foundry connection."
       },
       "cursor": {
-        "step1Title": "Step 1: Auto-configure Cursor MCP via CLI",
-        "step1Tip": "Writes the Foundry Streamable HTTP MCP server entry into ~/.cursor/mcp.json (preserving existing MCP servers) and seeds ~/.foundry/daemon.json.",
+        "step1Title": "Step 1: Install the Foundry plugin and MCP server in Cursor via CLI",
+        "step1Tip": "Installs the Foundry plugin (skills) into ~/.cursor/plugins/local/foundry, writes the Streamable HTTP MCP server entry into ~/.cursor/mcp.json (preserving existing servers) and seeds ~/.foundry/daemon.json. Reload Cursor afterwards.",
         "step2Title": "Or configure manually in ~/.cursor/mcp.json (or .cursor/mcp.json)",
         "step2Tip": "After saving, reload Cursor (or open Settings → Tools & MCP) to see the Foundry tools connected."
       },
       "devin": {
         "step1Title": "Step 1: Add Foundry as a Custom MCP Server in Devin",
         "step1Tip": "In Devin Settings → MCP Marketplace → Add Custom MCP Server (Streamable HTTP), paste the URL and Authorization header below. If using cloud Devin against a local Foundry instance, expose port 8637 via a tunnel (e.g. ngrok or Cloudflare Tunnel) and use that HTTPS URL.",
-        "step2Title": "Step 2 (optional): Seed local CLI & export ~/.devin/foundry-mcp.json",
-        "step2Tip": "Saves credentials in ~/.foundry/daemon.json for `foundry mcp` and writes a ready-to-import MCP JSON config to ~/.devin/foundry-mcp.json."
+        "step2Title": "Step 2 (optional): Install the Foundry plugin and export ~/.devin/foundry-mcp.json via CLI",
+        "step2Tip": "Runs `devin plugins install --local` for the Foundry plugin (sign in first with `devin auth login`), saves credentials in ~/.foundry/daemon.json for `foundry mcp` and writes a ready-to-import MCP JSON config to ~/.devin/foundry-mcp.json."
       },
       "antigravity": {
-        "step1Title": "Step 1: Auto-configure Antigravity MCP via CLI",
-        "step1Tip": "Writes the Foundry Streamable HTTP MCP server entry into ~/.antigravity/mcp_config.json (preserving existing servers) and seeds ~/.foundry/daemon.json.",
+        "step1Title": "Step 1: Install the Foundry plugin and MCP server in Antigravity via CLI",
+        "step1Tip": "Installs the Foundry plugin with `agy plugin install`, writes the Streamable HTTP MCP server entry into ~/.antigravity/mcp_config.json (preserving existing servers) and seeds ~/.foundry/daemon.json.",
         "step2Title": "Or configure manually in Antigravity MCP Servers (~/.antigravity/mcp_config.json)",
         "step2Tip": "Open MCP Servers → Manage MCP Servers → View raw config in Antigravity, paste this block, and refresh to load Foundry tools."
       },
       "qoder": {
-        "step1Title": "Step 1: Auto-configure Qoder MCP via CLI",
-        "step1Tip": "Writes the Foundry Streamable HTTP MCP server entry into ~/.qoder/mcp.json (preserving existing servers) and seeds ~/.foundry/daemon.json.",
+        "step1Title": "Step 1: Install the Foundry plugin and MCP server in Qoder via CLI",
+        "step1Tip": "Writes the Foundry plugin to ~/.foundry/plugins/foundry and the Streamable HTTP MCP server entry into ~/.qoder/mcp.json (preserving existing servers), and seeds ~/.foundry/daemon.json. Then in Qoder open Plugins, import a local plugin and choose ~/.foundry/plugins/foundry.",
         "step2Title": "Or configure manually in Qoder Settings → MCP (~/.qoder/mcp.json)",
         "step2Tip": "After saving, reload Qoder's MCP panel to verify the Foundry server is connected."
       }

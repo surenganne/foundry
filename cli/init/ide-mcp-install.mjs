@@ -7,6 +7,7 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { OUTCOME_ACTIONS } from "./contracts.mjs";
 import { resolveCredentials } from "../credentials.mjs";
+import { agentPluginPresent, installAgentPlugin } from "./agent-plugin.mjs";
 
 const { INSTALLED, REPAIRED, SKIPPED, FAILED } = OUTCOME_ACTIONS;
 const out = (stepId, action, detail) => ({ stepId, action, detail });
@@ -88,7 +89,7 @@ export function readCursorInstallState({
   return { pluginInstalled };
 }
 
-export function installCursor(ctx = {}) {
+function installCursorMcp(ctx = {}) {
   const env = ctx.env ?? process.env;
   const configPath = cursorMcpConfigPath({ env });
   const state = readCursorInstallState({ env });
@@ -129,7 +130,7 @@ export function readDevinInstallState({
   return { pluginInstalled };
 }
 
-export function installDevin(ctx = {}) {
+function installDevinMcp(ctx = {}) {
   const env = ctx.env ?? process.env;
   const configPath = devinMcpConfigPath({ env });
   const state = readDevinInstallState({ env });
@@ -173,7 +174,7 @@ export function readAntigravityInstallState({
   return { pluginInstalled };
 }
 
-export function installAntigravity(ctx = {}) {
+function installAntigravityMcp(ctx = {}) {
   const env = ctx.env ?? process.env;
   const configPath = antigravityMcpConfigPath({ env });
   const state = readAntigravityInstallState({ env });
@@ -214,7 +215,7 @@ export function readQoderInstallState({
   return { pluginInstalled };
 }
 
-export function installQoder(ctx = {}) {
+function installQoderMcp(ctx = {}) {
   const env = ctx.env ?? process.env;
   const configPath = qoderMcpConfigPath({ env });
   const state = readQoderInstallState({ env });
@@ -239,3 +240,19 @@ export function installQoder(ctx = {}) {
     return out("qoder", FAILED, `failed to write ${configPath}: ${err?.message ?? String(err)}`);
   }
 }
+
+// MCP entry first (unchanged), then the agent's native plugin (skills). A plugin failure is reported
+// as FAILED even though the MCP entry was written, so the user knows the skills are missing.
+async function withPlugin(agentId, mcp, ctx) {
+  if (mcp.action === FAILED) return mcp;
+  const env = ctx.env ?? process.env;
+  if (mcp.action === SKIPPED && agentPluginPresent(agentId, env) && !ctx.flags?.updateInstalled) return mcp;
+  const plugin = await installAgentPlugin(agentId, ctx);
+  if (!plugin.ok) return out(agentId, FAILED, `${mcp.detail}; ${plugin.detail}`);
+  return out(agentId, mcp.action === SKIPPED ? INSTALLED : mcp.action, `${mcp.detail}; ${plugin.detail}`);
+}
+
+export const installCursor = async (ctx = {}) => withPlugin("cursor", installCursorMcp(ctx), ctx);
+export const installDevin = async (ctx = {}) => withPlugin("devin", installDevinMcp(ctx), ctx);
+export const installAntigravity = async (ctx = {}) => withPlugin("antigravity", installAntigravityMcp(ctx), ctx);
+export const installQoder = async (ctx = {}) => withPlugin("qoder", installQoderMcp(ctx), ctx);
