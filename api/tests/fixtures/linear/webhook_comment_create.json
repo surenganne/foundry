@@ -1,0 +1,21 @@
+{
+  "action": "create",
+  "actor": {
+    "id": "actor-1",
+    "type": "user",
+    "name": "Synthetic Actor"
+  },
+  "createdAt": "2026-03-01T10:05:00.000Z",
+  "data": {
+    "id": "comment-1",
+    "body": "Hi",
+    "issueId": "issue-1",
+    "createdAt": "2026-03-01T10:05:00.000Z",
+    "updatedAt": "2026-03-01T10:05:00.000Z"
+  },
+  "type": "Comment",
+  "url": "https://linear.app/example/issue/ENG-1/x",
+  "organizationId": "org-1",
+  "webhookTimestamp": 0,
+  "webhookId": "hook-1"
+}

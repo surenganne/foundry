@@ -1,0 +1,17 @@
+{
+  "data": {
+    "teams": {
+      "nodes": [
+        {
+          "id": "team-2",
+          "name": "Design",
+          "key": "DES"
+        }
+      ],
+      "pageInfo": {
+        "hasNextPage": false,
+        "endCursor": "c-2"
+      }
+    }
+  }
+}

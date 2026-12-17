@@ -1,0 +1,6 @@
+{
+  "access_token": "synthetic-access-2",
+  "token_type": "Bearer",
+  "expires_in": 86399,
+  "scope": "read"
+}

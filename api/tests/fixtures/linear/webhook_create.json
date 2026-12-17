@@ -1,0 +1,10 @@
+{
+  "data": {
+    "webhookCreate": {
+      "success": true,
+      "webhook": {
+        "id": "hook-1"
+      }
+    }
+  }
+}
