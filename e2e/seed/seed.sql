@@ -7,7 +7,7 @@ DO $$
 DECLARE t text;
 BEGIN
   SELECT string_agg(format('%I', tablename), ', ') INTO t
-  FROM pg_tables WHERE schemaname = 'public' AND tablename NOT IN ('_prisma_migrations', 'alembic_version');
+  FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'alembic_version';
   IF t IS NOT NULL THEN EXECUTE 'TRUNCATE ' || t || ' RESTART IDENTITY CASCADE'; END IF;
 END $$;
 

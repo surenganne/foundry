@@ -86,7 +86,7 @@ import {
   SERVICE_NAME,
 } from "./daemon-service.mjs";
 import { readFileSync, existsSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** Env marker set on the detached child so it skips the interactive preflight. */
@@ -988,6 +988,19 @@ export async function runDaemon(flags = {}, deps = {}) {
             `${cfg.permissionMode}, ${cfg.cwds.length} path(s), maxConcurrency=${cfg.maxConcurrency}`,
         );
         if (cfg.permissionMode === "yolo") errLog(`[Foundry] agent ${cfg.label}: ${yoloWarningLine()}`);
+        // Claude runs inside these directories; a daemon started elsewhere usually means `agents add` ran in the wrong folder.
+        const here = process.cwd();
+        const covered = cfg.cwds.some((d) => {
+          const rel = relative(d, here);
+          return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+        });
+        log(`[Foundry] agent ${cfg.label}: works in ${cfg.cwds.join(", ")}`);
+        if (!covered) {
+          errLog(
+            `[Foundry] agent ${cfg.label}: ⚠ the daemon was started in ${here}, outside its working path(s). ` +
+              `Code will be written to ${cfg.cwds.join(", ")}. To change it, edit "cwds" in ${loginFilePath()} and restart.`,
+          );
+        }
       } catch (err) {
         errLog(
           `[Foundry] agent ${cfg.label}: credential validation failed — ` +

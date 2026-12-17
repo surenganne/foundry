@@ -1,9 +1,6 @@
 """Container start-up migration: `python -m app.migrate`.
 
-- New database (no `_prisma_migrations`, no `alembic_version`): `alembic upgrade head` creates the baseline.
-- Database created by an earlier release (has `_prisma_migrations`, no `alembic_version`): ADOPT with
-  `alembic stamp 0001`, never upgrade (the tables already exist).
-- Already under Alembic: `alembic upgrade head`.
+- `alembic upgrade head` creates the schema on a new database and applies pending revisions on an existing one.
 
 A session-level advisory lock serialises replicas that start together. The database URL is never printed.
 """
@@ -42,24 +39,18 @@ async def _connect() -> asyncpg.Connection:
     raise SystemExit(f"database never became ready: {type(last).__name__}")
 
 
-async def migrate() -> str:
-    """Returns the action taken: "adopted" (existing database stamped) or "upgraded"."""
+async def migrate() -> None:
     conn = await _connect()
     try:
         await conn.execute("SELECT pg_advisory_lock($1)", LOCK_KEY)
-        has_alembic = await conn.fetchval("SELECT to_regclass('public.alembic_version') IS NOT NULL")
-        has_prisma = await conn.fetchval("SELECT to_regclass('public._prisma_migrations') IS NOT NULL")
-        adopt = bool(has_prisma and not has_alembic)
-        if adopt:
-            await asyncio.to_thread(_alembic, "stamp", "0001")
         await asyncio.to_thread(_alembic, "upgrade", "head")
-        return "adopted" if adopt else "upgraded"
     finally:
         await conn.close()  # closing the session releases the advisory lock
 
 
 def main() -> None:
-    print(f"migrations {asyncio.run(migrate())}", flush=True)
+    asyncio.run(migrate())
+    print("migrations applied", flush=True)
 
 
 if __name__ == "__main__":
