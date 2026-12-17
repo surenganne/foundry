@@ -217,5 +217,5 @@ async def notification_events(request: Request) -> Response:
         finally:
             stream.gate.close()
 
-    headers = {"Cache-Control": "no-cache", "Connection": "keep-alive"}
+    headers = {"Cache-Control": "no-cache, no-transform", "Connection": "keep-alive", "X-Accel-Buffering": "no"}
     return StreamingResponse(body(), media_type="text/event-stream", headers=headers)
