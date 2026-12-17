@@ -1,0 +1,22 @@
+{
+  "data": {
+    "teams": {
+      "nodes": [
+        {
+          "id": "team-1",
+          "name": "Engineering",
+          "key": "ENG"
+        },
+        {
+          "id": "team-2",
+          "name": "Design",
+          "key": "DES"
+        }
+      ],
+      "pageInfo": {
+        "hasNextPage": false,
+        "endCursor": "c-end"
+      }
+    }
+  }
+}

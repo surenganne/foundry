@@ -1,0 +1,17 @@
+{
+  "data": {
+    "teams": {
+      "nodes": [
+        {
+          "id": "team-1",
+          "name": "Engineering",
+          "key": "ENG"
+        }
+      ],
+      "pageInfo": {
+        "hasNextPage": true,
+        "endCursor": "c-1"
+      }
+    }
+  }
+}

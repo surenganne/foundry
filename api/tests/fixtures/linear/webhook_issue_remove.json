@@ -1,0 +1,25 @@
+{
+  "action": "remove",
+  "actor": {
+    "id": "actor-1",
+    "type": "user",
+    "name": "Synthetic Actor"
+  },
+  "createdAt": "2026-03-01T10:05:00.000Z",
+  "data": {
+    "id": "issue-1",
+    "identifier": "ENG-1",
+    "title": "Contract task v2",
+    "description": "Body",
+    "stateId": "state-2",
+    "teamId": "team-1",
+    "updatedAt": "2026-03-01T10:05:00.000Z",
+    "createdAt": "2026-03-01T10:00:00.000Z",
+    "priority": 2
+  },
+  "type": "Issue",
+  "url": "https://linear.app/example/issue/ENG-1/x",
+  "organizationId": "org-1",
+  "webhookTimestamp": 0,
+  "webhookId": "hook-1"
+}
