@@ -66,8 +66,8 @@ export function launchdPlistPath(io = defaultIO()) {
 }
 
 /**
- * Resolve the absolute path to this CLI's `foundry.mjs` entrypoint (one level up
- * from cli/). Absolute so the generated unit does not depend on the operator's
+ * Resolve the absolute path to this CLI's `foundry.mjs` entrypoint (next to
+ * this module). Absolute so the generated unit does not depend on the operator's
  * cwd or PATH at boot.
  */
 export function resolveScriptPath() {

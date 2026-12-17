@@ -21,7 +21,7 @@
 //   decision → keyFor/lineage → WakeQueue → spawn args is the REAL wired code.
 //
 //   SERVER↔DAEMON SEAM = ASSERTED AT THE SSE-EVENT BOUNDARY (a full server↔daemon process
-//   harness is impractical: the server resolver is Python (backend/) while
+//   harness is impractical: the server resolver is Python (api/) while
 //   the daemon is plain ESM — they cannot share one process cheaply, and the SSE
 //   transport between them is a Redis/in-memory eventBus, not an in-test call). The server's turn
 //   resolution is unit-tested in api/tests (test_notifications.py). HERE we feed the daemon the
