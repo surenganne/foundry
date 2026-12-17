@@ -26,13 +26,13 @@ trap 'rm -rf "$TMPROOT"' EXIT
 # Missing paths are themselves a scan error now, so the clean case must be complete.
 scaffold() {
   _r="$1"
-  mkdir -p "$_r/public/foundry-plugin/bin/tests" \
-           "$_r/public/foundry-plugin/skills/develop" \
-           "$_r/public/foundry-plugin/agents" \
-           "$_r/public/kiro-plugin/.kiro/skills" \
-           "$_r/public/kiro-plugin/.kiro/agents" \
-           "$_r/public/kiro-plugin/.kiro/steering" \
-           "$_r/public/skill/proposal-reviewer-foundry" \
+  mkdir -p "$_r/web/public/foundry-plugin/bin/tests" \
+           "$_r/web/public/foundry-plugin/skills/develop" \
+           "$_r/web/public/foundry-plugin/agents" \
+           "$_r/web/public/kiro-plugin/.kiro/skills" \
+           "$_r/web/public/kiro-plugin/.kiro/agents" \
+           "$_r/web/public/kiro-plugin/.kiro/steering" \
+           "$_r/web/public/skill/proposal-reviewer-foundry" \
            "$_r/packages/foundry-dsh/skills" \
            "$_r/packages/foundry-dsh/skills/proposal-reviewer-foundry" \
            "$_r/packages/foundry-pi/agents" \
@@ -41,9 +41,9 @@ scaffold() {
            "$_r/plugins/foundry/skills/foundry-proposal-reviewer" \
            "$_r/docs"
   printf 'clean skill text, wait using your harness mechanism\n' \
-    > "$_r/public/foundry-plugin/skills/develop/SKILL.md"
+    > "$_r/web/public/foundry-plugin/skills/develop/SKILL.md"
   printf '# SPEC_LITE\nthe template is inlined here\n' > "$_r/docs/SPEC_LITE.md"
-  cp "$GUARD" "$_r/public/foundry-plugin/bin/tests/$(basename "$GUARD")"
+  cp "$GUARD" "$_r/web/public/foundry-plugin/bin/tests/$(basename "$GUARD")"
 
   # ── The seven proposal-reviewer surfaces, all carrying the canonical rule.
   # Checks 4-6 fail on a missing enumerated path, so a clean tree needs all seven
@@ -61,7 +61,7 @@ scaffold() {
     printf 'Use it to confirm a file or directory exists before flagging it as missing.\n' >> "$_r/$_pr"
   done
   # Claude Code's file additionally needs the frontmatter list check 6 reads.
-  cat > "$_r/public/foundry-plugin/agents/proposal-reviewer.md" <<'CCAGENT'
+  cat > "$_r/web/public/foundry-plugin/agents/proposal-reviewer.md" <<'CCAGENT'
 ---
 disallowedTools:
   - Agent
@@ -74,7 +74,7 @@ Any shell command beyond read-only inspection — no file writes.
 Use it to confirm a file or directory exists before flagging it as missing.
 CCAGENT
   # Kiro states the rule inside a JSON prompt string and names its tool `shell`.
-  cat > "$_r/public/kiro-plugin/.kiro/agents/foundry-proposal-reviewer.json" <<'KIROAGENT'
+  cat > "$_r/web/public/kiro-plugin/.kiro/agents/foundry-proposal-reviewer.json" <<'KIROAGENT'
 {
   "name": "foundry-proposal-reviewer",
   "tools": [
@@ -89,14 +89,14 @@ KIROAGENT
   # Not reviewer definitions (so check 5 never looks at them), but they describe the
   # grant to the agent that spawns the reviewer — a false claim here misleads it.
   printf 'foundry-proposal-reviewer is scoped `tools: ["read", "shell", "@foundry"]`.\n' \
-    > "$_r/public/kiro-plugin/.kiro/agents/foundry.md"
+    > "$_r/web/public/kiro-plugin/.kiro/agents/foundry.md"
   printf 'foundry-proposal-reviewer is scoped `tools: ["read", "shell", "@foundry"]`.\n' \
-    > "$_r/public/kiro-plugin/.kiro/steering/foundry.md"
+    > "$_r/web/public/kiro-plugin/.kiro/steering/foundry.md"
 }
 
 # run_guard <repo-root> — echo the guard's exit code, discarding its output.
 run_guard() {
-  "$1/public/foundry-plugin/bin/tests/$(basename "$GUARD")" >/dev/null 2>&1
+  "$1/web/public/foundry-plugin/bin/tests/$(basename "$GUARD")" >/dev/null 2>&1
   echo $?
 }
 
@@ -135,12 +135,12 @@ for dirname in "plain" "with spaces"; do
 
   R="$(case_in "$dirname")"
   printf 'Run the reviewer synchronously and read the result\n' \
-    >> "$R/public/foundry-plugin/skills/develop/SKILL.md"
+    >> "$R/web/public/foundry-plugin/skills/develop/SKILL.md"
   expect "check 2 catches 'reviewer synchronously'" "$R" nonzero
 
   R="$(case_in "$dirname")"
   printf 'the subagent waits and returns the VERDICT to you\n' \
-    >> "$R/public/kiro-plugin/.kiro/skills/SKILL.md"
+    >> "$R/web/public/kiro-plugin/.kiro/skills/SKILL.md"
   expect "check 2 catches 'waits and returns the VERDICT' (kiro)" "$R" nonzero
 
   R="$(case_in "$dirname")"
@@ -149,7 +149,7 @@ for dirname in "plain" "with spaces"; do
 
   R="$(case_in "$dirname")"
   printf 'the launch returns the VERDICT inline\n' \
-    >> "$R/public/foundry-plugin/skills/develop/SKILL.md"
+    >> "$R/web/public/foundry-plugin/skills/develop/SKILL.md"
   expect "check 2 catches 'returns the VERDICT inline'" "$R" nonzero
 
   # dsh legitimately keeps run_in_background: false, so only this exact
@@ -193,7 +193,7 @@ for dirname in "plain" "with spaces"; do
 
   R="$(case_in "$dirname")"
   printf 'You have `read` and `@foundry` tools — no `shell`, no `write`.\n' \
-    >> "$R/public/kiro-plugin/.kiro/agents/foundry-proposal-reviewer.json"
+    >> "$R/web/public/kiro-plugin/.kiro/agents/foundry-proposal-reviewer.json"
   expect "check 4 catches 'no \`shell\`' (kiro reviewer)" "$R" nonzero
 
   R="$(case_in "$dirname")"
@@ -208,7 +208,7 @@ for dirname in "plain" "with spaces"; do
 
   R="$(case_in "$dirname")"
   printf 'You cannot run shell commands.\n' \
-    >> "$R/public/skill/proposal-reviewer-foundry/SKILL.md"
+    >> "$R/web/public/skill/proposal-reviewer-foundry/SKILL.md"
   expect "check 4 catches 'cannot run shell' (standalone skill)" "$R" nonzero
 
   R="$(case_in "$dirname")"
@@ -221,16 +221,16 @@ for dirname in "plain" "with spaces"; do
   # false statement survived the fix — so each gets its own fixture.
   R="$(case_in "$dirname")"
   printf 'Each reviewer is scoped `tools: ["read", "@foundry"]`, no `shell`.\n' \
-    >> "$R/public/kiro-plugin/.kiro/agents/foundry.md"
+    >> "$R/web/public/kiro-plugin/.kiro/agents/foundry.md"
   expect "check 4 catches 'no \`shell\`' (kiro orchestrator prompt)" "$R" nonzero
 
   R="$(case_in "$dirname")"
   printf 'The reviewer cannot run shell commands.\n' \
-    >> "$R/public/kiro-plugin/.kiro/steering/foundry.md"
+    >> "$R/web/public/kiro-plugin/.kiro/steering/foundry.md"
   expect "check 4 catches 'cannot run shell' (kiro steering doc)" "$R" nonzero
 
   R="$(case_in "$dirname")"
-  rm -f "$R/public/kiro-plugin/.kiro/agents/foundry.md"
+  rm -f "$R/web/public/kiro-plugin/.kiro/agents/foundry.md"
   expect "a deleted check-4-only file fails instead of being skipped" "$R" nonzero
 
   # The clean tree passes with neither of those two files carrying the canonical
@@ -241,7 +241,7 @@ for dirname in "plain" "with spaces"; do
   # false positive an under-anchored blacklist (a bare "shell"/"Bash") would cause.
   R="$(case_in "$dirname")"
   printf 'Any shell command beyond read-only inspection — no git write ops.\n' \
-    >> "$R/public/skill/proposal-reviewer-foundry/SKILL.md"
+    >> "$R/web/public/skill/proposal-reviewer-foundry/SKILL.md"
   expect "check 4 allows the truthful 'beyond read-only inspection' prose" "$R" zero
 
   # ── Check 5 — the canonical rule must be present, all three markers ───────
@@ -265,7 +265,7 @@ for dirname in "plain" "with spaces"; do
 
   # ── Enumerated path deleted — must FAIL, never be silently skipped ────────
   R="$(case_in "$dirname")"
-  rm -f "$R/public/skill/proposal-reviewer-foundry/SKILL.md"
+  rm -f "$R/web/public/skill/proposal-reviewer-foundry/SKILL.md"
   expect "a deleted enumerated surface fails instead of being skipped" "$R" nonzero
 
   # ── Check 6 — the tool grants behind the rule ────────────────────────────
@@ -274,8 +274,8 @@ for dirname in "plain" "with spaces"; do
   # replacement, so the sed form would silently insert a literal "n" and the
   # fixture would prove nothing.
   awk '{print} /^  - Agent$/{print "  - Bash"}' \
-    "$R/public/foundry-plugin/agents/proposal-reviewer.md" > "$R/tmp.md"
-  mv "$R/tmp.md" "$R/public/foundry-plugin/agents/proposal-reviewer.md"
+    "$R/web/public/foundry-plugin/agents/proposal-reviewer.md" > "$R/tmp.md"
+  mv "$R/tmp.md" "$R/web/public/foundry-plugin/agents/proposal-reviewer.md"
   expect "check 6 catches '- Bash' re-added to disallowedTools (claude code)" "$R" nonzero
 
   # Two evasions of a whole-line `- Bash` match, both of which YAML accepts and a
@@ -283,14 +283,14 @@ for dirname in "plain" "with spaces"; do
   R="$(case_in "$dirname")"
   awk '/^disallowedTools:$/{print "disallowedTools: [Bash, Agent, Edit, Write]"; skip=1; next}
        skip&&/^[[:space:]]*-[[:space:]]/{next} {skip=0; print}' \
-    "$R/public/foundry-plugin/agents/proposal-reviewer.md" > "$R/tmp.md"
-  mv "$R/tmp.md" "$R/public/foundry-plugin/agents/proposal-reviewer.md"
+    "$R/web/public/foundry-plugin/agents/proposal-reviewer.md" > "$R/tmp.md"
+  mv "$R/tmp.md" "$R/web/public/foundry-plugin/agents/proposal-reviewer.md"
   expect "check 6 catches Bash in a YAML flow-style disallowedTools (claude code)" "$R" nonzero
 
   R="$(case_in "$dirname")"
   awk '{print} /^  - Agent$/{print "  - \"Bash\""}' \
-    "$R/public/foundry-plugin/agents/proposal-reviewer.md" > "$R/tmp.md"
-  mv "$R/tmp.md" "$R/public/foundry-plugin/agents/proposal-reviewer.md"
+    "$R/web/public/foundry-plugin/agents/proposal-reviewer.md" > "$R/tmp.md"
+  mv "$R/tmp.md" "$R/web/public/foundry-plugin/agents/proposal-reviewer.md"
   expect "check 6 catches a quoted '- \"Bash\"' entry (claude code)" "$R" nonzero
 
   # Two more evasions YAML accepts inside the list: a `#` comment line and a blank
@@ -298,27 +298,27 @@ for dirname in "plain" "with spaces"; do
   # reports PASS on a tree whose deny list really does contain Bash.
   R="$(case_in "$dirname")"
   awk '{print} /^  - Agent$/{print "  # restrict shell"; print "  - Bash"}' \
-    "$R/public/foundry-plugin/agents/proposal-reviewer.md" > "$R/tmp.md"
-  mv "$R/tmp.md" "$R/public/foundry-plugin/agents/proposal-reviewer.md"
+    "$R/web/public/foundry-plugin/agents/proposal-reviewer.md" > "$R/tmp.md"
+  mv "$R/tmp.md" "$R/web/public/foundry-plugin/agents/proposal-reviewer.md"
   expect "check 6 catches '- Bash' after a comment line in the list (claude code)" "$R" nonzero
 
   R="$(case_in "$dirname")"
   awk '{print} /^  - Agent$/{print ""; print "  - Bash"}' \
-    "$R/public/foundry-plugin/agents/proposal-reviewer.md" > "$R/tmp.md"
-  mv "$R/tmp.md" "$R/public/foundry-plugin/agents/proposal-reviewer.md"
+    "$R/web/public/foundry-plugin/agents/proposal-reviewer.md" > "$R/tmp.md"
+  mv "$R/tmp.md" "$R/web/public/foundry-plugin/agents/proposal-reviewer.md"
   expect "check 6 catches '- Bash' after a blank line in the list (claude code)" "$R" nonzero
 
   R="$(case_in "$dirname")"
-  grep -v '"shell",' "$R/public/kiro-plugin/.kiro/agents/foundry-proposal-reviewer.json" \
+  grep -v '"shell",' "$R/web/public/kiro-plugin/.kiro/agents/foundry-proposal-reviewer.json" \
     > "$R/tmp.json"
-  mv "$R/tmp.json" "$R/public/kiro-plugin/.kiro/agents/foundry-proposal-reviewer.json"
+  mv "$R/tmp.json" "$R/web/public/kiro-plugin/.kiro/agents/foundry-proposal-reviewer.json"
   expect "check 6 catches \`shell\` dropped from kiro's tools" "$R" nonzero
 
   # A `Bash` mention elsewhere in the Claude Code agent body is not a tool denial —
   # only a `- Bash` entry inside the disallowedTools list is.
   R="$(case_in "$dirname")"
   printf 'Bash inspection findings belong in the VERDICT comment.\n' \
-    >> "$R/public/foundry-plugin/agents/proposal-reviewer.md"
+    >> "$R/web/public/foundry-plugin/agents/proposal-reviewer.md"
   expect "check 6 does not fire on 'Bash' outside the disallowedTools list" "$R" zero
 
   echo ""

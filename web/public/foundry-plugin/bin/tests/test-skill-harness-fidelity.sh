@@ -32,7 +32,7 @@
 # Bash 3.2 compatible.
 set -u
 
-# Repo root = four levels up from this script (tests → bin → foundry-plugin → public → repo).
+# Repo root = five levels up from this script (tests → bin → foundry-plugin → public → web → repo).
 ROOT="$(cd "$(dirname "$0")/../../../../.." && pwd)"
 # This guard and its negative-case harness both have to spell every blacklisted
 # literal out in order to forbid / plant it, so both are excluded from their own
@@ -41,7 +41,7 @@ ROOT="$(cd "$(dirname "$0")/../../../../.." && pwd)"
 SELF_REL="web/public/foundry-plugin/bin/tests/test-skill-harness-fidelity.sh"
 SELF_REL2="web/public/foundry-plugin/bin/tests/test-skill-harness-fidelity-negative.sh"
 
-if [ ! -d "$ROOT/public/foundry-plugin" ]; then
+if [ ! -d "$ROOT/web/public/foundry-plugin" ]; then
   echo "FATAL: repo root looks wrong (no web/public/foundry-plugin under $ROOT)" >&2
   exit 1
 fi
@@ -132,7 +132,7 @@ echo ""
 # ── Check 1 — no TeamCreate anywhere in shipped files ────────────────────────
 # packages/foundry-pi/test/{static.sh,README.md} and the Hermes skill test name it in order to forbid it.
 echo "Check 1 — no \`TeamCreate\` (no harness in this repo exposes it)"
-FOUND=$(hits 'TeamCreate' "$ROOT/public" "$ROOT/plugins" "$ROOT/packages" \
+FOUND=$(hits 'TeamCreate' "$ROOT/web/public" "$ROOT/plugins" "$ROOT/packages" \
   | grep -v '^packages/foundry-pi/test/static\.sh$' \
   | grep -v '^packages/foundry-pi/test/README\.md$' \
   | grep -v '^packages/foundry-hermes/foundry/tests/test_skills\.py$')
@@ -153,7 +153,7 @@ echo "Check 2 — no foreground/inline-VERDICT reviewer promise (foundry-plugin,
 # string word-split into non-existent paths, grep would error, and the guard would
 # have reported PASS having scanned nothing. Bash 3.2 has indexed arrays (only
 # associative ones are 4+), so an array is fine here.
-SCOPE2=("$ROOT/public/foundry-plugin" "$ROOT/public/kiro-plugin" "$ROOT/packages/foundry-dsh")
+SCOPE2=("$ROOT/web/public/foundry-plugin" "$ROOT/web/public/kiro-plugin" "$ROOT/packages/foundry-dsh")
 CHECK2_FAILED=0
 # Bash 3.2: no arrays / no readarray — one literal per line, split on newlines.
 PATTERNS_2='reviewer synchronously
@@ -185,7 +185,7 @@ echo ""
 
 # ── Check 3 — no dangling .foundry/specs/TEMPLATE path ───────────────────────
 echo "Check 3 — no \`.foundry/specs/TEMPLATE\` path (no such directory is shipped)"
-FOUND=$(hits '.foundry/specs/TEMPLATE' "$ROOT/public" "$ROOT/plugins" "$ROOT/packages" "$ROOT/docs/SPEC_LITE.md")
+FOUND=$(hits '.foundry/specs/TEMPLATE' "$ROOT/web/public" "$ROOT/plugins" "$ROOT/packages" "$ROOT/docs/SPEC_LITE.md")
 report "no .foundry/specs/TEMPLATE reference" "$FOUND"
 echo ""
 
@@ -314,7 +314,7 @@ echo ""
 # five have no enforcement mechanism, so there is nothing to assert about them.
 echo "Check 6 — tool grants match the rule (Claude Code \`disallowedTools\`, Kiro \`tools\`)"
 CHECK6_FAILED=0
-CC_AGENT="$ROOT/public/foundry-plugin/agents/proposal-reviewer.md"
+CC_AGENT="$ROOT/web/public/foundry-plugin/agents/proposal-reviewer.md"
 if [ ! -f "$CC_AGENT" ]; then
   CHECK6_FAILED=1
   echo "  FAIL  Claude Code agent MISSING: web/public/foundry-plugin/agents/proposal-reviewer.md"
@@ -341,7 +341,7 @@ else
     echo "          web/public/foundry-plugin/agents/proposal-reviewer.md"
   fi
 fi
-KIRO_AGENT="$ROOT/public/kiro-plugin/.kiro/agents/foundry-proposal-reviewer.json"
+KIRO_AGENT="$ROOT/web/public/kiro-plugin/.kiro/agents/foundry-proposal-reviewer.json"
 if [ ! -f "$KIRO_AGENT" ]; then
   CHECK6_FAILED=1
   echo "  FAIL  Kiro agent MISSING: web/public/kiro-plugin/.kiro/agents/foundry-proposal-reviewer.json"

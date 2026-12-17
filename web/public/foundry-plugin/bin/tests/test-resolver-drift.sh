@@ -7,9 +7,9 @@
 # copy; this guard makes every other copy equal to it. Bash 3.2 compatible.
 set -u
 
-# Repo root = four levels up from this script (tests → bin → foundry-plugin → public → repo).
+# Repo root = five levels up from this script (tests → bin → foundry-plugin → public → web → repo).
 ROOT="$(cd "$(dirname "$0")/../../../../.." && pwd)"
-CANON="$ROOT/public/foundry-plugin/bin/resolve-spec-mode.sh"
+CANON="$ROOT/web/public/foundry-plugin/bin/resolve-spec-mode.sh"
 
 if [ ! -f "$CANON" ]; then
   echo "FATAL: canonical resolver not found at $CANON" >&2
@@ -24,7 +24,7 @@ echo "resolver drift-guard (canonical: web/public/foundry-plugin/bin/resolve-spe
 # build output). packages/ is included because the OpenClaw plugin — which has no
 # SessionStart channel and so resolves the mode from its skill — SHIPS this
 # resolver rather than hand-rolling the rule in Markdown.
-COPIES=$(find "$ROOT/public" "$ROOT/plugins" "$ROOT/packages" -name resolve-spec-mode.sh 2>/dev/null \
+COPIES=$(find "$ROOT/web/public" "$ROOT/plugins" "$ROOT/packages" -name resolve-spec-mode.sh 2>/dev/null \
   | grep -v '/node_modules/' | grep -v '/dist/' | sort)
 
 for f in $COPIES; do

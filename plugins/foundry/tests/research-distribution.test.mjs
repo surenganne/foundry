@@ -65,7 +65,7 @@ test("Kiro installs the real manifest assets and exposes research to its main ag
       fetchImpl: async (url) => {
         const pathname = new URL(url).pathname;
         assert.ok(pathname.startsWith("/kiro-plugin/"));
-        return new Response(await readFile(join(root, "public", pathname), "utf8"));
+        return new Response(await readFile(join(root, "web/public", pathname), "utf8"));
       },
     });
     const installed = join(kiroDir, "skills/foundry-research/SKILL.md");
@@ -92,7 +92,7 @@ test("standalone file map resolves research and both callers to their static ass
     const url = manifest.foundry.files[path];
     assert.equal(url, `/skill/${path}`);
     // This is the static file a manifest-driven client would download.
-    const downloaded = await readFile(join(root, "public", url), "utf8");
+    const downloaded = await readFile(join(root, "web/public", url), "utf8");
     assert.equal(downloaded, await readFile(join(root, "web/public/skill", path), "utf8"));
   }
 });
