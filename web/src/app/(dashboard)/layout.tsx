@@ -15,6 +15,7 @@ import {
   CheckSquare,
   Activity,
   FolderKanban,
+  ClipboardCheck,
   Settings,
   LogOut,
   Menu,
@@ -305,6 +306,7 @@ export default function DashboardLayout({
   // on every dashboard page (project + global), not just the global-nav branch.
   const globalNavItems = [
     { href: "/projects", label: t("nav.projects"), icon: FolderKanban },
+    { href: "/review", label: t("nav.review"), icon: ClipboardCheck },
   ];
 
   const isNavActive = (href: string) => {

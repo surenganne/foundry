@@ -220,6 +220,7 @@
   },
   "nav": {
     "projects": "Projects",
+    "review": "Review",
     "settings": "Settings",
     "overview": "Overview",
     "documents": "Documents",
@@ -2744,5 +2745,17 @@
       "label": "External links",
       "open": "Open {key} in {provider}"
     }
+  },
+  "review": {
+    "title": "Review queue",
+    "subtitle": "Everything waiting for a human decision, oldest first.",
+    "proposals": "Proposals to approve",
+    "tasks": "Tasks to verify",
+    "emptyProposals": "No proposals waiting.",
+    "emptyTasks": "No tasks waiting for verification.",
+    "waiting": "Waiting since {when}",
+    "showing": "Showing {shown} of {total}",
+    "error": "Could not load the review queue.",
+    "retry": "Retry"
   }
 }
