@@ -9,7 +9,7 @@ import {
 
 // ─── resolveSpecMode ─────────────────────────────────────────────────────────
 // The TS reimplementation of the canonical bash resolver
-// (public/foundry-plugin/bin/resolve-spec-mode.sh). This mirrors that resolver's
+// (web/public/foundry-plugin/bin/resolve-spec-mode.sh). This mirrors that resolver's
 // 13-case matrix test (bin/tests/test-spec-mode-resolution.sh) so the dsh port
 // stays contract-identical: explicit FOUNDRY_SPEC_MODE {lite, openspec, off,
 // <invalid>} × OpenSpec {usable, missing-dir, missing-CLI, disabled} + unset.

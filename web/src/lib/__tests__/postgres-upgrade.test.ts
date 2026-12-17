@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-const root = fileURLToPath(new URL("../../../../", import.meta.url)); // repository root (this file is web/src/lib/__tests__)
+const root = resolve(fileURLToPath(new URL("../../../../", import.meta.url))); // repository root (this file is web/src/lib/__tests__)
 const script = join(root, "deploy/self-host/migrate-pg16-to-17.sh");
 
 describe("offline PostgreSQL upgrade safeguards", () => {

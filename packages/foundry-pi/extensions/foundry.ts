@@ -1,7 +1,7 @@
 /**
  * Foundry AI-DLC extension for the Pi coding agent.
  *
- * Ported from the Claude Code plugin (public/foundry-plugin/) and the Codex
+ * Ported from the Claude Code plugin (web/public/foundry-plugin/) and the Codex
  * port (plugins/foundry/). Where those shipped bash hook scripts driven by a
  * hooks.json manifest, Pi ships a single TypeScript extension that subscribes
  * to Pi's native events. See docs/CONNECT_PI.md for the design rationale.

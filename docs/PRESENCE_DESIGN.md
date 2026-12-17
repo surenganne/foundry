@@ -19,13 +19,13 @@ The system is designed around three properties:
 │  MCP Tool Call                                              │
 │  (e.g., foundry_get_task { taskUuid: "..." })                │
 ├─────────────────────────────────────────────────────────────┤
-│  Presence emission (backend/app/mcp/presence.py)             │
+│  Presence emission (api/app/mcp/presence.py)             │
 │  ├─ Classifies action: "view" vs "mutate"                   │
 │  ├─ Extracts resource: entityType + entityUuid              │
 │  ├─ Takes projectUuid from the access-gated resources      │
 │  └─ Emits PresenceEvent (fire-and-forget)                   │
 ├─────────────────────────────────────────────────────────────┤
-│  Event Bus (backend/app/core/event_bus.py)                 │
+│  Event Bus (api/app/core/event_bus.py)                 │
 │  ├─ Server-side throttle: 2s per agent+entity               │
 │  ├─ In-process listeners for single-instance               │
 │  └─ Redis Pub/Sub for multi-instance (optional)             │
@@ -45,9 +45,9 @@ The system is designed around three properties:
 
 ### 1. Automatic Detection — Presence Wrapper
 
-**File:** `backend/app/mcp/presence.py`
+**File:** `api/app/mcp/presence.py`
 
-The MCP server (`backend/app/mcp/server.py`) calls `emit_for_call()` for every tool invocation, after the central access gate has authorized the resources involved. For each call it:
+The MCP server (`api/app/mcp/server.py`) calls `emit_for_call()` for every tool invocation, after the central access gate has authorized the resources involved. For each call it:
 
 - **Classifies the action** based on tool name prefix:
   - `foundry_get_*`, `foundry_list_*`, `foundry_search*` → `"view"`
@@ -63,7 +63,7 @@ This design means any new MCP tool automatically participates in presence as lon
 
 ### 2. Event Transport — Event Bus
 
-**File:** `backend/app/core/event_bus.py`
+**File:** `api/app/core/event_bus.py`
 
 A presence event is a JSON object with these fields:
 
@@ -90,7 +90,7 @@ A presence event is a JSON object with these fields:
 
 ### 3. Real-Time Delivery — SSE
 
-**File:** `backend/app/api/events.py`
+**File:** `api/app/api/events.py`
 
 The SSE endpoint streams two event types to browsers:
 - `change` — Entity CRUD notifications (triggers data refetch)
@@ -100,7 +100,7 @@ Events are filtered by `companyUuid` (multi-tenancy) and optionally by `projectU
 
 ### 4. Frontend State — usePresence Hook
 
-**File:** `src/hooks/use-presence.ts`
+**File:** `web/src/hooks/use-presence.ts`
 
 The hook maintains a module-level presence map (shared across all component instances) with:
 - **3-second auto-clear:** Each presence entry expires 3 seconds after the last event, causing the indicator to fade.
@@ -109,7 +109,7 @@ The hook maintains a module-level presence map (shared across all component inst
 
 ### 5. Visual Rendering — PresenceIndicator
 
-**File:** `src/components/ui/presence-indicator.tsx`
+**File:** `web/src/components/ui/presence-indicator.tsx`
 
 Wraps any entity card or panel. When agents are present:
 - **Colored border:** Solid for `"mutate"`, dashed for `"view"`. Color is deterministic per agent (hash of agent name into a 12-color palette).
@@ -118,7 +118,7 @@ Wraps any entity card or panel. When agents are present:
 
 ### 6. Agent Color Assignment
 
-**File:** `src/lib/agent-color.ts`
+**File:** `web/src/lib/agent-color.ts`
 
 A 12-color palette is assigned deterministically by hashing the agent name. This ensures the same agent always appears in the same color across all views and sessions, making it easy for humans to visually track a specific agent's activity.
 
@@ -151,7 +151,7 @@ Sessions answer "who is assigned to what work?" — presence answers "what is ha
 
 ### PixelCanvas Visualization
 
-**Files:** `src/components/pixel-canvas.tsx`, `src/components/pixel-canvas-widget.tsx`
+**Files:** `web/src/components/pixel-canvas.tsx`, `web/src/components/pixel-canvas-widget.tsx`
 
 A project-level visualization showing up to 7 active workers as animated pixel-art sprites. It combines both data sources:
 - Session-based workers (agents with active sessions and task checkins)
@@ -179,5 +179,5 @@ Presence is advisory, not transactional. A dropped presence event has zero impac
 
 ## Testing
 
-- **Event bus and presence throttling:** `backend/tests/test_event_bus_redis.py`, `backend/tests/test_activity_event_bus.py`
-- **Sessions:** `backend/tests/test_agent_sessions.py` — lifecycle, checkin/checkout
+- **Event bus and presence throttling:** `api/tests/test_event_bus_redis.py`, `api/tests/test_activity_event_bus.py`
+- **Sessions:** `api/tests/test_agent_sessions.py` — lifecycle, checkin/checkout

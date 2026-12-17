@@ -25,7 +25,7 @@
 // Harness (`dsh`), this step ALSO seeds FOUNDRY_URL + FOUNDRY_API_KEY +
 // FOUNDRY_AGENT_PROFILE into `$DSH_HOME/.env` (see writeDshCredentialsEnv). That
 // file is dsh's ESTABLISHED
-// credential channel (formerly written by the now-retired public/dsh-credentials.sh):
+// credential channel (formerly written by the now-retired web/public/dsh-credentials.sh):
 // dsh scrubs credential-shaped env from tool subprocesses, so the dsh doc-mirror
 // wrapper (packages/foundry-dsh/bin/foundry-mcp-call.mjs) reads it via node:util
 // parseEnv when the `foundry` CLI is absent from PATH. daemon.json alone does NOT
@@ -81,7 +81,7 @@ function isDshSelection(id) {
 }
 
 /**
- * Resolve $DSH_HOME the same way dsh (and the retired public/dsh-credentials.sh)
+ * Resolve $DSH_HOME the same way dsh (and the retired web/public/dsh-credentials.sh)
  * did: `env.DSH_HOME` trimmed if set, else `~/.dsh`.
  * @param {Record<string, string | undefined>} env
  */
@@ -91,7 +91,7 @@ function resolveDshHome(env) {
 
 /**
  * Merge-preserving upsert of FOUNDRY_URL + FOUNDRY_API_KEY into `$DSH_HOME/.env`,
- * faithfully taking over what the RETIRED public/dsh-credentials.sh used to write.
+ * faithfully taking over what the RETIRED web/public/dsh-credentials.sh used to write.
  *
  * This is dsh's ESTABLISHED credential channel — NOT a new general per-agent
  * secret write. dsh scrubs credential-shaped variables from tool subprocesses, so

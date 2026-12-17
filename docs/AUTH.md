@@ -1,6 +1,6 @@
 # Authentication Architecture
 
-Foundry supports five authentication methods, all converging into a single unified `AuthContext` through the `resolve_auth()` function in `backend/app/auth/dependencies.py`. This document explains each method, how they are resolved, and how token lifecycle is managed.
+Foundry supports five authentication methods, all converging into a single unified `AuthContext` through the `resolve_auth()` function in `api/app/auth/dependencies.py`. This document explains each method, how they are resolved, and how token lifecycle is managed.
 
 ---
 
@@ -23,7 +23,7 @@ Foundry supports five authentication methods, all converging into a single unifi
 
 ## 1. Unified AuthContext
 
-All five authentication methods produce one of three context types, defined in `backend/app/auth/context.py`:
+All five authentication methods produce one of three context types, defined in `api/app/auth/context.py`:
 
 ```
 AuthContext = UserAuthContext | AgentAuthContext | SuperAdminAuthContext
@@ -35,7 +35,7 @@ AuthContext = UserAuthContext | AgentAuthContext | SuperAdminAuthContext
 | `AgentAuthContext` | `"agent"` | `company_uuid`, `actor_uuid`, `roles` (preset selector), `permissions` (effective 15-bit set), `agent_name`, `owner_uuid` | API Key |
 | `SuperAdminAuthContext` | `"super_admin"` | `email` (no company_uuid) | Super Admin cookie |
 
-Route handlers declare their authentication as FastAPI dependencies from `backend/app/auth/dependencies.py`:
+Route handlers declare their authentication as FastAPI dependencies from `api/app/auth/dependencies.py`:
 
 ```python
 from app.auth.dependencies import require_auth, require_user, require_agent_permission
@@ -60,7 +60,7 @@ auth = Depends(require_agent_permission("task:admin"))
 
 **Purpose**: AI Agents accessing the MCP endpoint or REST APIs.
 
-**Key files**: `backend/app/auth/api_key.py`
+**Key files**: `api/app/auth/api_key.py`
 
 **How it works**:
 
@@ -76,7 +76,7 @@ auth = Depends(require_agent_permission("task:admin"))
 
 **Agent permissions** determine which MCP tools are registered. Each Agent carries a **15-bit permission matrix** (5 resources × 3 actions). `roles[]` only selects one of three presets; the real authorization source is the effective `permissions[]` set (preset expansion ∪ custom permissions). See [ARCHITECTURE.md §6.3](./ARCHITECTURE.md#63-permission-model) for the full matrix.
 
-**Role Preset → Expanded Permissions** (see `ROLE_PRESETS` in `backend/app/auth/permissions.py`):
+**Role Preset → Expanded Permissions** (see `ROLE_PRESETS` in `api/app/auth/permissions.py`):
 
 | Preset | Expanded Permissions | Representative Tools |
 |---|---|---|
@@ -90,7 +90,7 @@ Custom agents layer additional permission bits on top of any preset (e.g. a Deve
 
 **Purpose**: Enterprise SSO login for human users.
 
-**Key files**: `backend/app/auth/oidc.py`, `backend/app/api/auth_sso.py`, `src/lib/oidc.ts`, `src/app/login/page.tsx`, `src/app/login/callback/page.tsx`, `src/middleware.ts`
+**Key files**: `api/app/auth/oidc.py`, `api/app/api/auth_sso.py`, `web/src/lib/oidc.ts`, `web/src/app/login/page.tsx`, `web/src/app/login/callback/page.tsx`, `web/src/middleware.ts`
 
 **Flow**:
 
@@ -126,7 +126,7 @@ Custom agents layer additional permission bits on top of any preset (e.g. a Deve
 
 **Purpose**: Simple email/password login for development and demo deployments without OIDC infrastructure.
 
-**Key files**: `backend/app/api/auth_sso.py` (`/api/auth/default-login`), `backend/app/auth/tokens.py`, `backend/app/auth/user_session.py`
+**Key files**: `api/app/api/auth_sso.py` (`/api/auth/default-login`), `api/app/auth/tokens.py`, `api/app/auth/user_session.py`
 
 **Environment variables**:
 
@@ -156,7 +156,7 @@ When both are set, default auth is enabled and the login page shows an email/pas
 
 **Purpose**: Platform-level administration (company management, OIDC configuration, entity management across all tenants).
 
-**Key files**: `backend/app/api/identity.py` (`/api/admin/login`, `/api/admin/session`), `backend/app/auth/tokens.py`
+**Key files**: `api/app/api/identity.py` (`/api/admin/login`, `/api/admin/session`), `api/app/auth/tokens.py`
 
 **Environment variables**:
 
@@ -182,7 +182,7 @@ SUPER_ADMIN_PASSWORD_HASH="$2b$10$..."   # bcrypt hash
 
 **Purpose**: Tenant-local managed username/password accounts, distinct from the deployment-level default-auth fallback. Superadmin explicitly creates a local workspace and its first administrator; Workspace Admin then manages local accounts through `/settings/users`.
 
-**Key files**: `backend/app/services/local_auth.py`, `backend/app/services/local_users.py`, `backend/app/api/auth.py` (`/api/auth/local/*`), `backend/app/api/workspace_users.py`.
+**Key files**: `api/app/services/local_auth.py`, `api/app/services/local_users.py`, `api/app/api/auth.py` (`/api/auth/local/*`), `api/app/api/workspace_users.py`.
 
 The unified login discovers an existing local username/email, presents workspace choices when needed, and independently verifies the selected local company/account/password at login. Invitations/reset links let recipients establish their own bcrypt password. Successful local login issues an HttpOnly `user_session` JWT with a one-hour lifetime, `authType: "local"` and `sessionVersion`; it has no OIDC refresh arm. Each request reloads tenant-bound active account state and generation, so disable/remove/reset/privilege changes invalidate old sessions. Owned Agent keys also recheck current owner eligibility without changing existing project-access ceilings.
 
@@ -190,7 +190,7 @@ For initialization, trusted-origin link handoff, last-admin recovery, tombstones
 
 ## 3. Resolution Cascade
 
-`resolve_auth()` in `backend/app/auth/dependencies.py` is the single entry point for all authentication of user and agent callers. It tries methods in priority order, returning immediately on the first success:
+`resolve_auth()` in `api/app/auth/dependencies.py` is the single entry point for all authentication of user and agent callers. It tries methods in priority order, returning immediately on the first success:
 
 ```
 Step 1: Authorization header (Bearer token)
@@ -219,7 +219,7 @@ The Super Admin session is deliberately not part of this cascade: `get_super_adm
 
 Token refresh is handled at two layers:
 
-### Layer 1: Edge Middleware (`src/middleware.ts`)
+### Layer 1: Edge Middleware (`web/src/middleware.ts`)
 
 The middleware runs on every matcher-covered request (everything except static assets, `/login`, `/api/auth/*`) and refreshes OIDC tokens transparently before requests reach Server Components. It is the single renewal authority.
 
@@ -232,7 +232,7 @@ The middleware runs on every matcher-covered request (everything except static a
 
 **Default Auth users**: no middleware involvement — the `user_session` JWT is long-lived and self-contained.
 
-### Layer 2: Client probe verdict (`src/contexts/auth-context.tsx`)
+### Layer 2: Client probe verdict (`web/src/contexts/auth-context.tsx`)
 
 AuthProvider's `fetchSession()` probes `GET /api/session`. The probe is middleware-matcher-covered, so an expiring/expired access cookie is refreshed on the probe request itself. The verdict chain: probe → retry once (second refresh chance for transient failures) → on a second 401, attempt localStorage refresh-token recovery via `POST /api/auth/sync-token` (rebuilds the refresh-material cookies after an iOS cookie purge) → final probe → only then redirect to `/login`. The dashboard layout, root page, and login page consume the same contract; AuthProvider is the single session-death authority.
 
@@ -271,16 +271,16 @@ This ensures data isolation between companies. Super Admin is the only context t
 
 | Pattern | Implementation | Location |
 |---|---|---|
-| API Key hashing | SHA-256, only hash stored | `backend/app/auth/api_key.py` |
-| Constant-time comparison | `hmac.compare_digest()` for the default password | `backend/app/api/auth_sso.py` |
-| OIDC JWT verification | PyJWT + JWKS, asymmetric algorithms only | `backend/app/auth/oidc.py` |
-| Foundry session JWTs | HS256 signed with `NEXTAUTH_SECRET`, verification fails closed | `backend/app/auth/tokens.py` |
-| Super Admin password | bcrypt hash in env var | `backend/app/api/identity.py` |
-| Login throttling | Fixed-window limits per identity and per client address (identify, login, accept) | `backend/app/auth/throttle.py` |
+| API Key hashing | SHA-256, only hash stored | `api/app/auth/api_key.py` |
+| Constant-time comparison | `hmac.compare_digest()` for the default password | `api/app/api/auth_sso.py` |
+| OIDC JWT verification | PyJWT + JWKS, asymmetric algorithms only | `api/app/auth/oidc.py` |
+| Foundry session JWTs | HS256 signed with `NEXTAUTH_SECRET`, verification fails closed | `api/app/auth/tokens.py` |
+| Super Admin password | bcrypt hash in env var | `api/app/api/identity.py` |
+| Login throttling | Fixed-window limits per identity and per client address (identify, login, accept) | `api/app/auth/throttle.py` |
 | HTTP-only cookies | All auth cookies | All auth routes |
 | Secure flag | Production only | All auth routes |
 | SameSite=Lax | All auth cookies | All auth routes |
-| PKCE (OIDC) | No client secret needed | `src/lib/oidc.ts` |
+| PKCE (OIDC) | No client secret needed | `web/src/lib/oidc.ts` |
 
 ---
 
@@ -288,21 +288,21 @@ This ensures data isolation between companies. Super Admin is the only context t
 
 | File | Responsibility |
 |---|---|
-| `backend/app/auth/context.py` | `AuthContext` union type (`UserAuthContext`, `AgentAuthContext`, `SuperAdminAuthContext`) |
-| `backend/app/auth/dependencies.py` | `resolve_auth()` cascade, FastAPI dependencies (`require_auth`, `require_user`, `require_agent_permission`, `require_super_admin`), `check_agent_permission` |
-| `backend/app/auth/api_key.py` | API Key generation, SHA-256 hashing, validation |
-| `backend/app/auth/oidc.py` | OIDC JWT verification via JWKS |
-| `backend/app/auth/tokens.py` | Foundry session JWT creation/verification (`user_session`, `admin_session`) |
-| `backend/app/auth/user_session.py` | Resolves a verified session token against current account state |
-| `backend/app/auth/permissions.py` | Role presets and effective-permission computation |
-| `backend/app/auth/cookies.py` | Session cookie helpers (HttpOnly, SameSite=Lax, Secure in production) |
-| `backend/app/auth/throttle.py` | Login throttling |
-| `src/lib/oidc.ts` | OIDC client configuration, `UserManager` factory |
-| `src/lib/auth-client.ts` | Client-side `authFetch()`, OIDC silent renew, token sync |
-| `src/middleware.ts` | Edge Middleware — auto-refresh for OIDC tokens |
-| `backend/app/api/auth_sso.py` | `/api/auth/identify`, `/callback`, `/sync-token`, `/default-login` |
-| `backend/app/api/auth.py` | `/api/auth/local/login`, `/local/accept`, `/logout`, `/me`, `/check-default` |
-| `backend/app/api/identity.py` | `/api/session` probe, `/api/admin/login`, `/api/admin/session` |
-| `src/app/login/page.tsx` | Login page UI (email input, password form, OIDC redirect) |
-| `src/app/login/callback/page.tsx` | OIDC callback page (code exchange) |
-| `src/app/(dashboard)/layout.tsx` | Dashboard layout — session check + refresh on mount |
+| `api/app/auth/context.py` | `AuthContext` union type (`UserAuthContext`, `AgentAuthContext`, `SuperAdminAuthContext`) |
+| `api/app/auth/dependencies.py` | `resolve_auth()` cascade, FastAPI dependencies (`require_auth`, `require_user`, `require_agent_permission`, `require_super_admin`), `check_agent_permission` |
+| `api/app/auth/api_key.py` | API Key generation, SHA-256 hashing, validation |
+| `api/app/auth/oidc.py` | OIDC JWT verification via JWKS |
+| `api/app/auth/tokens.py` | Foundry session JWT creation/verification (`user_session`, `admin_session`) |
+| `api/app/auth/user_session.py` | Resolves a verified session token against current account state |
+| `api/app/auth/permissions.py` | Role presets and effective-permission computation |
+| `api/app/auth/cookies.py` | Session cookie helpers (HttpOnly, SameSite=Lax, Secure in production) |
+| `api/app/auth/throttle.py` | Login throttling |
+| `web/src/lib/oidc.ts` | OIDC client configuration, `UserManager` factory |
+| `web/src/lib/auth-client.ts` | Client-side `authFetch()`, OIDC silent renew, token sync |
+| `web/src/middleware.ts` | Edge Middleware — auto-refresh for OIDC tokens |
+| `api/app/api/auth_sso.py` | `/api/auth/identify`, `/callback`, `/sync-token`, `/default-login` |
+| `api/app/api/auth.py` | `/api/auth/local/login`, `/local/accept`, `/logout`, `/me`, `/check-default` |
+| `api/app/api/identity.py` | `/api/session` probe, `/api/admin/login`, `/api/admin/session` |
+| `web/src/app/login/page.tsx` | Login page UI (email input, password form, OIDC redirect) |
+| `web/src/app/login/callback/page.tsx` | OIDC callback page (code exchange) |
+| `web/src/app/(dashboard)/layout.tsx` | Dashboard layout — session check + refresh on mount |

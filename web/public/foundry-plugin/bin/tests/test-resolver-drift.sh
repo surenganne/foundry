@@ -8,7 +8,7 @@
 set -u
 
 # Repo root = four levels up from this script (tests → bin → foundry-plugin → public → repo).
-ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../../.." && pwd)"
 CANON="$ROOT/public/foundry-plugin/bin/resolve-spec-mode.sh"
 
 if [ ! -f "$CANON" ]; then
@@ -18,7 +18,7 @@ fi
 
 PASS=0
 FAIL=0
-echo "resolver drift-guard (canonical: public/foundry-plugin/bin/resolve-spec-mode.sh):"
+echo "resolver drift-guard (canonical: web/public/foundry-plugin/bin/resolve-spec-mode.sh):"
 
 # Every bash copy under public/, plugins/ or packages/ (excludes node_modules /
 # build output). packages/ is included because the OpenClaw plugin — which has no

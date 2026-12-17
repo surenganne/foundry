@@ -3,7 +3,7 @@
 #
 # Read at runtime by the Kiro file-template installer:
 #   - cli/init/file-template.mjs (JS; parsed by parseManifest)
-# (public/install-kiro.sh is now a deprecation stub that redirects to `foundry agents add`
+# (web/public/install-kiro.sh is now a deprecation stub that redirects to `foundry agents add`
 # and no longer reads this manifest — the JS installer is the sole consumer.)
 #
 # Format: one "<kind> <name>" pair per line. Blank lines and lines beginning

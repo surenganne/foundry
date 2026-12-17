@@ -9,8 +9,8 @@
 // This guard makes the mirror ENFORCED, not merely documented: it asserts the plugin's
 // handled-action set is a SUPERSET of the daemon's wake-action set, minus the explicitly named actions the
 // plugin routes OFF the notification switch by design. It lives in cli/__tests__/ because the
-// root vitest.config.ts `include` covers `cli/**/__tests__/**/*.test.mjs` but its `exclude`
-// lists `packages` — so a guard here runs in the main CI and can read BOTH sources.
+// cli/vitest.config.mjs `include` covers `__tests__/**/*.test.mjs` — so a guard here runs in the
+// main CI and can read BOTH sources (the plugin's via a relative path).
 //
 // It checks ACTION COVERAGE ONLY, never prompt-text equality: q4=c deliberately lets the two
 // hosts word their prompts differently (the plugin keeps its own voice; no headless preamble).

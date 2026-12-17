@@ -1,15 +1,15 @@
 #!/bin/bash
 set -euo pipefail
 
-ROOT=$(cd "$(dirname "$0")/../../../.." && pwd)
+ROOT=$(cd "$(dirname "$0")/../../../../.." && pwd)
 
 skills="
-public/foundry-plugin/skills/quick-dev/SKILL.md
+web/public/foundry-plugin/skills/quick-dev/SKILL.md
 plugins/foundry/skills/quick-dev/SKILL.md
 packages/openclaw-plugin/skills/quick-dev/SKILL.md
-public/kiro-plugin/.kiro/skills/foundry-quick-dev/SKILL.md
+web/public/kiro-plugin/.kiro/skills/foundry-quick-dev/SKILL.md
 packages/foundry-pi/skills/quick-dev/SKILL.md
-public/skill/quick-dev-foundry/SKILL.md
+web/public/skill/quick-dev-foundry/SKILL.md
 "
 
 assert_term() {

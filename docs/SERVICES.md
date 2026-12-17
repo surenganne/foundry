@@ -47,9 +47,9 @@ The API container runs `python -m app.migrate` (Alembic, advisory-locked) before
 
 Run PostgreSQL 17 (and optionally Redis) however you prefer, then run the API and the UI as separate processes. The Next.js dev server forwards `/api/*` to the API through the `FOUNDRY_API_URL` rewrite in `next.config.ts`.
 
-**Start the API (`backend/`, Python 3.12, managed with `uv`):**
+**Start the API (`api/`, Python 3.12, managed with `uv`):**
 ```bash
-cd backend
+cd api
 uv sync
 export DATABASE_URL=postgresql://foundry:<DB_PASSWORD>@localhost:5432/foundry
 export NEXTAUTH_SECRET=<RANDOM_SECRET>
@@ -67,18 +67,18 @@ FOUNDRY_API_URL=http://localhost:8000 pnpm dev    # Next.js with Turbopack on ht
 
 ### Local Agent Daemon (`foundry daemon`)
 
-When running from a local checkout, invoke the CLI via `node foundry.mjs` (do **not** run `npm install -g foundry`, which installs an unrelated npm package).
+When running from a local checkout, invoke the CLI via `node cli/foundry.mjs` (do **not** run `npm install -g foundry`, which installs an unrelated npm package).
 
 | Action | Command |
 | --- | --- |
-| Run in foreground | `node foundry.mjs daemon` (`Ctrl+C` to stop) |
-| Run detached (background) | `node foundry.mjs daemon -d` |
-| Install & start boot service (`launchd` / `systemd`) | `node foundry.mjs daemon install` (add `-y` for non-interactive) |
-| Check status | `node foundry.mjs daemon status` |
-| View logs | `node foundry.mjs daemon logs` (or `tail -f ~/.foundry/daemon.log`) |
-| Restart | `node foundry.mjs daemon restart` |
-| Stop | `node foundry.mjs daemon stop` (use `--force` if a stale pidfile blocks stop) |
-| Uninstall boot service | `node foundry.mjs daemon uninstall` |
+| Run in foreground | `node cli/foundry.mjs daemon` (`Ctrl+C` to stop) |
+| Run detached (background) | `node cli/foundry.mjs daemon -d` |
+| Install & start boot service (`launchd` / `systemd`) | `node cli/foundry.mjs daemon install` (add `-y` for non-interactive) |
+| Check status | `node cli/foundry.mjs daemon status` |
+| View logs | `node cli/foundry.mjs daemon logs` (or `tail -f ~/.foundry/daemon.log`) |
+| Restart | `node cli/foundry.mjs daemon restart` |
+| Stop | `node cli/foundry.mjs daemon stop` (use `--force` if a stale pidfile blocks stop) |
+| Uninstall boot service | `node cli/foundry.mjs daemon uninstall` |
 
 For full daemon configuration and multi-agent setup, see [DAEMON.md](DAEMON.md).
 

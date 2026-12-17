@@ -282,7 +282,7 @@ export function installTrae(ctx) {
 // opencode — VERIFIED LIVE against opencode 1.14.33:
 //   `opencode plugin <module>`  ("install plugin and update config")
 //   `--global` targets the user config; `--force` replaces an existing version.
-// module name "opencode-foundry" from public/install-opencode.sh. opencode.json
+// module name "opencode-foundry" from web/public/install-opencode.sh. opencode.json
 // is backed up before the CLI mutates it.
 // ---------------------------------------------------------------------------
 const OPENCODE_PLUGIN_MODULE = "opencode-foundry";
@@ -447,7 +447,7 @@ export async function installDsh(ctx) {
 const OPENCLAW_PLUGIN_ID = "foundry-openclaw-plugin";
 const OPENCLAW_NPM_SPEC = "npm:@foundry/openclaw-plugin";
 
-// The foundry CLI is published (root package.json `files`) WITHOUT packages/, so
+// The foundry CLI is published (cli/package.json `files`) WITHOUT packages/, so
 // this file is not co-located in a published npm layout — openclawMinHostVersion
 // degrades to this documented mirror of packages/openclaw-plugin/package.json →
 // openclaw.install.minHostVersion. In the repo/dev tree the package block itself
@@ -578,7 +578,7 @@ export function installPi(ctx) {
 
 // ---------------------------------------------------------------------------
 // Kiro — NATIVE FILE-TEMPLATE install (Kiro has NO plugin CLI). Its "plugin" is a
-// set of loose files under .kiro/ (what public/install-kiro.sh drops). We
+// set of loose files under .kiro/ (what web/public/install-kiro.sh drops). We
 // re-implement that drop cross-platform in pure JS (no bash/curl), downloading
 // the assets from the connected Foundry instance via file-template.mjs.
 //
@@ -686,7 +686,7 @@ export const HERMES_INSTALL_DOCS_URL = "https://hermes-agent.nousresearch.com/do
 
 const CLI_PACKAGE_JSON_URL = new URL("../package.json", import.meta.url);
 
-/** The foundry CLI version (root package.json), or null when unreadable. */
+/** The foundry CLI version (cli/package.json), or null when unreadable. */
 export function foundryCliVersion({ pkgUrl = CLI_PACKAGE_JSON_URL } = {}) {
   try {
     const v = JSON.parse(readFileSync(fileURLToPath(pkgUrl), "utf8"))?.version;

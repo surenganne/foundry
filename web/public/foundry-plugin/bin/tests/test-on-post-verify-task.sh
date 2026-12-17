@@ -84,16 +84,16 @@
 # All fixtures must end with exit 0.
 #
 # Bash 3.2 compatible. Run:
-#   /bin/bash public/foundry-plugin/bin/tests/test-on-post-verify-task.sh
+#   /bin/bash web/public/foundry-plugin/bin/tests/test-on-post-verify-task.sh
 
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
-CLAUDE_HOOK="$REPO_ROOT/public/foundry-plugin/bin/on-post-verify-task.sh"
+REPO_ROOT="$(cd "$(dirname "$0")/../../../../.." && pwd)"
+CLAUDE_HOOK="$REPO_ROOT/web/public/foundry-plugin/bin/on-post-verify-task.sh"
 CODEX_HOOK="$REPO_ROOT/plugins/foundry/hooks/on-post-verify-task.sh"
 CODEX_HOOK_OUTPUT="$REPO_ROOT/plugins/foundry/hooks/hook-output.sh"
 CODEX_HOOK_RUNTIME="$REPO_ROOT/plugins/foundry/hooks/hook-runtime.sh"
-KIRO_HOOK="$REPO_ROOT/public/kiro-plugin/bin/on-post-verify-task.sh"
+KIRO_HOOK="$REPO_ROOT/web/public/kiro-plugin/bin/on-post-verify-task.sh"
 
 [ -x "$CLAUDE_HOOK" ] || { echo "FAIL: $CLAUDE_HOOK is not executable" >&2; exit 1; }
 [ -x "$CODEX_HOOK" ]  || { echo "FAIL: $CODEX_HOOK is not executable" >&2; exit 1; }

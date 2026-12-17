@@ -47,10 +47,10 @@ New human assignment candidates contain only active, undeleted users in the work
 
 ## Automated verification
 
-The backend tests cover local login, invitation and reset acceptance, lifecycle and last-admin protection, throttling, and session revocation (`backend/tests/test_auth_local.py`, `backend/tests/test_local_users.py`, `backend/tests/test_auth_throttle.py`, `backend/tests/test_auth_session.py`). Database tests need `FOUNDRY_TEST_DATABASE_URL` pointing at a disposable PostgreSQL server; each test creates its own database from the migrated schema and drops it afterwards, so never point it at a live database. Without that variable the database tests are skipped.
+The backend tests cover local login, invitation and reset acceptance, lifecycle and last-admin protection, throttling, and session revocation (`api/tests/test_auth_local.py`, `api/tests/test_local_users.py`, `api/tests/test_auth_throttle.py`, `api/tests/test_auth_session.py`). Database tests need `FOUNDRY_TEST_DATABASE_URL` pointing at a disposable PostgreSQL server; each test creates its own database from the migrated schema and drops it afterwards, so never point it at a live database. Without that variable the database tests are skipped.
 
 ```sh
-cd backend
+cd api
 FOUNDRY_TEST_DATABASE_URL='postgresql://postgres:YOUR_PASSWORD@127.0.0.1:5432/postgres' \
   uv run pytest tests/test_auth_local.py tests/test_local_users.py
 ```

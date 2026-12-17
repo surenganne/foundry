@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for public/dsh-credentials.sh — now a DEPRECATION STUB that redirects to
+# Tests for web/public/dsh-credentials.sh — now a DEPRECATION STUB that redirects to
 # `foundry agents add`. Verifies the stub shape: a non-interactive run names the
 # replacement command, prints a deprecation notice, exits non-zero, and writes
 # NO $DSH_HOME/.env (installs/writes nothing). Bash 3.2 compatible.

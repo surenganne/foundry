@@ -59,7 +59,7 @@ claude
 Or load from a local clone (for development):
 
 ```bash
-claude --plugin-dir public/foundry-plugin
+claude --plugin-dir web/public/foundry-plugin
 ```
 
 </details>
@@ -84,7 +84,7 @@ Claude will call `foundry_checkin()` and report back with your agent identity, p
 
 ## Next
 
-- Skill docs (tools reference): `public/foundry-plugin/skills/foundry/SKILL.md` (served as `/skill/foundry/SKILL.md` on your Foundry instance)
+- Skill docs (tools reference): `web/public/foundry-plugin/skills/foundry/SKILL.md` (served as `/skill/foundry/SKILL.md` on your Foundry instance)
 - Workflow overview: run `/foundry` inside Claude Code
 - To connect Codex instead, see [CONNECT_CODEX.md](CONNECT_CODEX.md)
 - For any other MCP-capable agent (Cursor, Continue, custom, etc.), see [CONNECT_OTHER_AGENTS.md](CONNECT_OTHER_AGENTS.md)

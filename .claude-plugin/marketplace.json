@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "foundry",
-      "source": "./public/foundry-plugin",
+      "source": "./web/public/foundry-plugin",
       "description": "Foundry AI-DLC collaboration platform plugin. Automates session lifecycle, provides MCP tools for PM/Developer/Admin workflows, and enables multi-agent team observability.",
       "version": "0.24.1",
       "category": "project-management",

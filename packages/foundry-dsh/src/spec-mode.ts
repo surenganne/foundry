@@ -2,7 +2,7 @@
  * Spec-mode resolver for the foundry-dsh bundle.
  *
  * The TypeScript reimplementation of the canonical bash resolver
- * (`public/foundry-plugin/bin/resolve-spec-mode.sh`), kept contract-identical to
+ * (`web/public/foundry-plugin/bin/resolve-spec-mode.sh`), kept contract-identical to
  * it and to the other TS ports (foundry-pi's `resolveSpecMode`). Pure given an
  * injectable fs + execSync, so it is unit-testable without a running dsh
  * session (see tests/spec-mode.test.ts, which mirrors the bash 13-case matrix).
@@ -30,7 +30,7 @@ export type SpecMode = "lite" | "openspec" | "off";
 
 /**
  * Inputs to the spec-mode resolver (env values + repo root). Mirrors the
- * canonical bash resolver `public/foundry-plugin/bin/resolve-spec-mode.sh`.
+ * canonical bash resolver `web/public/foundry-plugin/bin/resolve-spec-mode.sh`.
  */
 export interface SpecModeInputs {
   /** FOUNDRY_SPEC_MODE — explicit override: "lite" | "openspec" | "off" (else unset/""). */
@@ -70,7 +70,7 @@ function openspecCliPresent(execSync: ExecSync): boolean {
 
 /**
  * Resolve the active Foundry spec mode for a repo — the TypeScript reimplementation
- * of `public/foundry-plugin/bin/resolve-spec-mode.sh` (which the bash ports copy
+ * of `web/public/foundry-plugin/bin/resolve-spec-mode.sh` (which the bash ports copy
  * byte-identically; the TS ports reimplement + ship a same-contract test). Pure
  * given injectable fs + execSync.
  *

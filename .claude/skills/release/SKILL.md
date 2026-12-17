@@ -74,7 +74,7 @@ After user approval, write the approved content into `CHANGELOG.md` — add the 
 
 ```bash
 # Keep the coordinated release identity in lockstep:
-# package.json
+# cli/package.json
 # packages/openclaw-plugin/package.json
 # packages/foundry-dsh/package.json
 # packages/foundry-pi/package.json
@@ -94,7 +94,7 @@ cd ../..
 # peeled SHA at install time (see packages/foundry-hermes/README.md).
 ```
 
-The GitHub Release tag, root Foundry CLI, OpenClaw plugin, dsh plugin, and
+The GitHub Release tag, the Foundry CLI (`cli/`), OpenClaw plugin, dsh plugin, and
 foundry-pi plugin MUST all use the same `X.Y.Z`. The coordinated publication
 preflight rejects any name or version drift before an npm registry write.
 
@@ -114,7 +114,7 @@ Follow [semver](https://semver.org/):
 
 ```bash
 # Commit the release prep on develop
-git add CHANGELOG.md package.json \
+git add CHANGELOG.md cli/package.json \
   packages/openclaw-plugin/package.json \
   packages/openclaw-plugin/package-lock.json \
   packages/foundry-dsh/package.json \

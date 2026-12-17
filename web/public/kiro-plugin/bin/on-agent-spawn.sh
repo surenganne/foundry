@@ -8,7 +8,7 @@
 # uses — that is the load-bearing difference from the CC on-session-start
 # hook this is ported from).
 #
-# Behavior (parity with CC public/foundry-plugin/bin/on-session-start.sh):
+# Behavior (parity with CC web/public/foundry-plugin/bin/on-session-start.sh):
 #   * If FOUNDRY_URL / FOUNDRY_API_KEY are unset -> print a "not configured"
 #     notice to STDOUT and exit 0. NEVER abort the spawn.
 #   * Otherwise call foundry_checkin over MCP and print the result (agent

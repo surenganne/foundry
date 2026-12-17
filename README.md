@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/foundry-icon.svg" alt="Foundry" width="84" height="84" />
+  <img src="web/public/foundry-icon.svg" alt="Foundry" width="84" height="84" />
 </p>
 
 <h1 align="center">Foundry</h1>
@@ -81,21 +81,21 @@ The `foundry` npm package is the agent CLI (daemon, login, MCP, agent onboarding
 
 ```bash
 # Connect an AI coding agent
-node foundry.mjs agents add --agents claude
+node cli/foundry.mjs agents add --agents claude
 ```
 
 ### Tests
 
 ```bash
-# Backend (from backend/)
+# API (from api/)
 uv run pytest -q
 uv run ruff check . && uv run ruff format --check .
 uv run mypy app tests alembic
 
-# UI and CLI (from the repository root)
+# UI and CLI (from the repository root; scripts delegate to web/ and cli/ with pnpm --filter)
 pnpm lint
-npx tsc --noEmit
-pnpm test
+pnpm typecheck
+pnpm test           # web + cli (pnpm test:web / pnpm test:cli for one side)
 
 # End to end: builds and starts the stack with generated credentials
 e2e/run.sh up
@@ -106,8 +106,8 @@ e2e/run.sh down
 ## Project Structure
 
 ```
-backend/
-├── app/                # FastAPI service
+api/                    # FastAPI service
+├── app/
 │ ├── api/              # Routers (REST, SSE, /api/mcp)
 │ ├── services/         # UUID-first business logic layer
 │ ├── repositories/     # Database access
@@ -117,8 +117,12 @@ backend/
 │ └── mcp/              # Per-request MCP server and permission-gated tools
 ├── alembic/            # Schema migrations
 └── tests/              # pytest suite
-src/                    # Next.js UI (App Router, components, contexts, lib)
-cli/                    # Foundry CLI & daemon modules
+web/                    # Next.js UI (package foundry-web)
+├── src/                # App Router, components, contexts, lib
+├── messages/en.json    # English UI copy
+├── public/             # Logo, embedded plugin bundle, standalone skill docs
+└── Dockerfile          # Web image (build context: repository root)
+cli/                    # Foundry CLI (npm package `foundry`): foundry.mjs, daemon and agent modules
 packages/
 ├── foundry-cdk/        # AWS CDK deployment stack
 ├── foundry-dsh/        # DSH agent integration
@@ -128,10 +132,6 @@ packages/
 deploy/self-host/       # Self-host installer and Compose overlays
 e2e/                    # End-to-end suite
 contract/               # Shared contracts (MCP tool list)
-public/
-├── foundry-icon.svg    # Foundry brand mark
-├── foundry-plugin/     # Embedded agent plugin assets
-└── skill/              # Standalone MCP skill documentation
 docs/                   # Technical documentation & screenshots
 ```
 

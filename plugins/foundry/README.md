@@ -1,6 +1,6 @@
 # Foundry Plugin for Codex CLI
 
-Foundry AI-DLC collaboration platform plugin for OpenAI Codex CLI, ported from the Claude Code plugin (`public/foundry-plugin/`). See `docs/codex-plugin-plan.md` at the repo root for the full research and design notes.
+Foundry AI-DLC collaboration platform plugin for OpenAI Codex CLI, ported from the Claude Code plugin (`web/public/foundry-plugin/`). See `docs/codex-plugin-plan.md` at the repo root for the full research and design notes.
 
 - **Version**: 0.7.5
 - **Upstream**: 

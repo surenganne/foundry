@@ -26,7 +26,7 @@ and is gitignored. Only `.foundry/specs/` is version-controlled — the repo `.g
   `spec`-type doc would live at `<slug>/<date>-<slug>/spec.md` (synced, carries ids). Prefer `prd.md`
   as the per-change primary doc.
 - **Format, mode selection, and mirroring:** see the `spec-lite` skill
-  (`public/foundry-plugin/skills/spec-lite/SKILL.md`) and [`docs/SPEC_LITE.md`](../../docs/SPEC_LITE.md).
+  (`web/public/foundry-plugin/skills/spec-lite/SKILL.md`) and [`docs/SPEC_LITE.md`](../../docs/SPEC_LITE.md).
 - **Audit trail:** `git log -- .foundry/specs/<slug>/` for the whole capability (the durable
   `spec.md`'s in-place diffs + each dated folder's change docs); the mirrored Documents' versions are
   the parallel record in Foundry. No changelog file. Only dated-folder docs mirror; `spec.md` never does.

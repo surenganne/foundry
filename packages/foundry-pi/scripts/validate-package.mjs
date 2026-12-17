@@ -55,7 +55,7 @@ function assert(condition, message) {
 }
 
 const manifest = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
-const appManifest = JSON.parse(await readFile(join(repoRoot, "package.json"), "utf8"));
+const appManifest = JSON.parse(await readFile(join(repoRoot, "cli", "package.json"), "utf8"));
 
 // ─── Identity + version lockstep ────────────────────────────────────────────
 assert(manifest.name === expectedName, `unexpected package name: ${manifest.name}`);
@@ -66,7 +66,7 @@ assert(
 );
 assert(
   manifest.version === appManifest.version,
-  `version drift: foundry-pi ${manifest.version} !== root app ${appManifest.version} (must be lockstep)`,
+  `version drift: foundry-pi ${manifest.version} !== cli app ${appManifest.version} (must be lockstep)`,
 );
 
 // ─── Publish shape ──────────────────────────────────────────────────────────

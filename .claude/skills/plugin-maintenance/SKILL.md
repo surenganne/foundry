@@ -19,7 +19,7 @@ How to modify the Foundry plugin, update skill documentation, and release new ve
 .claude-plugin/
   marketplace.json              ← Claude Code marketplace registry (version here)
 
-public/foundry-plugin/           ← Claude Code plugin package
+web/public/foundry-plugin/           ← Claude Code plugin package
   .claude-plugin/
     plugin.json                 ← Plugin metadata (version here)
   hooks.json                    ← Hook definitions (SubagentStart, etc.)
@@ -61,7 +61,7 @@ packages/openclaw-plugin/       ← OpenClaw plugin package (TS runtime + skills
     proposal-reviewer/SKILL.md  ← Reviewers as skills (like Codex, no agents/)
     task-reviewer/SKILL.md
 
-public/kiro-plugin/             ← Kiro CLI plugin (loose .kiro/ template tree + install script)
+web/public/kiro-plugin/             ← Kiro CLI plugin (loose .kiro/ template tree + install script)
   .kiro/
     settings/mcp.json           ← Foundry remote MCP server (${env:FOUNDRY_API_KEY} bearer, disabled:false)
     skills/foundry-*/SKILL.md    ← the foundry-PREFIXED skills (no bare names — global-install distinctiveness)
@@ -71,7 +71,7 @@ public/kiro-plugin/             ← Kiro CLI plugin (loose .kiro/ template tree 
     steering/foundry.md          ← platform overview + AI-DLC context (folds in the `foundry` overview skill)
   bin/                          ← Hook scripts (bash, 3.2-safe) + foundry-api.sh + test-syntax.sh
                                   installer copies these into <KIRO_DIR>/foundry-bin/ and resolves __FOUNDRY_BIN__
-(public/install-kiro.sh)        ← deprecation stub → redirects to `foundry agents add`; the .kiro/ tree is installed by cli/init/file-template.mjs (asset list: public/kiro-plugin/manifest.txt)
+(web/public/install-kiro.sh)        ← deprecation stub → redirects to `foundry agents add`; the .kiro/ tree is installed by cli/init/file-template.mjs (asset list: web/public/kiro-plugin/manifest.txt)
 
 packages/foundry-pi/             ← Pi coding agent package (TS extension + skills)
   package.json                  ← npm package + Pi manifest (version here)
@@ -99,7 +99,7 @@ packages/foundry-hermes/         ← Hermes Agent (Nous Research) port — NOT o
   foundry/                       ← native plugin (plugin.yaml + register(ctx)); see "Hermes Agent port"
   foundry-mcp/                   ← portable Agent Plugins v1 package (plugin.json + mcp.json): the foundry MCP server
 
-public/skill/                   ← Standalone skill (any MCP-compatible agent)
+web/public/skill/                   ← Standalone skill (any MCP-compatible agent)
   foundry/SKILL.md               ← Same structure, softer language, IDE-agnostic
   proposal-foundry/SKILL.md
   quick-dev-foundry/SKILL.md
@@ -135,7 +135,7 @@ When porting a change between plugins, preserve these intentional differences. D
 
 ## When to Update What
 
-"All six plugin skills" = Claude Code + Codex + OpenClaw + Kiro + Pi + dsh. "All seven surfaces" additionally includes standalone `public/skill/`. Note the Kiro surface has **no `foundry/SKILL.md`** — its overview lives in `steering/foundry.md`, and its stage skills are `foundry-`prefixed; dsh keeps a `foundry/SKILL.md` overview and uses `-foundry`-**suffixed** stage skills.
+"All six plugin skills" = Claude Code + Codex + OpenClaw + Kiro + Pi + dsh. "All seven surfaces" additionally includes standalone `web/public/skill/`. Note the Kiro surface has **no `foundry/SKILL.md`** — its overview lives in `steering/foundry.md`, and its stage skills are `foundry-`prefixed; dsh keeps a `foundry/SKILL.md` overview and uses `-foundry`-**suffixed** stage skills.
 
 | Change | Files to update |
 |--------|----------------|
@@ -146,8 +146,8 @@ When porting a change between plugins, preserve these intentional differences. D
 | New Idea/Task status | All six plugin overviews + standalone overview + locale messages |
 | New execution rule | All six plugin overviews + standalone overview (softer wording) |
 | Permission model change | All six plugin overviews + affected stage skills + runtime checks where applicable |
-| Hook script change (Claude Code) | `public/foundry-plugin/bin/*.sh` + `hooks.json` if new hook. **Never copy hook changes blindly into `plugins/foundry/hooks/`** — Codex hooks are intentionally stateless and lack subagent events. OpenClaw has no bash hooks at all. |
-| Hook script change (Codex / TRAE) | `plugins/foundry/hooks/*.sh` — four hooks (session-start, post-submit-proposal, post-submit-for-verify, post-verify-task), **shared by Codex and TRAE**. Put runtime-specific wording behind `hook-runtime.sh`, never in a forked copy. Keep `hooks.json` command strings unchanged. Run `plugins/foundry/hooks/tests/test-shared-hooks.sh` (both runtimes) and `public/foundry-plugin/bin/tests/test-on-post-verify-task.sh`. If bumping plugin version, also update the hardcoded `clientInfo.version` in `foundry-mcp-call.sh`. |
+| Hook script change (Claude Code) | `web/public/foundry-plugin/bin/*.sh` + `hooks.json` if new hook. **Never copy hook changes blindly into `plugins/foundry/hooks/`** — Codex hooks are intentionally stateless and lack subagent events. OpenClaw has no bash hooks at all. |
+| Hook script change (Codex / TRAE) | `plugins/foundry/hooks/*.sh` — four hooks (session-start, post-submit-proposal, post-submit-for-verify, post-verify-task), **shared by Codex and TRAE**. Put runtime-specific wording behind `hook-runtime.sh`, never in a forked copy. Keep `hooks.json` command strings unchanged. Run `plugins/foundry/hooks/tests/test-shared-hooks.sh` (both runtimes) and `web/public/foundry-plugin/bin/tests/test-on-post-verify-task.sh`. If bumping plugin version, also update the hardcoded `clientInfo.version` in `foundry-mcp-call.sh`. |
 | OpenClaw runtime change | `packages/openclaw-plugin/src/*.ts` (TS SSE/MCP runtime) + `npm run typecheck` + `npm run test`. Not bash hooks — this is a compiled TypeScript extension. |
 | Pi runtime change | `packages/foundry-pi/extensions/*.ts` + `lib/*.ts`; run `bash test/all.sh` from the package directory |
 | Any plugin change | Bump version in every file for that package (see Version Bump Checklist) |
@@ -161,8 +161,8 @@ Every time **any** plugin package changes, bump the version in **all** of that p
 
 ### Claude Code plugin — bump together
 1. `.claude-plugin/marketplace.json` — `"version": "X.Y.Z"`
-2. `public/foundry-plugin/.claude-plugin/plugin.json` — `"version": "X.Y.Z"`
-3. Every skill under `public/foundry-plugin/skills/*/SKILL.md` — `metadata.version: "X.Y.Z"` (all skills, including `quick-dev/`, now use the standard nested `metadata:` block)
+2. `web/public/foundry-plugin/.claude-plugin/plugin.json` — `"version": "X.Y.Z"`
+3. Every skill under `web/public/foundry-plugin/skills/*/SKILL.md` — `metadata.version: "X.Y.Z"` (all skills, including `quick-dev/`, now use the standard nested `metadata:` block)
 
 ### Codex plugin — bump together
 4. `plugins/foundry/.codex-plugin/plugin.json` — `"version": "X.Y.Z"`
@@ -176,8 +176,8 @@ Every time **any** plugin package changes, bump the version in **all** of that p
 
 ### Kiro plugin — bump together
 Kiro has **no plugin.json / marketplace registry** (it reads loose `.kiro/` files), so the only versioned files are the skill frontmatters.
-10. Every skill under `public/kiro-plugin/.kiro/skills/foundry-*/SKILL.md` — `metadata.version: "X.Y.Z"` on the shared skill sequence (all `foundry-*` skills). The `agents/*.json` and `steering/foundry.md` carry **no** version field — nothing to edit there.
-11. `public/kiro-plugin/bin/foundry-api.sh` — hardcoded `clientInfo.version` string in the JSON-RPC `initialize` payload (same as the Codex `foundry-mcp-call.sh` helper).
+10. Every skill under `web/public/kiro-plugin/.kiro/skills/foundry-*/SKILL.md` — `metadata.version: "X.Y.Z"` on the shared skill sequence (all `foundry-*` skills). The `agents/*.json` and `steering/foundry.md` carry **no** version field — nothing to edit there.
+11. `web/public/kiro-plugin/bin/foundry-api.sh` — hardcoded `clientInfo.version` string in the JSON-RPC `initialize` payload (same as the Codex `foundry-mcp-call.sh` helper).
 
 ### Pi package — bump together
 12. `packages/foundry-pi/package.json` — `"version": "X.Y.Z"`.
@@ -195,7 +195,7 @@ dsh tracks the **app version** (currently `0.16.3`), NOT the 0.9.x skill sequenc
 When cutting an application release, the four public npm packages are one
 lockstep release unit. Set the same `X.Y.Z` in:
 
-1. root `package.json` (`foundry`);
+1. `cli/package.json` (`foundry`);
 2. `packages/openclaw-plugin/package.json`
    (`@foundry/openclaw-plugin`) and refresh its standalone
    `package-lock.json`;
@@ -235,27 +235,27 @@ order. A failed registry lookup is not a skip and must stop the run; the job
 summary identifies `failed` and `not-attempted` packages for diagnosis.
 
 ### Standalone skills — independent versioning
-15. `public/skill/*/SKILL.md` — bump only the standalone skills that changed, using their own version sequence.
+15. `web/public/skill/*/SKILL.md` — bump only the standalone skills that changed, using their own version sequence.
 
 Quick way to check all versions:
 ```bash
 grep -rn '"version"\|^  version:\|^version:\|clientInfo' \
   .claude-plugin/marketplace.json \
-  public/foundry-plugin/.claude-plugin/plugin.json \
-  public/foundry-plugin/skills/*/SKILL.md \
+  web/public/foundry-plugin/.claude-plugin/plugin.json \
+  web/public/foundry-plugin/skills/*/SKILL.md \
   plugins/foundry/.codex-plugin/plugin.json \
   plugins/foundry/skills/*/SKILL.md \
   plugins/foundry/hooks/foundry-mcp-call.sh \
   packages/openclaw-plugin/package.json \
   packages/openclaw-plugin/skills/*/SKILL.md \
-  public/kiro-plugin/.kiro/skills/*/SKILL.md \
-  public/kiro-plugin/bin/foundry-api.sh \
+  web/public/kiro-plugin/.kiro/skills/*/SKILL.md \
+  web/public/kiro-plugin/bin/foundry-api.sh \
   packages/foundry-pi/package.json \
   packages/foundry-pi/skills/*/SKILL.md \
   packages/foundry-pi/extensions/foundry.ts \
   packages/foundry-dsh/package.json \
   packages/foundry-dsh/skills/*/SKILL.md \
-  public/skill/*/SKILL.md
+  web/public/skill/*/SKILL.md
 ```
 
 Users update via:
@@ -274,22 +274,22 @@ Pi is published to npm as `@foundry/pi` and installs with `pi install npm:@found
 
 Foundry skill content lives in **seven parallel surfaces**. A content change must sweep all seven:
 
-1. `public/foundry-plugin/skills/<skill>/SKILL.md` — Claude Code
+1. `web/public/foundry-plugin/skills/<skill>/SKILL.md` — Claude Code
 2. `plugins/foundry/skills/<skill>/SKILL.md` — Codex
 3. `packages/openclaw-plugin/skills/<skill>/SKILL.md` — OpenClaw
-4. `public/kiro-plugin/.kiro/skills/foundry-<skill>/SKILL.md` — Kiro (note the `foundry-` **prefix**; the overview lives in `steering/foundry.md`, not a `foundry/SKILL.md`)
+4. `web/public/kiro-plugin/.kiro/skills/foundry-<skill>/SKILL.md` — Kiro (note the `foundry-` **prefix**; the overview lives in `steering/foundry.md`, not a `foundry/SKILL.md`)
 5. `packages/foundry-pi/skills/<skill>/SKILL.md` — Pi
 6. `packages/foundry-dsh/skills/<skill>-foundry/SKILL.md` — dsh (note the `-foundry` **suffix**; keeps a `foundry/SKILL.md` overview)
    - plus `packages/foundry-hermes/foundry/skills/<skill>/SKILL.md` — Hermes (bare names, loaded as `skill_view("foundry:<skill>")`; reviewers are `foundry-<kind>-reviewer` skills, not agent files). See [Hermes Agent port](#hermes-agent-port).
-7. `public/skill/<skill>-foundry/SKILL.md` — standalone (note the `-foundry` suffix and flatter set)
+7. `web/public/skill/<skill>-foundry/SKILL.md` — standalone (note the `-foundry` suffix and flatter set)
 
 **Sweep command** — find every occurrence before editing so nothing is missed:
 ```bash
 grep -rniE "<your-search-term>" \
-  public/foundry-plugin/skills/ plugins/foundry/skills/ \
-  packages/openclaw-plugin/skills/ public/kiro-plugin/.kiro/skills/ \
+  web/public/foundry-plugin/skills/ plugins/foundry/skills/ \
+  packages/openclaw-plugin/skills/ web/public/kiro-plugin/.kiro/skills/ \
   packages/foundry-pi/skills/ packages/foundry-dsh/skills/ \
-  packages/foundry-hermes/foundry/skills/ public/skill/
+  packages/foundry-hermes/foundry/skills/ web/public/skill/
 ```
 
 Then bump the relevant version sequences (shared skill frontmatter across plugin surfaces 1–5, independent standalone version for #6, and per-package versions as needed).
@@ -298,11 +298,11 @@ Then bump the relevant version sequences (shared skill frontmatter across plugin
 
 Whenever you change content in one plugin, mirror it into the other plugin surfaces unless the difference is intentional. Typical workflow:
 
-1. Make the change in `public/foundry-plugin/skills/<skill>/SKILL.md`
+1. Make the change in `web/public/foundry-plugin/skills/<skill>/SKILL.md`
 2. Diff-check the counterparts:
-   - `diff public/foundry-plugin/skills/<skill>/SKILL.md plugins/foundry/skills/<skill>/SKILL.md`
-   - `diff public/foundry-plugin/skills/<skill>/SKILL.md packages/openclaw-plugin/skills/<skill>/SKILL.md`
-   - `diff public/foundry-plugin/skills/<skill>/SKILL.md packages/foundry-pi/skills/<skill>/SKILL.md`
+   - `diff web/public/foundry-plugin/skills/<skill>/SKILL.md plugins/foundry/skills/<skill>/SKILL.md`
+   - `diff web/public/foundry-plugin/skills/<skill>/SKILL.md packages/openclaw-plugin/skills/<skill>/SKILL.md`
+   - `diff web/public/foundry-plugin/skills/<skill>/SKILL.md packages/foundry-pi/skills/<skill>/SKILL.md`
 3. Apply the same semantic change to every port, but **preserve** intentional phrasing:
    - **Codex**: `.mcp.json` → `~/.codex/config.toml`, `Task tool` → `spawn_agent`, `/foundry:X` → `$X`, "sessions auto-managed" → "sessions are optional / stateless port". These skills are also read by TRAE CLI. Where an instruction names the sub-agent tool, add a short TRAE note (`Agent` tool) rather than forking the skill.
    - **OpenClaw**: tool names `foundry_<tool>` → `foundry__<tool>`, `AskUserQuestion` → plain-text prompt, reviewers via `sessions_spawn`, OpenSpec detection is inline (no SessionStart hook), sessions are manual
@@ -315,7 +315,7 @@ Whenever you change content in one plugin, mirror it into the other plugin surfa
 
 The plugin skill targets Claude Code specifically. The standalone skill targets any MCP-compatible agent (Cursor, Kiro, etc.).
 
-| Aspect | Plugin (`public/foundry-plugin/skills/`) | Standalone (`public/skill/`) |
+| Aspect | Plugin (`web/public/foundry-plugin/skills/`) | Standalone (`web/public/skill/`) |
 |--------|----------------------------------------|------------------------------|
 | AskUserQuestion | "ALWAYS use... NEVER display as text" | "prefer your IDE's interactive prompt if available" |
 | Session management | "Do NOT create sessions — plugin handles it" | "Create or reopen a session before starting work" |
@@ -329,20 +329,20 @@ The plugin skill targets Claude Code specifically. The standalone skill targets 
 1. Implement in `src/mcp/tools/*.ts` (pm.ts, public.ts, etc.)
 2. Add to `docs/MCP_TOOLS.md`
 3. Update permission tables and tool lists in all seven overview surfaces:
-   - `public/foundry-plugin/skills/foundry/SKILL.md`
+   - `web/public/foundry-plugin/skills/foundry/SKILL.md`
    - `plugins/foundry/skills/foundry/SKILL.md`
    - `packages/openclaw-plugin/skills/foundry/SKILL.md` (use the `foundry__<tool>` namespaced form)
-   - `public/kiro-plugin/.kiro/steering/foundry.md` (Kiro has no `foundry/SKILL.md` — the overview is the steering doc)
+   - `web/public/kiro-plugin/.kiro/steering/foundry.md` (Kiro has no `foundry/SKILL.md` — the overview is the steering doc)
    - `packages/foundry-pi/skills/foundry/SKILL.md`
    - `packages/foundry-dsh/skills/foundry/SKILL.md`
-   - `public/skill/foundry/SKILL.md`
+   - `web/public/skill/foundry/SKILL.md`
 4. If it changes a stage workflow, update the matching stage skill in all seven locations.
 5. Bump every affected plugin's versions (see Version Bump Checklist)
 6. Run `npx tsc --noEmit` to verify
 
 ## Modifying Hook Scripts
 
-### Claude Code plugin hooks (`public/foundry-plugin/bin/`)
+### Claude Code plugin hooks (`web/public/foundry-plugin/bin/`)
 - `on-session-start.sh` — SessionStart hook (caches `agent_permissions` via `"$API" state-set`)
 - `on-user-prompt.sh` — UserPromptSubmit hook
 - `on-subagent-start.sh` — SubagentStart hook
@@ -381,7 +381,7 @@ OpenClaw has **no bash hooks at all**. Its real-time behavior is a compiled Type
 
 After modifying the runtime: `cd packages/openclaw-plugin && npm run typecheck && npm run test`. A **linked** install loads `src/` directly via jiti; an **npm** install requires the compiled `dist/` (`npm run build`). Bash 3.2 rules do **not** apply here (it's TypeScript, not shell). Two known runtime gotchas: a linked install loads TS via jiti (no `dist`) while an npm install needs compiled `dist` + `runtimeExtensions`; and SSE→agent wake requires `activation.onStartup` + `runEmbeddedAgent` with an explicit provider/model.
 
-### Kiro plugin hooks (`public/kiro-plugin/bin/`)
+### Kiro plugin hooks (`web/public/kiro-plugin/bin/`)
 
 Kiro hooks are bash (Bash-3.2 rules apply) but declared **inside `agents/foundry.json`** (Kiro has no standalone `hooks.json`), and each hook's STDOUT is added to the agent context as **plain text** (there is no `additionalContext` JSON envelope like Claude Code). Scripts:
 
@@ -391,7 +391,7 @@ Kiro hooks are bash (Bash-3.2 rules apply) but declared **inside `agents/foundry
 - `foundry-api.sh` — the reused MCP-over-HTTP wrapper (bump the hardcoded `clientInfo.version` on release, like Codex's `foundry-mcp-call.sh`). Hook scripts reference it via a path relative to their own location, never a hard-coded repo path.
 - `test-syntax.sh` — Bash-3.2 parse + mock-event smoke test harness.
 
-Hook `command` strings in the repo `foundry.json` use the `__FOUNDRY_BIN__` placeholder; `public/install-kiro.sh` copies `bin/*.sh` into `<KIRO_DIR>/foundry-bin/`, `chmod +x`, and substitutes `__FOUNDRY_BIN__` with that absolute path. **Never commit a concrete machine path in the repo copy** — only the installed copy is concretized.
+Hook `command` strings in the repo `foundry.json` use the `__FOUNDRY_BIN__` placeholder; `web/public/install-kiro.sh` copies `bin/*.sh` into `<KIRO_DIR>/foundry-bin/`, `chmod +x`, and substitutes `__FOUNDRY_BIN__` with that absolute path. **Never commit a concrete machine path in the repo copy** — only the installed copy is concretized.
 
 ### Pi extension (`packages/foundry-pi/extensions/`)
 
@@ -419,8 +419,8 @@ After modifying the Pi package, run `cd packages/foundry-pi && bash test/all.sh`
 | `&>>` (append both) | `>> file 2>&1` |
 
 After modifying:
-1. Run `/bin/bash public/foundry-plugin/bin/test-syntax.sh` (Claude Code + Codex hooks) and `/bin/bash public/kiro-plugin/bin/test-syntax.sh` (Kiro hooks) on macOS to verify Bash 3.2 compatibility — OpenClaw and Pi lifecycle code are TypeScript
-2. Test locally: `claude --plugin-dir public/foundry-plugin` (Claude Code), install via `codex plugin install` and reload (Codex), for TRAE use an isolated `TRAE_HOME` under `~/.cache` (not `/tmp`; traecli refuses helper binaries there) with `traecli plugin marketplace add "$PWD"` + `traecli plugin install foundry@foundry-plugins --yes`, re-installing after each edit (TRAE CLI), re-run `install-kiro.sh` (Kiro), or `pi install "$PWD/packages/foundry-pi"` from the Foundry checkout (Pi)
+1. Run `/bin/bash web/public/foundry-plugin/bin/test-syntax.sh` (Claude Code + Codex hooks) and `/bin/bash web/public/kiro-plugin/bin/test-syntax.sh` (Kiro hooks) on macOS to verify Bash 3.2 compatibility — OpenClaw and Pi lifecycle code are TypeScript
+2. Test locally: `claude --plugin-dir web/public/foundry-plugin` (Claude Code), install via `codex plugin install` and reload (Codex), for TRAE use an isolated `TRAE_HOME` under `~/.cache` (not `/tmp`; traecli refuses helper binaries there) with `traecli plugin marketplace add "$PWD"` + `traecli plugin install foundry@foundry-plugins --yes`, re-installing after each edit (TRAE CLI), re-run `install-kiro.sh` (Kiro), or `pi install "$PWD/packages/foundry-pi"` from the Foundry checkout (Pi)
 3. Bump plugin version for whichever packages changed (all affected packages)
 4. Users must restart the affected agent after updating (Kiro: re-run the installer; Pi: reinstall the package)
 
@@ -428,7 +428,7 @@ After modifying:
 
 ```bash
 # Claude Code — load plugin locally (no install needed)
-claude --plugin-dir public/foundry-plugin
+claude --plugin-dir web/public/foundry-plugin
 # Or update installed plugin
 /plugin update foundry@foundry-plugins
 # Verify plugin loaded
@@ -439,9 +439,9 @@ cd packages/openclaw-plugin && npm run typecheck && npm run test
 
 # Kiro — dry-run the installer into a throwaway HOME, then assert the tree
 HOME=$(mktemp -d) FOUNDRY_URL=https://example.com FOUNDRY_API_KEY=cho_test \
-  bash public/install-kiro.sh < /dev/null
+  bash web/public/install-kiro.sh < /dev/null
 # verify hook scripts parse under Bash 3.2
-bash public/kiro-plugin/bin/test-syntax.sh
+bash web/public/kiro-plugin/bin/test-syntax.sh
 
 # Pi — static checks + helper and extension-event tests
 cd packages/foundry-pi && bash test/all.sh
@@ -491,7 +491,7 @@ OpenClaw — **not** the Foundry daemon (`agent-type-map.mjs` maps hermes → `o
 
 ### Version sync
 
-Hermes manifests are not npm packages, but they track the **app version** (root `package.json`) and
+Hermes manifests are not npm packages, but they track the **app version** (`cli/package.json`) and
 pytest fails on drift. On every release bump, set `X.Y.Z` in:
 - `packages/foundry-hermes/foundry/plugin.yaml` — `version:`
 - `packages/foundry-hermes/foundry-mcp/plugin.json` — `"version"`
@@ -538,7 +538,7 @@ Users update by re-running `foundry agents add --agents hermes`, which offers to
 
 If you change the post-install checklist (`hermesFollowUpChecklist`), update the README "Configure"
 section, `docs/CONNECT_HERMES{,.zh}.md`, and the Hermes tab in
-`src/components/install-guide/AgentInstallGuide.tsx` (+ `messages/{en,zh,ja,ko}.json`).
+`web/src/components/install-guide/AgentInstallGuide.tsx` (+ `web/messages/{en,zh,ja,ko}.json`).
 
 An end-to-end run against a real Hermes is optional and not part of version alignment. If the `hermes`
 CLI happens to be installed, `hermes plugins validate packages/foundry-hermes/foundry` (and `…/foundry-mcp`)

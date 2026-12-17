@@ -3,13 +3,13 @@
 # version. Runs each script with a mock Kiro hook event on STDIN and mock
 # env to catch runtime errors (e.g. ${VAR,,} bad substitution on Bash 3.2).
 #
-# Mirrors public/foundry-plugin/bin/test-syntax.sh, adapted to Kiro's hook
+# Mirrors web/public/foundry-plugin/bin/test-syntax.sh, adapted to Kiro's hook
 # event JSON shape (kiro.dev/docs/cli/hooks): agentSpawn/stop carry base
 # fields only; postToolUse carries tool_name + tool_input + tool_response.
 #
 # Usage:
-#   /bin/bash public/kiro-plugin/bin/test-syntax.sh   # test with macOS system bash 3.2
-#   bash public/kiro-plugin/bin/test-syntax.sh         # test with default bash
+#   /bin/bash web/public/kiro-plugin/bin/test-syntax.sh   # test with macOS system bash 3.2
+#   bash web/public/kiro-plugin/bin/test-syntax.sh         # test with default bash
 
 set -euo pipefail
 

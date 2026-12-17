@@ -33,16 +33,16 @@
 set -u
 
 # Repo root = four levels up from this script (tests → bin → foundry-plugin → public → repo).
-ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../../.." && pwd)"
 # This guard and its negative-case harness both have to spell every blacklisted
 # literal out in order to forbid / plant it, so both are excluded from their own
 # scans. Nothing else is exempt — a violation hidden in these two files would go
 # unseen, which is the same tradeoff every self-excluding linter makes.
-SELF_REL="public/foundry-plugin/bin/tests/test-skill-harness-fidelity.sh"
-SELF_REL2="public/foundry-plugin/bin/tests/test-skill-harness-fidelity-negative.sh"
+SELF_REL="web/public/foundry-plugin/bin/tests/test-skill-harness-fidelity.sh"
+SELF_REL2="web/public/foundry-plugin/bin/tests/test-skill-harness-fidelity-negative.sh"
 
 if [ ! -d "$ROOT/public/foundry-plugin" ]; then
-  echo "FATAL: repo root looks wrong (no public/foundry-plugin under $ROOT)" >&2
+  echo "FATAL: repo root looks wrong (no web/public/foundry-plugin under $ROOT)" >&2
   exit 1
 fi
 
@@ -197,13 +197,13 @@ echo ""
 #
 # Checks 4-6 are file-scoped, so this script spelling its own literals out cannot
 # self-match the way checks 1-3 could — no SELF_REL exemption is needed or wanted.
-PR_FILES='public/foundry-plugin/agents/proposal-reviewer.md
+PR_FILES='web/public/foundry-plugin/agents/proposal-reviewer.md
 plugins/foundry/skills/foundry-proposal-reviewer/SKILL.md
-public/kiro-plugin/.kiro/agents/foundry-proposal-reviewer.json
+web/public/kiro-plugin/.kiro/agents/foundry-proposal-reviewer.json
 packages/foundry-pi/agents/foundry-proposal-reviewer.md
 packages/foundry-dsh/skills/proposal-reviewer-foundry/SKILL.md
 packages/openclaw-plugin/skills/proposal-reviewer/SKILL.md
-public/skill/proposal-reviewer-foundry/SKILL.md'
+web/public/skill/proposal-reviewer-foundry/SKILL.md'
 
 # ── Files in check 4's scope ONLY ────────────────────────────────────────────
 # The Kiro orchestrator's own prompt and the Kiro steering doc are not reviewer
@@ -214,8 +214,8 @@ public/skill/proposal-reviewer-foundry/SKILL.md'
 # canonical rule verbatim, which is a reviewer-definition obligation, and check 6
 # reads manifests neither of these files is.
 # Same contract as PR_FILES: enumerated, not globbed, and a missing path FAILS.
-CHECK4_EXTRA_FILES='public/kiro-plugin/.kiro/agents/foundry.md
-public/kiro-plugin/.kiro/steering/foundry.md'
+CHECK4_EXTRA_FILES='web/public/kiro-plugin/.kiro/agents/foundry.md
+web/public/kiro-plugin/.kiro/steering/foundry.md'
 
 # ── Check 4 — no surface claims the reviewer's shell is unavailable ──────────
 # These are the exact assertions the seven files carried before the fix. Each is
@@ -317,10 +317,10 @@ CHECK6_FAILED=0
 CC_AGENT="$ROOT/public/foundry-plugin/agents/proposal-reviewer.md"
 if [ ! -f "$CC_AGENT" ]; then
   CHECK6_FAILED=1
-  echo "  FAIL  Claude Code agent MISSING: public/foundry-plugin/agents/proposal-reviewer.md"
+  echo "  FAIL  Claude Code agent MISSING: web/public/foundry-plugin/agents/proposal-reviewer.md"
 elif ! file_has 'disallowedTools:' "$CC_AGENT"; then
   CHECK6_FAILED=1
-  echo "  FAIL  no \`disallowedTools:\` key in public/foundry-plugin/agents/proposal-reviewer.md"
+  echo "  FAIL  no \`disallowedTools:\` key in web/public/foundry-plugin/agents/proposal-reviewer.md"
   echo "        (the guard cannot certify Bash is absent from a list it cannot find)"
 else
   # The frontmatter list runs from `disallowedTools:` to the first line that is not
@@ -338,20 +338,20 @@ else
   if printf '%s\n' "$CC_BLOCK" | grep -qw 'Bash'; then
     CHECK6_FAILED=1
     echo "  FAIL  \`- Bash\` is back in \`disallowedTools\` of:"
-    echo "          public/foundry-plugin/agents/proposal-reviewer.md"
+    echo "          web/public/foundry-plugin/agents/proposal-reviewer.md"
   fi
 fi
 KIRO_AGENT="$ROOT/public/kiro-plugin/.kiro/agents/foundry-proposal-reviewer.json"
 if [ ! -f "$KIRO_AGENT" ]; then
   CHECK6_FAILED=1
-  echo "  FAIL  Kiro agent MISSING: public/kiro-plugin/.kiro/agents/foundry-proposal-reviewer.json"
+  echo "  FAIL  Kiro agent MISSING: web/public/kiro-plugin/.kiro/agents/foundry-proposal-reviewer.json"
 else
   # From the `"tools"` key to the line closing its array.
   KIRO_BLOCK="$(awk '/"tools"[[:space:]]*:/{f=1} f{print; if (/\]/) exit}' "$KIRO_AGENT")"
   if ! printf '%s\n' "$KIRO_BLOCK" | grep -qF '"shell"'; then
     CHECK6_FAILED=1
     echo "  FAIL  \`\"shell\"\` is not in the \`tools\` array of:"
-    echo "          public/kiro-plugin/.kiro/agents/foundry-proposal-reviewer.json"
+    echo "          web/public/kiro-plugin/.kiro/agents/foundry-proposal-reviewer.json"
   fi
 fi
 if [ "$CHECK6_FAILED" -eq 0 ]; then

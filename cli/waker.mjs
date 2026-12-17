@@ -459,7 +459,7 @@ export class Waker {
     // DaemonSessionTurn at the chokepoint, so those are the turns the server can settle.
     //
     // A synthetic `resource_resumed` (子3 control-channel resume) is EXCLUDED: it is NEVER a
-    // persisted notification and creates NO server pending turn (backend/app/services/notification_turn.py
+    // persisted notification and creates NO server pending turn (api/app/services/notification_turn.py
     // deliberately omits it from the trigger map), so counting it would inflate N. An inflated N
     // lets the server's `take: coalescedCount-1` seq-window settlement over-reach and mark a
     // genuinely-separate post-drain pending turn as `merged` — which getPendingTurnsForConnection

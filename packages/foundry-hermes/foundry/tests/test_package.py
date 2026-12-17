@@ -12,7 +12,7 @@ SHA_RE = re.compile(r"\b[0-9a-f]{40}\b")
 
 
 def _root_version() -> str:
-    return json.loads((REPO_ROOT / "package.json").read_text())["version"]
+    return json.loads((REPO_ROOT / "cli" / "package.json").read_text())["version"]
 
 
 def _versions():

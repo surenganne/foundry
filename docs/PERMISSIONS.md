@@ -34,7 +34,7 @@ The UI ships three named presets that expand to a fixed permission set. They exi
 | `pm_agent` | `*:read` + `idea:write` + `proposal:write` + `document:write` + `task:write` + `project:write` | **10** | Runs elaboration, drafts proposals, decomposes tasks |
 | `admin_agent` | all 15 bits (`*:read` + `*:write` + `*:admin`) | **15** | Proxies human approval: verifies tasks, approves proposals, deletes entities |
 
-The authoritative mapping (`ROLE_PRESETS`) lives in `backend/app/auth/permissions.py`.
+The authoritative mapping (`ROLE_PRESETS`) lives in `api/app/auth/permissions.py`.
 
 > ⚠️ `*:admin` permissions are **human-level**. They cover proposal approval, task verification, and entity deletion — actions that normally require a human reviewer. Grant them only to agents that intentionally automate approval workflows.
 
@@ -53,7 +53,7 @@ Any Agent can layer additional permission bits on top of (or instead of) a prese
 An Agent's **effective permission set** is what actually decides what the agent can do. It's computed once per request and threaded through the auth context.
 
 ```python
-# backend/app/auth/permissions.py
+# api/app/auth/permissions.py
 compute_effective_permissions(
     roles,   # e.g. ["developer_agent"]
     custom,  # e.g. ["task:admin"]
@@ -82,9 +82,9 @@ An Agent with `roles: ["pm_agent"]` and `permissions: ["task:admin"]` has:
 
 ### 4.1 MCP tool visibility
 
-Each permission-gated MCP tool declares **exactly one** required permission. The mapping (`TOOL_PERMISSIONS`) lives in `backend/app/mcp/permissions.py`.
+Each permission-gated MCP tool declares **exactly one** required permission. The mapping (`TOOL_PERMISSIONS`) lives in `api/app/mcp/permissions.py`.
 
-- At registration time, `is_registered` (in `backend/app/mcp/permissions.py`) checks whether the agent's effective set contains the tool's required permission. If yes, the tool is listed by the MCP server and callable; if no, it's simply absent from the tool list the agent sees and calling it fails.
+- At registration time, `is_registered` (in `api/app/mcp/permissions.py`) checks whether the agent's effective set contains the tool's required permission. If yes, the tool is listed by the MCP server and callable; if no, it's simply absent from the tool list the agent sees and calling it fails.
 - **Public-namespaced tools** can appear for every agent, while the central
   authorization wrapper still checks capabilities at call time. Mapped resource
   reads require the corresponding `:read` bit; project/group reads require
@@ -104,7 +104,7 @@ For the full tool → required-permission matrix, see [MCP_TOOLS.md](./MCP_TOOLS
 REST routes use a dependency factory:
 
 ```python
-# backend/app/auth/dependencies.py
+# api/app/auth/dependencies.py
 @router.post("/tasks/{uuid}/verify")
 async def verify_task(uuid: str, auth=Depends(require_agent_permission("task:admin"))):
     ...  # auth is an AgentAuthContext or a SuperAdminAuthContext here
@@ -132,14 +132,14 @@ Ask about permissions, not presets: `roles` only selects a preset and is not the
 
 ## 5. The Agent Record
 
-The `Agent` model (`backend/app/models/schema.py`) carries two relevant columns:
+The `Agent` model (`api/app/models/schema.py`) carries two relevant columns:
 
 | Column | Type | Meaning |
 |---|---|---|
 | `roles` | `string[]` | **Preset selector** — one or more of `developer_agent` / `pm_agent` / `admin_agent`. The short `pm` / `developer` / `admin` aliases are accepted and normalized. |
 | `permissions` | `string[]` | **Custom permission bits** layered on top of the preset(s). Plain `resource:action` strings. |
 
-API Keys do not carry their own permission state — each key inherits its Agent's permissions at authentication time (`backend/app/auth/api_key.py` → `validate_api_key`, then `compute_effective_permissions`). Rotating a key doesn't change permissions; editing the Agent does.
+API Keys do not carry their own permission state — each key inherits its Agent's permissions at authentication time (`api/app/auth/api_key.py` → `validate_api_key`, then `compute_effective_permissions`). Rotating a key doesn't change permissions; editing the Agent does.
 
 ### Checkin output shape
 
@@ -161,13 +161,13 @@ API Keys do not carry their own permission state — each key inherits its Agent
 }
 ```
 
-Resources with zero granted actions are omitted from the object (so a pure `*:read` agent sees five one-element arrays; a truly scoped agent might see only two or three keys). The aggregation helper is `group_permissions_by_resource` in `backend/app/services/checkin.py`.
+Resources with zero granted actions are omitted from the object (so a pure `*:read` agent sees five one-element arrays; a truly scoped agent might see only two or three keys). The aggregation helper is `group_permissions_by_resource` in `api/app/services/checkin.py`.
 
 ---
 
 ## 6. UI Surface
 
-The permission picker appears in three places, all sharing one component (`src/components/AgentFormFields.tsx` → `AgentPermissionPicker`):
+The permission picker appears in three places, all sharing one component (`web/src/components/AgentFormFields.tsx` → `AgentPermissionPicker`):
 
 1. **Onboarding** — first-time users pick a preset while creating their initial Agent.
 2. **Settings → Agents → Create** — creating a new Agent.
@@ -187,7 +187,7 @@ When you add a new MCP tool or REST route, decide on the right permission bit up
 
 Then:
 
-- **MCP tool**: add an entry to `TOOL_PERMISSIONS` in `backend/app/mcp/permissions.py` and implement the handler in `backend/app/mcp/tools.py`. `backend/tests/test_mcp.py` checks the resulting tool lists against the permission profiles in `contract/mcp-tools.json`.
+- **MCP tool**: add an entry to `TOOL_PERMISSIONS` in `api/app/mcp/permissions.py` and implement the handler in `api/app/mcp/tools.py`. `api/tests/test_mcp.py` checks the resulting tool lists against the permission profiles in `contract/mcp-tools.json`.
 - **REST route**: add `Depends(require_agent_permission(permission))` to the route. If the route serves humans and agents, use `check_agent_permission` inside instead.
 - **Service layer**: service functions generally don't gate on permissions themselves — they trust that the route or tool layer already gated. Exception: additional ownership / assignee / status guards (e.g. "only the assignee can submit for verify") live at the service layer and run **after** the permission gate.
 
@@ -197,12 +197,12 @@ Then:
 
 | Concept | File |
 |---|---|
-| Permission bits (`RESOURCES`, `ACTIONS`, `ALL_PERMISSIONS`), role presets, `compute_effective_permissions` | `backend/app/auth/permissions.py` |
-| `require_agent_permission`, `check_agent_permission` | `backend/app/auth/dependencies.py` |
-| `group_permissions_by_resource` (checkin shape) | `backend/app/services/checkin.py` |
-| MCP tool → required-permission map, `is_registered` | `backend/app/mcp/permissions.py` |
-| Per-call project access gate for MCP tools | `backend/app/mcp/access.py` |
-| UI picker | `src/components/AgentPermissionPicker.tsx`, `src/components/AgentFormFields.tsx` |
+| Permission bits (`RESOURCES`, `ACTIONS`, `ALL_PERMISSIONS`), role presets, `compute_effective_permissions` | `api/app/auth/permissions.py` |
+| `require_agent_permission`, `check_agent_permission` | `api/app/auth/dependencies.py` |
+| `group_permissions_by_resource` (checkin shape) | `api/app/services/checkin.py` |
+| MCP tool → required-permission map, `is_registered` | `api/app/mcp/permissions.py` |
+| Per-call project access gate for MCP tools | `api/app/mcp/access.py` |
+| UI picker | `web/src/components/AgentPermissionPicker.tsx`, `web/src/components/AgentFormFields.tsx` |
 
 If any of the above drift from this doc, update the doc — the code is authoritative.
 

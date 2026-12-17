@@ -5,7 +5,7 @@
 // `foundry` MCP server merged into settings/mcp.json. This module drops those
 // files natively in pure JS so `foundry agents add` can install them CROSS-PLATFORM
 // (Windows-safe) with no bash / curl dependency — Node's built-in `fetch`
-// downloads the template, node:fs writes it. (The legacy public/install-kiro.sh
+// downloads the template, node:fs writes it. (The legacy web/public/install-kiro.sh
 // is now a deprecation stub that redirects to `foundry agents add`; this module is the
 // sole Kiro plugin installer.)
 //
@@ -16,7 +16,7 @@
 // shipping a second copy.
 //
 // The variable asset lists (skills / reviewer agents / hook scripts) live in a
-// data file — public/kiro-plugin/manifest.txt — read by this module
+// data file — web/public/kiro-plugin/manifest.txt — read by this module
 // (parseManifest), so the shipped asset set is declared in one place.
 
 import { readFileSync, writeFileSync, mkdirSync, chmodSync, existsSync } from "node:fs";
@@ -61,7 +61,7 @@ export function readKiroManifestFile({ manifestUrl = KIRO_MANIFEST_URL } = {}) {
 
 /**
  * Normalize a Foundry connection URL to the ASSET BASE — the origin under which
- * public/ is served (public/kiro-plugin/… ⇒ `${base}/kiro-plugin/…`). Mirrors
+ * public/ is served (web/public/kiro-plugin/… ⇒ `${base}/kiro-plugin/…`). Mirrors
  * install-kiro.sh: strip a trailing `/api/mcp` (the MCP endpoint) and any
  * trailing slash. Throws on an empty / non-http(s) URL (named in the message).
  * @param {string} foundryUrl

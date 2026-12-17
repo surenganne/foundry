@@ -558,7 +558,7 @@ describe("seedCredentials — real appendAgentConfig + writeLoginFile (agents[] 
 });
 
 // dsh needs a SECOND credential sink beyond ~/.foundry/daemon.json — $DSH_HOME/.env,
-// the channel the retired public/dsh-credentials.sh used to write and the dsh
+// the channel the retired web/public/dsh-credentials.sh used to write and the dsh
 // doc-mirror wrapper reads when the `foundry` CLI is off PATH. These tests exercise
 // the REAL writer against a temp $DSH_HOME (0600 + merge-preserving + idempotent),
 // and confirm non-dsh agents get NO .env.

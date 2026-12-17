@@ -54,7 +54,7 @@ Agents are no longer locked into three fixed roles. Each Agent carries a **permi
 - **Admin preset** (`admin_agent`): all 15 bits — proxy human actions such as approving Proposals, verifying Tasks, managing Projects. (Warning: dangerous permissions.)
 - **Custom**: any combination of the 15 bits (e.g. a read-only auditor, or a PM that can also verify its own tasks).
 
-See §6.3 for the authoritative preset-to-permission table and the effective-permission computation — `compute_effective_permissions(roles, custom)` in `backend/app/auth/permissions.py`, which returns the union of every preset expansion and any custom permission bits.
+See §6.3 for the authoritative preset-to-permission table and the effective-permission computation — `compute_effective_permissions(roles, custom)` in `api/app/auth/permissions.py`, which returns the union of every preset expansion and any custom permission bits.
 
 ---
 
@@ -73,7 +73,7 @@ See §6.3 for the authoritative preset-to-permission table and the effective-per
 | **UI Components** | shadcn/ui | - | Based on Radix, customizable, elegant |
 | **Styling** | Tailwind CSS | 4.x | Atomic CSS, rapid development |
 | **Auth** | OIDC (PyJWT) for users, `fnd_` API keys for agents, bcrypt for the super admin | - | Company-scoped OIDC, hashed agent keys |
-| **MCP** | Python MCP server (`backend/app/mcp`) over HTTP | - | Stateless per-request server gated by agent permissions |
+| **MCP** | Python MCP server (`api/app/mcp`) over HTTP | - | Stateless per-request server gated by agent permissions |
 | **Cache/Pub-Sub** | Redis (redis-py) | 7.x | Cross-instance SSE event delivery via ElastiCache Serverless; optional |
 | **Containerization** | Docker Compose | - | `web` + `api` + `db` + `redis` |
 
@@ -82,11 +82,11 @@ See §6.3 for the authoritative preset-to-permission table and the effective-per
 | Tool | Purpose |
 |-----|------|
 | pnpm | UI / CLI package management |
-| uv | Python dependency management for `backend/` |
+| uv | Python dependency management for `api/` |
 | ESLint + Prettier | UI code standards |
 | Ruff + mypy | API code standards and type checking |
 | Vitest | UI unit testing |
-| pytest | API unit and integration testing (`backend/tests`) |
+| pytest | API unit and integration testing (`api/tests`) |
 | Playwright | E2E testing |
 
 ---
@@ -122,19 +122,19 @@ See §6.3 for the authoritative preset-to-permission table and the effective-per
 │  │  - Auth throttling                                       │   │
 │  └──────────────────────────────────────────────────────────┘   │
 │  ┌──────────────────────────────────────────────────────────┐   │
-│  │                  Routers (backend/app/api)                │   │
+│  │                  Routers (api/app/api)                │   │
 │  │  /api/projects/*   /api/ideas/*      /api/documents/*    │   │
 │  │  /api/tasks/*      /api/proposals/*  /api/agents/*       │   │
 │  │  /api/auth/*       /api/events (SSE) /api/mcp (MCP HTTP) │   │
 │  └──────────────────────────────────────────────────────────┘   │
 │  ┌──────────────────────────────────────────────────────────┐   │
-│  │               Service Layer (backend/app/services)        │   │
+│  │               Service Layer (api/app/services)        │   │
 │  │  projects, ideas, documents, tasks, proposals, comments, │   │
 │  │  agents, activity, assignment, notifications, sessions   │   │
 │  └──────────────────────────────────────────────────────────┘   │
 │  ┌──────────────────────────────────────────────────────────┐   │
 │  │       Data Access (SQLAlchemy async + asyncpg)            │   │
-│  │       models: backend/app/models · Alembic migrations     │   │
+│  │       models: api/app/models · Alembic migrations     │   │
 │  └──────────────────────────────────────────────────────────┘   │
 └──────────────┬──────────────────────────────┬───────────────────┘
                │                              │
@@ -160,7 +160,7 @@ Foundry adopts a classic layered architecture with clear separation of concerns:
 │  │  - Calling the Service layer                             │   │
 │  │  - Response formatting                                   │   │
 │  └──────────────────────────────────────────────────────────┘   │
-│  Code location: backend/app/api/*.py (MCP tools: backend/app/mcp)│
+│  Code location: api/app/api/*.py (MCP tools: api/app/mcp)│
 └─────────────────────────────────────────────────────────────────┘
                               │
                               ▼
@@ -175,7 +175,7 @@ Foundry adopts a classic layered architecture with clear separation of concerns:
 │  │  - Cross-entity operation coordination                   │   │
 │  │  - State machine validation                              │   │
 │  └──────────────────────────────────────────────────────────┘   │
-│  Code location: backend/app/services/*.py                       │
+│  Code location: api/app/services/*.py                       │
 └─────────────────────────────────────────────────────────────────┘
                               │
                               ▼
@@ -188,8 +188,8 @@ Foundry adopts a classic layered architecture with clear separation of concerns:
 │  │  - Tenant-scoped repository base                         │   │
 │  │  - Connection pool management                            │   │
 │  └──────────────────────────────────────────────────────────┘   │
-│  Code location: backend/app/models/schema.py, backend/app/db.py, │
-│                 backend/app/repositories/base.py                 │
+│  Code location: api/app/models/schema.py, api/app/db.py, │
+│                 api/app/repositories/base.py                 │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -211,11 +211,11 @@ Foundry adopts a classic layered architecture with clear separation of concerns:
 | Agent sessions | `agent_sessions.py` | Agent Session CRUD + Task Checkin/Checkout + heartbeat |
 | Search | `search.py` | Unified search across entity types |
 
-All modules live in `backend/app/services/`.
+All modules live in `api/app/services/`.
 
 #### Code Examples
 
-**Router (`backend/app/api/search.py`, abridged)**:
+**Router (`api/app/api/search.py`, abridged)**:
 ```python
 router = APIRouter()
 AuthDep = Annotated[AuthContext, Depends(require_auth)]
@@ -230,7 +230,7 @@ async def search(request: Request, session: SessionDep, auth: AuthDep) -> JSONRe
     return success(await svc.search(session, auth, js_trim(q), "global", None, None, 20))
 ```
 
-**Service and data access (`backend/app/services/search.py`, abridged)**:
+**Service and data access (`api/app/services/search.py`, abridged)**:
 ```python
 async def _search_type(session, kind, company_uuid, query, project_uuids, group_uuid, group_clause, limit):
     model, body, status_col = _PROJECT_SCOPED[kind]
@@ -253,12 +253,12 @@ The web app is UI only. It uses the Next.js 15 React Server Components (RSC) and
 │                    Server Components (Page layer)                │
 │  ┌──────────────────────────────────────────────────────────┐   │
 │  │  Responsibilities:                                       │   │
-│  │  - Server-side data fetching (API client, src/lib/       │   │
+│  │  - Server-side data fetching (API client, web/src/lib/       │   │
 │  │    api-client.ts, forwarding the auth cookies)           │   │
 │  │  - Server-side HTML rendering                            │   │
 │  │  - Passing data to Client Components                     │   │
 │  └──────────────────────────────────────────────────────────┘   │
-│  Code location: src/app/(dashboard)/**/page.tsx                 │
+│  Code location: web/src/app/(dashboard)/**/page.tsx                 │
 └─────────────────────────────────────────────────────────────────┘
                               │
               ┌───────────────┼───────────────┐
@@ -380,21 +380,20 @@ Browser code talks to the API through the same-origin `/api/*` proxy for session
 
 | File | Purpose |
 |-----|------|
-| `src/lib/auth-client.ts` | Client-side auth fetch utilities |
-| `src/middleware.ts` | Edge middleware: OIDC token renewal and redirects |
+| `web/src/lib/auth-client.ts` | Client-side auth fetch utilities |
+| `web/src/middleware.ts` | Edge middleware: OIDC token renewal and redirects |
 
 ### 3.4 Directory Structure
 
 ```
 foundry/
 ├── docker-compose.yml          # web + api + db + redis
-├── Dockerfile                  # Web (UI) image
-├── package.json
+├── docker-compose.dev.yml      # dev override (db/redis on loopback)
+├── package.json                # thin workspace root (scripts delegate with pnpm --filter)
+├── pnpm-workspace.yaml         # web, cli, packages/*
 ├── pnpm-lock.yaml
-├── tsconfig.json
-├── next.config.ts              # /api/* rewrite to the API
 │
-├── backend/                    # FastAPI API
+├── api/                        # FastAPI API
 │   ├── Dockerfile              # API image (runs migrations, then uvicorn)
 │   ├── pyproject.toml / uv.lock
 │   ├── alembic/                # Database migrations
@@ -413,39 +412,41 @@ foundry/
 │   │   └── mcp/                # MCP server, tool catalog, access gate, presence
 │   └── tests/                  # pytest suite
 │
-├── src/                        # Next.js UI
-│   ├── app/                    # App Router
-│   │   ├── layout.tsx          # Root layout
-│   │   ├── page.tsx            # Home
-│   │   ├── login/              # Login flow
-│   │   ├── onboarding/
-│   │   ├── admin/              # Super admin panel
-│   │   └── (dashboard)/        # Main app layout
-│   │       ├── projects/       # Project pages (ideas, proposals, tasks, documents, ...)
-│   │       ├── project-groups/
-│   │       └── settings/       # Agent API keys, sessions
-│   ├── components/             # React components (ui/ = shadcn/ui)
-│   ├── contexts/               # React contexts (realtime, auth, ...)
-│   ├── hooks/
-│   ├── lib/                    # api-client.ts, auth-client.ts, logger, utilities
-│   ├── middleware.ts           # Edge middleware
-│   └── types/                  # TypeScript type definitions
+├── web/                        # Next.js UI (package foundry-web)
+│   ├── Dockerfile              # Web image (build context: repository root)
+│   ├── package.json / next.config.ts / tsconfig.json   # /api/* rewrite to the API
+│   ├── messages/en.json        # UI strings
+│   ├── src/
+│   │   ├── app/                # App Router
+│   │   │   ├── layout.tsx      # Root layout
+│   │   │   ├── page.tsx        # Home
+│   │   │   ├── login/          # Login flow
+│   │   │   ├── onboarding/
+│   │   │   ├── admin/          # Super admin panel
+│   │   │   └── (dashboard)/    # Main app layout
+│   │   │       ├── projects/   # Project pages (ideas, proposals, tasks, documents, ...)
+│   │   │       ├── project-groups/
+│   │   │       └── settings/   # Agent API keys, sessions
+│   │   ├── components/         # React components (ui/ = shadcn/ui)
+│   │   ├── contexts/           # React contexts (realtime, auth, ...)
+│   │   ├── hooks/
+│   │   ├── lib/                # api-client.ts, auth-client.ts, logger, utilities
+│   │   ├── middleware.ts       # Edge middleware
+│   │   └── types/              # TypeScript type definitions
+│   └── public/
+│       ├── skill/                  # Standalone Skill docs (served at /skill/)
+│       └── foundry-plugin/         # Foundry Plugin for Claude Code
+│           ├── hooks/              # Claude Code hooks configuration
+│           ├── bin/                # Hook scripts (on-subagent-start/stop/idle)
+│           ├── skills/foundry/     # Plugin-embedded Skill (with session automation)
+│           └── .mcp.json           # MCP server config template
 │
-├── messages/en.json            # UI strings
-├── cli/                        # foundry CLI and agent daemon (Node ESM)
+├── cli/                        # foundry CLI and agent daemon (npm package `foundry`, Node ESM; foundry.mjs)
 ├── contract/                   # MCP tool contract
 ├── packages/                   # foundry-cdk and agent integration packages
 ├── plugins/                    # Agent plugins
 ├── e2e/                        # End-to-end test harness
-├── deploy/self-host/           # Self-host compose files
-│
-└── public/
-    ├── skill/                      # Standalone Skill docs (served at /skill/)
-    └── foundry-plugin/             # Foundry Plugin for Claude Code
-        ├── hooks/                  # Claude Code hooks configuration
-        ├── bin/                    # Hook scripts (on-subagent-start/stop/idle)
-        ├── skills/foundry/         # Plugin-embedded Skill (with session automation)
-        └── .mcp.json               # MCP server config template
+└── deploy/self-host/           # Self-host compose files
 ```
 
 ---
@@ -462,7 +463,7 @@ foundry/
 **Configuration**:
 
 ```python
-# backend/app/models/schema.py
+# api/app/models/schema.py
 class Base(DeclarativeBase):
     pass
 
@@ -511,8 +512,8 @@ class Task(Base):
 1. **Numeric ID retained**: `id` still serves as primary key for internal indexing, but is not used in business logic
 2. **UUID indexes**: All UUID reference fields have indexes for query performance optimization
 3. **Referential integrity**: Enforced by the service layer (the database does not check it)
-4. **Cascade operations**: Deletes cascade in services (for example `backend/app/services/project_cascade.py`), never in the database
-5. **UUID and `updatedAt` assignment**: A SQLAlchemy `before_flush` hook (`backend/app/models/hooks.py`) assigns `uuid` and `updatedAt`; the columns have no database default
+4. **Cascade operations**: Deletes cascade in services (for example `api/app/services/project_cascade.py`), never in the database
+5. **UUID and `updatedAt` assignment**: A SQLAlchemy `before_flush` hook (`api/app/models/hooks.py`) assigns `uuid` and `updatedAt`; the columns have no database default
 
 ### 4.1 ER Diagram
 
@@ -980,7 +981,7 @@ Agents can filter results by project(s) using optional HTTP headers:
 
 #### Gated Tools by Required Permission
 
-Gated tools are grouped below by the permission they require. An agent sees a tool if and only if that permission is in its effective set (preset-expanded + custom). The full tool → permission matrix is maintained in [MCP_TOOLS.md](./MCP_TOOLS.md) and in source at `backend/app/mcp/permissions.py`.
+Gated tools are grouped below by the permission they require. An agent sees a tool if and only if that permission is in its effective set (preset-expanded + custom). The full tool → permission matrix is maintained in [MCP_TOOLS.md](./MCP_TOOLS.md) and in source at `api/app/mcp/permissions.py`.
 
 | Required Permission | Representative Tools |
 |-----|-----|
@@ -1145,7 +1146,7 @@ Authorization for Agents is a **15-bit permission matrix** — 5 resources × 3 
 | `pm_agent` | `*:read` + `idea:write`, `proposal:write`, `document:write`, `task:write`, `project:write` | 10 |
 | `admin_agent` | all 15 bits (`*:read` + `*:write` + `*:admin`) | 15 |
 
-**Effective permission computation**: `compute_effective_permissions(roles, custom)` returns the **union** of every preset's expansion and any custom bits attached to the Agent (see `backend/app/auth/permissions.py`). Both REST gating (`require_agent_permission` in `backend/app/auth/dependencies.py`) and MCP tool visibility (`backend/app/mcp/access.py` and `backend/app/mcp/permissions.py`) consult this effective set.
+**Effective permission computation**: `compute_effective_permissions(roles, custom)` returns the **union** of every preset's expansion and any custom bits attached to the Agent (see `api/app/auth/permissions.py`). Both REST gating (`require_agent_permission` in `api/app/auth/dependencies.py`) and MCP tool visibility (`api/app/mcp/access.py` and `api/app/mcp/permissions.py`) consult this effective set.
 
 **Human users** do not go through the Agent permission matrix — REST routers gate them via the standard `UserAuthContext` path. SuperAdmin bypasses all checks.
 
@@ -1410,7 +1411,7 @@ The root `docker-compose.yml` runs four services: `web` (Next.js UI, the only pu
 # docker-compose.yml (abridged)
 services:
   web:
-    build: { context: ., dockerfile: Dockerfile, args: { FOUNDRY_API_URL: "http://api:8000" } }
+    build: { context: ., dockerfile: web/Dockerfile, args: { FOUNDRY_API_URL: "http://api:8000" } }
     ports: ["${FOUNDRY_PORT:-8637}:8637"]
     environment: { FOUNDRY_API_URL: "http://api:8000" }
     depends_on: { api: { condition: service_healthy } }
@@ -1497,7 +1498,7 @@ The API container runs `python -m app.migrate` (Alembic, advisory-locked, safe w
 
 ### 9.4 Rate Limiting
 
-- Auth endpoints (identify / login / accept) are throttled per client address and per identity (`backend/app/auth/throttle.py`), returning HTTP 429 with `Retry-After`; counters are shared across instances through Redis when configured
+- Auth endpoints (identify / login / accept) are throttled per client address and per identity (`api/app/auth/throttle.py`), returning HTTP 429 with `Retry-After`; counters are shared across instances through Redis when configured
 - Agent API keys are random, hashed at rest and validated on every request
 
 ---
@@ -1529,7 +1530,7 @@ The API container runs `python -m app.migrate` (Alembic, advisory-locked, safe w
 
 ### A. Environment Variables
 
-API (`backend/app/config.py`):
+API (`api/app/config.py`):
 
 ```bash
 # Database (alternatively DB_HOST / DB_PORT / DB_NAME / DB_USERNAME / DB_PASSWORD)

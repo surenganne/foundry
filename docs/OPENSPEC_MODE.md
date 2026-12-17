@@ -6,12 +6,12 @@ OpenSpec mode is an **opt-in** authoring style for Foundry PM agents. The propos
 
 This document is a user-facing summary. The authoritative behavior lives in the hand-maintained `openspec-aware` skill files. All prefer `foundry mcp call --arg-file` and keep the surface's bash wrapper as a CLI-absent fallback:
 
-- **Claude Code plugin:** [`public/foundry-plugin/skills/openspec-aware/SKILL.md`](../public/foundry-plugin/skills/openspec-aware/SKILL.md) — fallback wrapper `foundry-api.sh mcp-tool`.
+- **Claude Code plugin:** [`web/public/foundry-plugin/skills/openspec-aware/SKILL.md`](../web/public/foundry-plugin/skills/openspec-aware/SKILL.md) — fallback wrapper `foundry-api.sh mcp-tool`.
 - **Codex plugin:** [`plugins/foundry/skills/openspec-aware/SKILL.md`](../plugins/foundry/skills/openspec-aware/SKILL.md) — fallback wrapper `foundry-mcp-call.sh` (different invocation shape; no `mcp-tool` subcommand).
 
 The two skills carry the same core logic, but each is hand-edited to match its plugin's wrapper path, conventions, and host runtime. **There is no shared canonical file and no sync script.** When this guide diverges from a SKILL.md, the SKILL.md wins.
 
-OpenSpec mode is **not** available for the standalone `public/skill/` distribution — that channel ships no plugin wrappers, so the wrapper-driven mirror flow has no implementation there.
+OpenSpec mode is **not** available for the standalone `web/public/skill/` distribution — that channel ships no plugin wrappers, so the wrapper-driven mirror flow has no implementation there.
 
 ---
 
@@ -173,16 +173,16 @@ If you want Foundry tasks to reflect a `tasks.md`, write the Foundry task drafts
 
 ## Known limitations (0.8.0)
 
-- **`foundry-api.sh mcp-tool` is silent on HTTP 4xx (bash fallback path).** Known wrapper bug in `public/foundry-plugin/bin/foundry-api.sh`: on HTTP 4xx (e.g. `401 Unauthorized` from a bad `FOUNDRY_API_KEY`), the wrapper's final `jq -r '.result.content[]?'` filter produces empty stdout, and the wrapper itself exits **0**. A bare `RC=$?` check would not halt on the most common runtime failure mode. (`foundry mcp call` on the primary path exits non-zero on tool/transport errors, so `RC` is reliable there.) The skill works around the wrapper case with a `foundry_check_response` helper that checks **three** signals (exit code, `"error":` field in body, empty body) and halts on any of them; every mirror call — CLI or wrapper — uses this helper. See `openspec-aware` §6 for the helper and rationale. The wrapper bug itself is tracked separately.
+- **`foundry-api.sh mcp-tool` is silent on HTTP 4xx (bash fallback path).** Known wrapper bug in `web/public/foundry-plugin/bin/foundry-api.sh`: on HTTP 4xx (e.g. `401 Unauthorized` from a bad `FOUNDRY_API_KEY`), the wrapper's final `jq -r '.result.content[]?'` filter produces empty stdout, and the wrapper itself exits **0**. A bare `RC=$?` check would not halt on the most common runtime failure mode. (`foundry mcp call` on the primary path exits non-zero on tool/transport errors, so `RC` is reliable there.) The skill works around the wrapper case with a `foundry_check_response` helper that checks **three** signals (exit code, `"error":` field in body, empty body) and halts on any of them; every mirror call — CLI or wrapper — uses this helper. See `openspec-aware` §6 for the helper and rationale. The wrapper bug itself is tracked separately.
 
 - **Materialized-Document path requires re-deriving UUIDs.** After approval, the draft's `draftUuid` no longer applies; the Document has a fresh `documentUuid`. From a fresh shell you re-derive it via `foundry_get_documents` for the proposal's project, matching by `title` and `type`, and re-derive `$SLUG` by grepping the proposal description for `^OpenSpec change slug: `. See skill §3.8.
 
-- **Standalone `public/skill/` distribution does not support OpenSpec mode.** The standalone skill ships without a plugin wrapper. Since a file-fill mirror (the `foundry` CLI, or a bundled bash wrapper as fallback) is mandatory in OpenSpec mode, the standalone channel skips it entirely. Users on that channel always run free-form.
+- **Standalone `web/public/skill/` distribution does not support OpenSpec mode.** The standalone skill ships without a plugin wrapper. Since a file-fill mirror (the `foundry` CLI, or a bundled bash wrapper as fallback) is mandatory in OpenSpec mode, the standalone channel skips it entirely. Users on that channel always run free-form.
 
 ---
 
 ## See also
 
-- [`public/foundry-plugin/skills/openspec-aware/SKILL.md`](../public/foundry-plugin/skills/openspec-aware/SKILL.md) — Claude Code plugin skill (authoritative for that runtime).
+- [`web/public/foundry-plugin/skills/openspec-aware/SKILL.md`](../web/public/foundry-plugin/skills/openspec-aware/SKILL.md) — Claude Code plugin skill (authoritative for that runtime).
 - [`plugins/foundry/skills/openspec-aware/SKILL.md`](../plugins/foundry/skills/openspec-aware/SKILL.md) — Codex plugin skill (authoritative for that runtime).
 - OpenSpec upstream: <https://github.com/Fission-AI/OpenSpec>.

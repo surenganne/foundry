@@ -3,8 +3,8 @@
 # added to every bash MCP wrapper (Decision 1 of the "retire bootstrap + migrate
 # MCP path" tech design). One shared harness covers all four bash surfaces:
 #
-#   Claude Code : public/foundry-plugin/bin/foundry-api.sh   (mcp-tool)
-#   Kiro        : public/kiro-plugin/bin/foundry-api.sh      (mcp-tool)
+#   Claude Code : web/public/foundry-plugin/bin/foundry-api.sh   (mcp-tool)
+#   Kiro        : web/public/kiro-plugin/bin/foundry-api.sh      (mcp-tool)
 #   Codex       : plugins/foundry/hooks/foundry-mcp-call.sh
 #   Pi          : packages/foundry-pi/bin/foundry-mcp-call.sh
 #
@@ -28,7 +28,7 @@
 
 set -uo pipefail
 
-ROOT=$(cd "$(dirname "$0")/../../../.." && pwd)
+ROOT=$(cd "$(dirname "$0")/../../../../.." && pwd)
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
@@ -230,8 +230,8 @@ while read -r NAME MODE REL; do
   [ "$GOTARGS" = "$EXPECTED_PROFILE_ARGS" ] && ok "I: profile preferred over url+key" \
     || bad "I: expected --agent delegation, got [$GOTARGS]"
 done <<EOF
-CC     mcp-tool  public/foundry-plugin/bin/foundry-api.sh
-KIRO   mcp-tool  public/kiro-plugin/bin/foundry-api.sh
+CC     mcp-tool  web/public/foundry-plugin/bin/foundry-api.sh
+KIRO   mcp-tool  web/public/kiro-plugin/bin/foundry-api.sh
 CODEX  direct    plugins/foundry/hooks/foundry-mcp-call.sh
 PI     direct    packages/foundry-pi/bin/foundry-mcp-call.sh
 EOF

@@ -49,12 +49,12 @@ scaffold() {
   # Checks 4-6 fail on a missing enumerated path, so a clean tree needs all seven
   # present AND compliant. The truthful "Any shell command beyond read-only
   # inspection —" sentence is included deliberately: it must not trip check 4.
-  for _pr in "public/foundry-plugin/agents/proposal-reviewer.md" \
+  for _pr in "web/public/foundry-plugin/agents/proposal-reviewer.md" \
              "plugins/foundry/skills/foundry-proposal-reviewer/SKILL.md" \
              "packages/foundry-pi/agents/foundry-proposal-reviewer.md" \
              "packages/foundry-dsh/skills/proposal-reviewer-foundry/SKILL.md" \
              "packages/openclaw-plugin/skills/proposal-reviewer/SKILL.md" \
-             "public/skill/proposal-reviewer-foundry/SKILL.md"; do
+             "web/public/skill/proposal-reviewer-foundry/SKILL.md"; do
     printf 'Bash is READ-ONLY inspection only: ls, cat, grep/rg, find.\n' > "$_r/$_pr"
     printf 'No file writes, no git write ops, no installs, no test/build runs.\n' >> "$_r/$_pr"
     printf 'Any shell command beyond read-only inspection — no file writes.\n' >> "$_r/$_pr"

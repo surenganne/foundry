@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test public/install-codex.sh — now a DEPRECATION STUB that redirects to
+# Test web/public/install-codex.sh — now a DEPRECATION STUB that redirects to
 # `foundry agents add`. Verifies bash 3.2 compatibility + the stub shape:
 #   - names the replacement `npm install -g foundry` + `foundry agents add`
 #   - prints a deprecation notice
@@ -7,8 +7,8 @@
 #   - installs nothing (writes no config.toml)
 #
 # Usage:
-#   bash public/test-install-codex.sh
-#   BASH32=/path/to/bash-3.2 bash public/test-install-codex.sh
+#   bash web/public/test-install-codex.sh
+#   BASH32=/path/to/bash-3.2 bash web/public/test-install-codex.sh
 #
 # Picks a bash: $BASH32 → /tmp/bash32-build/bash-3.2/bash (hand-built)
 #              → /bin/bash (macOS system bash is 3.2.57)
@@ -16,8 +16,8 @@
 
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SCRIPT="$REPO_ROOT/public/install-codex.sh"
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+SCRIPT="$REPO_ROOT/web/public/install-codex.sh"
 
 if [ -n "${BASH32:-}" ] && [ -x "$BASH32" ]; then
   TEST_BASH="$BASH32"

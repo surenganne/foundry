@@ -4,8 +4,8 @@
 # (e.g., ${VAR,,} on Bash 3.2).
 #
 # Usage:
-#   /bin/bash public/foundry-plugin/bin/test-syntax.sh      # test with macOS system bash 3.2
-#   bash public/foundry-plugin/bin/test-syntax.sh            # test with default bash
+#   /bin/bash web/public/foundry-plugin/bin/test-syntax.sh      # test with macOS system bash 3.2
+#   bash web/public/foundry-plugin/bin/test-syntax.sh            # test with default bash
 
 set -euo pipefail
 

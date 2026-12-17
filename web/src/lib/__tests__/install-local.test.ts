@@ -5,7 +5,7 @@ import { delimiter, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("../../../../", import.meta.url)); // repository root (this file is web/src/lib/__tests__)
+const root = resolve(fileURLToPath(new URL("../../../../", import.meta.url))); // repository root (this file is web/src/lib/__tests__)
 const installer = join(root, "install.sh");
 const image = "example.invalid/foundry:v1.2.3";
 const apiImage = "example.invalid/foundry-api:v1.2.3";
@@ -345,8 +345,8 @@ finally:
     const result = run(localArgs("build"));
     expect(result.status, result.stderr).toBe(0);
     expect(calls().filter(call => call.args[0] === "build").map(call => call.args)).toEqual([
-      ["build", "--build-arg", "FOUNDRY_API_URL=http://api:8000", "--file", join(root, "Dockerfile"), "--tag", "foundry-web-local:fixture", root],
-      ["build", "--target", "production", "--tag", "foundry-api-local:fixture", join(root, "backend")],
+      ["build", "--build-arg", "FOUNDRY_API_URL=http://api:8000", "--file", join(root, "web/Dockerfile"), "--tag", "foundry-web-local:fixture", root],
+      ["build", "--target", "production", "--tag", "foundry-api-local:fixture", join(root, "api")],
     ]);
     expect(calls().filter(call => call.args[0] === "pull").map(call => call.args)).toEqual([
       ["pull", "postgres:17-alpine"], ["pull", "httpd:2.4-alpine"],
@@ -784,8 +784,8 @@ finally:
       expect(builds).toHaveLength(4);
       for (const build of builds.slice(2)) {
         expect([
-          ["build", "--build-arg", "FOUNDRY_API_URL=http://api:8000", "--file", join(root, "Dockerfile"), "--tag", image, root],
-          ["build", "--target", "production", "--tag", apiImage, join(root, "backend")],
+          ["build", "--build-arg", "FOUNDRY_API_URL=http://api:8000", "--file", join(root, "web/Dockerfile"), "--tag", image, root],
+          ["build", "--target", "production", "--tag", apiImage, join(root, "api")],
         ]).toContainEqual(build.args);
       }
       expect(repeated.some(call => call.args[0] === "pull")).toBe(false);

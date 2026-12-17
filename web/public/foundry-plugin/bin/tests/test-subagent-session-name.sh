@@ -50,14 +50,14 @@
 #   8. single stop     — the one-agent case is unchanged: close + full cleanup.
 #
 # Offline, self-contained, Bash 3.2 compatible. Run:
-#   /bin/bash public/foundry-plugin/bin/tests/test-subagent-session-name.sh
+#   /bin/bash web/public/foundry-plugin/bin/tests/test-subagent-session-name.sh
 
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
-PRE_SPAWN_HOOK="$REPO_ROOT/public/foundry-plugin/bin/on-pre-spawn-agent.sh"
-SUBAGENT_START_HOOK="$REPO_ROOT/public/foundry-plugin/bin/on-subagent-start.sh"
-SUBAGENT_STOP_HOOK="$REPO_ROOT/public/foundry-plugin/bin/on-subagent-stop.sh"
+REPO_ROOT="$(cd "$(dirname "$0")/../../../../.." && pwd)"
+PRE_SPAWN_HOOK="$REPO_ROOT/web/public/foundry-plugin/bin/on-pre-spawn-agent.sh"
+SUBAGENT_START_HOOK="$REPO_ROOT/web/public/foundry-plugin/bin/on-subagent-start.sh"
+SUBAGENT_STOP_HOOK="$REPO_ROOT/web/public/foundry-plugin/bin/on-subagent-stop.sh"
 
 [ -f "$PRE_SPAWN_HOOK" ] || { echo "FAIL: missing $PRE_SPAWN_HOOK" >&2; exit 1; }
 [ -f "$SUBAGENT_START_HOOK" ] || { echo "FAIL: missing $SUBAGENT_START_HOOK" >&2; exit 1; }

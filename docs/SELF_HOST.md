@@ -61,7 +61,7 @@ use `8637`; use `18637` instead for installer-managed instances. Restore rehears
 must use a separate free port, never the running source instance's port.
 
 `--image` (web) and `--api-image` (API) select different image tags. The build uses
-this checkout's root `Dockerfile` for the web image and `backend/Dockerfile`
+this checkout's `web/Dockerfile` for the web image and `api/Dockerfile`
 (**production** target) for the API image; it does not pull application images. It
 still needs access to base images and build dependency registries, adequate build
 memory/disk, and pulls `postgres:17-alpine`. Pull mode pulls the selected explicit
