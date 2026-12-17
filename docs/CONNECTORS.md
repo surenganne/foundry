@@ -175,3 +175,5 @@ OIDC workspaces the company's first user); project routes need project admin; ag
 `GET /tasks/{uuid}/external-links`, `POST /integrations/webhooks/{connectionUuid}`.
 Credentials, secrets and ciphertext are never returned. OAuth `state` is a signed, 10 minute JWT bound to user,
 company and provider and is single use (its nonce is burned in `IntegrationInbound`).
+
+GitHub pull-request linking is a separate, read-only feature that reuses the connection store, encryption and `SafeHttp`: see [connectors/github.md](connectors/github.md).

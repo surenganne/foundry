@@ -293,7 +293,8 @@ export function ProjectIntegrationsTab({ projectUuid }: { projectUuid: string })
     );
   }
 
-  const activeConnections = (connections ?? []).filter((c) => c.status === "active");
+  // GitHub connections link pull requests to tasks; they are not trackers a project can be mirrored to.
+  const activeConnections = (connections ?? []).filter((c) => c.status === "active" && c.provider !== "github");
   const flagBadges = (l: ProjectLink) => [
     l.pushEnabled && t("flags.push"), l.pullEnabled && t("flags.pull"), l.syncComments && t("flags.comments"), l.importNew && t("flags.import"),
   ].filter(Boolean) as string[];

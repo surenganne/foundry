@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { credentialFields, integrationsCall, type Connection, type ProviderInfo } from "@/lib/integrations";
+import { credentialFields, integrationsCall, type Connection, type NewConnection, type ProviderInfo } from "@/lib/integrations";
 
 const NOTICE_FIELDS = ["title", "description", "status", "priority", "storyPoints", "criteria", "link"] as const;
 
@@ -27,13 +27,15 @@ export function ConnectDialog({ provider, providerName, onClose, onConnected }: 
   const [values, setValues] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [created, setCreated] = useState<NewConnection | null>(null); // GitHub: shows the webhook secret once
+  const github = provider.key === "github"; // reads only: nothing from tasks is sent, so no data-sharing notice
   const fields = credentialFields(provider.key);
   const oauthOffered = provider.authModes.includes("oauth");
   const complete = fields.every((f) => (values[f.name] ?? "").trim() !== "");
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!acknowledged || !complete || busy) return;
+    if ((!acknowledged && !github) || !complete || busy) return;
     const credentials: Record<string, string> = {};
     for (const f of fields) credentials[f.name === "siteUrl" ? "site" : f.name] = (values[f.name] ?? "").trim();
     const body = {
@@ -44,14 +46,48 @@ export function ConnectDialog({ provider, providerName, onClose, onConnected }: 
     setValues({});
     setBusy(true);
     setError("");
-    const result = await integrationsCall<Connection>("/api/integrations/connections", { method: "POST", body });
+    const result = await integrationsCall<NewConnection>("/api/integrations/connections", { method: "POST", body });
     setBusy(false);
-    if (result.ok) onConnected(result.data);
+    if (result.ok && result.data.webhook) setCreated(result.data);
+    else if (result.ok) onConnected(result.data);
     else setError(t("connect.failed"));
   }
 
   const fieldLabel = (name: string) =>
     name === "token" ? t(provider.key === "jira" ? "connect.fields.token" : "connect.fields.tokenAccess") : t(`connect.fields.${name}`);
+
+  if (created?.webhook) {
+    const { webhook, ...connection } = created;
+    const finish = () => onConnected(connection);
+    return (
+      <Dialog open onOpenChange={(open) => { if (!open) finish(); }}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{t("connect.github.webhookTitle")}</DialogTitle>
+            <DialogDescription>{t("connect.github.webhookIntro")}</DialogDescription>
+          </DialogHeader>
+          {webhook.url ? (
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="gh-url">{t("connect.github.payloadUrl")}</Label>
+                <Input id="gh-url" readOnly value={webhook.url} onFocus={(e) => e.currentTarget.select()} />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="gh-secret">{t("connect.github.secret")}</Label>
+                <Input id="gh-secret" readOnly value={webhook.secret} autoComplete="off" onFocus={(e) => e.currentTarget.select()} />
+              </div>
+              <p className="text-[12px] text-muted-foreground">{t("connect.github.webhookEvents")}</p>
+            </div>
+          ) : (
+            <p className="text-[13px] text-muted-foreground">{t("connect.github.noUrl")}</p>
+          )}
+          <DialogFooter>
+            <Button onClick={finish}>{t("connect.github.done")}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose(); }}>
@@ -61,6 +97,9 @@ export function ConnectDialog({ provider, providerName, onClose, onConnected }: 
           <DialogDescription>{t("connect.description")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="flex flex-col gap-4" autoComplete="off">
+          {github ? (
+            <p className="rounded-md border border-border bg-secondary/50 p-3 text-[13px] text-muted-foreground">{t("connect.github.hint")}</p>
+          ) : (
           <section aria-labelledby="data-sharing-heading" className="rounded-md border border-border bg-secondary/50 p-3 text-[13px]">
             <h3 id="data-sharing-heading" className="font-medium text-foreground">
               {t("connect.notice.heading", { provider: providerName })}
@@ -77,6 +116,7 @@ export function ConnectDialog({ provider, providerName, onClose, onConnected }: 
               </Label>
             </div>
           </section>
+          )}
 
           {oauthOffered && (
             <div className="flex flex-col gap-1.5">
@@ -119,7 +159,7 @@ export function ConnectDialog({ provider, providerName, onClose, onConnected }: 
           {error && <p role="alert" className="text-[13px] text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{t("common.cancel")}</Button>
-            <Button type="submit" disabled={!acknowledged || !complete || busy}>
+            <Button type="submit" disabled={(!acknowledged && !github) || !complete || busy}>
               {busy && <Loader2 className="h-4 w-4 animate-spin" />}
               {busy ? t("connect.submitting") : t("connect.submit")}
             </Button>

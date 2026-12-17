@@ -2667,7 +2667,17 @@
       "submit": "Connect",
       "submitting": "Connecting…",
       "failed": "Could not connect. Check the credential and try again. Fields were cleared for your safety.",
-      "success": "Connected {provider}."
+      "success": "Connected {provider}.",
+      "github": {
+        "hint": "Use a fine-grained token with read-only Pull requests, Checks and Metadata permissions. Foundry only reads from GitHub; no task data is sent.",
+        "webhookTitle": "Webhook for live updates (optional)",
+        "webhookIntro": "In your GitHub repository or organisation settings, add a webhook with the values below. The secret is shown only once.",
+        "payloadUrl": "Payload URL",
+        "secret": "Secret",
+        "webhookEvents": "Content type: application/json. Events: Pull requests and Check suites.",
+        "noUrl": "This server is not publicly reachable over HTTPS, so GitHub cannot call it. Use Refresh on a task instead.",
+        "done": "Done"
+      }
     },
     "project": {
       "title": "Integrations",
@@ -2756,6 +2766,39 @@
     "waiting": "Waiting since {when}",
     "showing": "Showing {shown} of {total}",
     "error": "Could not load the review queue.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "pullRequests": "{count, plural, one {# PR} other {# PRs}}",
+    "pullRequestMerged": "merged",
+    "pullRequestChecks": "Checks: {status}"
+  },
+  "pullRequests": {
+    "title": "Pull requests",
+    "empty": "No pull requests linked. A pull request whose title, description or branch contains this task's ID links automatically.",
+    "loadFailed": "Could not load pull requests.",
+    "addLabel": "GitHub pull request URL",
+    "addPlaceholder": "https://github.com/owner/repo/pull/123",
+    "add": "Link",
+    "adding": "Linking…",
+    "addFailed": "Could not link this pull request.",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing…",
+    "refreshFailed": "Could not refresh the pull requests.",
+    "refreshPartial": "{failed, plural, one {# pull request} other {# pull requests}} could not be refreshed.",
+    "unlink": "Unlink",
+    "unlinkNamed": "Unlink {repo}#{number}",
+    "unlinkFailed": "Could not unlink this pull request.",
+    "open": "Open {repo}#{number} on GitHub",
+    "state": {
+      "open": "Open",
+      "closed": "Closed",
+      "merged": "Merged",
+      "draft": "Draft"
+    },
+    "checks": {
+      "passing": "Checks passing",
+      "failing": "Checks failing",
+      "pending": "Checks pending",
+      "none": "No checks"
+    }
   }
 }

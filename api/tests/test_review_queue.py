@@ -49,5 +49,6 @@ async def test_queue_lists_waiting_items_and_respects_visibility(session_factory
         assert [t["title"] for t in data["tasks"]] == ["verify me"]
         assert [p["title"] for p in data["proposals"]] == ["review me"]
         assert data["tasks"][0]["projectName"] == "Mine" and data["counts"] == {"proposals": 1, "tasks": 1}
+        assert data["tasks"][0]["pullRequests"] == {"count": 0, "merged": False, "checks": "none"}
         assert (await c.get("/api/review-queue?limit=abc")).status_code == 200
         assert uuid.UUID(data["tasks"][0]["uuid"])

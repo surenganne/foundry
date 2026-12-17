@@ -6,7 +6,9 @@ import { useTranslations } from "next-intl";
 import { authFetch } from "@/lib/auth-client";
 import { formatDateTime } from "@/lib/format-date";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { CHECKS_VARIANT, type PullRequestSummary } from "@/lib/pull-requests";
 
 interface QueueItem {
   type: "proposal" | "task";
@@ -15,6 +17,7 @@ interface QueueItem {
   projectUuid: string;
   projectName: string;
   waitingSince: string;
+  pullRequests?: PullRequestSummary;
 }
 interface Queue {
   proposals: QueueItem[];
@@ -27,6 +30,7 @@ const hrefFor = (i: QueueItem) =>
 
 export default function ReviewQueuePage() {
   const t = useTranslations("review");
+  const tPr = useTranslations("pullRequests");
   const [queue, setQueue] = useState<Queue | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -62,6 +66,17 @@ export default function ReviewQueuePage() {
                 <div className="text-[12px] text-muted-foreground">
                   {i.projectName} · {t("waiting", { when: formatDateTime(i.waitingSince) })}
                 </div>
+                {i.pullRequests && i.pullRequests.count > 0 && (
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                    <Badge variant="outline" className="text-[10px]">{t("pullRequests", { count: i.pullRequests.count })}</Badge>
+                    {i.pullRequests.merged && <Badge variant="secondary" className="text-[10px]">{t("pullRequestMerged")}</Badge>}
+                    {i.pullRequests.checks !== "none" && (
+                      <Badge variant={CHECKS_VARIANT[i.pullRequests.checks] ?? "outline"} className="text-[10px]">
+                        {tPr(`checks.${i.pullRequests.checks}`)}
+                      </Badge>
+                    )}
+                  </div>
+                )}
               </Card>
             </Link>
           ))}
