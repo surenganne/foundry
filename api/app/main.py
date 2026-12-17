@@ -30,6 +30,7 @@ from app.api import (
     health,
     ideas,
     identity,
+    integrations,
     mcp,
     mentionables,
     notifications,
@@ -58,7 +59,16 @@ from app.core.logging import configure_logging
 from app.core.redis import build_redis
 from app.core.request_context import RequestContextMiddleware
 from app.db import build_database
-from app.services import daemon_cli_sessions, daemon_connection, daemon_turns, notification_listener
+from app.integrations import registry as integration_registry
+from app.integrations.crypto import Crypto
+from app.services import (
+    daemon_cli_sessions,
+    daemon_connection,
+    daemon_turns,
+    integration_sync,
+    notification_listener,
+)
+from app.services.integration_worker import IntegrationWorker
 
 
 def _install_connection_hooks(sessions: async_sessionmaker[AsyncSession]) -> None:
@@ -90,6 +100,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         event_bus.attach_redis(app.state.redis)
         if app.state.db is not None:
             _install_connection_hooks(app.state.db.sessions)
+        integration_registry.load_builtin()
+        stop_integration_listener = None
+        integration_worker = None
+        if app.state.db is not None and Crypto.from_settings(settings) is not None:
+            stop_integration_listener = integration_sync.install(app.state.db.sessions, settings)
+            integration_worker = IntegrationWorker(app.state.db.sessions, settings)
+            integration_worker.start()
         relay = asyncio.create_task(event_bus.run_subscriber(app.state.redis)) if app.state.redis is not None else None
         try:
             yield
@@ -99,6 +116,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             if relay is not None:
                 relay.cancel()
                 await asyncio.gather(relay, return_exceptions=True)
+            if integration_worker is not None:
+                await integration_worker.stop()
+            if stop_integration_listener is not None:
+                stop_integration_listener()
             if stop_listener is not None:
                 stop_listener()
             if app.state.redis is not None:
@@ -158,6 +179,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(comments.router, prefix="/api")
     app.include_router(documents.router, prefix="/api")
     app.include_router(ideas.router, prefix="/api")
+    app.include_router(integrations.router, prefix="/api")
     app.include_router(project_groups.router, prefix="/api")
     app.include_router(projects.router, prefix="/api")
     app.include_router(proposals.router, prefix="/api")

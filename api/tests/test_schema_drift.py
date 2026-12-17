@@ -50,7 +50,7 @@ async def test_baseline_matches_models_and_has_no_foreign_keys(fresh_db_url: str
 
 
 async def test_stamp_adopts_an_existing_database(fresh_db_url: str) -> None:
-    """Production path: baseline tables already exist, so `stamp 0001` must succeed and `upgrade head` then applies only 0002."""
+    """Production path: the baseline tables exist, so `stamp 0001` must succeed and `upgrade head` applies only 0002."""
     _alembic(fresh_db_url, "upgrade", "0001")
     conn = await asyncpg.connect(fresh_db_url)
     await conn.execute("DROP TABLE alembic_version")
