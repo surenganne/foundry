@@ -20,7 +20,9 @@ from app.models.schema import (
     AgentInstance,
     AgentSession,
     Comment,
+    ExternalLink,
     Idea,
+    IntegrationOutbox,
     Project,
     Proposal,
     SessionTaskCheckin,
@@ -572,6 +574,8 @@ async def delete_task(session: AsyncSession, row: Task) -> None:
         delete(TaskDependency).where((TaskDependency.taskUuid == uuid) | (TaskDependency.dependsOnUuid == uuid))
     )
     await session.execute(delete(AcceptanceCriterion).where(AcceptanceCriterion.taskUuid == uuid))
+    await session.execute(delete(ExternalLink).where(ExternalLink.entityUuid == uuid))  # connectors
+    await session.execute(delete(IntegrationOutbox).where(IntegrationOutbox.entityUuid == uuid))
     await session.delete(row)
     await session.commit()
     event_bus.emit_change(

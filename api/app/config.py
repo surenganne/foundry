@@ -62,6 +62,21 @@ class Settings(BaseSettings):
     DB_MAX_OVERFLOW: int = 5  # extra connections allowed under burst
     FOUNDRY_API_DOCS: bool = False  # /api/docs + /api/openapi.json are off unless explicitly enabled
 
+    # Connectors (docs/CONNECTORS.md). Without a valid INTEGRATIONS_ENCRYPTION_KEY the feature reports "not configured",
+    # refuses to store credentials and the worker does not start; there is no plaintext fallback.
+    INTEGRATIONS_ENCRYPTION_KEY: SecretStr | None = None  # urlsafe base64 of 32 random bytes
+    PUBLIC_BASE_URL: str | None = None  # externally reachable origin for webhook / OAuth callback URLs
+    INTEGRATIONS_POLL_INTERVAL_SECONDS: int = 300
+    INTEGRATIONS_WORKER_INTERVAL_SECONDS: float = 5.0
+    LINEAR_CLIENT_ID: str | None = None
+    LINEAR_CLIENT_SECRET: SecretStr | None = None
+    JIRA_CLIENT_ID: str | None = None  # Atlassian OAuth 2.0 (3LO) app
+    JIRA_CLIENT_SECRET: SecretStr | None = None
+    ASANA_CLIENT_ID: str | None = None
+    ASANA_CLIENT_SECRET: SecretStr | None = None
+    MONDAY_CLIENT_ID: str | None = None
+    MONDAY_CLIENT_SECRET: SecretStr | None = None
+
     @property
     def cookie_secure(self) -> bool:
         return self.NODE_ENV == "production" and self.COOKIE_SECURE != "false"
@@ -69,6 +84,20 @@ class Settings(BaseSettings):
     @property
     def is_development(self) -> bool:
         return self.NODE_ENV == "development"
+
+    @property
+    def public_base_url(self) -> str | None:
+        """Origin for webhook / OAuth callback URLs: PUBLIC_BASE_URL, else NEXTAUTH_URL (no trailing slash)."""
+        value = (self.PUBLIC_BASE_URL or self.NEXTAUTH_URL or "").strip().rstrip("/")
+        return value or None
+
+    def oauth_app(self, provider: str) -> tuple[str, str] | None:
+        """(client_id, client_secret) when the operator registered an OAuth app for `provider`, else None."""
+        client_id: str | None = getattr(self, f"{provider.upper()}_CLIENT_ID", None)
+        secret: SecretStr | None = getattr(self, f"{provider.upper()}_CLIENT_SECRET", None)
+        if client_id and secret is not None and secret.get_secret_value():
+            return client_id, secret.get_secret_value()
+        return None
 
     @property
     def database_dsn(self) -> SecretStr | None:

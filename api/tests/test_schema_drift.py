@@ -1,4 +1,4 @@
-"""Schema drift gate: baseline migration == SQLAlchemy models, and the schema has no foreign keys.
+"""Schema drift gate: migrations (head) == SQLAlchemy models, and the schema has no foreign keys.
 
 Needs a PostgreSQL server where the user may CREATE DATABASE. Set FOUNDRY_TEST_DATABASE_URL (any database on that
 server, plain postgresql:// URL); a throw-away database is created and dropped. Skipped otherwise.
@@ -44,14 +44,14 @@ async def test_baseline_matches_models_and_has_no_foreign_keys(fresh_db_url: str
             )
     finally:
         await engine.dispose()
-    assert diffs == [], f"models and baseline diverge: {diffs[:5]}"
+    assert diffs == [], f"models and migrations diverge: {diffs[:5]}"
     assert {t: f for t, f in fks.items() if f} == {}, "the schema has no FKs; adding one needs a compatibility review"
-    assert len(fks) == 39  # 38 app tables + alembic_version
+    assert len(fks) == 44  # 43 app tables + alembic_version
 
 
 async def test_stamp_adopts_an_existing_database(fresh_db_url: str) -> None:
-    """Production path: tables already exist, so `stamp 0001` must succeed and `upgrade head` must then be a no-op."""
-    _alembic(fresh_db_url, "upgrade", "head")
+    """Production path: the baseline tables exist, so `stamp 0001` must succeed and `upgrade head` applies only 0002."""
+    _alembic(fresh_db_url, "upgrade", "0001")
     conn = await asyncpg.connect(fresh_db_url)
     await conn.execute("DROP TABLE alembic_version")
     await conn.close()

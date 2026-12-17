@@ -16,7 +16,10 @@ from app.models.schema import (
     AcceptanceCriterion,
     Activity,
     Document,
+    ExternalLink,
     Idea,
+    IntegrationOutbox,
+    IntegrationProjectLink,
     Project,
     ProjectAgentCwdPreference,
     ProjectAgentTeam,
@@ -57,6 +60,10 @@ async def delete_projects_cascade(session: AsyncSession, project_uuids: Sequence
     )
     await session.execute(delete(AcceptanceCriterion).where(AcceptanceCriterion.taskUuid.in_(task_uuids)))
     await session.execute(delete(SessionTaskCheckin).where(SessionTaskCheckin.taskUuid.in_(task_uuids)))
+    # connectors: the vendor-side webhook is left to expire (the route answers 401 once the link is gone)
+    await session.execute(delete(ExternalLink).where(ExternalLink.entityUuid.in_(task_uuids)))
+    await session.execute(delete(IntegrationOutbox).where(IntegrationOutbox.entityUuid.in_(task_uuids)))
+    await session.execute(delete(IntegrationProjectLink).where(IntegrationProjectLink.projectUuid.in_(project_uuids)))
     for model in _BY_PROJECT:
         await session.execute(delete(model).where(model.projectUuid.in_(project_uuids)))
     await session.execute(delete(Project).where(Project.uuid.in_(project_uuids)))
