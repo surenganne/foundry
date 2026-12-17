@@ -6,8 +6,6 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: [
-      // Must come before the general '@' alias to avoid @/ matching first
-      { find: '@/generated/prisma/client', replacement: path.resolve(__dirname, './src/__mocks__/prisma-client.ts') },
       { find: '@', replacement: path.resolve(__dirname, './src') },
     ],
   },
@@ -21,13 +19,11 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov', 'json', 'json-summary'],
-      include: ['src/services/**/*.ts', 'src/lib/**/*.ts'],
+      include: ['src/lib/**/*.ts'],
       exclude: [
         'src/**/__tests__/**',
         'src/**/__mocks__/**',
         'src/**/__test-utils__/**',
-        'src/lib/prisma.ts',
-        'src/lib/redis.ts',
         'src/lib/empty.ts',
         'src/lib/export/export-pdf.ts',
         'src/lib/export/export-docx.ts',

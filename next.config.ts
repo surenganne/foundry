@@ -3,10 +3,9 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
-// Phase 7/8 cutover switch. When FOUNDRY_API_URL is set at build time, every /api/* request (browser fetches and SSE)
-// is proxied to the FastAPI backend instead of the legacy route handlers under src/app/api, so cookies, CORS and client
-// URLs stay same-origin. Middleware (cookie renewal) still runs first. Unset = legacy Next handlers.
-const apiOrigin = process.env.FOUNDRY_API_URL?.replace(/\/+$/, "");
+// Every /api/* request (browser fetches and SSE) is proxied to the API, so cookies, CORS and client URLs stay
+// same-origin. Middleware (cookie renewal) runs first. Production images pass FOUNDRY_API_URL at build time.
+const apiOrigin = (process.env.FOUNDRY_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
   output: "standalone",
@@ -14,7 +13,6 @@ const nextConfig: NextConfig = {
   // interval (HEARTBEAT_S in backend/app/api/events.py). 15 min keeps streams and slow requests alive.
   experimental: { proxyTimeout: 15 * 60 * 1000 },
   async rewrites() {
-    if (!apiOrigin) return [];
     return { beforeFiles: [{ source: "/api/:path*", destination: `${apiOrigin}/api/:path*` }], afterFiles: [], fallback: [] };
   },
   // Credential URLs must not enter Next's development request logs.

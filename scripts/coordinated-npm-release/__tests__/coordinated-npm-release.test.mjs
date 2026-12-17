@@ -33,8 +33,6 @@ const packageDefinitions = [
       "package.json",
       "foundry.mjs",
       "cli/daemon.mjs",
-      "prisma/schema.prisma",
-      ".next/standalone/server.js",
     ],
   },
   {
@@ -81,13 +79,12 @@ const expectedLifecycleCommands = {
   "foundry": {
     installCommands: ["pnpm install --frozen-lockfile"],
     checkCommands: [
-      "pnpm exec prisma generate",
-      "pnpm exec eslint src cli foundry.mjs scripts/prepack-pglite.mjs scripts/coordinated-npm-release",
+      "pnpm exec eslint src cli foundry.mjs scripts/coordinated-npm-release",
       "pnpm exec tsc --noEmit",
       "pnpm test",
     ],
-    buildCommands: ["pnpm build"],
-    packageCommands: ["node scripts/prepack-pglite.mjs"],
+    buildCommands: [],
+    packageCommands: [],
     postPackCheck: "foundry-cli-smoke",
   },
   "@foundry/openclaw-plugin": {
