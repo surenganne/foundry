@@ -1,0 +1,12 @@
+{
+  "data": {
+    "gid": "6001",
+    "resource_type": "webhook",
+    "active": true,
+    "resource": {
+      "gid": "2001",
+      "resource_type": "project"
+    },
+    "target": "https://foundry.example.test/api/integrations/webhooks/abc"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "data": {
+    "gid": "4001",
+    "resource_type": "task",
+    "name": "Contract task",
+    "notes": "Body",
+    "completed": true,
+    "modified_at": "2026-03-01T10:00:00.123Z",
+    "permalink_url": "https://app.asana.com/0/2001/4001",
+    "memberships": [
+      {
+        "project": {
+          "gid": "2001",
+          "resource_type": "project"
+        },
+        "section": {
+          "gid": "3001",
+          "resource_type": "section"
+        }
+      }
+    ]
+  }
+}
