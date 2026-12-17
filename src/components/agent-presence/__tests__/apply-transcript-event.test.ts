@@ -16,10 +16,7 @@ import {
 } from "@/components/agent-presence/chat/daemon-chat";
 import type { SessionTarget } from "@/components/agent-presence/send-instruction-box";
 import { groupMergedTurns } from "@/components/agent-presence/chat/transcript-view";
-import type {
-  TranscriptMessageView,
-  TurnWithMessagesView,
-} from "@/services/daemon-session.service";
+import type { TranscriptMessageView, TurnWithMessagesView } from "@/types/api";
 
 function turn(
   overrides: Partial<TurnWithMessagesView> & { uuid: string },

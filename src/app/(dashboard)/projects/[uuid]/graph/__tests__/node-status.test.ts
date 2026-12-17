@@ -22,7 +22,7 @@ import {
   UNKNOWN_FALLBACK,
   resolveNodeStatusVisual,
 } from "../node-status";
-import type { ResourceGraphNodeType } from "@/services/resource-graph.service";
+import type { ResourceGraphNodeType } from "@/types/api";
 
 // Parse a Tailwind arbitrary-color class string into its LIGHT bg/fg hex pair.
 // Strips `dark:` variants first so a `dark:bg-[#..]` never shadows the light one.

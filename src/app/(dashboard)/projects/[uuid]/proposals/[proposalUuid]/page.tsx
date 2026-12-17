@@ -22,8 +22,7 @@ import { Separator } from "@/components/ui/separator";
 import { MarkdownContent } from "@/components/markdown-content";
 import { FormattedDateTime } from "@/components/formatted-date-time";
 import { apiCall } from "@/lib/api-client";
-import type { getProposal, DocumentDraft, TaskDraft, getMaterializedEntities } from "@/services/proposal.service";
-import type { getIdea } from "@/services/idea.service";
+import type { DocumentDraft, GetIdeaResult, GetMaterializedEntitiesResult, GetProposalResult, ReferenceArtifactResponse, TaskDraft } from "@/types/api";
 import { requireProjectPageAccess, requireEntityInProject } from "../../access-guard";
 import { ProposalActions } from "./proposal-actions";
 import { ProposalEditor } from "./proposal-editor";
@@ -31,7 +30,6 @@ import { SourceIdeasCard } from "./source-ideas-card";
 import { ProposalValidationChecklist } from "./proposal-validation-checklist";
 import { DiscussionDrawer } from "./discussion-drawer";
 import { ReferencesSection } from "@/components/references-section";
-import type { ReferenceArtifactResponse } from "@/services/reference-artifact.service";
 import { normalizeNewlines } from "../../dashboard/panels/utils";
 
 // Status color configuration
@@ -82,7 +80,7 @@ export default async function ProposalDetailPage({ params }: PageProps) {
   await requireEntityInProject(auth, "proposal", proposalUuid, projectUuid);
 
   // Get Proposal details
-  const proposalRes = await apiCall<NonNullable<Awaited<ReturnType<typeof getProposal>>>>(`/proposals/${proposalUuid}`);
+  const proposalRes = await apiCall<NonNullable<GetProposalResult>>(`/proposals/${proposalUuid}`);
   if (!proposalRes.ok && proposalRes.status !== 404) {
     throw new Error(`Failed to load proposal (${proposalRes.status}): ${proposalRes.message}`);
   }
@@ -105,7 +103,7 @@ export default async function ProposalDetailPage({ params }: PageProps) {
   // may live in other projects hidden from the caller (e.g. a project made
   // private after the proposal was created) — those are omitted.
   // (The API answers 404 for a hidden idea, so filtering is the same as dropping failed lookups.)
-  type SourceIdea = NonNullable<Awaited<ReturnType<typeof getIdea>>>;
+  type SourceIdea = NonNullable<GetIdeaResult>;
   const sourceIdeas: SourceIdea[] =
     proposal.inputType === "idea" && proposal.inputUuids?.length
       ? (
@@ -121,7 +119,7 @@ export default async function ProposalDetailPage({ params }: PageProps) {
   // Fetch materialized entities for revoke dialog (approved only)
   const materializedRes =
     proposal.status === "approved"
-      ? await apiCall<Awaited<ReturnType<typeof getMaterializedEntities>>>(`/proposals/${proposalUuid}/materialized`)
+      ? await apiCall<GetMaterializedEntitiesResult>(`/proposals/${proposalUuid}/materialized`)
       : null;
   const materializedEntities = materializedRes?.ok ? materializedRes.data : null;
 

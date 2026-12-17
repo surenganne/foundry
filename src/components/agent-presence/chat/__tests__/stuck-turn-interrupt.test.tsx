@@ -76,10 +76,7 @@ vi.mock("../token-usage-badge", () => ({ SessionUsageBadge: () => null }));
 import { TranscriptView } from "../transcript-view";
 import { sessionExecutionsForComposer } from "../session-execution";
 import type { ConnectionView, ExecutionView } from "../../types";
-import type {
-  SessionView,
-  TurnWithMessagesView,
-} from "@/services/daemon-session.service";
+import type { SessionView, TurnWithMessagesView } from "@/types/api";
 
 const NOW = "2026-09-17T12:00:00.000Z";
 const IDEA = "idea-aaaa";

@@ -30,7 +30,7 @@ import {
   formatHost,
 } from "@/lib/daemon-instance-format";
 import { FixedCwdAnchor } from "@/components/agent-presence/fixed-cwd-anchor";
-import type { ResolvedProjectAgentCwdTarget } from "@/services/project-agent-cwd.service";
+import type { ResolvedProjectAgentCwdTarget } from "@/types/api";
 import {
   claimTaskAction,
   claimTaskToAgentAction,

@@ -21,7 +21,7 @@ import { NextIntlClientProvider } from "next-intl";
 
 import { TurnBand, type MergedEvent } from "../chat/turn-band";
 import type { ExecutionView } from "../types";
-import type { TurnWithMessagesView } from "@/services/daemon-session.service";
+import type { TurnWithMessagesView } from "@/types/api";
 import enMessages from "../../../../messages/en.json";
 
 function turn(overrides: Partial<TurnWithMessagesView> = {}): TurnWithMessagesView {

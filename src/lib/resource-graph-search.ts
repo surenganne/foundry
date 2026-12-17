@@ -46,10 +46,7 @@
 //    match set, preserving outline order. (Each id appears exactly once in a
 //    pre-order DFS outline, so the result needs no de-duplication.)
 
-import type {
-  ResourceGraphNode,
-  ResourceGraphResult,
-} from "@/services/resource-graph.service";
+import type { ResourceGraphNode, ResourceGraphResult } from "@/types/api";
 
 /**
  * Compute the set of node ids whose title matches the query as a

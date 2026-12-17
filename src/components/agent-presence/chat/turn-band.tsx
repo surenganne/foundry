@@ -49,7 +49,7 @@ import {
 } from "@/components/ui/collapsible";
 import { execHref } from "../hooks";
 import type { ExecutionView } from "../types";
-import type { TurnWithMessagesView } from "@/services/daemon-session.service";
+import type { TurnWithMessagesView } from "@/types/api";
 import { Message } from "./message";
 import { TokenUsageBadge } from "./token-usage-badge";
 import { TurnFailure } from "./turn-failure";

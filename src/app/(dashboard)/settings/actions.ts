@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { apiCall, type ApiResult } from "@/lib/api-client";
-import type { SessionResponse } from "@/services/session.service";
+import type { SessionResponse } from "@/types/api";
 
 interface ApiKeyResponse {
   uuid: string;

@@ -11,7 +11,7 @@ import { ElaborationPanel } from "@/components/elaboration-panel";
 import { MarkdownContent } from "@/components/markdown-content";
 import { motion } from "framer-motion";
 import { fadeIn } from "@/lib/animation";
-import type { IdeaResponse } from "@/services/idea.service";
+import type { IdeaResponse } from "@/types/api";
 import type { ElaborationResponse } from "@/types/elaboration";
 import { AssigneeSection } from "./assignee-section";
 

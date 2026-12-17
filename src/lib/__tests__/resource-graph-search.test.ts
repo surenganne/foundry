@@ -26,10 +26,7 @@ import {
   orderMatchIdsByOutline,
 } from "../resource-graph-search";
 import { computeTreeLayout } from "../resource-graph-tree-layout";
-import type {
-  ResourceGraphResult,
-  ResourceGraphNode,
-} from "@/services/resource-graph.service";
+import type { ResourceGraphNode, ResourceGraphResult } from "@/types/api";
 import type {
   TreeLayoutNode,
   TreeLayoutLink,

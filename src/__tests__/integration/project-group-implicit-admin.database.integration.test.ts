@@ -14,7 +14,7 @@ import { NextRequest } from "next/server";
 // Relative import intentionally bypasses Vitest's generated-client mock alias.
 import { PrismaClient } from "../../generated/prisma/client";
 import type { AgentAuthContext, AuthContext } from "@/types/auth";
-import type { ProjectAccessClient } from "@/services/project-access.service";
+import type { ProjectAccessClient } from "@/types/api";
 
 const state = vi.hoisted(() => ({ db: null as unknown, auth: null as AuthContext | null }));
 vi.mock("@/lib/prisma", () => ({ get prisma() { return state.db; } }));

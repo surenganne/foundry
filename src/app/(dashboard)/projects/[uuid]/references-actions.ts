@@ -5,7 +5,7 @@
 // Agents have dedicated MCP tools for the same operations.
 
 import { apiCall } from "@/lib/api-client";
-import type { ReferenceArtifactResponse } from "@/services/reference-artifact.service";
+import type { ReferenceArtifactResponse } from "@/types/api";
 
 const validTargetTypes = ["proposal", "task"] as const;
 

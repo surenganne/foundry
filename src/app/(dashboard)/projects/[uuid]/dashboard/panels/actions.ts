@@ -1,12 +1,7 @@
 "use server";
 
 import { apiCall, type ApiResult } from "@/lib/api-client";
-import type { getIdeaWithDerivedStatus, BlockedAssignee } from "@/services/idea.service";
-import type { getProposalsByIdeaUuid } from "@/services/proposal.service";
-import type { listDocumentsByProposalUuids } from "@/services/document.service";
-import type { getTask, listTasks } from "@/services/task.service";
-import type { listProjects } from "@/services/project.service";
-import type { listProjectGroups } from "@/services/project-group.service";
+import type { BlockedAssignee, GetIdeaWithDerivedStatusResult, GetProposalsByIdeaUuidResult, GetTaskResult, ListDocumentsByProposalUuidsResult, ListProjectGroupsResult, ListProjectsResult, ListTasksResult, MoveIdeaResult, SetIdeaParentResult } from "@/types/api";
 import type { ElaborationResponse } from "@/types/elaboration";
 
 type Failure = { success: false; error: string };
@@ -18,18 +13,18 @@ function fail(res: Extract<ApiResult<unknown>, { ok: false }>): Failure {
 type Resolved<T> = NonNullable<Awaited<T>>;
 
 export async function getIdeaAction(ideaUuid: string) {
-  const res = await apiCall<Resolved<ReturnType<typeof getIdeaWithDerivedStatus>>>(`/ideas/${ideaUuid}/with-status`);
+  const res = await apiCall<GetIdeaWithDerivedStatusResult>(`/ideas/${ideaUuid}/with-status`);
   if (!res.ok) return res.status === 404 ? { success: false as const, error: "Not found" } : fail(res);
   return { success: true as const, data: res.data };
 }
 
 export async function getTaskAction(taskUuid: string) {
-  const res = await apiCall<Resolved<ReturnType<typeof getTask>>>(`/tasks/${taskUuid}`);
+  const res = await apiCall<GetTaskResult>(`/tasks/${taskUuid}`);
   if (!res.ok) return res.status === 404 ? { success: false as const, error: "Not found" } : fail(res);
   return { success: true as const, data: res.data };
 }
 
-type Moved = Awaited<ReturnType<typeof import("@/services/idea.service").moveIdea>>["moved"];
+type Moved = MoveIdeaResult["moved"];
 
 export async function moveIdeaAction(ideaUuid: string, targetProjectUuid: string) {
   const res = await apiCall<{ moved: Moved }>(`/ideas/${ideaUuid}/move`, {
@@ -59,12 +54,12 @@ export async function moveIdeaPreviewAction(ideaUuid: string, targetProjectUuid:
 }
 
 export async function getProposalsForIdeaAction(_projectUuid: string, ideaUuid: string) {
-  const res = await apiCall<Awaited<ReturnType<typeof getProposalsByIdeaUuid>>>(`/ideas/${ideaUuid}/proposals`);
+  const res = await apiCall<GetProposalsByIdeaUuidResult>(`/ideas/${ideaUuid}/proposals`);
   if (!res.ok) return fail(res);
   return { success: true as const, data: res.data };
 }
 
-type TaskList = Awaited<ReturnType<typeof listTasks>>["tasks"];
+type TaskList = ListTasksResult["tasks"];
 
 export async function getTasksForProposalAction(projectUuid: string, proposalUuid: string) {
   const res = await apiCall<TaskList>(`/projects/${projectUuid}/tasks`, {
@@ -83,7 +78,7 @@ export async function getTasksForIdeaAction(projectUuid: string, ideaUuid: strin
 
 // `report` Documents across an Idea's approved Proposals, newest first (aggregated server-side).
 export async function getReportsForIdeaAction(_projectUuid: string, ideaUuid: string) {
-  const res = await apiCall<Awaited<ReturnType<typeof listDocumentsByProposalUuids>>>(`/ideas/${ideaUuid}/reports`);
+  const res = await apiCall<ListDocumentsByProposalUuidsResult>(`/ideas/${ideaUuid}/reports`);
   if (!res.ok) return fail(res);
   const reports = [...res.data].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   return { success: true as const, data: reports };
@@ -91,8 +86,8 @@ export async function getReportsForIdeaAction(_projectUuid: string, ideaUuid: st
 
 export async function getProjectsAndGroupsAction() {
   const [projects, groups] = await Promise.all([
-    apiCall<Awaited<ReturnType<typeof listProjects>>["projects"]>("/projects", { query: { pageSize: 100 } }),
-    apiCall<Awaited<ReturnType<typeof listProjectGroups>>>("/project-groups"),
+    apiCall<ListProjectsResult["projects"]>("/projects", { query: { pageSize: 100 } }),
+    apiCall<ListProjectGroupsResult>("/project-groups"),
   ]);
   if (!projects.ok) return fail(projects);
   if (!groups.ok) return fail(groups);
@@ -103,7 +98,7 @@ export async function getProjectsAndGroupsAction() {
 
 // Set or clear an idea's lineage parent (parentUuid:null detaches). Cycle / same-project validation is server-side.
 export async function setIdeaParentAction(ideaUuid: string, parentUuid: string | null) {
-  const res = await apiCall<Resolved<ReturnType<typeof import("@/services/idea.service").setIdeaParent>>>(
+  const res = await apiCall<Resolved<SetIdeaParentResult>>(
     `/ideas/${ideaUuid}/parent`,
     { method: "PATCH", body: { parentUuid } }
   );

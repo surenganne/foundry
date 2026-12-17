@@ -1,5 +1,5 @@
 import type { useTranslations } from "next-intl";
-import type { BadgeHint } from "@/services/idea.service";
+import type { BadgeHint } from "@/types/api";
 import { formatDateTime } from "@/lib/format-date";
 
 export type TranslateFn = ReturnType<typeof useTranslations>;

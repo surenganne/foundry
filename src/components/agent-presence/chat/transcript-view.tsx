@@ -61,10 +61,7 @@ import {
   useUptimeMono,
 } from "../hooks";
 import type { ConnectionView, ExecutionView } from "../types";
-import type {
-  SessionView,
-  TurnWithMessagesView,
-} from "@/services/daemon-session.service";
+import type { SessionView, TurnWithMessagesView } from "@/types/api";
 import { TurnBand } from "./turn-band";
 import { sessionControlTarget } from "./session-execution";
 import { deriveSendGate, isCliLeaseLive } from "./session-cli-state";

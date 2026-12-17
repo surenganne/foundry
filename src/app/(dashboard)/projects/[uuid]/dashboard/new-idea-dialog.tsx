@@ -45,7 +45,7 @@ import {
   ConversationalDispatchError,
   DaemonConnectCta,
 } from "@/components/agent-presence";
-import type { SessionView } from "@/services/daemon-session.service";
+import type { SessionView } from "@/types/api";
 
 interface NewIdeaDialogProps {
   open: boolean;

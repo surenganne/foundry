@@ -39,7 +39,7 @@ import { markCriteriaAction, selfCheckCriteriaAction, resetCriterionAction } fro
 import { UnifiedComments } from "@/components/unified-comments";
 import { ReferencesSection } from "@/components/references-section";
 import { getTaskActivitiesAction } from "./[taskUuid]/activity-actions";
-import type { ActivityResponse } from "@/services/activity.service";
+import type { ActivityResponse, TaskSessionInfo } from "@/types/api";
 import {
   getTaskSourceAction,
   getTaskIdeaSourceAction,
@@ -61,7 +61,6 @@ import {
   getProjectTasksForDependencyAction,
 } from "./[taskUuid]/dependency-actions";
 import { getTaskSessionsAction } from "./session-actions";
-import type { TaskSessionInfo } from "@/services/session.service";
 import { formatDateTime } from "@/lib/format-date";
 import { useRealtimeEntityEvent } from "@/contexts/realtime-context";
 import { useCanEditProject } from "@/contexts/project-access-context";

@@ -3,8 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { apiCall, type ApiResult } from "@/lib/api-client";
 import type { InstanceCandidate } from "@/components/agent-presence/instance-picker";
-import type { ResolvedProjectAgentCwdTarget } from "@/services/project-agent-cwd.service";
-import type { getAssignableAgents, getCompanyUsers } from "@/services/agent.service";
+import type { GetAssignableAgentsResult, GetCompanyUsersResult, ResolvedProjectAgentCwdTarget } from "@/types/api";
 
 function fail(res: Extract<ApiResult<unknown>, { ok: false }>) {
   return { success: false, error: res.status === 401 ? "Unauthorized" : res.message };
@@ -53,12 +52,12 @@ export async function releaseIdeaAction(ideaUuid: string) {
 
 // Assignable agents (the caller's own, holding idea:write) and company users for the assign-idea modal.
 export async function getPmAgentsAction(): Promise<{
-  agents: Awaited<ReturnType<typeof getAssignableAgents>>;
-  users: Awaited<ReturnType<typeof getCompanyUsers>>;
+  agents: GetAssignableAgentsResult;
+  users: GetCompanyUsersResult;
 }> {
   const res = await apiCall<{
-    agents: Awaited<ReturnType<typeof getAssignableAgents>>;
-    users: Awaited<ReturnType<typeof getCompanyUsers>>;
+    agents: GetAssignableAgentsResult;
+    users: GetCompanyUsersResult;
   }>("/assignable-agents", { query: { permission: "idea:write" } });
   if (!res.ok) return { agents: [], users: [] };
   return { agents: res.data.agents, users: res.data.users };

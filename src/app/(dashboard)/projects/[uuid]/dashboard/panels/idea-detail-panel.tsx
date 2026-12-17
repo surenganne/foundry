@@ -40,7 +40,7 @@ import { getIdeaAction, getTaskAction, getProposalsForIdeaAction, getTasksForPro
 import { getElaborationAction, skipElaborationAction, verifyElaborationAction } from "@/app/(dashboard)/projects/[uuid]/ideas/[ideaUuid]/elaboration-actions";
 import { isAssignedToActor } from "@/lib/assignee-identity";
 import { AssignIdeaModal } from "@/app/(dashboard)/projects/[uuid]/ideas/assign-idea-modal";
-import type { IdeaResponse } from "@/services/idea.service";
+import type { IdeaResponse } from "@/types/api";
 import type { ElaborationResponse } from "@/types/elaboration";
 import { canVerifyElaboration } from "@/lib/elaboration-verify";
 import { IdeaActionsMenu } from "./idea-actions-menu";

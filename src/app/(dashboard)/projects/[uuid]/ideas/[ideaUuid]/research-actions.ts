@@ -1,11 +1,9 @@
 "use server";
 
 import { apiCall } from "@/lib/api-client";
-import type { SessionView } from "@/services/daemon-session.service";
-import type { getResearchEligibility } from "@/services/research-eligibility.service";
-import type { ResearchErrorCode } from "@/services/research.service";
+import type { GetResearchEligibilityResult, ResearchErrorCode, SessionView } from "@/types/api";
 
-type Eligibility = Awaited<ReturnType<typeof getResearchEligibility>>;
+type Eligibility = GetResearchEligibilityResult;
 
 export async function researchEligibilityAction(ideaUuid: string) {
   // The backend answers every refusal (not a user, hidden idea, viewer) with a 200 `{eligible:false, reason}`.

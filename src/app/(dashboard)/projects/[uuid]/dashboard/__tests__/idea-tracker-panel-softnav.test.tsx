@@ -14,7 +14,7 @@ import React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { IdeaTracker } from "../idea-tracker";
-import type { TrackerGroupsResult, TrackerIdeaItem } from "@/services/idea.service";
+import type { TrackerGroupsResult, TrackerIdeaItem } from "@/types/api";
 
 // Controllable URL query string standing in for the live address bar that
 // useSearchParams() reflects. Tests mutate it, then re-render the tree.

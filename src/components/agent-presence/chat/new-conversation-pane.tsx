@@ -23,7 +23,7 @@ import { useTranslations } from "next-intl";
 import { MessageCirclePlus, WifiOff } from "lucide-react";
 import { AdHocSendForm } from "../send-instruction-box";
 import type { ConnectionView } from "../types";
-import type { SessionView } from "@/services/daemon-session.service";
+import type { SessionView } from "@/types/api";
 
 export function NewConversationPane({
   agentUuid,

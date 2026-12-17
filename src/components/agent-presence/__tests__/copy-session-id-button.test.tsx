@@ -73,10 +73,7 @@ import {
   CopySessionIdButton,
   TranscriptView,
 } from "@/components/agent-presence/chat/transcript-view";
-import type {
-  SessionView,
-  TurnWithMessagesView,
-} from "@/services/daemon-session.service";
+import type { SessionView, TurnWithMessagesView } from "@/types/api";
 import type {
   ConnectionView,
   ExecutionView,

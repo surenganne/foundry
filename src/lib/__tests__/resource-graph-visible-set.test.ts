@@ -17,7 +17,7 @@
 
 import { describe, it, expect } from "vitest";
 import { computeVisibleSet } from "../resource-graph-visible-set";
-import type { ResourceGraphResult } from "@/services/resource-graph.service";
+import type { ResourceGraphResult } from "@/types/api";
 import { shouldShowExpandAffordance } from "@/app/(dashboard)/projects/[uuid]/graph/expand-affordance";
 
 const EMPTY: ReadonlySet<string> = new Set();

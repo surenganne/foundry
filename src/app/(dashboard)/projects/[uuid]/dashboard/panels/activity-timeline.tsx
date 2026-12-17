@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { getIdeaActivitiesAction } from "@/app/(dashboard)/projects/[uuid]/ideas/[ideaUuid]/activity-actions";
 import { formatRelativeTime, type TranslateFn } from "../utils";
-import type { ActivityResponse } from "@/services/activity.service";
+import type { ActivityResponse } from "@/types/api";
 
 function formatActivityMessage(activity: ActivityResponse, t: TranslateFn): string {
   const { action, actorName } = activity;

@@ -75,10 +75,7 @@ import { TurnBand } from "../turn-band";
 import { TranscriptView } from "../transcript-view";
 import { ConversationList, type ConversationRow } from "../conversation-list";
 import { ConversationReplyBox, type SessionTarget } from "../../send-instruction-box";
-import type {
-  SessionView,
-  TurnWithMessagesView,
-} from "@/services/daemon-session.service";
+import type { SessionView, TurnWithMessagesView } from "@/types/api";
 
 const NOW = "2026-11-09T12:00:00.000Z";
 const LEASED = { leased: true, host: "felix-laptop", cwd: "/home/felix/dev/foundry" };

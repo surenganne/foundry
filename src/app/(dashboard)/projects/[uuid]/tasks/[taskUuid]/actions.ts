@@ -2,8 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { apiCall, type ApiResult } from "@/lib/api-client";
-import type { getAssignableAgents, getCompanyUsers } from "@/services/agent.service";
-import type { ResolvedProjectAgentCwdTarget } from "@/services/project-agent-cwd.service";
+import type { GetAssignableAgentsResult, GetCompanyUsersResult, ResolvedProjectAgentCwdTarget } from "@/types/api";
 import type { AcceptanceCriteriaItemInput } from "@/lib/acceptance-criteria";
 import type { InstanceCandidate } from "@/components/agent-presence/instance-picker";
 
@@ -171,13 +170,13 @@ export async function getTaskIdeaOptionsAction(projectUuid: string): Promise<{
 
 // Assignable agents (the caller's own, holding task:write) and company users for the assign modal.
 export async function getDeveloperAgentsAction(): Promise<{
-  agents: Awaited<ReturnType<typeof getAssignableAgents>>;
-  users: Awaited<ReturnType<typeof getCompanyUsers>>;
+  agents: GetAssignableAgentsResult;
+  users: GetCompanyUsersResult;
   currentUserUuid?: string;
 }> {
   const res = await apiCall<{
-    agents: Awaited<ReturnType<typeof getAssignableAgents>>;
-    users: Awaited<ReturnType<typeof getCompanyUsers>>;
+    agents: GetAssignableAgentsResult;
+    users: GetCompanyUsersResult;
     currentUserUuid: string;
   }>("/assignable-agents", { query: { permission: "task:write" } });
   if (!res.ok) return { agents: [], users: [] };

@@ -29,7 +29,7 @@ import {
   type TranscriptSubscriber,
   type ActiveIdeaSession,
 } from "@/contexts/agent-presence-context";
-import type { SessionActivityEvent } from "@/services/daemon-session.service";
+import type { SessionActivityEvent } from "@/types/api";
 import type { ConnectionView, ExecutionView } from "@/components/agent-presence";
 
 // authFetch is the provider's only network dependency; mock it.

@@ -2,10 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { apiCall } from "@/lib/api-client";
-import type { listTasks, getProjectTaskDependencies } from "@/services/task.service";
+import type { GetProjectTaskDependenciesResult, ListTasksResult } from "@/types/api";
 
-type TaskList = Awaited<ReturnType<typeof listTasks>>["tasks"];
-type Dependencies = Awaited<ReturnType<typeof getProjectTaskDependencies>>;
+type TaskList = ListTasksResult["tasks"];
+type Dependencies = GetProjectTaskDependenciesResult;
 
 const message = (status: number, text: string) => (status === 401 ? "Unauthorized" : text);
 

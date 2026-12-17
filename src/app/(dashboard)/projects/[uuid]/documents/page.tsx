@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { FilePlus } from "lucide-react";
 import { apiCall } from "@/lib/api-client";
-import type { listDocuments } from "@/services/document.service";
+import type { ListDocumentsResult } from "@/types/api";
 import { requireProjectPageAccess } from "../access-guard";
 import { CreateDocumentDialog } from "./create-document-dialog";
 import { AnimatedEmptyState } from "@/components/animated-empty-state";
@@ -29,7 +29,7 @@ export default async function DocumentsPage({ params, searchParams }: PageProps)
   await requireProjectPageAccess(projectUuid);
 
   // Get all Documents
-  const res = await apiCall<Awaited<ReturnType<typeof listDocuments>>["documents"]>(
+  const res = await apiCall<ListDocumentsResult["documents"]>(
     `/projects/${projectUuid}/documents/overview`
   );
   if (!res.ok) throw new Error(`Failed to load documents (${res.status}): ${res.message}`);

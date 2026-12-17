@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { UserIdentityAvatar as UserAvatar } from "@/components/user-identity-avatar";
 import { AgentAvatar } from "@/components/ui/agent-avatar";
 import { MarkdownContent } from "@/components/markdown-content";
-import type { DocumentDraft, TaskDraft } from "@/services/proposal.service";
+import type { DocumentDraft, TaskDraft } from "@/types/api";
 import { useRealtimeEntityTypeEvent } from "@/contexts/realtime-context";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { PresenceIndicator } from "@/components/ui/presence-indicator";

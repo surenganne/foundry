@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { apiCall } from "@/lib/api-client";
-import type { DocumentDraftInput, TaskDraftInput, listProposals } from "@/services/proposal.service";
+import type { DocumentDraftInput, ListProposalsResult, TaskDraftInput } from "@/types/api";
 
-type ProposalList = Awaited<ReturnType<typeof listProposals>>["proposals"];
+type ProposalList = ListProposalsResult["proposals"];
 
 // Create Proposal
 export async function createProposalAction(

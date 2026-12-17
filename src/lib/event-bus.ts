@@ -5,7 +5,7 @@ import { EventEmitter } from "events";
 import { randomUUID } from "crypto";
 import { isRedisEnabled, getRedisPublisher, getRedisSubscriber } from "./redis";
 import logger from "@/lib/logger";
-import type { OrchestratorAttribution } from "@/services/orchestrator.service";
+import type { OrchestratorAttribution } from "@/types/api";
 
 const ebLogger = logger.child({ module: "event-bus" });
 

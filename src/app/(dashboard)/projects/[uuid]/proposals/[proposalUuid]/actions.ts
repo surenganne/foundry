@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { apiCall, type ApiResult } from "@/lib/api-client";
-import type { DocumentDraft, TaskDraft } from "@/services/proposal.service";
+import type { DocumentDraft, TaskDraft } from "@/types/api";
 
 type Fail = { success: false; error: string };
 

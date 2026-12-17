@@ -7,7 +7,7 @@ import { Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { apiCall } from "@/lib/api-client";
-import type { listProposals } from "@/services/proposal.service";
+import type { ListProposalsResult } from "@/types/api";
 import { requireProjectPageAccess } from "../access-guard";
 import { ProposalKanban } from "./proposal-kanban";
 
@@ -23,7 +23,7 @@ export default async function ProposalsPage({ params }: PageProps) {
   const { accessLevel } = await requireProjectPageAccess(projectUuid);
   const canEdit = accessLevel !== "viewer";
 
-  const res = await apiCall<Awaited<ReturnType<typeof listProposals>>["proposals"]>(
+  const res = await apiCall<ListProposalsResult["proposals"]>(
     `/projects/${projectUuid}/proposals/overview`
   );
   if (!res.ok) throw new Error(`Failed to load proposals (${res.status}): ${res.message}`);

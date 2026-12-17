@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { apiCall } from "@/lib/api-client";
-import type { TaskSessionInfo } from "@/services/session.service";
+import type { TaskSessionInfo } from "@/types/api";
 
 export async function getTaskSessionsAction(taskUuid: string): Promise<{
   success: boolean;

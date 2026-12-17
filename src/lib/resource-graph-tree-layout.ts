@@ -49,10 +49,7 @@
 
 import { hierarchy, tree, type HierarchyPointNode } from "d3-hierarchy";
 
-import type {
-  ResourceGraphNodeType,
-  ResourceGraphEdgeKind,
-} from "@/services/resource-graph.service";
+import type { ResourceGraphEdgeKind, ResourceGraphNodeType } from "@/types/api";
 
 // --- Input contract ---------------------------------------------------------
 //

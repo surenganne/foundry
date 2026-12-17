@@ -16,7 +16,7 @@
 import { useTranslations } from "next-intl";
 import { AgentAvatar } from "@/components/ui/agent-avatar";
 import { MarkdownContent } from "@/components/markdown-content";
-import type { TranscriptMessageView } from "@/services/daemon-session.service";
+import type { TranscriptMessageView } from "@/types/api";
 
 // Locale-aware HH:MM:SS for a single message. The format itself carries no
 // translatable copy (it's a clock), so it is derived from the ISO string via the

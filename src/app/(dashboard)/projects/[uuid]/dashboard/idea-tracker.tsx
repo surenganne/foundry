@@ -17,7 +17,7 @@ import {
   storeView,
   type DashboardView,
 } from "./dashboard-view-preference";
-import type { TrackerGroupsResult } from "@/services/idea.service";
+import type { TrackerGroupsResult } from "@/types/api";
 
 interface IdeaTrackerProps {
   projectUuid: string;

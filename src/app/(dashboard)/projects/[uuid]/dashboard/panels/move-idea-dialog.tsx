@@ -35,7 +35,7 @@ import {
   getProjectsAndGroupsAction,
 } from "./actions";
 import { clientLogger } from "@/lib/logger-client";
-import type { BlockedAssignee } from "@/services/idea.service";
+import type { BlockedAssignee } from "@/types/api";
 
 interface MoveGroup {
   uuid: string;

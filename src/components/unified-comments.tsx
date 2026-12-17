@@ -29,7 +29,7 @@ import {
   createCommentAction,
   deleteCommentAction,
 } from "@/app/(dashboard)/projects/comment-actions";
-import type { CommentWithOwner } from "@/services/comment.service";
+import type { CommentWithOwner } from "@/types/api";
 import { getCommentPage } from "@/lib/comment-reader";
 import {
   ContentWithMentions,

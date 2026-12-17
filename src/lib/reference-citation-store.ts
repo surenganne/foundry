@@ -1,4 +1,4 @@
-import type { ReferenceArtifactResponse } from "@/services/reference-artifact.service";
+import type { ReferenceArtifactResponse } from "@/types/api";
 
 export type CitationState =
   | { status: "loading" | "missing" | "error" }

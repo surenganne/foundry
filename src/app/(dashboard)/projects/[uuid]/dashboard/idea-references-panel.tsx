@@ -18,7 +18,7 @@ import {
   isKnownReferenceType as isKnownType,
 } from "@/components/reference-type-config";
 import { ReferenceNotes } from "@/components/reference-notes";
-import type { ReferenceArtifactResponse } from "@/services/reference-artifact.service";
+import type { ReferenceArtifactResponse } from "@/types/api";
 
 interface IdeaReferencesContentProps {
   references: ReferenceArtifactResponse[];

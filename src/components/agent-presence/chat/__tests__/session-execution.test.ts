@@ -4,7 +4,7 @@
 // strict per-conversation match, no cross-borrow).
 
 import { describe, it, expect } from "vitest";
-import type { ExecutionView } from "@/services/daemon-execution.service";
+import type { ExecutionView } from "@/types/api";
 import {
   executionMatchesSession,
   sessionControlTarget,

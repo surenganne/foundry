@@ -13,7 +13,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { listReferencesAction } from "@/app/(dashboard)/projects/[uuid]/references-actions";
-import type { ReferenceArtifactResponse } from "@/services/reference-artifact.service";
+import type { ReferenceArtifactResponse } from "@/types/api";
 import { IdeaReferencesContent } from "./idea-references-panel";
 
 export interface IdeaCardItem {

@@ -10,7 +10,7 @@ import { MarkdownContent } from "@/components/markdown-content";
 import { motion } from "framer-motion";
 import { fadeIn } from "@/lib/animation";
 import { formatDateTime } from "@/lib/format-date";
-import type { IdeaResponse } from "@/services/idea.service";
+import type { IdeaResponse } from "@/types/api";
 import { AssignIdeaModal } from "@/app/(dashboard)/projects/[uuid]/ideas/assign-idea-modal";
 import { AssigneeSection } from "./assignee-section";
 import { useCanEditProject } from "@/contexts/project-access-context";

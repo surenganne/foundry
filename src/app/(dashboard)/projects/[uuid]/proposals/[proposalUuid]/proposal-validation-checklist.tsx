@@ -6,7 +6,7 @@ import { CheckCircle2, XCircle, AlertTriangle, Info, ChevronDown, ChevronUp, Cli
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { ValidationIssue, ValidationResult } from "@/services/proposal.service";
+import type { ValidationIssue, ValidationResult } from "@/types/api";
 
 interface ProposalValidationChecklistProps {
   projectUuid: string;

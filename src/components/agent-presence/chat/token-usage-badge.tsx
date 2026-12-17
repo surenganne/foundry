@@ -32,7 +32,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { formatCompactTokens, headlineTokenTotal } from "@/lib/token-usage-format";
-import type { TokenUsage } from "@/services/daemon-session.service";
+import type { TokenUsage } from "@/types/api";
 
 export interface UsageBadgeRow {
   label: string;

@@ -7,7 +7,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { locales, type Locale } from "@/i18n/config";
 import type { WakeError } from "@/lib/daemon-wake-error";
-import type { TurnWithMessagesView } from "@/services/daemon-session.service";
+import type { TurnWithMessagesView } from "@/types/api";
 import en from "../../../../../messages/en.json";
 import { TurnBand } from "../turn-band";
 

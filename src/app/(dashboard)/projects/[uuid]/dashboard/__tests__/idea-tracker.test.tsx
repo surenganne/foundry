@@ -23,7 +23,7 @@ import userEvent from "@testing-library/user-event";
 import { IdeaTracker } from "../idea-tracker";
 import { ProjectAccessProvider } from "@/contexts/project-access-context";
 import type { IdeaCardItem } from "../idea-card";
-import type { TrackerGroupsResult, TrackerIdeaItem } from "@/services/idea.service";
+import type { TrackerGroupsResult, TrackerIdeaItem } from "@/types/api";
 
 // Capture realtime subscribers so a test can fire a refetch on demand.
 const realtimeCallbacks = new Map<string, () => void>();

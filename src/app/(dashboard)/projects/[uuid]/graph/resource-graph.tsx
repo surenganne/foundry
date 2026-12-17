@@ -79,10 +79,7 @@ import {
 } from "@/lib/resource-graph-search";
 import { computeTreeLayout } from "@/lib/resource-graph-tree-layout";
 import { shouldShowExpandAffordance } from "./expand-affordance";
-import type {
-  ResourceGraphResult,
-  ResourceGraphNodeType as NodeType,
-} from "@/services/resource-graph.service";
+import type { ResourceGraphNodeType as NodeType, ResourceGraphResult } from "@/types/api";
 import { clientLogger } from "@/lib/logger-client";
 import { IdeaDetailPanel } from "@/app/(dashboard)/projects/[uuid]/dashboard/panels/idea-detail-panel";
 import { TaskDetailPanel } from "@/app/(dashboard)/projects/[uuid]/tasks/task-detail-panel";

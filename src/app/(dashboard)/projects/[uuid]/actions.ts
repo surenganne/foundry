@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { apiCall } from "@/lib/api-client";
-import type { TaskSessionInfo } from "@/services/session.service";
+import type { TaskSessionInfo } from "@/types/api";
 
 export async function deleteProjectAction(projectUuid: string) {
   const result = await apiCall(`/projects/${encodeURIComponent(projectUuid)}`, { method: "DELETE" });

@@ -11,7 +11,7 @@
 // Extracted as a pure function so the dedup + terminal-edge + null-safety rules are
 // unit-testable without rendering the chat.
 
-import type { TokenUsage } from "@/services/daemon-session.service";
+import type { TokenUsage } from "@/types/api";
 
 export interface LiveRollupState {
   totalInputTokens: number;

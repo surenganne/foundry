@@ -68,10 +68,7 @@ import type {
   ConnectionView,
   ExecutionView,
 } from "@/components/agent-presence";
-import type {
-  SessionActivityEvent,
-  TranscriptEvent as TranscriptEventBase,
-} from "@/services/daemon-session.service";
+import type { SessionActivityEvent, TranscriptEvent as TranscriptEventBase } from "@/types/api";
 
 const POLL_INTERVAL_MS = 15_000;
 

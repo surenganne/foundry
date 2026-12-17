@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { ExecutionEvent as ExecutionEventBase } from "@/services/daemon-execution.service";
+import type { ExecutionEvent as ExecutionEventBase } from "@/types/api";
 
 export type DashboardEvent = Record<string, unknown> & { type?: unknown };
 export type DashboardEventSubscriber = (event: DashboardEvent) => void;

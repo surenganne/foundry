@@ -1,7 +1,7 @@
 "use server";
 
 import { apiCall } from "@/lib/api-client";
-import type { ActivityResponse } from "@/services/activity.service";
+import type { ActivityResponse } from "@/types/api";
 
 export async function getIdeaActivitiesAction(
   ideaUuid: string

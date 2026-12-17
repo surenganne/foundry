@@ -21,7 +21,7 @@
 //   - the canvas only mounts this component while a node is hovered; on
 //     mouse-out the canvas unmounts it, which clears the tooltip.
 
-import type { ResourceGraphNodeType } from "@/services/resource-graph.service";
+import type { ResourceGraphNodeType } from "@/types/api";
 
 export type NodeType = ResourceGraphNodeType;
 

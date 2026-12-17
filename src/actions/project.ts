@@ -4,7 +4,7 @@
 
 import { revalidatePath } from "next/cache";
 import { apiCall } from "@/lib/api-client";
-import type { ProjectVisibility } from "@/services/project-access.service";
+import type { ProjectVisibility } from "@/types/api";
 
 // Error response type
 export interface ActionError {

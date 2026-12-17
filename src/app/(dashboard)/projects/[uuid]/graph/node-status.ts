@@ -36,7 +36,7 @@
 // `bg`/`fg` MUST equal the hex pair inside `colorClass`; a unit test pins this
 // parity (node-status.test.ts).
 
-import type { ResourceGraphNodeType } from "@/services/resource-graph.service";
+import type { ResourceGraphNodeType } from "@/types/api";
 
 export interface NodeStatusVisual {
   /** Full i18n key — pass directly to t() (e.g. `useTranslations()` root). */

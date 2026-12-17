@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { ClipboardList, FileEdit, Palette, BookOpen, FileText, ChevronRight, type LucideIcon } from "lucide-react";
 import { FormattedDateTime } from "@/components/formatted-date-time";
 import { apiCall } from "@/lib/api-client";
-import type { getDocument } from "@/services/document.service";
+import type { GetDocumentResult } from "@/types/api";
 import { requireProjectPageAccess, requireEntityInProject } from "../../access-guard";
 import { DocumentActions } from "./document-actions";
 import { DocumentContent } from "./document-content";
@@ -38,7 +38,7 @@ export default async function DocumentDetailPage({ params }: PageProps) {
   await requireEntityInProject(auth, "document", documentUuid, projectUuid);
 
   // Get Document details
-  const res = await apiCall<NonNullable<Awaited<ReturnType<typeof getDocument>>>>(`/documents/${documentUuid}`);
+  const res = await apiCall<NonNullable<GetDocumentResult>>(`/documents/${documentUuid}`);
   if (!res.ok && res.status !== 404) throw new Error(`Failed to load document (${res.status}): ${res.message}`);
   const document = res.ok ? res.data : null;
   if (!document) {

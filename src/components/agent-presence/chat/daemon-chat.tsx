@@ -40,13 +40,7 @@ import { parseSessionAnchor } from "@/lib/session-anchor";
 import { useAgentPresence } from "@/contexts/agent-presence-context";
 import type { ExecutionView } from "../types";
 import type { SessionTarget } from "../send-instruction-box";
-import type {
-  AgentSessionIndexEntry,
-  SessionDetailView,
-  SessionView,
-  TranscriptMessageView,
-  TurnWithMessagesView,
-} from "@/services/daemon-session.service";
+import type { AgentSessionIndexEntry, SessionDetailView, SessionView, TranscriptMessageView, TurnWithMessagesView } from "@/types/api";
 import {
   ConversationList,
   type AgentOption,

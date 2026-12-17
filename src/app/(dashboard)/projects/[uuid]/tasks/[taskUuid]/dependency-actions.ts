@@ -1,9 +1,9 @@
 "use server";
 
 import { apiCall } from "@/lib/api-client";
-import type { getTaskDependencies } from "@/services/task.service";
+import type { GetTaskDependenciesResult } from "@/types/api";
 
-type Dependencies = Awaited<ReturnType<typeof getTaskDependencies>>;
+type Dependencies = GetTaskDependenciesResult;
 
 export async function getTaskDependenciesAction(taskUuid: string) {
   const result = await apiCall<Dependencies>(`/tasks/${encodeURIComponent(taskUuid)}/dependencies`);

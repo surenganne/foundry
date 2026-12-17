@@ -51,7 +51,7 @@ vi.mock("next-intl", async () => {
 });
 
 import { TurnBand } from "../chat/turn-band";
-import type { TurnWithMessagesView } from "@/services/daemon-session.service";
+import type { TurnWithMessagesView } from "@/types/api";
 
 function turn(overrides: Partial<TurnWithMessagesView> = {}): TurnWithMessagesView {
   return {

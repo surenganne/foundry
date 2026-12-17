@@ -56,7 +56,7 @@ import {
   updateReferenceAction,
   deleteReferenceAction,
 } from "@/app/(dashboard)/projects/[uuid]/references-actions";
-import type { ReferenceArtifactResponse } from "@/services/reference-artifact.service";
+import type { ReferenceArtifactResponse } from "@/types/api";
 import {
   REFERENCE_TYPE_OPTIONS,
   referenceTypeConfig as typeConfig,

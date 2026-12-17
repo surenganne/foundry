@@ -52,7 +52,7 @@ type PresenceSubscriber = (event: PresenceEvent) => void;
 export type {
   ExecutionView,
   ExecutionEvent as ExecutionEventBase,
-} from "@/services/daemon-execution.service";
+} from "@/types/api";
 
 // SSE-tagged execution event: the backend ExecutionEvent plus the `type`
 // discriminator the SSE route adds so the client can route it. Carries the

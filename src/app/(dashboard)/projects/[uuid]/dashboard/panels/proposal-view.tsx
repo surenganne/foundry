@@ -20,7 +20,7 @@ import { MarkdownContent } from "@/components/markdown-content";
 import { TaskDag, type TaskDagTask, type TaskDagEdge } from "@/components/task-dag";
 import { normalizeNewlines, DOC_TYPE_I18N_KEYS } from "./utils";
 import { getProposalsForIdeaAction, getTasksForProposalAction } from "./actions";
-import type { IdeaResponse } from "@/services/idea.service";
+import type { IdeaResponse } from "@/types/api";
 import { clientLogger } from "@/lib/logger-client";
 
 interface AcceptanceCriteriaItem {

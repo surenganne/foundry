@@ -34,7 +34,7 @@ import {
   filterOnlineInstances,
   type InstanceCandidate,
 } from "@/components/agent-presence/instance-picker";
-import type { ResolvedProjectAgentCwdTarget } from "@/services/project-agent-cwd.service";
+import type { ResolvedProjectAgentCwdTarget } from "@/types/api";
 
 /** The three pre-wake outcomes returned by GET /api/ideas/[uuid]/wake-preview. */
 export type WakeTargetOutcome = "pick" | "auto_pin" | "direct";

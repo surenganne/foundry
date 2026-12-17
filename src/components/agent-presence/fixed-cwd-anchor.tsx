@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { FolderLock, Settings } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ResolvedProjectAgentCwdTarget } from "@/services/project-agent-cwd.service";
+import type { ResolvedProjectAgentCwdTarget } from "@/types/api";
 
 interface FixedCwdAnchorProps {
   target: ResolvedProjectAgentCwdTarget;

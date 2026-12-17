@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { CommentWithOwner } from "@/services/comment.service";
+import type { CommentWithOwner } from "@/types/api";
 import type {
   MentionEditorProps,
   MentionEditorRef,

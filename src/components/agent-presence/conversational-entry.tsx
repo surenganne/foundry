@@ -52,10 +52,9 @@ import { authFetch } from "@/lib/auth-client";
 import { clientLogger } from "@/lib/logger-client";
 import { isImeComposing } from "@/lib/ime";
 import { useAgentPresenceOptional } from "@/contexts/agent-presence-context";
-import type { SessionView } from "@/services/daemon-session.service";
+import type { ResolvedProjectAgentCwdTarget, SessionView } from "@/types/api";
 import { DaemonConnectCta } from "./daemon-connect-cta";
 import { InstancePicker, type InstanceCandidate } from "./instance-picker";
-import type { ResolvedProjectAgentCwdTarget } from "@/services/project-agent-cwd.service";
 import { FixedCwdAnchor } from "./fixed-cwd-anchor";
 import {
   connectionsToInstanceCandidates,

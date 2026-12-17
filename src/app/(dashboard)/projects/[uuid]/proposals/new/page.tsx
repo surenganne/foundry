@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { requireProjectPageAccess } from "../../access-guard";
 import { apiCall } from "@/lib/api-client";
-import type { listIdeas } from "@/services/idea.service";
+import type { ListIdeasResult } from "@/types/api";
 import { CreateProposalForm } from "./create-proposal-form";
 
 interface PageProps {
@@ -24,7 +24,7 @@ export default async function NewProposalPage({ params, searchParams }: PageProp
   if (accessLevel === "viewer") redirect(`/projects/${projectUuid}/proposals`);
 
   // Get user's claimed Ideas (only assignees can create Proposals)
-  const res = await apiCall<Awaited<ReturnType<typeof listIdeas>>["ideas"]>(
+  const res = await apiCall<ListIdeasResult["ideas"]>(
     `/projects/${projectUuid}/ideas/assigned-to-me`
   );
   if (!res.ok) throw new Error(`Failed to load ideas (${res.status}): ${res.message}`);

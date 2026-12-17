@@ -1,4 +1,4 @@
-import type { CommentWithOwner } from "@/services/comment.service";
+import type { CommentWithOwner } from "@/types/api";
 
 export const COMMENT_READ_TIMEOUT_MS = 15000;
 

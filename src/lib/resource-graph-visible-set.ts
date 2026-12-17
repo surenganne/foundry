@@ -41,11 +41,7 @@
 //      - Proposal: number of Tasks + Documents whose proposalUuid is this
 //        proposal.
 
-import type {
-  ResourceGraphNode,
-  ResourceGraphEdge,
-  ResourceGraphResult,
-} from "@/services/resource-graph.service";
+import type { ResourceGraphEdge, ResourceGraphNode, ResourceGraphResult } from "@/types/api";
 
 export interface VisibleSet {
   /** UUIDs of nodes that should render given the current expanded sets. */

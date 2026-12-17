@@ -59,7 +59,7 @@ import type { InterruptTarget } from "./execution-row";
 import { ConversationExecutionControl } from "./conversation-execution-control";
 import { InstancePicker, type InstanceCandidate } from "./instance-picker";
 import type { ConnectionView, ExecutionView } from "./types";
-import type { SessionView } from "@/services/daemon-session.service";
+import type { SessionView } from "@/types/api";
 import {
   sendGateFromErrorReason,
   type CliSessionFields,

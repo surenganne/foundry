@@ -1,7 +1,7 @@
 "use server";
 
 import { apiCall } from "@/lib/api-client";
-import type { CommentWithOwner } from "@/services/comment.service";
+import type { CommentWithOwner } from "@/types/api";
 
 const VALID_TARGET_TYPES = ["idea", "proposal", "task", "document"] as const;
 type TargetType = (typeof VALID_TARGET_TYPES)[number];

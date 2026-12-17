@@ -59,10 +59,7 @@ import {
   type TreeLayoutNode,
   type TreeLayoutLink,
 } from "@/lib/resource-graph-tree-layout";
-import type {
-  ResourceGraphNodeType as NodeType,
-  ResourceGraphEdgeKind as EdgeKind,
-} from "@/services/resource-graph.service";
+import type { ResourceGraphEdgeKind as EdgeKind, ResourceGraphNodeType as NodeType } from "@/types/api";
 import {
   resolveNodeStatusVisual,
   type NodeStatusVisual,
