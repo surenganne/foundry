@@ -244,6 +244,8 @@ export class Service extends Construct {
     const rootDir = path.join(__dirname, '../../..');
     const rootExclude = [
       'packages',
+      'api',
+      'e2e',
       'node_modules',
       '.git',
       '.next',
@@ -303,7 +305,7 @@ export class Service extends Construct {
     const apiContainer = taskDefinition.addContainer('Api', {
       image: ecs.ContainerImage.fromDockerImageAsset(
         new ecr_assets.DockerImageAsset(this, 'ApiImage', {
-          directory: path.join(rootDir, 'backend'),
+          directory: path.join(rootDir, 'api'),
           platform: ecr_assets.Platform.LINUX_AMD64,
           target: 'production',
         }),
@@ -336,7 +338,7 @@ export class Service extends Construct {
       image: ecs.ContainerImage.fromDockerImageAsset(
         new ecr_assets.DockerImageAsset(this, 'WebImage', {
           directory: rootDir,
-          file: 'Dockerfile',
+          file: 'web/Dockerfile',
           platform: ecr_assets.Platform.LINUX_AMD64,
           target: 'web',
           buildArgs: { FOUNDRY_API_URL: 'http://127.0.0.1:8000' },

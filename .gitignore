@@ -14,14 +14,14 @@ package-lock.json
 !packages/openclaw-plugin/package-lock.json
 
 # testing
-/coverage
+coverage/
 
 # next.js
-/.next/
-/out/
+/web/.next/
+/web/out/
 
 # production
-/build
+/web/build
 
 # misc
 .DS_Store

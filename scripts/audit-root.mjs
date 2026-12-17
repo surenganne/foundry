@@ -1,17 +1,17 @@
 #!/usr/bin/env node
-// Fails when the ROOT project's dependency tree has unexempted high/critical advisories.
+// Fails when the app projects' (web/ and cli/) dependency trees has unexempted high/critical advisories.
 // `pnpm audit` scans the whole workspace; packages/* are out of scope, so we keep only
-// findings whose path starts at the root importer ("." > ...).
+// findings whose path starts at the web or cli importer ("web > ...", "cli > ...").
 //
 // Exit codes: 0 clean, 1 unexempted root high/critical, 2 audit could not be trusted
 // (spawn failure, signal, unexpected exit status, malformed or inconsistent JSON).
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-// Advisories with no patched release. Each entry needs a reason and `via`: the root
-// devDependencies the vulnerable package may be reached through. A root path entering
+// Advisories with no patched release. Each entry needs a reason and `via`: the web
+// devDependencies the vulnerable package may be reached through. An app path entering
 // through any other direct dependency (or a runtime dependency) is NOT exempt.
 export const EXEMPT = {
   // braces <=3.0.3: no patched version exists. Reached via eslint-config-next >
@@ -24,7 +24,8 @@ export const EXEMPT = {
 };
 
 const SEVERE = new Set(["high", "critical"]);
-// "<importer> > pkg@ver > pkg@ver ...", importer is "." for the root.
+// "<importer> > pkg@ver > pkg@ver ...", importer is the workspace directory ("web", "cli", "packages/...").
+const APP_IMPORTERS = ["web", "cli"];
 const PATH_RE = /^[^\s>]+( > [^\s>]+)+$/;
 
 function pkgName(hop) {
@@ -39,7 +40,7 @@ function isPlainObject(v) {
 /**
  * Pure evaluation of a `pnpm audit --json` spawn result.
  * @param {{ status: number|null, signal?: string|null, error?: Error, stdout?: string, stderr?: string }} r
- * @param {{ devDependencies?: Record<string, string> }} pkg root package.json
+ * @param {{ devDependencies?: Record<string, string> }} pkg web/package.json
  * @param {typeof EXEMPT} exempt
  * @returns {{ code: 0|1|2, lines: string[] }}
  */
@@ -83,7 +84,7 @@ export function evaluateAudit(r, pkg, exempt = EXEMPT) {
     if (malformed !== undefined) {
       return untrusted(`Unrecognized path format for ${a.module_name} (${a.github_advisory_id}): ${malformed}`);
     }
-    const rootPaths = paths.filter((p) => p.startsWith(". > "));
+    const rootPaths = paths.filter((p) => APP_IMPORTERS.some((importer) => p.startsWith(`${importer} > `)));
     if (!rootPaths.length) continue;
     const ex = exempt[a.github_advisory_id];
     const allowed = new Set((ex?.via || []).filter((name) => devDeps.has(name)));
@@ -98,10 +99,10 @@ export function evaluateAudit(r, pkg, exempt = EXEMPT) {
         (exemptButEscaped ? " — exempted, but reached outside its allowed dev chains" : "") +
         `\n    ${path}`,
     );
-    lines.push(`\n${bad.length} unexempted high/critical advisories in the root project.`);
+    lines.push(`\n${bad.length} unexempted high/critical advisories in the web/cli projects.`);
     return { code: 1, lines };
   }
-  return { code: 0, lines: ["Root project audit clean (high/critical), exemptions: " + Object.keys(exempt).join(", ")] };
+  return { code: 0, lines: ["Web/cli project audit clean (high/critical), exemptions: " + Object.keys(exempt).join(", ")] };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
@@ -111,7 +112,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     maxBuffer: 256 * 1024 * 1024,
     shell: process.platform === "win32",
   });
-  const pkg = JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8"));
+  const pkg = JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../web/package.json"), "utf8"));
   const { code, lines } = evaluateAudit(r, pkg);
   (code === 0 ? console.log : console.error)(lines.join("\n"));
   process.exit(code);

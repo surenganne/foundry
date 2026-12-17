@@ -22,7 +22,7 @@ jobs:
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
-      - run: npx tsc --noEmit
+      - run: pnpm typecheck
       - run: pnpm test
 
   # HTTP contract suite: golden recordings + determinism + MCP tool catalogue against the API in docker compose.
@@ -60,7 +60,7 @@ jobs:
     env:
       FOUNDRY_TEST_DATABASE_URL: postgresql://foundry:ci-only-not-a-secret@localhost:5432/foundry
       FOUNDRY_TEST_REDIS_URL: redis://localhost:6379  # throw-away CI service, no password
-    defaults: { run: { working-directory: backend } }
+    defaults: { run: { working-directory: api } }
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -81,9 +81,9 @@ jobs:
           if docker compose -f docker-compose.yml config -q 2>/dev/null; then echo "expected failure without secrets"; exit 1; fi
           FOUNDRY_DB_PASSWORD=x FOUNDRY_REDIS_PASSWORD=x NEXTAUTH_SECRET=x docker compose -f docker-compose.yml config -q
       - name: Build api image
-        run: docker build --target production -t foundry-api:ci backend
+        run: docker build --target production -t foundry-api:ci api
       - name: Build web image
-        run: docker build --build-arg FOUNDRY_API_URL=http://api:8000 -t foundry-web:ci .
+        run: docker build -f web/Dockerfile --build-arg FOUNDRY_API_URL=http://api:8000 -t foundry-web:ci .
 
   # The AWS stack must synthesise in both front-door modes (nothing is deployed).
   cdk:

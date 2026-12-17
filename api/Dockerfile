@@ -1,4 +1,4 @@
-# Foundry API (FastAPI). Build context: backend/
+# Foundry API (FastAPI). Build context: api/
 FROM python:3.12-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /usr/local/bin/uv
