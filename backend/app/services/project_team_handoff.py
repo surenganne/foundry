@@ -87,7 +87,7 @@ def _read_token(token: str) -> dict[str, Any]:
 
 
 def parse_input(body: Any) -> dict[str, Any]:
-    """zod union: {leadAgentUuid, preview: true} | {leadAgentUuid, confirmationToken: 1..1024 chars}, both strict."""
+    """schema union: {leadAgentUuid, preview: true} | {leadAgentUuid, confirmationToken: 1..1024 chars}, both strict."""
     invalid = team_error(
         "VALIDATION_ERROR", "Invalid handoff request", {"formErrors": ["Invalid input"], "fieldErrors": {}}
     )

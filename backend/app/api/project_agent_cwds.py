@@ -31,7 +31,7 @@ def cwd_error(error: CwdServiceError) -> JSONResponse:
 
 
 def _js_type(value: Any) -> str:
-    """The word zod v4 prints for the received value."""
+    """The word schema prints for the received value."""
     if value is None:
         return "null"
     if isinstance(value, bool):
@@ -46,7 +46,7 @@ def _user(auth: AuthContext) -> UserAuthContext | None:
 
 
 async def _body(request: Request, fields: tuple[str, ...]) -> dict[str, str] | JSONResponse:
-    """zod `z.object({field: z.string().min(1)})`: bad JSON or a missing/blank field is a 422."""
+    """schema: bad JSON or a missing/blank field is a 422."""
     try:
         raw: Any = await request.json()
     except ValueError:

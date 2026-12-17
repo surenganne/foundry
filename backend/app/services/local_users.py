@@ -36,7 +36,7 @@ from app.models.schema import Company, LocalUserAudit, User, UserCredentialToken
 CREDENTIAL_LINK_TTL = timedelta(hours=24)
 
 _USERNAME_RE = re.compile(r"[a-z0-9][a-z0-9._-]{2,63}", re.ASCII)
-# zod 4 `z.string().email()`; length is checked first so the nested quantifier stays bounded.
+# schema; length is checked first so the nested quantifier stays bounded.
 _EMAIL_RE = re.compile(
     r"(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}", re.ASCII
 )
@@ -56,7 +56,7 @@ def _bootstrap_conflict() -> ApiError:
     return ApiError(ErrorCode.CONFLICT, "Initial admin setup has changed or is no longer manageable", 409)
 
 
-# ---- input parsing (hand-rolled zod equivalents; every shape failure is the same generic 400) ---------------------
+# ---- input parsing (hand-rolled schema equivalents; every shape failure is the same generic 400) ---------------------
 def _bad_input() -> ApiError:
     return _invalid("Invalid account input")
 
@@ -68,7 +68,7 @@ def _strict(body: Any, allowed: set[str]) -> dict[str, Any]:
 
 
 def _trimmed(value: Any, *, required: bool) -> str:
-    """zod `z.string().trim().max(200)` (+ `.min(1)` when required). Length is UTF-16 code units like JS."""
+    """schema (+ `.min(1)` when required). Length is UTF-16 code units like JS."""
     if not isinstance(value, str):
         raise _bad_input()
     s = js_trim(value)
@@ -104,7 +104,7 @@ class NewUser:
 
 
 def _require_identity_keys(body: dict[str, Any]) -> None:
-    """zod 4 `z.unknown()` still requires the key to be present (null passes, then normalisation rejects it)."""
+    """schema still requires the key to be present (null passes, then normalisation rejects it)."""
     if "username" not in body or "email" not in body:
         raise _bad_input()
 

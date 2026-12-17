@@ -88,7 +88,7 @@ async def update_group(uuid: str, request: Request, session: SessionDep, auth: A
         return errors.validation_error({"visibility": "Invalid visibility"})
     if "initializeAccess" in body:
         return errors.validation_error(
-            {"initializeAccess": "Legacy group Admins are assigned automatically; manual initialization is unsupported"}
+            {"initializeAccess": "Group Admins are assigned automatically; manual initialization is unsupported"}
         )
     if "name" in body and (not isinstance(body["name"], str) or not js_trim(body["name"])):
         return errors.validation_error({"name": "Name is required"})

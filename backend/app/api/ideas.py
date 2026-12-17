@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.daemon_sessions import _instruction_failure, _non_empty, _zod_bool, _zod_string
+from app.api.daemon_sessions import _bool_field, _instruction_failure, _non_empty, _string_field
 from app.auth.context import AgentAuthContext, AuthContext, UserAuthContext
 from app.auth.dependencies import SessionDep, check_agent_permission, require_auth
 from app.auth.permissions import compute_effective_permissions
@@ -435,9 +435,9 @@ async def create_conversational(request: Request, session: SessionDep, auth: Aut
     problems: dict[str, list[str]] = {}
     for field in ("projectUuid", "agentUuid", "connectionUuid"):
         _non_empty(body, field, problems)
-    _zod_string(body, "descriptionText", problems, maximum=2**31)
-    _zod_bool(body, "decompose", problems, optional=True)
-    _zod_bool(body, "researchFirst", problems, optional=True)
+    _string_field(body, "descriptionText", problems, maximum=2**31)
+    _bool_field(body, "decompose", problems, optional=True)
+    _bool_field(body, "researchFirst", problems, optional=True)
     if problems:
         return errors.validation_error({"formErrors": [], "fieldErrors": problems})
     try:

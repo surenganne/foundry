@@ -922,7 +922,7 @@
           "error": {
             "code": "VALIDATION_ERROR",
             "details": {
-              "initializeAccess": "Legacy group Admins are assigned automatically; manual initialization is unsupported"
+              "initializeAccess": "Group Admins are assigned automatically; manual initialization is unsupported"
             },
             "message": "Validation failed"
           },

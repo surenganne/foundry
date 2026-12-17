@@ -76,7 +76,7 @@ def _utf16(text: str) -> int:
     return len(text.encode("utf-16-le")) // 2
 
 
-def _zod_string(
+def _string_field(
     body: dict[str, Any],
     field: str,
     problems: dict[str, list[str]],
@@ -85,7 +85,7 @@ def _zod_string(
     maximum: int,
     nullish: bool = False,
 ) -> None:
-    """zod v4 messages for `z.string().min(minimum).max(maximum)` (optionally `.nullish()`)."""
+    """schema messages for (optionally `.nullish()`)."""
     if field not in body or body[field] is None:
         if field not in body and not nullish:
             problems[field] = ["Invalid input: expected string, received undefined"]
@@ -101,7 +101,7 @@ def _zod_string(
         problems[field] = [f"Too big: expected string to have <={maximum} characters"]
 
 
-def _zod_bool(body: dict[str, Any], field: str, problems: dict[str, list[str]], *, optional: bool) -> None:
+def _bool_field(body: dict[str, Any], field: str, problems: dict[str, list[str]], *, optional: bool) -> None:
     if field not in body:
         if not optional:
             problems[field] = ["Invalid input: expected boolean, received undefined"]
@@ -129,13 +129,13 @@ async def register_cli(request: Request, session: SessionDep, auth: AuthDep) -> 
         return parsed
     agent, body = parsed
     problems: dict[str, list[str]] = {}
-    _zod_string(body, "agentType", problems, minimum=1, maximum=64)
-    _zod_string(body, "host", problems, maximum=255)
-    _zod_string(body, "cwd", problems, minimum=1, maximum=4096)
-    _zod_string(body, "ideaUuid", problems, minimum=1, maximum=64, nullish=True)
-    _zod_string(body, "backendSessionId", problems, minimum=1, maximum=255, nullish=True)
-    _zod_string(body, "title", problems, maximum=200, nullish=True)
-    _zod_bool(body, "continuable", problems, optional=True)
+    _string_field(body, "agentType", problems, minimum=1, maximum=64)
+    _string_field(body, "host", problems, maximum=255)
+    _string_field(body, "cwd", problems, minimum=1, maximum=4096)
+    _string_field(body, "ideaUuid", problems, minimum=1, maximum=64, nullish=True)
+    _string_field(body, "backendSessionId", problems, minimum=1, maximum=255, nullish=True)
+    _string_field(body, "title", problems, maximum=200, nullish=True)
+    _bool_field(body, "continuable", problems, optional=True)
     if problems:
         return errors.validation_error({"formErrors": [], "fieldErrors": problems})
     try:
@@ -151,8 +151,8 @@ async def heartbeat_cli(session_uuid: str, request: Request, session: SessionDep
         return parsed
     agent, body = parsed
     problems: dict[str, list[str]] = {}
-    _zod_string(body, "leaseHolder", problems, minimum=1, maximum=128)
-    _zod_string(body, "backendSessionId", problems, minimum=1, maximum=255, nullish=True)
+    _string_field(body, "leaseHolder", problems, minimum=1, maximum=128)
+    _string_field(body, "backendSessionId", problems, minimum=1, maximum=255, nullish=True)
     if problems:
         return errors.validation_error({"formErrors": [], "fieldErrors": problems})
     try:
@@ -170,9 +170,9 @@ async def release_cli(session_uuid: str, request: Request, session: SessionDep, 
         return parsed
     agent, body = parsed
     problems: dict[str, list[str]] = {}
-    _zod_string(body, "leaseHolder", problems, minimum=1, maximum=128)
-    _zod_bool(body, "continuable", problems, optional=False)
-    _zod_string(body, "reason", problems, maximum=500, nullish=True)
+    _string_field(body, "leaseHolder", problems, minimum=1, maximum=128)
+    _bool_field(body, "continuable", problems, optional=False)
+    _string_field(body, "reason", problems, maximum=500, nullish=True)
     if problems:
         return errors.validation_error({"formErrors": [], "fieldErrors": problems})
     try:
@@ -188,7 +188,7 @@ def _instruction_caller(auth: AuthContext) -> instruction.Caller | None:
 
 
 def _non_empty(body: dict[str, Any], field: str, problems: dict[str, list[str]]) -> None:
-    _zod_string(body, field, problems, minimum=1, maximum=1_000_000_000)
+    _string_field(body, field, problems, minimum=1, maximum=1_000_000_000)
 
 
 def _instruction_failure(exc: Exception, *, repoint: bool = False) -> JSONResponse:
@@ -221,7 +221,7 @@ async def create_ad_hoc(request: Request, session: SessionDep, auth: AuthDep) ->
     problems: dict[str, list[str]] = {}
     _non_empty(body, "agentUuid", problems)
     _non_empty(body, "connectionUuid", problems)
-    _zod_string(body, "instructionText", problems, maximum=2**31)
+    _string_field(body, "instructionText", problems, maximum=2**31)
     if problems:
         return errors.validation_error({"formErrors": [], "fieldErrors": problems})
     try:
@@ -260,7 +260,7 @@ async def repoint_session(session_uuid: str, request: Request, session: SessionD
     body: dict[str, Any] = raw if isinstance(raw, dict) else {}
     problems: dict[str, list[str]] = {}
     _non_empty(body, "connectionUuid", problems)
-    _zod_string(body, "instructionText", problems, maximum=2**31)
+    _string_field(body, "instructionText", problems, maximum=2**31)
     if problems:
         return errors.validation_error({"formErrors": [], "fieldErrors": problems})
     try:

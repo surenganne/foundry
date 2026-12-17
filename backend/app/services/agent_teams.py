@@ -4,7 +4,7 @@ Callers: app/api/agent_teams.py. Data: AgentTeam, AgentTeamMember, Agent (owner-
 its owner owns), ProjectAgentTeam (deleting a team freezes the projects that used it). Update/delete take a row lock
 on the team instead (shortcut: concurrent member creation for the same owner is not serialised, upgrade if
 duplicate-binding races show up). Validation errors are 422 `VALIDATION_ERROR` "Validation failed" with simplified
-`[{path, message}]` details (not the raw zod issue shape)."""
+`[{path, message}]` details (not the raw schema issue shape)."""
 
 import re
 from typing import Any
@@ -26,7 +26,7 @@ Scope = tuple[str, str]  # (companyUuid, ownerUuid)
 
 
 def _missing_string(key: str) -> dict[str, Any]:
-    """zod v4 issue for an absent required string (the raw issue list is returned as `details`)."""
+    """schema issue for an absent required string (the raw issue list is returned as `details`)."""
     return {
         "code": "invalid_type",
         "expected": "string",

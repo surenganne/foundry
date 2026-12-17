@@ -144,7 +144,7 @@ _USAGE_KEYS = {"inputTokens", "outputTokens", "cacheCreationTokens", "cacheReadT
 
 
 def _coerce_date(value: Any) -> tuple[bool, datetime | None]:
-    """zod `z.coerce.date().nullish()`: (valid, value). Strings are ISO, numbers are epoch milliseconds."""
+    """schema: (valid, value). Strings are ISO, numbers are epoch milliseconds."""
     if value is None:
         return True, None
     try:
@@ -556,7 +556,7 @@ _ENTITY_ENUM = 'Invalid option: expected one of "task"|"idea"|"proposal"|"docume
 
 
 def _control_body(body: dict[str, Any], *, with_reason: bool) -> dict[str, list[str]]:
-    """zod flatten fieldErrors shared by report-interrupt and resume."""
+    """schema flatten fieldErrors shared by report-interrupt and resume."""
     problems: dict[str, list[str]] = {}
     for field in ("connectionUuid", "entityUuid"):
         value = body.get(field)

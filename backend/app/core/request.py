@@ -19,7 +19,7 @@ _JS_WS = (
 UUID_RE = re.compile(
     r"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}"
     r"|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-)  # zod 4 z.string().uuid()
+)  # schema
 
 
 def js_trim(s: str) -> str:
@@ -27,7 +27,7 @@ def js_trim(s: str) -> str:
 
 
 def js_len(s: str) -> int:
-    """JS `string.length` counts UTF-16 code units (zod min/max use it)."""
+    """JS `string.length` counts UTF-16 code units (schema min/max use it)."""
     return len(s.encode("utf-16-le")) // 2
 
 

@@ -24,7 +24,7 @@ def test_tool_visibility_matches_every_profile(profile: str) -> None:
         assert live[want["name"]]["description"] == want["description"]
 
 
-def test_validation_messages_follow_zod_wording() -> None:
+def test_validation_messages_follow_schema_wording() -> None:
     schema: dict[str, Any] = {
         "type": "object",
         "properties": {

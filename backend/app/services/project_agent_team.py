@@ -40,7 +40,7 @@ def is_uuid(value: Any) -> bool:
     return isinstance(value, str) and _UUID.match(value) is not None
 
 
-# ---- input validation (zod saveSchema / projectTeamOverridesSchema) ------------------------------------------------
+# ---- input validation (schema saveSchema / projectTeamOverridesSchema) ----
 
 
 def parse_overrides(value: Any, path: list[Any], issues: list[dict[str, Any]]) -> Roles | None:

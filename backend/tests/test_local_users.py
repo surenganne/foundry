@@ -240,7 +240,7 @@ async def test_validation_runs_before_the_admin_check_and_json_errors_are_400(en
     assert _msg(r) == (400, "Invalid account input")
     r = await c.post(USERS, json={"username": "a@b", "email": "x@example.test"})
     assert r.status_code == 400 and r.json()["error"]["message"].startswith("Username must be")
-    r = await c.post(USERS, json={"email": "x@example.test"})  # key missing: zod 4 rejects the shape itself
+    r = await c.post(USERS, json={"email": "x@example.test"})  # key missing: schema rejects the shape itself
     assert _msg(r) == (400, "Invalid account input")
     r = await c.post(USERS, json={"username": None, "email": None})  # key present: normalisation speaks
     assert r.json()["error"]["message"] == "Username is required"

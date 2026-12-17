@@ -61,7 +61,7 @@ def test_password_policy(pw: object, ok: bool) -> None:
 
 def test_js_string_semantics() -> None:
     assert js_trim("\ufeff \u00a0Ab \u3000") == "Ab" and js_trim("\x1ca\x1c") == "\x1ca\x1c"
-    assert js_len("a\U0001f600") == 3  # UTF-16 code units, as zod counts
+    assert js_len("a\U0001f600") == 3  # UTF-16 code units, as schema counts
     assert normalize_local_identifier("  Foo@Example.TEST ") == "foo@example.test"
     assert UUID_RE.match("00000000-0000-4000-8000-000000000001") and UUID_RE.match(
         "ffffffff-ffff-ffff-ffff-ffffffffffff"

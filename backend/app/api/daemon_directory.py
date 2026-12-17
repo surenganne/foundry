@@ -1,6 +1,6 @@
 """Directory browsing for daemon-hosted working directories.
 Caller: app/main.py router registration. Users create and poll requests; the agent's daemon reports the outcome with
-its API key. Responses carry the request row without the serial id. Zod details are shaped like zod v4 flatten().
+its API key. Responses carry the request row without the serial id. Schema details are shaped like schema flatten().
 """
 
 from typing import Annotated, Any

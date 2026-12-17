@@ -49,7 +49,7 @@ def _throttle(request: Request) -> AuthThrottle:
 
 
 def _parse_login(body: Any) -> tuple[str, str, str] | None:
-    """zod: z.object({companyUuid: uuid, identifier: string 1..254, password: string <=256}).strict()"""
+    """schema:"""
     if not isinstance(body, dict) or set(body) != {"companyUuid", "identifier", "password"}:
         return None
     c, i, p = body["companyUuid"], body["identifier"], body["password"]

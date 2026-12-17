@@ -17,7 +17,7 @@ _FORBIDDEN = re.compile("[\x00\ud800-\udfff]")  # NUL and unpaired surrogates (J
 
 
 def parse_display_name(value: object) -> str | None:
-    """zod displayNameSchema: string, trimmed, 1..32 Unicode code points, no NUL / lone surrogates. None = invalid."""
+    """Display name: string, trimmed, 1..32 Unicode code points, no NUL / lone surrogates. None = invalid."""
     if not isinstance(value, str):
         return None
     trimmed = js_trim(value)

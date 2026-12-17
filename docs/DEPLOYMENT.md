@@ -94,7 +94,7 @@ non-zero.
 1. Back up the database with `pg_dump` and keep `NEXTAUTH_SECRET`; sessions and API keys survive an upgrade only with the same secret.
 2. Build or pull the new `web` and `api` images and start `api` first. Check `GET /api/health`, then start `web`.
 3. Migrations are forward-only. To roll back, restore the pre-upgrade dump into a separate project and validate it
-   before cutover; do not run older code against a migrated database.
+   before switching; do not run older code against a migrated database.
 
 PostgreSQL major-version changes are a separate procedure: see [PostgreSQL 16 to 17](POSTGRES_UPGRADE.md).
 

@@ -1,7 +1,7 @@
-"""Validate tool arguments against a tool's JSON Schema with zod v4 wording.
+"""Validate tool arguments against a tool's JSON Schema with schema wording.
 
 Failures are reported as `Invalid arguments for tool X: <issue> at <path>` per issue. The catalog only keeps the
-JSON Schema, so the zod-style messages are produced from it: missing string / number / array and a bad enum, plus
+JSON Schema, so the schema messages are produced from it: missing string / number / array and a bad enum, plus
 length, range, uuid and pattern keywords. Unknown properties are ignored.
 """
 
@@ -119,7 +119,7 @@ def _check_object(
     for key, sub in (schema.get("properties") or {}).items():
         if key not in value:
             if key in required:
-                if isinstance(sub, dict) and "anyOf" in sub:  # zod reports a missing union via its first branch
+                if isinstance(sub, dict) and "anyOf" in sub:  # schema reports a missing union via its first branch
                     sub = next((b for b in sub["anyOf"] if b.get("type") != "null"), sub["anyOf"][0])
                 kind = sub.get("type") if isinstance(sub, dict) else None
                 if isinstance(kind, list):
@@ -141,7 +141,7 @@ def validate_arguments(schema: dict[str, Any], arguments: Any) -> list[str]:
 
 
 def normalize_arguments(schema: dict[str, Any], value: Any) -> Any:
-    """What zod's parse returns: defaults filled in and unknown object keys dropped (recursively)."""
+    """What schema parse returns: defaults filled in and unknown object keys dropped (recursively)."""
     if isinstance(value, dict) and isinstance(schema.get("properties"), dict):
         out: dict[str, Any] = {}
         for key, sub in schema["properties"].items():
