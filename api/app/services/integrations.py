@@ -95,12 +95,12 @@ async def require_company_admin(session: AsyncSession, auth: object) -> UserAuth
 
 
 # ---- webhook reachability --------------------------------------------------------------------------------------
-def webhook_url(settings: Settings, connection_uuid: str) -> str | None:
+def webhook_url(settings: Settings, connection_uuid: str, path: str = "integrations/webhooks") -> str | None:
     """The URL vendors should call, or None when PUBLIC_BASE_URL is not set to something the internet can reach."""
     base = settings.public_base_url
     if base is None or not _is_public_https(base):
         return None
-    return f"{base}/api/integrations/webhooks/{connection_uuid}"
+    return f"{base}/api/{path}/{connection_uuid}"
 
 
 def _is_public_https(base: str) -> bool:
@@ -162,6 +162,7 @@ def providers_payload(settings: Settings) -> dict[str, Any]:
                 "oauthConfigured": oauth,
             }
         )
+    items.append({"key": "github", "name": "GitHub (pull requests)", "authModes": ["token"], "oauthConfigured": False})
     return {
         "enabled": enabled,
         "reason": None if enabled else "INTEGRATIONS_ENCRYPTION_KEY is not set (or is not 32 bytes of urlsafe base64)",

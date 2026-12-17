@@ -46,11 +46,11 @@ async def test_baseline_matches_models_and_has_no_foreign_keys(fresh_db_url: str
         await engine.dispose()
     assert diffs == [], f"models and migrations diverge: {diffs[:5]}"
     assert {t: f for t, f in fks.items() if f} == {}, "the schema has no FKs; adding one needs a compatibility review"
-    assert len(fks) == 44  # 43 app tables + alembic_version
+    assert len(fks) == 45  # 44 app tables + alembic_version
 
 
 async def test_stamp_adopts_an_existing_database(fresh_db_url: str) -> None:
-    """Production path: the baseline tables exist, so `stamp 0001` must succeed and `upgrade head` applies only 0002."""
+    """Production path: the baseline tables exist, so `stamp 0001` must succeed and `upgrade head` applies 0002+."""
     _alembic(fresh_db_url, "upgrade", "0001")
     conn = await asyncpg.connect(fresh_db_url)
     await conn.execute("DROP TABLE alembic_version")

@@ -154,7 +154,8 @@ async def test_providers_list_only_registered_adapters_and_oauth_only_with_an_ap
     data = (await c.get("/api/integrations/providers")).json()["data"]
     assert data["enabled"] is True and data["webhooksReachable"] is True
     assert data["providers"] == [
-        {"key": "linear", "name": "Fake Tracker", "authModes": ["token", "oauth"], "oauthConfigured": True}
+        {"key": "linear", "name": "Fake Tracker", "authModes": ["token", "oauth"], "oauthConfigured": True},
+        {"key": "github", "name": "GitHub (pull requests)", "authModes": ["token"], "oauthConfigured": False},
     ]
     c, _, _ = await api(
         sf, admin(w), LINEAR_CLIENT_ID=None, LINEAR_CLIENT_SECRET=None, PUBLIC_BASE_URL="http://localhost:3000"

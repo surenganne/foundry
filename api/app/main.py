@@ -42,6 +42,7 @@ from app.api import (
     projects,
     proposal_drafts,
     proposals,
+    pull_requests,
     references,
     research,
     review_queue,
@@ -184,6 +185,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(integrations.router, prefix="/api")
     app.include_router(project_groups.router, prefix="/api")
     app.include_router(projects.router, prefix="/api")
+    app.include_router(pull_requests.router, prefix="/api")
     app.include_router(proposals.router, prefix="/api")
     app.include_router(proposal_drafts.router, prefix="/api")
     app.include_router(task_actions.router, prefix="/api")

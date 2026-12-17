@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { X, Pencil, CheckCircle, Play, Eye, User, Send, FileText, Loader2, Check, Trash2, GitBranch, Plus, ArrowLeft, ArrowRight, Activity as ActivityIcon, CircleCheck, Timer, CircleX, AlertTriangle, Lightbulb } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { TaskExternalLinks } from "@/components/integrations/task-external-links";
+import { TaskPullRequests } from "@/components/pull-requests/task-pull-requests";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -262,6 +263,7 @@ export function TaskDetailPanel({
   // Project Viewers are read-only: hide edit / status / assign / delete /
   // dependency / criteria-marking affordances (server rejects them anyway).
   const canEdit = useCanEditProject();
+  const tPr = useTranslations("pullRequests");
 
   // Track whether the initial slide-in animation has completed
   const [hasAnimated, setHasAnimated] = useState(false);
@@ -1341,6 +1343,16 @@ export function TaskDetailPanel({
                         </div>
                       ))
                     )}
+                  </div>
+                </div>
+
+                {/* Pull requests - GitHub evidence (never changes the task status) */}
+                <div className="mt-5">
+                  <label className="text-[11px] font-medium uppercase tracking-wide text-[#9A9A9A]">
+                    {tPr("title")}
+                  </label>
+                  <div className="mt-2">
+                    <TaskPullRequests taskUuid={task.uuid} canEdit={canEdit} />
                   </div>
                 </div>
 

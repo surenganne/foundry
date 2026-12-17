@@ -106,6 +106,12 @@ export async function integrationsCall<T>(
   }
 }
 
+// Returned once, by the create call of a GitHub connection: the webhook URL (null when this server is not publicly
+// reachable over HTTPS) and the per-connection signing secret.
+export interface NewConnection extends Connection {
+  webhook?: { url: string | null; secret: string };
+}
+
 export const KNOWN_PROVIDER_KEYS = ["linear", "jira", "asana", "monday"] as const;
 
 export interface CredentialField {

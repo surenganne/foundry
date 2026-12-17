@@ -1205,3 +1205,36 @@ class IntegrationInbound(Base):
     receivedAt: Mapped[datetime.datetime] = mapped_column(
         TIMESTAMP(precision=3), nullable=False, server_default=text("CURRENT_TIMESTAMP")
     )
+
+
+# ---- GitHub pull-request links (migration 0003) -------------------------------------------------------------------
+class TaskPullRequest(Base):
+    __tablename__ = "TaskPullRequest"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="TaskPullRequest_pkey"),
+        Index("TaskPullRequest_companyUuid_idx", "companyUuid"),
+        Index("TaskPullRequest_companyUuid_repo_number_idx", "companyUuid", "repo", "number"),
+        Index("TaskPullRequest_taskUuid_repo_number_key", "taskUuid", "repo", "number", unique=True),
+        Index("TaskPullRequest_uuid_key", "uuid", unique=True),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    uuid: Mapped[str] = mapped_column(Text, nullable=False)
+    companyUuid: Mapped[str] = mapped_column(Text, nullable=False)
+    taskUuid: Mapped[str] = mapped_column(Text, nullable=False)
+    connectionUuid: Mapped[str] = mapped_column(Text, nullable=False)
+    repo: Mapped[str] = mapped_column(Text, nullable=False)  # "owner/name"
+    number: Mapped[int] = mapped_column(Integer, nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    state: Mapped[str] = mapped_column(Text, nullable=False)  # open | closed
+    merged: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    draft: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    checks: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'none'::text"))
+    url: Mapped[str] = mapped_column(Text, nullable=False)
+    headBranch: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''::text"))
+    headSha: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''::text"))
+    authorLogin: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''::text"))
+    createdAt: Mapped[datetime.datetime] = mapped_column(
+        TIMESTAMP(precision=3), nullable=False, server_default=text("CURRENT_TIMESTAMP")
+    )
+    updatedAt: Mapped[datetime.datetime] = mapped_column(TIMESTAMP(precision=3), nullable=False)

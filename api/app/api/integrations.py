@@ -19,6 +19,7 @@ from app.config import Settings
 from app.core.errors import ApiError
 from app.core.request import parse_json_body
 from app.core.response import ErrorCode, errors, success
+from app.integrations import github as gh
 from app.integrations.base import Credentials, OAuthApp
 from app.integrations.errors import ProviderError
 from app.services import integration_sync as sync
@@ -87,13 +88,18 @@ async def providers(request: Request, session: SessionDep, auth: AuthDep) -> JSO
     return success(svc.providers_payload(_settings(request)))
 
 
+def _adapter(key: str) -> Any:
+    """GitHub is not a tracker provider (see app/integrations/github.py): it only needs `verify` here."""
+    return gh.GITHUB if key == "github" else svc.provider_or_404(key)
+
+
 @router.post("/integrations/connections")
 async def create_connection(request: Request, session: SessionDep, auth: AuthDep) -> JSONResponse:
     user = await _admin(session, auth)
     settings = _settings(request)
     svc.require_crypto(settings)
     body = await _body(request)
-    provider = svc.provider_or_404(str(body.get("provider")))
+    provider = _adapter(str(body.get("provider")))
     name = body.get("displayName")
     if name is not None and (not isinstance(name, str) or not name.strip()):
         raise ApiError(
@@ -101,7 +107,14 @@ async def create_connection(request: Request, session: SessionDep, auth: AuthDep
         )
     creds = _credentials(body.get("credentials"))
     row = await svc.create_connection(session, settings, user, provider, creds, "token", name.strip() if name else None)
-    return _private(success(svc.serialize_connection(row), status_code=201))  # type: ignore[return-value]
+    data = svc.serialize_connection(row)
+    if row.provider == "github":  # the webhook secret is shown exactly once, here
+        secret = svc.webhook_secrets(svc.require_crypto(settings), row)
+        data["webhook"] = {
+            "url": svc.webhook_url(settings, row.uuid, "integrations/github/webhooks"),
+            "secret": secret[0],
+        }
+    return _private(success(data, status_code=201))  # type: ignore[return-value]
 
 
 @router.get("/integrations/connections")
@@ -126,7 +139,7 @@ async def retry_connection(uuid: str, request: Request, session: SessionDep, aut
     settings = _settings(request)
     crypto = svc.require_crypto(settings)
     conn = await svc.get_connection(session, user.company_uuid, uuid)
-    provider = svc.provider_or_404(conn.provider)
+    provider = _adapter(conn.provider)
     try:
         await provider.verify(
             await svc.fresh_credentials(session, settings, crypto, conn, force=conn.authType == "oauth")

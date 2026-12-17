@@ -15,6 +15,7 @@ from app.core.response import to_iso
 from app.models.schema import Project, Proposal, Task
 from app.services.project_access import AccessScope, accessible_project_uuids
 from app.services.project_group_mutation import group_auth
+from app.services.pull_requests import summaries
 
 Actor = UserAuthContext | AgentAuthContext
 
@@ -37,8 +38,10 @@ async def review_queue(session: AsyncSession, auth: Actor, limit: int) -> dict[s
     if used:
         names = dict((await session.execute(select(Project.uuid, Project.name).where(Project.uuid.in_(used)))).all())
 
+    prs = await summaries(session, auth.company_uuid, [t.uuid for t in tasks])
+
     def item(kind: str, r: Any) -> dict[str, Any]:
-        return {
+        out = {
             "type": kind,
             "uuid": r.uuid,
             "title": r.title,
@@ -46,6 +49,9 @@ async def review_queue(session: AsyncSession, auth: Actor, limit: int) -> dict[s
             "projectName": names.get(r.projectUuid, ""),
             "waitingSince": to_iso(r.updatedAt),
         }
+        if kind == "task":  # GitHub PR evidence: {count, merged (any), checks (worst)}
+            out["pullRequests"] = prs.get(r.uuid, {"count": 0, "merged": False, "checks": "none"})
+        return out
 
     return {
         "proposals": [item("proposal", r) for r in proposals],
