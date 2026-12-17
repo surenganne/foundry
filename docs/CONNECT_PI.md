@@ -8,7 +8,7 @@ Pi can also run as a **wakeable `--agent pi` daemon backend** — Foundry wakes 
 
 ## Fastest path: `foundry agents add`
 
-`foundry init` (a.k.a. `foundry agents add`) wires everything below in one command — select **Pi** in the agent checklist and it:
+`foundry agents add` wires everything below in one command — select **Pi** in the agent checklist and it:
 
 - detects the stable Pi version: **>=0.99.0 <2.0.0** installs only **`@foundry/pi`** and uses native MCP; **0.84.4–0.98.x** installs the verified **`pi-mcp-adapter@5.0.0`** before Foundry;
 - writes **`~/.pi/agent/mcp.json`** for native MCP or **`~/.pi/agent/mcp-adapter.json`** for the legacy adapter, with an `mcpServers.foundry` entry whose `Authorization` references **`Bearer ${FOUNDRY_API_KEY}`** — no literal Foundry key is written;
@@ -18,7 +18,7 @@ You still need `FOUNDRY_API_KEY` (and, to act as a specific agent, `FOUNDRY_AGEN
 
 The maintained host range is **stable Pi >=0.84.4 <2.0.0**. Older versions and Pi 2.x are unsupported and trigger no package operations. Missing Pi gets conditional manual guidance. An unknown, ambiguous or prerelease version never triggers adapter changes or an MCP-complete claim; inspect `pi --version` and use a supported stable version.
 
-`foundry upgrade --plugins` and `foundry init --update-installed` target eligible Foundry components only, never all extensions. The verified legacy adapter5 pin is retained, not refreshed to latest. Other adapter constraints and Foundry pins/ranges are preserved and can leave setup/latest refresh incomplete. Existing global or current-project adapters and `-builtin:mcp` filters produce **warnings only** on native hosts: Foundry does not uninstall packages or edit these settings. See [migration](#existing-adapter-migration-warning-only).
+`foundry upgrade --plugins` and `foundry agents add --update-installed` target eligible Foundry components only, never all extensions. The verified legacy adapter5 pin is retained, not refreshed to latest. Other adapter constraints and Foundry pins/ranges are preserved and can leave setup/latest refresh incomplete. Existing global or current-project adapters and `-builtin:mcp` filters produce **warnings only** on native hosts: Foundry does not uninstall packages or edit these settings. See [migration](#existing-adapter-migration-warning-only).
 
 ## Prerequisites
 
@@ -229,7 +229,7 @@ non-marking notification query. Query access is therefore not strictly side-effe
 
 pi is a first-class **wakeable daemon backend**: the Foundry daemon can wake a headless pi session on remote dispatch (an idea/task assigned to your agent, an `@mention`, a proposal decision), so pi participates in the reversed-conversation loop like Claude Code / Codex / Kiro.
 
-The simplest path is `foundry init` (a.k.a. `foundry agents add`): select **Pi** to install the version-appropriate backend and Foundry extension, write the env-referenced config (see [Step 2](#step-2-configure-the-mcp-server)), seed pi as a **wakeable** agent in `~/.foundry/daemon.json`, and optionally install the boot daemon. To wire it by hand instead, run the daemon with the pi backend:
+The simplest path is `foundry agents add`: select **Pi** to install the version-appropriate backend and Foundry extension, write the env-referenced config (see [Step 2](#step-2-configure-the-mcp-server)), seed pi as a **wakeable** agent in `~/.foundry/daemon.json`, and optionally install the boot daemon. To wire it by hand instead, run the daemon with the pi backend:
 
 ```bash
 foundry daemon --agent pi

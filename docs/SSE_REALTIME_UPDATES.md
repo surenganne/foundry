@@ -2,126 +2,95 @@
 
 ## Overview
 
-When AI Agents modify Foundry data through MCP tools (moving task status, claiming ideas, approving proposals, etc.), the browser UI automatically updates without requiring a manual page refresh. This is achieved through an in-memory Event Bus combined with Server-Sent Events (SSE).
+When AI Agents modify Foundry data through MCP tools (moving task status, claiming ideas, approving proposals, etc.), the browser UI automatically updates without requiring a manual page refresh. This is achieved through an Event Bus in the API process combined with Server-Sent Events (SSE), with optional Redis pub/sub to fan events out across API instances.
 
 ## Architecture
 
 ```
-Agent/User → MCP Tool / Server Action / API Route
+Agent/User → MCP Tool / REST API (FastAPI router)
                         ↓
-               Service Layer (mutation)
-                        ↓ eventBus.emitChange()
-              EventBus (in-memory EventEmitter singleton)
+               Service Layer (mutation, committed)
+                        ↓ event_bus.emit_change()
+              EventBus (in-process singleton, optional Redis relay)
                         ↓
-              SSE API Route (GET /api/events)
-              ↓ filtered by companyUuid + projectUuid
-              Browser EventSource
-                        ↓ debounced (500ms)
-              router.refresh() → Server Component re-fetches data → new props flow into client components
+              SSE endpoint (GET /api/events)
+              ↓ filtered by companyUuid + projectUuid + project access
+              Browser EventSource (via the web app's /api/* proxy)
+                        ↓ debounced
+              router.refresh() / entity subscribers → UI re-fetches data
 ```
 
 ## Components
 
-### 1. Event Bus — `src/lib/event-bus.ts`
+### 1. Event Bus — `backend/app/core/event_bus.py`
 
-A process-level singleton built on Node.js `EventEmitter`. Every service-layer mutation emits a `RealtimeEvent` after the database operation completes.
+A process-level singleton (`event_bus`). Every service-layer mutation calls `emit_change()` after the database transaction commits.
 
-```typescript
-interface RealtimeEvent {
-  companyUuid: string;     // Multi-tenant isolation
-  projectUuid: string;     // Project-level filtering
-  entityType: "task" | "idea" | "proposal" | "document";
-  entityUuid: string;      // The specific entity that changed
-  action: "created" | "updated" | "deleted";
-}
+```python
+event_bus.emit_change(
+    {"companyUuid": company_uuid, "projectUuid": project_uuid,
+     "entityType": "task", "entityUuid": task_uuid, "action": "updated"}
+)
 ```
 
-The event bus is a simple in-memory mechanism. For multi-instance deployments, it can be replaced with Redis pub/sub — the SSE endpoint and client code remain unchanged.
+| Field | Meaning |
+|-------|---------|
+| `companyUuid` | Multi-tenant isolation |
+| `projectUuid` | Project-level filtering |
+| `entityType` | The kind of entity that changed (task, idea, proposal, document, ...) |
+| `entityUuid` | The specific entity that changed |
+| `action` | `created`, `updated` or `deleted` |
 
-### 2. SSE Endpoint — `src/app/api/events/route.ts`
+The bus dispatches to in-process listeners. When Redis is configured (`REDIS_URL`), it also publishes each event on the single `foundry:events` channel and relays events from other instances; each event carries an origin instance id so an instance ignores its own echoes. Without Redis the bus works in-process only, which is correct for a single API instance.
 
-A Next.js Route Handler that streams server-sent events to the browser.
+### 2. SSE Endpoint — `backend/app/api/events.py`
+
+A FastAPI router that streams server-sent events to the browser (and to daemons).
 
 - **URL**: `GET /api/events?projectUuid=<uuid>`
-- **Auth**: Uses `getAuthContext(request)` — browser cookies are automatically sent by `EventSource`
-- **Filtering**: Events are filtered by `companyUuid` (from auth context) and optionally by `projectUuid` (from query param)
-- **Heartbeat**: Sends a `: heartbeat\n\n` comment every 30 seconds to keep the connection alive
-- **Cleanup**: When the client disconnects (`request.signal` abort), the event listener and heartbeat timer are removed
+- **Auth**: `resolve_auth` accepts a Bearer API key first and falls back to the session cookie, which `EventSource` sends automatically
+- **Filtering**: Events are filtered by `companyUuid` (from auth context) and optionally by `projectUuid` (from query param). Project-scoped events are delivered only while the project is in the subscriber's accessible set; access is re-validated through `SseGate` and revoked when project access changes
+- **Heartbeat**: Sends a `: heartbeat` comment every 30 seconds (`HEARTBEAT_S`) to keep the connection alive
+- **Cleanup**: When the client disconnects, the event listeners and heartbeat task are removed
 - **Headers**: `Content-Type: text/event-stream`, `Cache-Control: no-cache`, `Connection: keep-alive`
-- **Caching**: `export const dynamic = "force-dynamic"` prevents Next.js static caching
+- **Proxy**: The Next.js `/api/*` rewrite in `next.config.ts` forwards the stream to the API with a 15-minute proxy timeout so idle streams survive
 
-### 3. Client Hook — `src/hooks/use-realtime.ts`
+### 3. Client Provider — `src/contexts/realtime-context.tsx`
 
-A React hook that manages the `EventSource` connection and triggers UI refreshes.
-
-```typescript
-useRealtime(projectUuid: string)
-```
+`RealtimeProvider` manages the `EventSource` connection and triggers UI refreshes.
 
 **Behavior:**
-- Creates an `EventSource` connection to `/api/events?projectUuid=<uuid>` on mount
-- On receiving any message, debounces for 500ms then calls `router.refresh()`
-- `router.refresh()` triggers Next.js Server Components to re-fetch data, which flows as new props into client components
-- On tab visibility change: closes the connection when hidden, reconnects and refreshes when visible
+- Creates an `EventSource` connection to `/api/events?projectUuid=<uuid>` (or `/api/events` without a project) on mount
+- Debounces incoming events (1 second of silence) before refreshing, and notifies per-entity-type subscribers with a 300 ms debounce
+- `useRealtimeRefresh()` calls `router.refresh()` on events; `useRealtimeEvent()` and `useRealtimeEntityTypeEvent()` let components subscribe to events directly
+- On tab visibility change: reconnects and refreshes when the tab becomes visible and the connection was lost
 - Cleans up on unmount (closes EventSource, clears timers, removes listeners)
 
-**Why debounce?** A single operation like `approveProposal` can trigger multiple events (proposal update + batch task creation). The 500ms window collapses these into a single `router.refresh()` call.
+**Why debounce?** A single operation like approving a proposal can trigger multiple events (proposal update + batch task creation). The debounce window collapses these into a single refresh.
 
 ### 4. Service Layer Event Emission
 
-Each mutation function in the service layer calls `eventBus.emitChange()` after the database operation but before returning.
+Each mutation function in the service layer calls `event_bus.emit_change()` after the database commit. Emitting services in `backend/app/services/` include:
 
-#### Task Service (`src/services/task.service.ts`)
-
-| Function | Action | Event Data Source |
-|----------|--------|-------------------|
-| `createTask()` | `created` | `params.companyUuid`, `params.projectUuid` |
-| `updateTask()` | `updated` | Prisma result includes `project` relation |
-| `claimTask()` | `updated` | Prisma result includes `project` relation |
-| `releaseTask()` | `updated` | Prisma result includes `project` relation |
-| `deleteTask()` | `deleted` | Prisma `delete()` returns the deleted record |
-
-#### Idea Service (`src/services/idea.service.ts`)
-
-| Function | Action | Event Data Source |
-|----------|--------|-------------------|
-| `createIdea()` | `created` | `params.companyUuid`, `params.projectUuid` |
-| `updateIdea()` | `updated` | Prisma result includes `project` relation |
-| `claimIdea()` | `updated` | Prisma result includes `project` relation |
-| `releaseIdea()` | `updated` | Prisma result includes `project` relation |
-| `deleteIdea()` | `deleted` | Prisma `delete()` returns the deleted record |
-
-#### Proposal Service (`src/services/proposal.service.ts`)
-
-| Function | Action | Event Data Source |
-|----------|--------|-------------------|
-| `createProposal()` | `created` | `params.companyUuid`, `params.projectUuid` |
-| `submitProposal()` | `updated` | Prisma result fields |
-| `approveProposal()` | `updated` | Emitted after `$transaction` completes |
-| `rejectProposal()` | `updated` | Prisma result fields |
-| `closeProposal()` | `updated` | Prisma result fields |
-
-#### Session Service (`src/services/session.service.ts`)
-
-Session events are important for the worker badge indicators on the Kanban board.
-
-| Function | Action | Entity Type | Notes |
-|----------|--------|-------------|-------|
-| `sessionCheckinToTask()` | `updated` | `task` | Uses task's `projectUuid` from validation query |
-| `sessionCheckoutFromTask()` | `updated` | `task` | Queries task to get `projectUuid` |
-| `closeSession()` | `updated` | `task` | Emits one event per active checkin being closed |
+| Module | Entities |
+|--------|----------|
+| `tasks.py` | Task create / update / delete (claim, release and status changes are updates) |
+| `ideas.py`, `idea_move.py`, `elaboration.py` | Idea changes |
+| `proposals.py` | Proposal create, submit, approve, reject, close |
+| `documents.py`, `comments.py`, `references.py` | Document and comment changes |
+| `projects.py`, `project_members.py`, `project_group_mutation.py` | Project and group changes |
+| `agent_sessions.py` | Session check-in / check-out / close (events are emitted on the task, which drives the worker badges on the Kanban board) |
 
 ### 5. Client Component Integration
 
-The `useRealtime()` hook is called in these client components:
+The realtime hooks are used in client components such as:
 
 | Component | File |
 |-----------|------|
 | `KanbanBoard` | `src/app/(dashboard)/projects/[uuid]/tasks/kanban-board.tsx` |
-| `IdeasList` | `src/app/(dashboard)/projects/[uuid]/ideas/ideas-list.tsx` |
-| `ProposalKanban` | `src/app/(dashboard)/projects/[uuid]/proposals/proposal-kanban.tsx` |
+| `TaskDetailPanel` | `src/app/(dashboard)/projects/[uuid]/tasks/task-detail-panel.tsx` |
 
-These components use Server Component data via props. When `router.refresh()` is called, Next.js re-runs the Server Component, which re-fetches data from the database, and the new props automatically flow into the client components.
+Other components subscribe through `useRealtimeEvent()`, `useRealtimeEntityTypeEvent()` and `usePresenceSubscription()` from `src/contexts/realtime-context.tsx`.
 
 ## Multi-Tenancy
 
@@ -135,7 +104,7 @@ Agents also **consume** SSE. The project stream above (`GET /api/events`) is con
 
 ### Two auth paths on the SSE endpoints
 
-Both SSE routes authenticate with `getAuthContext(request)`, which checks a Bearer token before falling back to cookies (`src/lib/auth.ts`):
+Both SSE routes authenticate through `resolve_auth` (`backend/app/auth/dependencies.py`), which checks a Bearer token before falling back to cookies:
 
 | Client | Transport | Auth |
 |--------|-----------|------|
@@ -146,7 +115,7 @@ Both SSE routes authenticate with `getAuthContext(request)`, which checks a Bear
 
 ### Pending-turns recovery (`GET /api/daemon/pending-turns`)
 
-`GET /api/daemon/pending-turns?connectionUuid=…` (Bearer agent key) returns the `pending` (unstarted) turns of sessions whose origin is that daemon connection (`src/app/api/daemon/pending-turns/route.ts`). It is a **recovery path, not a replacement** for SSE: every turn is persisted in the turn table when it is created, so a wake whose SSE delivery was lost can still be re-derived from that table.
+`GET /api/daemon/pending-turns?connectionUuid=…` (Bearer agent key) returns the `pending` (unstarted) turns of sessions whose origin is that daemon connection (`backend/app/api/daemon.py`, `backend/app/services/daemon_pending.py`). It is a **recovery path, not a replacement** for SSE: every turn is persisted in the turn table when it is created, so a wake whose SSE delivery was lost can still be re-derived from that table.
 
 When the daemon reads it (`createDeliveryRecovery` in `cli/delivery-recovery.mjs`, wired per connection in `cli/daemon.mjs`):
 
@@ -178,30 +147,25 @@ sequenceDiagram
 
 **Deduplication.** Each daemon connection keeps one in-process `seen` set, shared by its live SSE router and its recovery reads (`const seen = new Set()` in `cli/daemon.mjs`). Turns are keyed `turn:<turnUuid>` and notifications by their uuid. The router marks keys as seen and returns `duplicate` for any key it has already accepted (`EventRouter.#track` / `#accept` in `cli/event-router.mjs`). The recovery path only pre-checks the set and leaves marking to the router (`backfillNotifications` / `backfillPendingTurns` in `cli/backfill.mjs`). So within one daemon process, a turn that reaches both paths is dispatched once, whichever path sees it first (test: `cli/__tests__/backfill-pending-turns.test.mjs` "live deliver_turn (pendingTurnsOnly) then reconnect backfill share the seen set → turn handled at most once").
 
-The scope of that set is limited. It survives SSE reconnects, but not a daemon restart, and the router releases entries when an admission is rejected or cancelled so the turn can be retried (`EventRouter.releaseAccepted`). Starting a turn is separately gated by the server's admission claim, which only moves an unclaimed `pending` turn to `running` (`src/services/daemon-session.service.ts`). This section does not describe an end-to-end exactly-once guarantee.
+The scope of that set is limited. It survives SSE reconnects, but not a daemon restart, and the router releases entries when an admission is rejected or cancelled so the turn can be retried (`EventRouter.releaseAccepted`). Starting a turn is separately gated by a status-guarded transition on the server, which only moves an unclaimed `pending` turn to `running` (`backend/app/services/daemon_turns.py`). This section does not describe an end-to-end exactly-once guarantee.
 
 ## Scaling Considerations
 
-The current implementation uses an in-memory `EventEmitter`, which works for single-instance deployments. For multi-instance deployments:
+With a single API instance the event bus works in-process. For multi-instance deployments, set `REDIS_URL`:
 
-1. Replace the `EventEmitter` with **Redis pub/sub**
-2. Each instance subscribes to a Redis channel
-3. When a mutation occurs, publish to Redis instead of emitting locally
-4. Each instance's SSE endpoint receives the Redis message and pushes to connected browsers
+1. Each instance subscribes to the `foundry:events` Redis channel
+2. When a mutation occurs, the instance dispatches locally and publishes to Redis
+3. Other instances receive the message (skipping their own by origin id) and push it to their connected browsers
 
-The SSE endpoint API and client hook code remain unchanged — only the event bus implementation needs to swap.
+The SSE endpoint and client code are the same in both modes; only the bus transport differs.
 
 ## File Summary
 
-| File | Type | Purpose |
-|------|------|---------|
-| `src/lib/event-bus.ts` | New | EventEmitter singleton with `RealtimeEvent` type |
-| `src/app/api/events/route.ts` | New | SSE endpoint with auth, filtering, heartbeat |
-| `src/hooks/use-realtime.ts` | New | Client EventSource hook with debounce + visibility |
-| `src/services/task.service.ts` | Modified | 5 mutations emit events |
-| `src/services/idea.service.ts` | Modified | 5 mutations emit events |
-| `src/services/proposal.service.ts` | Modified | 5 mutations emit events |
-| `src/services/session.service.ts` | Modified | 3 mutations emit events |
-| `kanban-board.tsx` | Modified | Added `useRealtime(projectUuid)` |
-| `ideas-list.tsx` | Modified | Added `useRealtime(projectUuid)` |
-| `proposal-kanban.tsx` | Modified | Added `useRealtime(projectUuid)` |
+| File | Purpose |
+|------|---------|
+| `backend/app/core/event_bus.py` | Event bus singleton, Redis relay, presence throttling |
+| `backend/app/core/sse.py` | `SseGate` delivery gate (re-validated auth, access-aware delivery) |
+| `backend/app/api/events.py` | SSE endpoint with auth, filtering, heartbeat |
+| `backend/app/api/events_notifications.py` | User-scoped notification stream (`GET /api/events/notifications`) |
+| `backend/app/services/*.py` | Mutations that call `emit_change()` |
+| `src/contexts/realtime-context.tsx` | Client EventSource provider with debounce + visibility handling |

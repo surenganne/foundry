@@ -1,77 +1,67 @@
 # Logging Architecture
 
-Foundry uses a structured logging system built on [pino](https://github.com/pinojs/pino) for the server side and a lightweight wrapper for the client side. All `console.*` calls have been replaced — an ESLint `no-console` rule enforces this going forward.
+Foundry logs as structured JSON. The API (FastAPI) uses Python's standard `logging` module with a JSON formatter that redacts credentials. The Next.js UI has a small pino-based logger for its middleware and a lightweight wrapper for browser code. An ESLint `no-console` rule keeps direct `console.*` calls out of UI code.
 
 ## Modules
 
 | Module | Path | Runtime | Description |
 |--------|------|---------|-------------|
-| **Server Logger** | `src/lib/logger.ts` | Node.js / Edge | pino-based logger with child logger factories |
+| **API Logger** | `backend/app/core/logging.py` | Python (API) | JSON formatter, redaction, `configure_logging()` |
+| **Request Context** | `backend/app/core/request_context.py` | Python (API) | Pure-ASGI middleware: per-request `requestId` and a path-only access log |
+| **UI Server Logger** | `src/lib/logger.ts` | Node.js / Edge | pino logger used by `src/middleware.ts` |
 | **Client Logger** | `src/lib/logger-client.ts` | Browser | Thin wrapper over `console.*` with level gating and `[Foundry]` prefix |
-| **Request Context** | `src/lib/request-context.ts` | Node.js | `AsyncLocalStorage`-based context propagation (requestId, companyUuid) |
 
-## Server Logger
+## API Logger
 
 ### Log Levels
 
-pino's built-in levels (lowest → highest): `trace` (10) → `debug` (20) → `info` (30) → `warn` (40) → `error` (50) → `fatal` (60).
-
-Foundry uses four: **debug**, **info**, **warn**, **error**.
+Standard Python levels are mapped to pino-compatible numbers in the output: `DEBUG` (20), `INFO` (30), `WARNING` (40), `ERROR` (50), `CRITICAL` (60).
 
 ### Output Format
 
-| Condition | Format |
-|-----------|--------|
-| `NODE_ENV !== "production"` (local dev) | Colorized pretty output via [pino-pretty](https://github.com/pinojs/pino-pretty) transport |
-| `NODE_ENV === "production"` (Docker / ECS) | Newline-delimited JSON to stdout (CloudWatch / ELK ready) |
-| Edge Runtime (middleware) | Always JSON — Edge loads `pino/browser.js` which silently ignores the transport option |
+Every log line is a single JSON object written to stdout (CloudWatch / ELK ready):
 
-pino-pretty is a devDependency loaded via pino's `transport` option in development only. In production builds, the transport config is excluded entirely so webpack never encounters pino-pretty's Node.js-specific imports.
-
-### Child Loggers
-
-Module-scoped child loggers add a `module` field to every log line:
-
-```typescript
-import logger from "@/lib/logger";
-
-const redisLogger = logger.child({ module: "redis" });
-redisLogger.info({ name: "cache" }, "Connected");
-// → { level: 30, module: "redis", name: "cache", msg: "Connected", ... }
+```json
+{"level":30,"time":1700000000000,"service":"foundry","module":"http","msg":"request","requestId":"...","method":"GET","path":"/api/health","status":200,"ms":1.2}
 ```
 
-Current child loggers: `middleware`, `redis`, `event-bus`, `notification-listener`, `presence`, `prisma`, `mcp`.
+`module` is the logger name without the `foundry.` prefix. Extra fields passed through `extra={...}` appear as top-level keys. Exceptions are reduced to `err: { type, message }`.
+
+### Loggers
+
+Modules obtain a named logger with `logging.getLogger("foundry.<name>")`. Current loggers include `http`, `auth`, `auth.oidc`, `auth.sso`, `auth-throttle`, `errors`, `event_bus`, `health`, `identity`, `sse`, `sse-events`, `sse-notifications`, plus `app.mcp.tool` for MCP tool calls.
+
+```python
+import logging
+
+log = logging.getLogger("foundry.event_bus")
+log.info("Connected", extra={"name": "cache"})
+```
+
+### Redaction
+
+Nothing credential-like may reach a log line. `redact()` and `redact_text()` scrub every message and extra field:
+
+- Values under keys that look sensitive (`authorization`, `cookie`, `password`, `secret`, `token`, `api_key`, `credential`, `hash`) become `<redacted>`
+- JWTs become `<jwt>`
+- `fnd_` API keys become `<apikey>`
+- `Bearer` / `Basic` credentials and URL userinfo are replaced with `<redacted>`
+
+The `httpx` / `httpcore` loggers are held at `WARNING` because they log full outbound URLs (OIDC discovery and token URLs can carry codes in the query), and `uvicorn.access` is disabled in favour of the request logger below.
 
 ### Request Context
 
-API routes wrapped with `withErrorHandler` (from `src/lib/api-handler.ts`) automatically get:
+`RequestContextMiddleware` (`backend/app/core/request_context.py`) is a pure ASGI middleware, so it does not interfere with SSE streaming. For every HTTP request it:
 
-1. A `requestId` (UUID) generated per request
-2. An `AsyncLocalStorage` store containing the requestId and a child logger
-3. Any code in the call chain can call `getRequestLogger()` to get the context-enriched logger
+1. Generates a `requestId` (UUID) and stores it in a `ContextVar`; the JSON formatter adds it to every log line emitted during the request
+2. Logs one `request` line with method, **path only** (never the query string, because credential links carry tokens there), status and duration in milliseconds
+3. Skips logging entirely for the credential-accept paths (`/login/local/accept`, `/api/auth/local/accept`)
 
-```typescript
-import { getRequestLogger } from "@/lib/request-context";
+MCP tool calls log parameter **names** only, never values, because values can contain PII or secrets (`backend/app/mcp/presence.py`).
 
-// Inside an API route handler:
-const log = getRequestLogger();
-log.error({ err }, "Something failed");
-// → { requestId: "abc-123", err: { ... }, msg: "Something failed", ... }
-```
+## UI Server Logger
 
-**Edge Runtime limitation:** `src/middleware.ts` runs in Edge Runtime where `AsyncLocalStorage` is unavailable. Middleware uses a module-scoped child logger (`mwLogger`) with explicit context instead.
-
-### Prisma Integration
-
-Prisma query, warn, and error events are routed through pino:
-
-| Prisma Event | pino Level | Visible When |
-|-------------|------------|--------------|
-| `query` | `debug` (20) | `LOG_LEVEL=debug` (dev default) |
-| `warn` | `warn` (40) | Always (unless `LOG_LEVEL=error`) |
-| `error` | `error` (50) | Always |
-
-Query logs include `duration` (ms) for performance monitoring. In production (`LOG_LEVEL=info`), query logs are automatically suppressed.
+`src/lib/logger.ts` is a pino logger (`service: "foundry"`) used by `src/middleware.ts` through a module-scoped child logger (`module: "middleware"`). It prints pretty output via `pino-pretty` in development and JSON in production; the Edge Runtime always emits JSON.
 
 ## Client Logger
 
@@ -92,27 +82,17 @@ clientLogger.error("Failed to fetch", error);
 
 | Variable | Scope | Default | Description |
 |----------|-------|---------|-------------|
-| `LOG_LEVEL` | Server | `debug` (dev) / `info` (prod) | Minimum server log level. Accepts: `trace`, `debug`, `info`, `warn`, `error`, `fatal`, `silent` |
+| `LOG_LEVEL` | API | `info` | Minimum API log level (`debug`, `info`, `warning`, `error`, `critical`); unknown values fall back to `info` |
+| `LOG_LEVEL` | UI server | `debug` (dev) / `info` (prod) | Minimum level for the UI middleware logger |
 | `NEXT_PUBLIC_LOG_LEVEL` | Client | `debug` (dev) / `warn` (prod) | Minimum browser log level. Accepts: `debug`, `info`, `warn`, `error` |
-| `NODE_ENV` | Both | — | Controls default levels and whether pino-pretty is loaded |
 
 ### Examples
 
 ```bash
-# Development (default) — pretty output, all levels visible
-pnpm dev
+# API with debug output
+LOG_LEVEL=debug uv run uvicorn app.main:app --port 8000
 
-# Development — suppress Prisma query noise
-LOG_LEVEL=info pnpm dev
-
-# Development — only errors
-LOG_LEVEL=error pnpm dev
-
-# Production / Docker — JSON output, info and above
-NODE_ENV=production node .next/standalone/server.js
-
-# Silence all server logs
-LOG_LEVEL=silent pnpm dev
+# API in Docker Compose: set LOG_LEVEL on the api service environment
 ```
 
 ## ESLint Enforcement
@@ -123,25 +103,23 @@ LOG_LEVEL=silent pnpm dev
 { rules: { "no-console": "warn" } }
 ```
 
-Only `src/lib/logger-client.ts` is exempted via inline `eslint-disable` comments (it must wrap `console.*` by design). All other files must use `logger` or `clientLogger`.
+Only `src/lib/logger-client.ts` is exempted via inline `eslint-disable` comments (it must wrap `console.*` by design). Other UI code must use `logger` or `clientLogger`.
 
 ## Adding Logs to New Code
 
-**Server-side (API routes, services, lib, MCP tools):**
+**API (routers, services, core, MCP):**
 
-```typescript
-import logger from "@/lib/logger";
+```python
+import logging
 
-// Simple
-logger.info("Server started");
+log = logging.getLogger("foundry.my_module")
 
-// With structured data
-logger.error({ err, userId }, "Failed to process request");
-
-// Module-scoped (for long-lived modules)
-const myLogger = logger.child({ module: "my-module" });
-myLogger.warn({ retryIn: 5000 }, "Connection lost, retrying");
+log.info("Server started")
+log.warning("Connection lost, retrying", extra={"retryInMs": 5000})
+log.error("Failed to process request", exc_info=True)
 ```
+
+Never log credentials, tokens or personal data; redaction is a safety net, not a licence.
 
 **Client-side (React components, contexts, pages):**
 

@@ -1,6 +1,6 @@
 # Authentication Architecture
 
-Foundry supports five authentication methods, all converging into a single unified `AuthContext` through the `getAuthContext()` function in `src/lib/auth.ts`. This document explains each method, how they are resolved, and how token lifecycle is managed.
+Foundry supports five authentication methods, all converging into a single unified `AuthContext` through the `resolve_auth()` function in `backend/app/auth/dependencies.py`. This document explains each method, how they are resolved, and how token lifecycle is managed.
 
 ---
 
@@ -23,7 +23,7 @@ Foundry supports five authentication methods, all converging into a single unifi
 
 ## 1. Unified AuthContext
 
-All five authentication methods produce one of three context types, defined in `src/types/auth.ts`:
+All five authentication methods produce one of three context types, defined in `backend/app/auth/context.py`:
 
 ```
 AuthContext = UserAuthContext | AgentAuthContext | SuperAdminAuthContext
@@ -31,32 +31,26 @@ AuthContext = UserAuthContext | AgentAuthContext | SuperAdminAuthContext
 
 | Context Type | `type` field | Key fields | Produced by |
 |---|---|---|---|
-| `UserAuthContext` | `"user"` | `companyUuid`, `actorUuid`, `email`, `name` | OIDC, Default Auth, Workspace Local Auth |
-| `AgentAuthContext` | `"agent"` | `companyUuid`, `actorUuid`, `roles[]` (preset selector), `permissions[]` (effective 15-bit set), `agentName`, `ownerUuid` | API Key |
-| `SuperAdminAuthContext` | `"super_admin"` | `email` (no companyUuid) | Super Admin cookie |
+| `UserAuthContext` | `"user"` | `company_uuid`, `actor_uuid`, `email`, `name`, `auth_type`, `workspace_admin` | OIDC, Default Auth, Workspace Local Auth |
+| `AgentAuthContext` | `"agent"` | `company_uuid`, `actor_uuid`, `roles` (preset selector), `permissions` (effective 15-bit set), `agent_name`, `owner_uuid` | API Key |
+| `SuperAdminAuthContext` | `"super_admin"` | `email` (no company_uuid) | Super Admin cookie |
 
-Downstream code uses type guards to branch on context type:
+Route handlers declare their authentication as FastAPI dependencies from `backend/app/auth/dependencies.py`:
 
-```typescript
-import { isAgent, isUser, hasPermission, requireAgentPermission } from "@/lib/auth";
+```python
+from app.auth.dependencies import require_auth, require_user, require_agent_permission
 
-if (isAgent(auth)) {
-  // auth.roles (preset selector), auth.permissions (effective set), auth.agentName available
-}
-if (isUser(auth)) {
-  // auth.email, auth.name available
-}
-if (isAgent(auth) && hasPermission(auth, "proposal:admin")) {
-  // Permission-specific logic (preferred over role checks)
-}
+# Any authenticated caller (user or agent)
+auth: AuthContext = Depends(require_auth)
 
-// For REST route handlers, gate with requireAgentPermission:
-export const POST = requireAgentPermission("task:admin", async (req, ctx, auth) => {
-  /* ... */
-});
+# Humans only
+user: UserAuthContext = Depends(require_user)
+
+# Agents must hold the permission bit; a Super Admin cookie bypasses the check
+auth = Depends(require_agent_permission("task:admin"))
 ```
 
-The legacy `hasRole(auth, "pm")` helper still exists for back-compat, but new code should gate on `hasPermission` / `requireAgentPermission` — roles are only preset selectors, not the authorization source of truth.
+`check_agent_permission(auth, "resource:action")` is the in-handler variant for routes that serve both humans and agents: users and Super Admins pass, agents must hold the bit (403 otherwise). Gate on permissions, not roles; roles are only preset selectors, not the authorization source of truth.
 
 ---
 
@@ -66,23 +60,23 @@ The legacy `hasRole(auth, "pm")` helper still exists for back-compat, but new co
 
 **Purpose**: AI Agents accessing the MCP endpoint or REST APIs.
 
-**Key files**: `src/lib/api-key.ts`
+**Key files**: `backend/app/auth/api_key.py`
 
 **How it works**:
 
 1. Agent sends `Authorization: Bearer fnd_<random64bytes>`
-2. `getAuthContext()` detects the `fnd_` prefix
-3. `validateApiKey(token)` hashes the token with SHA-256 and looks up `prisma.apiKey` by `keyHash`
-4. Checks: not revoked, not expired
-5. Returns `AgentAuthContext` with the agent's `roles` (preset selector), `permissions` (effective 15-bit set — preset expansion ∪ custom), `companyUuid`, `actorUuid`
+2. `resolve_auth()` detects the `fnd_` prefix
+3. `validate_api_key()` hashes the token with SHA-256 and looks up the `ApiKey` row by `keyHash`
+4. Checks: not revoked, not expired, and the owning user (if any) is still eligible
+5. Returns `AgentAuthContext` with the agent's `roles` (preset selector), `permissions` (effective 15-bit set — preset expansion ∪ custom), `company_uuid`, `actor_uuid`
 
-**Key generation**: `generateApiKey()` creates `fnd_<32-byte-random-base64url>`. The raw key is shown once at creation time; only the SHA-256 hash is stored in the database.
+**Key generation**: `generate_api_key()` creates `fnd_<32-byte-random-base64url>`. The raw key is shown once at creation time; only the SHA-256 hash is stored in the database.
 
-**Security**: Comparison uses `crypto.timingSafeEqual()` to prevent timing attacks.
+**Security**: The key is only ever compared by its SHA-256 hash (database lookup by `keyHash`); keys are never logged.
 
 **Agent permissions** determine which MCP tools are registered. Each Agent carries a **15-bit permission matrix** (5 resources × 3 actions). `roles[]` only selects one of three presets; the real authorization source is the effective `permissions[]` set (preset expansion ∪ custom permissions). See [ARCHITECTURE.md §6.3](./ARCHITECTURE.md#63-permission-model) for the full matrix.
 
-**Role Preset → Expanded Permissions** (see `src/lib/authz/presets.ts`):
+**Role Preset → Expanded Permissions** (see `ROLE_PRESETS` in `backend/app/auth/permissions.py`):
 
 | Preset | Expanded Permissions | Representative Tools |
 |---|---|---|
@@ -90,13 +84,13 @@ The legacy `hasRole(auth, "pm")` helper still exists for back-compat, but new co
 | `pm_agent` | `*:read` + `idea:write` + `proposal:write` + `document:write` + `task:write` + `project:write` (10 perms) | Proposal/document/task creation, draft management, assignment |
 | `admin_agent` | All 15 perms (`*:read` + `*:write` + `*:admin`) | Approve/reject proposals, verify/reopen/close tasks, delete entities |
 
-Custom agents layer additional permission bits on top of any preset (e.g. a Developer agent with `task:admin` to self-verify, or a read-only auditor with only `*:read`). MCP tool visibility is driven by the effective set; REST routes gate via `requireAgentPermission("resource:action", ...)`.
+Custom agents layer additional permission bits on top of any preset (e.g. a Developer agent with `task:admin` to self-verify, or a read-only auditor with only `*:read`). MCP tool visibility is driven by the effective set; REST routes gate via `require_agent_permission("resource:action")`.
 
 ### 2.2 OIDC (User)
 
 **Purpose**: Enterprise SSO login for human users.
 
-**Key files**: `src/lib/oidc-auth.ts`, `src/lib/oidc.ts`, `src/app/login/page.tsx`, `src/app/login/callback/page.tsx`, `src/middleware.ts`
+**Key files**: `backend/app/auth/oidc.py`, `backend/app/api/auth_sso.py`, `src/lib/oidc.ts`, `src/app/login/page.tsx`, `src/app/login/callback/page.tsx`, `src/middleware.ts`
 
 **Flow**:
 
@@ -105,22 +99,23 @@ Custom agents layer additional permission bits on top of any preset (e.g. a Deve
 3. Frontend redirects to the OIDC provider's `/authorize` endpoint (PKCE, no client secret)
 4. Provider redirects back with authorization code
 5. Frontend exchanges code for tokens via the provider's token endpoint
-6. `POST /api/auth/callback` receives `oidcSub`, `email`, `accessToken`, `refreshToken`
+6. `POST /api/auth/callback` receives `companyUuid`, `oidcSub`, `email`, `accessToken`, `refreshToken`; the server verifies the access token (signature, issuer, company, and that its `sub` matches `oidcSub`) before trusting any of it
 7. Server finds-or-creates user by `(companyUuid, oidcSub)`
 8. Sets four HTTP-only cookies:
 
 | Cookie | Purpose | Max-Age |
 |---|---|---|
-| `oidc_access_token` | Access token for API calls | 1 hour |
+| `oidc_access_token` | Access token for API calls | Token lifetime + 60 s |
 | `oidc_refresh_token` | Refresh token for auto-renewal | 30 days |
 | `oidc_client_id` | For middleware token refresh | 30 days |
 | `oidc_issuer` | For JWKS discovery | 30 days |
 
-**Token verification** (`verifyOidcAccessToken()`):
-- Decodes token to extract `iss` claim
-- Fetches JWKS from `{issuer}/.well-known/jwks.json` (cached 10 min)
-- Verifies JWT signature using `jose` library
-- Finds user in DB by `(companyUuid, oidcSub)`
+**Token verification** (`verify_oidc_access_token()`):
+- Decodes the token (unverified) to extract the `iss` claim and looks up the company that an administrator configured for that issuer; an unknown issuer never triggers a JWKS fetch
+- Fetches JWKS from `{issuer}/.well-known/jwks.json` (cached per issuer by PyJWT's `PyJWKClient`)
+- Verifies the JWT signature with PyJWT; only asymmetric algorithms (RS*/ES*) are accepted and `exp` and `sub` are required
+- Rejects non-access tokens (`token_use`) and companies that are not OIDC-enabled
+- Finds the user in the DB by `(companyUuid, oidcSub)` and rejects deleted or inactive users
 
 **OIDC configuration** is stored per-company in the database (set by Super Admin):
 - `Company.oidcIssuer` — the OIDC provider URL
@@ -131,7 +126,7 @@ Custom agents layer additional permission bits on top of any preset (e.g. a Deve
 
 **Purpose**: Simple email/password login for development and demo deployments without OIDC infrastructure.
 
-**Key files**: `src/lib/default-auth.ts`, `src/lib/user-session.ts`, `src/app/api/auth/default-login/route.ts`
+**Key files**: `backend/app/api/auth_sso.py` (`/api/auth/default-login`), `backend/app/auth/tokens.py`, `backend/app/auth/user_session.py`
 
 **Environment variables**:
 
@@ -140,13 +135,13 @@ DEFAULT_USER="dev@foundry.local"
 DEFAULT_PASSWORD="foundry123"
 ```
 
-When both are set, `isDefaultAuthEnabled()` returns true and the login page shows an email/password form.
+When both are set, default auth is enabled and the login page shows an email/password form (`GET /api/auth/check-default` reports this to the UI).
 
 **Flow**:
 
 1. User enters email + password
-2. `POST /api/auth/default-login` verifies email matches `DEFAULT_USER` (case-insensitive) and password matches `DEFAULT_PASSWORD`
-3. `findOrCreateDefaultUser()` auto-provisions company (from email domain) and user in the database
+2. `POST /api/auth/default-login` verifies email matches `DEFAULT_USER` (case-insensitive) and compares the password to `DEFAULT_PASSWORD` in constant time; attempts are throttled
+3. `find_or_create_default_user()` auto-provisions company (from email domain) and user in the database
 4. Creates one self-signed HS256 JWT:
 
 | Token | Cookie name | Expiry | Contents |
@@ -155,16 +150,13 @@ When both are set, `isDefaultAuthEnabled()` returns true and the login page show
 
 5. Sets it as an HTTP-only cookie
 
-**No refresh arm**: default auth is a single long-lived JWT. There is no `user_refresh`
-token and no middleware refresh branch for it (that machinery existed historically but had
-no producer and was deleted in the auth slim-down, idea 3bf0819c). When the token
-eventually expires, the session probe's verdict simply routes to re-login.
+**No refresh arm**: default auth is a single long-lived JWT. There is no refresh token and no middleware refresh branch for it. When the token eventually expires, the session probe's verdict simply routes to re-login.
 
 ### 2.4 Super Admin
 
 **Purpose**: Platform-level administration (company management, OIDC configuration, entity management across all tenants).
 
-**Key files**: `src/lib/super-admin.ts`, `src/app/api/admin/login/route.ts`
+**Key files**: `backend/app/api/identity.py` (`/api/admin/login`, `/api/admin/session`), `backend/app/auth/tokens.py`
 
 **Environment variables**:
 
@@ -178,7 +170,7 @@ SUPER_ADMIN_PASSWORD_HASH="$2b$10$..."   # bcrypt hash
 1. `POST /api/auth/identify` detects the email matches `SUPER_ADMIN_EMAIL`
 2. Redirects to `/login/admin?email=...`
 3. User enters password
-4. `POST /api/admin/login` verifies password using `bcrypt.compare()` against `SUPER_ADMIN_PASSWORD_HASH`
+4. `POST /api/admin/login` verifies password using `bcrypt.checkpw()` against `SUPER_ADMIN_PASSWORD_HASH`
 5. Creates an HS256 JWT with `{ type: "super_admin", email }`, 24-hour expiry
 6. Sets `admin_session` HTTP-only cookie
 
@@ -190,7 +182,7 @@ SUPER_ADMIN_PASSWORD_HASH="$2b$10$..."   # bcrypt hash
 
 **Purpose**: Tenant-local managed username/password accounts, distinct from the deployment-level default-auth fallback. Superadmin explicitly creates a local workspace and its first administrator; Workspace Admin then manages local accounts through `/settings/users`.
 
-**Key files**: `src/services/local-user.service.ts`, `src/lib/user-session.ts`, `src/app/api/auth/local/login/route.ts`, `src/app/api/workspace/users/route.ts`.
+**Key files**: `backend/app/services/local_auth.py`, `backend/app/services/local_users.py`, `backend/app/api/auth.py` (`/api/auth/local/*`), `backend/app/api/workspace_users.py`.
 
 The unified login discovers an existing local username/email, presents workspace choices when needed, and independently verifies the selected local company/account/password at login. Invitations/reset links let recipients establish their own bcrypt password. Successful local login issues an HttpOnly `user_session` JWT with a one-hour lifetime, `authType: "local"` and `sessionVersion`; it has no OIDC refresh arm. Each request reloads tenant-bound active account state and generation, so disable/remove/reset/privilege changes invalidate old sessions. Owned Agent keys also recheck current owner eligibility without changing existing project-access ceilings.
 
@@ -198,27 +190,28 @@ For initialization, trusted-origin link handoff, last-admin recovery, tombstones
 
 ## 3. Resolution Cascade
 
-`getAuthContext()` in `src/lib/auth.ts` is the single entry point for all authentication. It tries methods in priority order, returning immediately on the first success:
+`resolve_auth()` in `backend/app/auth/dependencies.py` is the single entry point for all authentication of user and agent callers. It tries methods in priority order, returning immediately on the first success:
 
 ```
 Step 1: Authorization header (Bearer token)
   ├─ fnd_* prefix   → API Key validation     → AgentAuthContext
-  ├─ RS*/ES* JWT    → OIDC token verification → UserAuthContext
-  └─ HS256 JWT      → Foundry JWT verification → UserAuthContext
+  └─ RS*/ES* JWT    → OIDC token verification → UserAuthContext
 
-Step 2: Session cookies
-  └─ user_session or admin_session → UserAuthContext or SuperAdminAuthContext
+Step 2: Foundry JWT (HS256)
+  └─ Bearer JWT first, then the user_session cookie → UserAuthContext
 
 Step 3: OIDC cookie (for SSE/EventSource — no Authorization header)
   └─ oidc_access_token cookie → OIDC verification → UserAuthContext
 
-Step 4: return null (unauthenticated)
+Step 4: return null (unauthenticated → 401)
 ```
 
-**Token type detection**: `isOidcToken()` distinguishes OIDC JWTs from Foundry self-signed JWTs by checking:
+The Super Admin session is deliberately not part of this cascade: `get_super_admin()` / `require_super_admin` read the `admin_session` cookie separately, and `require_agent_permission()` lets a valid Super Admin cookie through without permission checks.
+
+**Token type detection**: `is_oidc_token()` distinguishes OIDC JWTs from Foundry self-signed JWTs by checking:
 - Not a `fnd_` API key
 - Valid 3-part JWT structure
-- Header algorithm is RS* or ES* (asymmetric = OIDC) vs HS256 (symmetric = Foundry)
+- Header algorithm is RS* or ES* (asymmetric = OIDC) vs HS* (symmetric = Foundry)
 
 ---
 
@@ -261,15 +254,13 @@ The only client→cookie write path. iOS Safari purges httpOnly cookies from bac
 
 ## 5. Multi-Tenancy
 
-All `AuthContext` types (except `SuperAdminAuthContext`) carry `companyUuid`. Every database query must be scoped:
+All `AuthContext` types (except `SuperAdminAuthContext`) carry `company_uuid`. Every database query must be scoped:
 
-```typescript
-const tasks = await prisma.task.findMany({
-  where: {
-    companyUuid: auth.companyUuid,  // Always required
-    ...otherFilters,
-  },
-});
+```python
+stmt = select(Task).where(
+    Task.companyUuid == auth.company_uuid,  # Always required
+    *other_filters,
+)
 ```
 
 This ensures data isolation between companies. Super Admin is the only context that can query across company boundaries.
@@ -280,10 +271,12 @@ This ensures data isolation between companies. Super Admin is the only context t
 
 | Pattern | Implementation | Location |
 |---|---|---|
-| API Key hashing | SHA-256, only hash stored | `src/lib/api-key.ts` |
-| Timing-safe comparison | `crypto.timingSafeEqual()` | `src/lib/api-key.ts` |
-| OIDC JWT verification | `jose` library + JWKS (cached 10 min) | `src/lib/oidc-auth.ts` |
-| Super Admin password | bcrypt hash in env var | `src/lib/super-admin.ts` |
+| API Key hashing | SHA-256, only hash stored | `backend/app/auth/api_key.py` |
+| Constant-time comparison | `hmac.compare_digest()` for the default password | `backend/app/api/auth_sso.py` |
+| OIDC JWT verification | PyJWT + JWKS, asymmetric algorithms only | `backend/app/auth/oidc.py` |
+| Foundry session JWTs | HS256 signed with `NEXTAUTH_SECRET`, verification fails closed | `backend/app/auth/tokens.py` |
+| Super Admin password | bcrypt hash in env var | `backend/app/api/identity.py` |
+| Login throttling | Fixed-window limits per identity and per client address (identify, login, accept) | `backend/app/auth/throttle.py` |
 | HTTP-only cookies | All auth cookies | All auth routes |
 | Secure flag | Production only | All auth routes |
 | SameSite=Lax | All auth cookies | All auth routes |
@@ -295,21 +288,21 @@ This ensures data isolation between companies. Super Admin is the only context t
 
 | File | Responsibility |
 |---|---|
-| `src/types/auth.ts` | `AuthContext` union type, `AgentRole`, type definitions |
-| `src/lib/auth.ts` | `getAuthContext()` cascade, type guards (`isAgent`, `isUser`, `hasRole`), route decorators (`requireAuth`, `requireUser`, `requireAgentRole`, `requireSuperAdmin`) |
-| `src/lib/api-key.ts` | API Key generation, SHA-256 hashing, validation |
-| `src/lib/oidc-auth.ts` | OIDC JWT verification via JWKS |
+| `backend/app/auth/context.py` | `AuthContext` union type (`UserAuthContext`, `AgentAuthContext`, `SuperAdminAuthContext`) |
+| `backend/app/auth/dependencies.py` | `resolve_auth()` cascade, FastAPI dependencies (`require_auth`, `require_user`, `require_agent_permission`, `require_super_admin`), `check_agent_permission` |
+| `backend/app/auth/api_key.py` | API Key generation, SHA-256 hashing, validation |
+| `backend/app/auth/oidc.py` | OIDC JWT verification via JWKS |
+| `backend/app/auth/tokens.py` | Foundry session JWT creation/verification (`user_session`, `admin_session`) |
+| `backend/app/auth/user_session.py` | Resolves a verified session token against current account state |
+| `backend/app/auth/permissions.py` | Role presets and effective-permission computation |
+| `backend/app/auth/cookies.py` | Session cookie helpers (HttpOnly, SameSite=Lax, Secure in production) |
+| `backend/app/auth/throttle.py` | Login throttling |
 | `src/lib/oidc.ts` | OIDC client configuration, `UserManager` factory |
 | `src/lib/auth-client.ts` | Client-side `authFetch()`, OIDC silent renew, token sync |
-| `src/lib/default-auth.ts` | `isDefaultAuthEnabled()`, `verifyDefaultPassword()` |
-| `src/lib/user-session.ts` | JWT creation/verification for the `user_session` token, cookie helpers |
-| `src/lib/super-admin.ts` | Super Admin email/password verification |
-| `src/middleware.ts` | Edge Middleware — auto-refresh for both OIDC and Default Auth tokens |
-| `src/app/api/auth/default-login/route.ts` | Default Auth login endpoint |
-| `src/app/api/auth/callback/route.ts` | OIDC callback — sets cookies after provider redirect |
-| `src/app/api/auth/identify/route.ts` | Email identification — routes to OIDC or Default Auth |
-| `src/app/api/session/route.ts` | Session probe endpoint (matcher-covered so it refreshes its own cookie) |
-| `src/app/api/admin/login/route.ts` | Super Admin login endpoint |
+| `src/middleware.ts` | Edge Middleware — auto-refresh for OIDC tokens |
+| `backend/app/api/auth_sso.py` | `/api/auth/identify`, `/callback`, `/sync-token`, `/default-login` |
+| `backend/app/api/auth.py` | `/api/auth/local/login`, `/local/accept`, `/logout`, `/me`, `/check-default` |
+| `backend/app/api/identity.py` | `/api/session` probe, `/api/admin/login`, `/api/admin/session` |
 | `src/app/login/page.tsx` | Login page UI (email input, password form, OIDC redirect) |
 | `src/app/login/callback/page.tsx` | OIDC callback page (code exchange) |
 | `src/app/(dashboard)/layout.tsx` | Dashboard layout — session check + refresh on mount |

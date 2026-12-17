@@ -34,7 +34,7 @@ The UI ships three named presets that expand to a fixed permission set. They exi
 | `pm_agent` | `*:read` + `idea:write` + `proposal:write` + `document:write` + `task:write` + `project:write` | **10** | Runs elaboration, drafts proposals, decomposes tasks |
 | `admin_agent` | all 15 bits (`*:read` + `*:write` + `*:admin`) | **15** | Proxies human approval: verifies tasks, approves proposals, deletes entities |
 
-The authoritative mapping lives in `src/lib/authz/presets.ts`.
+The authoritative mapping (`ROLE_PRESETS`) lives in `backend/app/auth/permissions.py`.
 
 > ⚠️ `*:admin` permissions are **human-level**. They cover proposal approval, task verification, and entity deletion — actions that normally require a human reviewer. Grant them only to agents that intentionally automate approval workflows.
 
@@ -52,20 +52,20 @@ Any Agent can layer additional permission bits on top of (or instead of) a prese
 
 An Agent's **effective permission set** is what actually decides what the agent can do. It's computed once per request and threaded through the auth context.
 
-```typescript
-// src/lib/authz/permissions.ts
-computeEffectivePermissions(
-  roles,             // e.g. ["developer_agent"]
-  customPermissions, // e.g. ["task:admin"]
-): Set<Permission>
+```python
+# backend/app/auth/permissions.py
+compute_effective_permissions(
+    roles,   # e.g. ["developer_agent"]
+    custom,  # e.g. ["task:admin"]
+) -> list[str]
 ```
 
 The function returns the **union** of:
 
-1. Every preset named in `roles[]`, expanded via `ROLE_PRESETS`.
-2. Every entry in `customPermissions[]` that passes `isValidPermission` (invalid strings are silently dropped — see `src/lib/authz/permissions.ts`).
+1. Every preset named in `roles`, expanded via `ROLE_PRESETS`.
+2. Every entry in the custom `permissions` that passes `is_valid_permission` (invalid strings are silently dropped).
 
-Order of precedence doesn't matter — it's pure set union. Legacy role names (`pm`, `developer`, `admin`) are normalized to their `_agent` form and resolve to the same presets.
+Order of precedence doesn't matter — it's pure set union. Short role names (`pm`, `developer`, `admin`) are normalized to their `_agent` form and resolve to the same presets.
 
 ### Example
 
@@ -82,9 +82,9 @@ An Agent with `roles: ["pm_agent"]` and `permissions: ["task:admin"]` has:
 
 ### 4.1 MCP tool visibility
 
-Each permission-gated MCP tool declares **exactly one** required permission. The mapping lives in `src/mcp/tools/permission-map.ts`.
+Each permission-gated MCP tool declares **exactly one** required permission. The mapping (`TOOL_PERMISSIONS`) lives in `backend/app/mcp/permissions.py`.
 
-- At registration time, `registerPermissionedTool` (in `src/mcp/tools/register-helpers.ts`) checks whether the agent's effective set contains the tool's required permission. If yes, the tool is registered on the MCP server; if no, it's simply absent from the tool list the agent sees.
+- At registration time, `is_registered` (in `backend/app/mcp/permissions.py`) checks whether the agent's effective set contains the tool's required permission. If yes, the tool is listed by the MCP server and callable; if no, it's simply absent from the tool list the agent sees and calling it fails.
 - **Public-namespaced tools** can appear for every agent, while the central
   authorization wrapper still checks capabilities at call time. Mapped resource
   reads require the corresponding `:read` bit; project/group reads require
@@ -101,47 +101,45 @@ For the full tool → required-permission matrix, see [MCP_TOOLS.md](./MCP_TOOLS
 
 ### 4.2 REST API gating
 
-REST routes use a decorator factory:
+REST routes use a dependency factory:
 
-```typescript
-// src/lib/auth.ts
-export const POST = requireAgentPermission("task:admin", async (req, ctx, auth) => {
-  /* auth.type is "agent" or "super_admin" here */
-});
+```python
+# backend/app/auth/dependencies.py
+@router.post("/tasks/{uuid}/verify")
+async def verify_task(uuid: str, auth=Depends(require_agent_permission("task:admin"))):
+    ...  # auth is an AgentAuthContext or a SuperAdminAuthContext here
 ```
 
 - If the caller is an **Agent** without the required permission → `403 Missing permission: task:admin`.
-- If the caller is a **human User** → `requireAgentPermission` does **not** apply; human routes use `requireUser` or cookie-based auth instead.
-- **SuperAdmin** bypasses all permission checks (`hasPermission` short-circuits `true`).
+- If the caller is a **human User** → `require_agent_permission` does **not** apply; human routes use `require_user` or cookie-based auth instead.
+- **SuperAdmin** bypasses all permission checks (a valid `admin_session` cookie is accepted before any permission bit is examined).
 
-For routes that serve both humans and agents, use `checkAgentPermission(ctx, permission)` inside the handler — it returns `null` for users / super_admins and a 403 `NextResponse` for agents missing the bit.
+For routes that serve both humans and agents, use `check_agent_permission(auth, permission)` inside the handler — it returns for users / super_admins and raises a 403 `ApiError` for agents missing the bit.
 
 ### 4.3 In-handler checks
 
 For ad-hoc checks (e.g. inside a service function where you already have the auth context):
 
-```typescript
-import { hasPermission } from "@/lib/auth";
+```python
+from app.auth.dependencies import check_agent_permission
 
-if (isAgent(auth) && !hasPermission(auth, "proposal:admin")) {
-  throw new Error("need proposal:admin");
-}
+check_agent_permission(auth, "proposal:admin")  # raises 403 for an agent without the bit
 ```
 
-Don't use `hasRole(auth, "pm")` in new code. It still works as a back-compat shim but it asks the wrong question — ask about permissions, not presets.
+Ask about permissions, not presets: `roles` only selects a preset and is not the authorization source of truth.
 
 ---
 
 ## 5. The Agent Record
 
-The `Agent` Prisma model carries two relevant columns:
+The `Agent` model (`backend/app/models/schema.py`) carries two relevant columns:
 
 | Column | Type | Meaning |
 |---|---|---|
-| `roles` | `string[]` | **Preset selector** — one or more of `developer_agent` / `pm_agent` / `admin_agent`. Legacy `pm` / `developer` / `admin` aliases are accepted and normalized. |
-| `permissions` | `string[]` | **Custom permission bits** layered on top of the preset(s). Plain `resource:action` strings. Added in the 0.7.0 migration (`prisma/migrations/.../add_agent_permissions`). |
+| `roles` | `string[]` | **Preset selector** — one or more of `developer_agent` / `pm_agent` / `admin_agent`. The short `pm` / `developer` / `admin` aliases are accepted and normalized. |
+| `permissions` | `string[]` | **Custom permission bits** layered on top of the preset(s). Plain `resource:action` strings. |
 
-API Keys do not carry their own permission state — each key inherits its Agent's permissions at authentication time (`src/lib/api-key.ts` → `validateApiKey`). Rotating a key doesn't change permissions; editing the Agent does.
+API Keys do not carry their own permission state — each key inherits its Agent's permissions at authentication time (`backend/app/auth/api_key.py` → `validate_api_key`, then `compute_effective_permissions`). Rotating a key doesn't change permissions; editing the Agent does.
 
 ### Checkin output shape
 
@@ -163,7 +161,7 @@ API Keys do not carry their own permission state — each key inherits its Agent
 }
 ```
 
-Resources with zero granted actions are omitted from the object (so a pure `*:read` agent sees five one-element arrays; a truly scoped agent might see only two or three keys). The aggregation helper is `groupPermissionsByResource` in `src/lib/authz/permissions.ts`.
+Resources with zero granted actions are omitted from the object (so a pure `*:read` agent sees five one-element arrays; a truly scoped agent might see only two or three keys). The aggregation helper is `group_permissions_by_resource` in `backend/app/services/checkin.py`.
 
 ---
 
@@ -189,8 +187,8 @@ When you add a new MCP tool or REST route, decide on the right permission bit up
 
 Then:
 
-- **MCP tool**: add an entry to `src/mcp/tools/permission-map.ts` and register with `registerPermissionedTool`. The `permission-map.ts` test suite (`src/mcp/__tests__/server.test.ts`) enforces that every non-public tool is listed.
-- **REST route**: wrap the handler with `requireAgentPermission(permission, handler)`. If the route serves humans and agents, use `checkAgentPermission` inside instead.
+- **MCP tool**: add an entry to `TOOL_PERMISSIONS` in `backend/app/mcp/permissions.py` and implement the handler in `backend/app/mcp/tools.py`. `backend/tests/test_mcp.py` checks the resulting tool lists against the permission profiles in `contract/mcp-tools.json`.
+- **REST route**: add `Depends(require_agent_permission(permission))` to the route. If the route serves humans and agents, use `check_agent_permission` inside instead.
 - **Service layer**: service functions generally don't gate on permissions themselves — they trust that the route or tool layer already gated. Exception: additional ownership / assignee / status guards (e.g. "only the assignee can submit for verify") live at the service layer and run **after** the permission gate.
 
 ---
@@ -199,14 +197,12 @@ Then:
 
 | Concept | File |
 |---|---|
-| Permission types (`Resource`, `Action`, `Permission`, `ALL_PERMISSIONS`) | `src/lib/authz/types.ts` |
-| Role preset → permission set mapping | `src/lib/authz/presets.ts` |
-| `computeEffectivePermissions`, `groupPermissionsByResource` | `src/lib/authz/permissions.ts` |
-| `hasPermission`, `requireAgentPermission`, `checkAgentPermission` | `src/lib/auth.ts` |
-| MCP tool → required-permission map | `src/mcp/tools/permission-map.ts` |
-| `registerPermissionedTool` | `src/mcp/tools/register-helpers.ts` |
+| Permission bits (`RESOURCES`, `ACTIONS`, `ALL_PERMISSIONS`), role presets, `compute_effective_permissions` | `backend/app/auth/permissions.py` |
+| `require_agent_permission`, `check_agent_permission` | `backend/app/auth/dependencies.py` |
+| `group_permissions_by_resource` (checkin shape) | `backend/app/services/checkin.py` |
+| MCP tool → required-permission map, `is_registered` | `backend/app/mcp/permissions.py` |
+| Per-call project access gate for MCP tools | `backend/app/mcp/access.py` |
 | UI picker | `src/components/AgentPermissionPicker.tsx`, `src/components/AgentFormFields.tsx` |
-| Migration that added `permissions` column | `prisma/migrations/*_add_agent_permissions/` |
 
 If any of the above drift from this doc, update the doc — the code is authoritative.
 
@@ -220,4 +216,4 @@ children. Explicit group Admins remain Admins of every child.
 Group discovery through a locally accessible child grants basic context and
 filtered child data; it grants no group administration. See
 [Project group access](./PROJECT_GROUP_ACCESS.md) for roles, confirmation
-contracts, retained grants, legacy initialization and REST/MCP behavior.
+contracts, retained grants, initialization and REST/MCP behavior.

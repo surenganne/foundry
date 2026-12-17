@@ -46,13 +46,11 @@ An explicit Public project request in a Private group is rejected. Explicit
 group Editors and Admins can create Private children; the project creator keeps
 the existing local project Admin grant and does not become group Admin.
 
-The migration adds group access fields and membership storage without rewriting
-existing project visibility, local memberships or grouping. Existing groups
-remain Public and have no automatically selected group Admin. Initialize access
-explicitly with `initializeAccess: true`; the acting principal must already be
-Admin of every contained project. If necessary, existing project Admins can first
-grant a common principal local Admin. Initialized groups retain at least one
-explicit Admin.
+A group with no explicit Admin has a computed fallback Admin, the company's
+earliest-created user. This is never stored as a membership and never acts as a
+public editor floor; it ends once an explicit group Admin exists. Groups retain
+at least one explicit Admin after one is added. `initializeAccess` is rejected
+as unsupported because the fallback Admin is assigned automatically.
 
 ## Preview and confirmation
 
@@ -92,7 +90,7 @@ Every endpoint is company scoped and authenticated. Hidden resources return
 | `GET /api/project-groups` | Discoverable groups and accessible project counts |
 | `GET /api/project-groups/:uuid` | Basic metadata, accessible children and access presentation |
 | `GET /api/project-groups/:uuid/dashboard` | Accessible projects, counts and activity |
-| `PATCH /api/project-groups/:uuid` | Settings, `initializeAccess`, or `visibility` plus `confirmationToken` |
+| `PATCH /api/project-groups/:uuid` | Settings, or `visibility` plus `confirmationToken` |
 | `GET /api/project-groups/:uuid/access-preview?visibility=private` | Group transition preview |
 | `GET /api/project-groups/:uuid/members` | `{ members: [...] }` containing explicit grants; explicit membership required |
 | `POST /api/project-groups/:uuid/members` | Add `{ userUuid, role }`; explicit Admin required |
@@ -132,18 +130,17 @@ origins fail closed; genuinely projectless human conversations remain available.
 
 ## Verification
 
-Run database acceptance only against an isolated migrated PostgreSQL database:
+Access rules are covered by the backend tests `backend/tests/test_project_groups.py`
+and `backend/tests/test_project_access.py`. They need a disposable PostgreSQL
+server in `FOUNDRY_TEST_DATABASE_URL`; each test clones a database migrated with
+the Alembic schema and drops it afterwards, so never point the variable at a live
+database. Without it the database tests are skipped.
 
 ```sh
-PROJECT_GROUP_DATABASE_URL=postgresql://localhost/isolated_test \
-  pnpm test src/__tests__/integration/project-group-access.database.integration.test.ts
-
-PRIVATE_PROJECT_DATABASE_URL=postgresql://localhost/isolated_test \
-  pnpm test src/__tests__/integration/private-project-access.database.integration.test.ts
+cd backend
+FOUNDRY_TEST_DATABASE_URL='postgresql://postgres:YOUR_PASSWORD@127.0.0.1:5432/postgres' \
+  uv run pytest tests/test_project_groups.py tests/test_project_access.py
 ```
 
-Without the opt-in variables these suites are skipped. Each suite creates a
-separate test company and removes its own rows. Group acceptance exercises real
-REST, services, MCP and PostgreSQL locks, with authentication, framework/session
-and event transport adapters substituted. Browser acceptance uses the running application
-with separate Admin, Editor, Viewer, project-only and outsider sessions.
+Browser acceptance uses the running application with separate Admin, Editor,
+Viewer, project-only and outsider sessions.

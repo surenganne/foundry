@@ -1,4 +1,4 @@
-# Foundry, FastAPI topology: `web` (Next.js UI) + `api` (FastAPI) + Postgres + Redis. One published port (web).
+# Foundry topology: `web` (Next.js UI) + `api` (FastAPI) + Postgres + Redis. One published port (web).
 # The browser only talks to `web`; it forwards /api/* (REST, SSE, MCP) to `api` via a build-time Next rewrite.
 #
 #   export FOUNDRY_DB_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=')
@@ -8,7 +8,7 @@
 #
 # Nothing has a default on purpose: a missing secret stops compose instead of starting with a guessable one.
 # Optional: DEFAULT_USER / DEFAULT_PASSWORD (default login), SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD_HASH (bcrypt),
-# COOKIE_SECURE=false for plain-http local use, FOUNDRY_PORT (default 8637). Operator guide: docs/FASTAPI_DEPLOYMENT.md
+# COOKIE_SECURE=false for plain-http local use, FOUNDRY_PORT (default 8637). Operator guide: docs/DEPLOYMENT.md
 name: foundry
 services:
   web:

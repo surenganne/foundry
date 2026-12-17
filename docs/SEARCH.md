@@ -20,14 +20,14 @@ Foundry Global Search provides unified search across 6 entity types: Task, Idea,
                    │ GET /api/search?q=...&scope=...
                    ▼
 ┌─────────────────────────────────────────────────┐
-│  REST API (api/search/route.ts)                  │
+│  REST API (backend/app/api/search.py)            │
 │  Auth · Param Validation · Scope Resolution      │
 └──────────────────┬──────────────────────────────┘
                    │
                    ▼
 ┌─────────────────────────────────────────────────┐
-│  Search Service (search.service.ts)              │
-│  6 parallel Prisma queries · Snippet Generation  │
+│  Search Service (backend/app/services/search.py) │
+│  Per-type SQLAlchemy queries · Snippets          │
 │  Unified Sort · Scope Filtering · Counts         │
 └──────────────────┬──────────────────────────────┘
                    │
@@ -40,8 +40,8 @@ Foundry Global Search provides unified search across 6 entity types: Task, Idea,
 
 ┌─────────────────────────────────────────────────┐
 │  MCP Tool (foundry_search)                        │
-│  Registered in public.ts · All roles             │
-│  Same search.service.search() backend            │
+│  Backend: backend/app/mcp/tools.py               │
+│  Same search service backend                     │
 └─────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────┐
@@ -65,24 +65,24 @@ Foundry Global Search provides unified search across 6 entity types: Task, Idea,
 
 ### 4.1 Current: ILIKE Substring Matching
 
-All queries use Prisma's `contains` with `mode: "insensitive"`, which translates to PostgreSQL `ILIKE '%keyword%'`.
+All queries use SQLAlchemy's `ilike`, which translates to PostgreSQL `ILIKE '%keyword%'`.
 
-```typescript
-where: {
-  companyUuid,
-  OR: [
-    { title: { contains: query, mode: "insensitive" } },
-    { description: { contains: query, mode: "insensitive" } },
-  ],
-}
+```python
+where = [
+    model.companyUuid == company_uuid,
+    or_(model.title.ilike(f"%{query}%"), model.description.ilike(f"%{query}%")),
+    model.projectUuid.in_(project_uuids),
+]
 ```
+
+A query that is a canonical UUID first tries an exact id lookup across the requested types and returns those hits (with an empty snippet) when any exist.
 
 **Pros**: Simple, no extra dependencies, no schema changes.
 **Cons**: No relevance ranking, no CJK word segmentation, performance degrades on large datasets.
 
 ### 4.2 Future: PostgreSQL Full-Text Search
 
-When needed, migrate to `to_tsvector` / `to_tsquery` with GIN indexes for:
+When needed, add `to_tsvector` / `to_tsquery` with GIN indexes for:
 - Relevance ranking (`ts_rank`)
 - Match highlighting (`ts_headline`)
 - Multi-language support (English + Chinese via `zhparser`)
@@ -100,12 +100,12 @@ Three scope levels control the search boundary:
 ### Scope Resolution
 
 ```
-global  → no projectUuid filter
-group   → resolveGroupProjects(groupUuid) → projectUuid IN [...]
-project → projectUuid = scopeUuid
+global  → projectUuid IN (projects the caller can access)
+group   → accessible projects that belong to the group
+project → the single project, if the caller can access it
 ```
 
-For `group` scope, the service first queries all project UUIDs belonging to the group, then uses `projectUuid: { in: [...] }` for filtering. Project and Project Group entities have their own scope logic (e.g., project scope returns only that project if it matches).
+Visibility always comes from the project-access engine first; the scope then narrows it. For `group` scope the service keeps the accessible projects that belong to the group (and only that group). For `project` scope, Project Group results are dropped.
 
 ### Scope Intelligence (UI)
 
@@ -172,24 +172,19 @@ foundry_search({
 })
 ```
 
-Registered in `public.ts` — available to all agent roles (PM, Developer, Admin).
+Implemented in `backend/app/mcp/tools.py`. Entity types are limited to those the agent holds a `:read` permission for (`project_group` follows `project:read`), and results are capped at 50.
 
 ## 7. Search Execution
 
-### 7.1 Parallel Query
+### 7.1 Per-type Queries
 
-All 6 entity type queries execute in parallel via `Promise.all()`. Each query returns both results (with `take: limit`) and a count (total matches).
+One query per requested entity type (task, idea, proposal, document, project, project group). Each returns up to `limit` rows (newest first) plus the total match count for that type.
 
-```typescript
-const searchPromises = [
-  searchTasks(companyUuid, query, projectUuids, limit),
-  searchIdeas(companyUuid, query, projectUuids, limit),
-  searchProposals(companyUuid, query, projectUuids, limit),
-  searchDocuments(companyUuid, query, projectUuids, limit),
-  searchProjects(companyUuid, query, projectUuids, limit),
-  searchProjectGroups(companyUuid, query, groupUuid, limit),
-];
-const searchResults = await Promise.all(searchPromises);
+```python
+for kind in kinds:
+    rows, total = await _search_type(session, kind, company_uuid, query, project_uuids, group_uuid, group_clause, limit)
+    merged.extend(rows)
+    counts[_COUNT_KEY[kind]] = total
 ```
 
 ### 7.2 Result Merging & Sorting
@@ -261,16 +256,14 @@ Clicking a result navigates to the entity's detail page:
 
 | File | Purpose |
 |------|---------|
-| `src/services/search.service.ts` | Core search logic, types, snippet generation |
-| `src/services/__tests__/search.service.test.ts` | 16 unit tests (90%+ branch coverage) |
-| `src/app/api/search/route.ts` | REST API endpoint |
+| `backend/app/services/search.py` | Core search logic, scope resolution, snippet generation |
+| `backend/app/api/search.py` | REST API endpoint (`GET /api/search`) |
+| `backend/app/mcp/tools.py` | `foundry_search` MCP tool |
 | `src/components/global-search.tsx` | Cmd+K dialog component |
 | `src/app/(dashboard)/layout.tsx` | Search trigger integration |
-| `src/mcp/tools/public.ts` | `foundry_search` MCP tool |
 | `packages/openclaw-plugin/src/tools/common-tools.ts` | OpenClaw proxy tool |
-| `messages/en.json` / `messages/zh.json` | i18n keys under `search.*` |
-| `docs/design.pen` | UI mockup (frame: "Foundry - Global Search") |
+| `messages/en.json` | i18n keys under `search.*` |
 
 ## 10. Multi-tenancy
 
-All search queries are scoped by `companyUuid` from the authenticated user's `AuthContext`. No cross-tenant data leakage is possible — every Prisma `where` clause includes `companyUuid` as a mandatory filter.
+All search queries are scoped by `companyUuid` from the authenticated actor's `AuthContext`. No cross-tenant data leakage is possible — every query includes `companyUuid` as a mandatory filter.

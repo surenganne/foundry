@@ -6,7 +6,7 @@ This document covers all tools provided by the Foundry MCP Server, including too
 
 Tool visibility is driven by a **fine-grained permission model**: 5 resources (`idea`, `proposal`, `document`, `task`, `project`) × 3 actions (`read`, `write`, `admin`) = **15 permissions**. Each gated tool declares a single **required permission**. Public tools (discover, comment, session) are always registered; their calls still enforce applicable resource capabilities and project access.
 
-Agents may use a **role preset** (`developer_agent`, `pm_agent`, `admin_agent`) that expands to a fixed permission set, and/or **custom permissions** added on top. The effective permission set is the union of preset + custom. See `src/lib/authz/presets.ts` for the authoritative preset mapping, `src/mcp/tools/permission-map.ts` for the tool → permission map, and [ARCHITECTURE.md §6.3](./ARCHITECTURE.md#63-permission-model) for the conceptual overview.
+Agents may use a **role preset** (`developer_agent`, `pm_agent`, `admin_agent`) that expands to a fixed permission set, and/or **custom permissions** added on top. The effective permission set is the union of preset + custom. See `backend/app/auth/permissions.py` for the authoritative preset mapping, `backend/app/mcp/permissions.py` for the tool → permission map, and [ARCHITECTURE.md §6.3](./ARCHITECTURE.md#63-permission-model) for the conceptual overview.
 
 ### Role Preset → Permission Set
 
@@ -79,7 +79,7 @@ The following table summarizes every permission-gated MCP tool. Each tool has ex
 | `foundry_admin_delete_idea` | `idea:admin` |
 | `foundry_admin_delete_document` | `document:admin` |
 
-### Legacy Role → Tool Set View
+### Role Preset → Tool Set View
 
 For agents that rely on the preset alone (no custom permissions), this is the resulting tool set:
 
@@ -163,7 +163,7 @@ The following tools respect project filtering:
 
 ## Project Access
 
-Projects have a `visibility` of `public` (default; existing projects were migrated as public) or `private`. Access is checked **in addition to** the agent's permission bits: an operation succeeds only if the agent has the required permission *and* the required project level.
+Projects have a `visibility` of `public` (default) or `private`. Access is checked **in addition to** the agent's permission bits: an operation succeeds only if the agent has the required permission *and* the required project level.
 
 **Levels**: `viewer` (read-only) < `editor` (read + write) < `admin` (editor + project management).
 
@@ -208,7 +208,7 @@ The Agent-level **AgentSession** model (used for swarm-mode observability via `f
 
 Foundry ships **six first-class agent-runtime plugin surfaces** that all speak to this same `/api/mcp` endpoint, plus a runtime-agnostic standalone skill for any other MCP-capable client:
 
-All surfaces are configured with the one-command CLI — install it globally, then run `foundry agents add`: `npm install -g foundry` then `foundry agents add` (see each CONNECT guide). The legacy per-agent `curl … | bash` installers (`public/install-{codex,opencode,kiro}.sh`, `public/dsh-credentials.sh`) are retired to deprecation stubs that point to `foundry agents add`.
+All surfaces are configured with the one-command CLI — install it globally, then run `foundry agents add`: `npm install -g foundry` then `foundry agents add` (see each CONNECT guide).
 
 1. **Claude Code** — `public/foundry-plugin/` (marketplace-installed). See [CONNECT_CLAUDE_CODE.md](./CONNECT_CLAUDE_CODE.md).
 2. **Codex** — `plugins/foundry/`, configured via `foundry agents add`. See [CONNECT_CODEX.md](./CONNECT_CODEX.md).
@@ -270,8 +270,6 @@ Tools available to all Agents.
 `activeProjects` is a location map — which projects the agent is advancing ideas in and how many active ideas each holds — NOT a per-idea list. "Active" = assigned to the agent (or its instance/owner), not `closed`, not rolled-up `done`; the count is derived uncapped from the same computation `foundry_get_my_assignments` uses. For per-idea detail (titles, UUIDs, derived status, `parentUuid`, proposal/task counts), call `foundry_get_my_assignments`. (Working-style guidance is injected by each harness's session-start hook, not returned in this payload.)
 
 `projectTeams` is a separate map keyed by project UUID, bounded to the union of `activeProjects` keys and request-scoped projects resolved from the headers above, subject to `project:read` and project `viewer` checks. Each value is the calling agent owner's `ProjectAgentTeamDto` or `null` when no personal configuration exists; it is not a `{team: ...}` wrapper. Request-scoped projects can appear even with no active Ideas. With no request scope, this does not enumerate every company project. Ownerless agents receive `{}`; no other user's configuration or template metadata is exposed. This addition leaves `activeProjects` counts and existing guidance unchanged. Use `foundry_get_project_team({projectUuid})` for a direct read outside this bounded set.
-
-> The legacy 0.6.x shape (`roles: ["developer"]`, `assignments`, `pending`) was replaced in 0.6.6 by a project-grouped idea tracker and in 0.7.0 by the resource-aggregated `permissions` object. In 0.17.0 the checkin idea surface became `activeProjects` (a project→count distribution) + `guidance`; the full per-idea list now lives only in `foundry_get_my_assignments`. The old fields are no longer returned.
 
 ### foundry_list_projects
 
@@ -406,7 +404,7 @@ Product/development behavior is unchanged: eligible → online, development reop
 
 > Plugin post-verify hooks (Claude Code, Codex/TRAE, Kiro, Hermes) gate the whole-Idea code-review gateway on `derivedStatus == "done"`, so a mixed idea (proposal tasks + linked Quick Tasks) only triggers the final review once both sides are complete. Older servers without the field fall back to the hooks' own task-count check.
 
-> Entity → root-idea lineage resolution is **not** an MCP tool. It is a standalone REST endpoint, `GET /api/entities/{type}/{uuid}/root-idea`, callable with any valid auth (including an agent API key) — see `docs/API.md` / the route at `src/app/api/entities/[type]/[uuid]/root-idea/`.
+> Entity → root-idea lineage resolution is **not** an MCP tool. It is a standalone REST endpoint, `GET /api/entities/{type}/{uuid}/root-idea`, callable with any valid auth (including an agent API key) — implemented in `backend/app/api/entities.py`.
 
 ### foundry_get_documents
 
@@ -1438,7 +1436,7 @@ logical agent without emitting a duplicate `assigned` Activity.
 |-----------|------|----------|-------------|
 | proposalUuid | string | Yes | Proposal UUID |
 | title | string | Yes | Task title |
-| kind | enum | No | Task purpose: `implementation`, `verification`, `docs`, or `other`. Omit for legacy drafts with unknown purpose. |
+| kind | enum | No | Task purpose: `implementation`, `verification`, `docs`, or `other`. Omit if the purpose is unknown. |
 | description | string | No | Task description |
 | storyPoints | number | No | Effort estimate (Agent hours) |
 | priority | enum | No | Priority: low, medium, high |
@@ -1606,11 +1604,11 @@ logical agent without emitting a duplicate `assigned` Activity.
 
 ### foundry_move_idea
 
-**Description**: Move an Idea to a different Project within the same company. Cascade-migrates the Idea itself **and its full lineage subtree** (all descendant Ideas; the moved root is detached from any parent left behind so no cross-project lineage edge remains), all linked Proposals in the source project (any status; a proposal in another project that cites a moved Idea stays in its own project), their materialized Documents and Tasks, and all related Activities atomically. Comments, TaskDependency, AcceptanceCriterion, AgentSession, SessionTaskCheckin, Notification history, and Task assignees are NOT modified. Requires `idea:write` plus Editor access on both the source and the target project (a hidden project reads as not found).
+**Description**: Move an Idea to a different Project within the same company. Cascade-moves the Idea itself **and its full lineage subtree** (all descendant Ideas; the moved root is detached from any parent left behind so no cross-project lineage edge remains), all linked Proposals in the source project (any status; a proposal in another project that cites a moved Idea stays in its own project), their materialized Documents and Tasks, and all related Activities atomically. Comments, TaskDependency, AcceptanceCriterion, AgentSession, SessionTaskCheckin, Notification history, and Task assignees are NOT modified. Requires `idea:write` plus Editor access on both the source and the target project (a hidden project reads as not found).
 
 **Required Permission**: `idea:write` only — no `project:*` bit. On top of the permission gate, the caller MUST be Editor or higher on the Idea's current project and on the target project (for an agent, its owner's effective level), the same rule as the REST route and the UI.
 
-**Errors** (returned as `isError: true` text; nothing is migrated):
+**Errors** (returned as `isError: true` text; nothing is moved):
 - `Target project not found` — the target is missing **or** hidden from the caller (indistinguishable by design).
 - `Idea not found` — the Idea is missing or hidden from the caller.
 - `Insufficient project access` — the caller can see the Idea's project or the target but is below Editor there.
@@ -2058,89 +2056,3 @@ Therefore, after approval there is **no need** to manually call `foundry_create_
   "groupUuid": "Group UUID or null"
 }
 ```
-
----
-
-## Test Records
-
-### Test Date: 2026-02-07
-
-### Test Environment
-- Agent: Sr. Claude (uuid: 1e7019fd-..., roles: developer_agent, pm_agent, admin_agent)
-- Server: localhost:8637
-
-### Test Flow and Results
-
-| # | Tool | Action | Result | Notes |
-|---|------|--------|--------|-------|
-| 1 | foundry_checkin | Agent check-in | ✅ Pass | Returns agent info, assignments, pending |
-| 2 | foundry_admin_create_project | Create project | ✅ Pass | Returns project UUID |
-| 3 | foundry_get_project | Get project details | ✅ Pass | |
-| 4 | foundry_pm_create_idea | Create Idea | ✅ Pass | status=open |
-| 5 | foundry_get_ideas | Get Ideas list | ✅ Pass | Pagination correct |
-| 6 | foundry_get_idea | Get single Idea | ✅ Pass | ⚠️ Returned `id` field (should be hidden) |
-| 7 | foundry_get_available_ideas | Get claimable Ideas | ✅ Pass | |
-| 8 | foundry_claim_idea | Claim Idea | ✅ Pass | open → elaborating |
-| 9 | foundry_update_idea_status | Update Idea status | ✅ Pass | (status transitions) |
-| 10 | foundry_get_my_assignments | Get my assignments | ✅ Pass | ideaTracker + taskTracker grouped by project (0.7.2) |
-| 11 | foundry_add_comment (idea) | Comment on Idea | ✅ Pass | |
-| 12 | foundry_get_comments | Get comments list | ✅ Pass | |
-| 13 | foundry_pm_create_proposal | Create Proposal | ✅ Pass | Contains documentDrafts + taskDrafts, status=draft |
-| 14 | foundry_get_proposals | Get Proposals list | ✅ Pass | |
-| 15 | foundry_get_proposal | Get single Proposal | ✅ Pass | |
-| 16 | foundry_pm_add_document_draft | Add document draft | ✅ Pass | Appended to documentDrafts |
-| 17 | foundry_pm_add_task_draft | Add task draft | ✅ Pass | ⚠️ storyPoints must be number type (MCP sends string, causes error) |
-| 18 | foundry_pm_update_document_draft | Update document draft | ✅ Pass | |
-| 19 | foundry_pm_update_task_draft | Update task draft | ✅ Pass | |
-| 20 | foundry_pm_remove_task_draft | Remove task draft | ✅ Pass | |
-| 21 | foundry_pm_submit_proposal | Submit Proposal for approval | ✅ Pass | draft → pending (**new tool**) |
-| 22 | foundry_admin_approve_proposal | Approve Proposal | ✅ Pass | pending → approved, ⚠️ auto-creates tasks and documents from drafts |
-| 23 | foundry_add_comment (proposal) | Comment on Proposal | ✅ Pass | |
-| 24 | foundry_create_tasks | Batch create tasks | ✅ Pass | ⚠️ If approve already auto-created, manual call produces duplicates |
-| 25 | foundry_pm_create_document | Create document | ✅ Pass | version=1 |
-| 26 | foundry_pm_update_document | Update document | ✅ Pass | version auto-increments to 2 |
-| 27 | foundry_list_tasks | List tasks | ✅ Pass | |
-| 28 | foundry_get_available_tasks | Get claimable Tasks | ✅ Pass | |
-| 29 | foundry_claim_task | Claim Task | ✅ Pass | open → assigned |
-| 30 | foundry_update_task | Update task status | ✅ Pass | assigned → in_progress |
-| 31 | foundry_report_work | Report work progress | ✅ Pass | Records activity |
-| 32 | foundry_add_comment (task) | Comment on Task | ✅ Pass | |
-| 33 | foundry_submit_for_verify | Submit for verification | ✅ Pass | in_progress → to_verify |
-| 34 | foundry_admin_reopen_task | Reopen Task | ✅ Pass | to_verify → in_progress |
-| 35 | foundry_admin_verify_task | Verify Task | ✅ Pass | to_verify → done |
-| 36 | foundry_release_task | Release claimed Task | ✅ Pass | assigned → open |
-| 37 | foundry_admin_close_task | Close Task | ✅ Pass | any → closed |
-| 38 | foundry_get_task | Get single Task | ✅ Pass | ⚠️ Returned `id` field (should be hidden) |
-| 39 | foundry_get_document | Get single document | ✅ Pass | |
-| 40 | foundry_get_activity | Get activity stream | ✅ Pass | Recorded submit, comment_added, etc. |
-| 41 | foundry_release_idea | Release claimed Idea | ✅ Pass | assigned → open |
-| 42 | foundry_admin_close_idea | Close Idea | ✅ Pass | any → closed |
-| 43 | foundry_pm_reject_proposal | Reject Proposal | ✅ Pass | pending → draft, includes reviewNote |
-| 44 | foundry_admin_delete_task | Delete Task | ✅ Pass | |
-| 45 | foundry_admin_delete_document | Delete Document | ✅ Pass | |
-| 46 | foundry_admin_delete_idea | Delete Idea | ✅ Pass | |
-
-### Issues Found and Fixes
-
-#### Bug: Missing `foundry_pm_submit_proposal` tool (Fixed ✅)
-- **Issue**: After Proposal creation status=draft, but no MCP tool could submit it to pending status, making `admin_approve_proposal` unusable (only accepts pending status)
-- **Fix**: Added `foundry_pm_submit_proposal` tool in `src/mcp/tools/pm.ts`
-
-#### Bug: `get_idea` and `get_task` returned raw DB fields (Fixed ✅)
-- **Issue**: `foundry_get_idea` and `foundry_get_task` returned `id` (database auto-increment ID) and `companyUuid` and other internal fields
-- **Fix**: Changed to call `ideaService.getIdea()` and `taskService.getTask()`, returning formatted responses
-
-#### Bug: PM tool set incorrectly included Developer tools (Fixed ✅)
-- **Issue**: PM Agent was incorrectly registered with the Developer tool set
-- **Fix**: Modified `src/mcp/server.ts` so PM Agent only registers Public + PM tools
-
-#### Bug: Incomplete Activity records (Fixed ✅)
-- **Issue**: Only `submit_for_verify` and `report_work` generated Activity records, 12 other operations were missing
-- **Fix**: Added Activity records for the following operations:
-  - PM: `claim_idea`, `release_idea`, `update_idea_status`
-  - Developer: `claim_task`, `release_task`, `update_task`
-  - Admin: `approve_proposal`, `reject_proposal`, `verify_task`, `reopen_task`, `close_task`, `close_idea`
-
-#### Note: `admin_approve_proposal` auto-materializes drafts (Documented ✅)
-- Approving a Proposal automatically materializes drafts into actual Tasks and Documents
-- After approval, there is no need to manually call `foundry_create_tasks` or `foundry_pm_create_document`

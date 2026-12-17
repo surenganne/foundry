@@ -19,15 +19,15 @@ The system is designed around three properties:
 │  MCP Tool Call                                              │
 │  (e.g., foundry_get_task { taskUuid: "..." })                │
 ├─────────────────────────────────────────────────────────────┤
-│  Presence Wrapper (src/mcp/tools/presence.ts)               │
+│  Presence emission (backend/app/mcp/presence.py)             │
 │  ├─ Classifies action: "view" vs "mutate"                   │
 │  ├─ Extracts resource: entityType + entityUuid              │
-│  ├─ Resolves projectUuid (cached per session)               │
+│  ├─ Takes projectUuid from the access-gated resources      │
 │  └─ Emits PresenceEvent (fire-and-forget)                   │
 ├─────────────────────────────────────────────────────────────┤
-│  Event Bus (src/lib/event-bus.ts)                           │
+│  Event Bus (backend/app/core/event_bus.py)                 │
 │  ├─ Server-side throttle: 2s per agent+entity               │
-│  ├─ Local EventEmitter for single-instance                  │
+│  ├─ In-process listeners for single-instance               │
 │  └─ Redis Pub/Sub for multi-instance (optional)             │
 ├─────────────────────────────────────────────────────────────┤
 │  SSE Endpoint (GET /api/events?projectUuid=...)             │
@@ -45,9 +45,9 @@ The system is designed around three properties:
 
 ### 1. Automatic Detection — Presence Wrapper
 
-**File:** `src/mcp/tools/presence.ts`
+**File:** `backend/app/mcp/presence.py`
 
-The `enablePresence()` function wraps every MCP tool handler. When a tool is called, the wrapper:
+The MCP server (`backend/app/mcp/server.py`) calls `emit_for_call()` for every tool invocation, after the central access gate has authorized the resources involved. For each call it:
 
 - **Classifies the action** based on tool name prefix:
   - `foundry_get_*`, `foundry_list_*`, `foundry_search*` → `"view"`
@@ -56,41 +56,41 @@ The `enablePresence()` function wraps every MCP tool handler. When a tool is cal
   - Direct UUID fields: `taskUuid`, `ideaUuid`, `proposalUuid`, `documentUuid`
   - Polymorphic fields: `targetUuid` + `targetType`
   - Sub-entity support: e.g., `draftUuid` within a proposal
-- **Resolves the projectUuid** via database lookup (cached per MCP session to avoid repeated queries)
-- **Emits a `PresenceEvent`** asynchronously without awaiting the result
+- **Takes the projectUuid** from the already-authorized resource list, so no extra database lookup is needed and presence is only emitted for resources the agent may access
+- **Emits a `PresenceEvent`** through the event bus; failures are logged and never propagate to the tool call
 
 This design means any new MCP tool automatically participates in presence as long as it follows the standard parameter naming conventions.
 
 ### 2. Event Transport — Event Bus
 
-**File:** `src/lib/event-bus.ts`
+**File:** `backend/app/core/event_bus.py`
 
-The `PresenceEvent` type:
+A presence event is a JSON object with these fields:
 
-```typescript
-interface PresenceEvent {
-  companyUuid: string;
-  projectUuid: string;
-  entityType: "task" | "idea" | "proposal" | "document";
-  entityUuid: string;
-  subEntityType?: string;   // e.g., "draft", "comment"
-  subEntityUuid?: string;
-  agentUuid: string;
-  agentName: string;
-  action: "view" | "mutate";
-  timestamp: number;
+```json
+{
+  "companyUuid": "...",
+  "projectUuid": "...",
+  "entityType": "task | idea | proposal | document",
+  "entityUuid": "...",
+  "subEntityType": "draft | comment (optional)",
+  "subEntityUuid": "... (optional)",
+  "agentUuid": "...",
+  "agentName": "...",
+  "action": "view | mutate",
+  "timestamp": 1700000000000
 }
 ```
 
-**Throttling:** The event bus deduplicates presence events using a 2-second sliding window keyed by `agentUuid + entityUuid`. Throttle entries auto-evict after 30 seconds. This prevents an agent rapidly reading the same task from flooding the event stream.
+**Throttling:** The event bus deduplicates presence events using a 2-second sliding window keyed by agent, entity and sub-entity. Stale throttle entries are evicted after 30 seconds. This prevents an agent rapidly reading the same task from flooding the event stream.
 
 **Transport modes:**
-- **Single-instance:** Local `EventEmitter` — events stay in-process.
+- **Single-instance:** In-process listeners — events stay in the process.
 - **Multi-instance (production):** Redis Pub/Sub on the `foundry:events` channel. Each instance subscribes and re-broadcasts locally. Origin-based deduplication prevents echo loops.
 
 ### 3. Real-Time Delivery — SSE
 
-**File:** `src/app/api/events/route.ts`
+**File:** `backend/app/api/events.py`
 
 The SSE endpoint streams two event types to browsers:
 - `change` — Entity CRUD notifications (triggers data refetch)
@@ -145,7 +145,7 @@ Presence and Sessions are complementary but distinct:
 | Lifetime | ~3 seconds (ephemeral) | Hours to days (persistent) |
 | Purpose | "Agent X is looking at Task Y right now" | "Agent X is working on Tasks Y, Z this session" |
 | Data source | MCP tool parameters (automatic) | Explicit create/checkin/checkout/close |
-| Storage | In-memory only (event bus + frontend map) | Database (AgentSession + SessionTaskCheckin) |
+| Storage | In-memory only (event bus + frontend map) | Database (agent session and task check-in tables) |
 
 Sessions answer "who is assigned to what work?" — presence answers "what is happening right now?"
 
@@ -179,6 +179,5 @@ Presence is advisory, not transactional. A dropped presence event has zero impac
 
 ## Testing
 
-- **Event bus:** `src/lib/__tests__/event-bus.test.ts` — throttling, eviction, Redis dedup
-- **Presence wrapper:** `src/mcp/__tests__/presence.test.ts` — action classification, resource detection, caching
-- **Session service:** `src/services/__tests__/session.service.test.ts` — lifecycle, checkin/checkout, inactive marking
+- **Event bus and presence throttling:** `backend/tests/test_event_bus_redis.py`, `backend/tests/test_activity_event_bus.py`
+- **Sessions:** `backend/tests/test_agent_sessions.py` — lifecycle, checkin/checkout

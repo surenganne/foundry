@@ -5,9 +5,8 @@ full MCP handshake over the Streamable HTTP transport as your agent and lets you
 call any Foundry MCP tool, print your own agent identity, or list the tools your
 API key may call — no `curl` / `jq` wrapper required.
 
-It reaches parity with the plugin's `foundry-api.sh mcp-tool` and adds first-class
-file-content parameter filling (a byte-faithful replacement for the old
-`json_encode_file` helper).
+It supports first-class file-content parameter filling: a file's raw bytes are
+sent as a JSON string argument without any hand-encoding.
 
 ## Actions
 
@@ -18,7 +17,7 @@ foundry mcp list                                 # List the tools this agent may
 ```
 
 - **`call`** prints the tool result's text **verbatim** on stdout on success
-  (a drop-in for `foundry-api.sh mcp-tool`, byte-for-byte). A tool-level error
+  (byte-for-byte). A tool-level error
   prints to stderr and exits `1`; a transport / auth / usage error prints to
   stderr and exits `2`.
 - **`whoami`** prints the bare agent UUID (handy for `AGENT_UUID=$(foundry mcp whoami)`).
@@ -48,7 +47,7 @@ as `jq -Rs '.'` would encode them — ideal for large document/markdown payloads
 # Read a task (positional JSON args)
 foundry mcp call foundry_get_task '{"taskUuid":"…"}'
 
-# Mirror a large markdown document without hand-encoding it (json_encode_file replacement).
+# Mirror a large markdown document without hand-encoding it.
 # This is the preferred OpenSpec-mode document-mirror path (see docs/OPENSPEC_MODE.md and
 # the openspec-aware skill §3.6). --arg-file reads the file's raw bytes as the JSON string —
 # note there is NO leading '@' on --arg-file (the '@' shorthand is only for --arg key=@path).

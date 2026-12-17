@@ -3,7 +3,8 @@
 The AWS CDK deployment (`./install.sh`, `packages/foundry-cdk`) offers two front
 doors. Pick one with the installer's **Deployment mode** prompt, or pass
 `-c deployMode=<alb|cloudfront>` to `cdk deploy` directly. Omitting it means
-`alb`, which is what every deployment made before this option existed uses.
+`alb`. The ECS service behind either front door is one task with a `Web` and an
+`Api` container; see [Deploying Foundry](DEPLOYMENT.md#aws-cdk).
 
 | | `alb` (default) | `cloudfront` |
 |---|---|---|
@@ -54,30 +55,22 @@ Debug through one of these instead:
 
 - the CloudFront domain (or your custom domain) — the only public entry point;
 - `aws ecs execute-command` into the running task (ECS Exec) and curl
-  `localhost:8637` from inside the container;
+  `localhost:8637/api/health` from inside the `Web` container (the `Api`
+  container answers on `localhost:8000`);
 - the ECS service's CloudWatch logs and the ALB target group health in the
   console;
 - a bastion / VPN inside the VPC, if you need to reach the ALB DNS name itself.
 
 ## Verifying a change to either mode without deploying
 
-```bash
-pnpm -C packages/foundry-cdk run verify:modes
-```
-
-`packages/foundry-cdk/scripts/verify-deploy-modes.sh` synthesizes both modes,
-asserts the emitted CloudFormation template facts, checks that the wrong-region
-and unpaired-certificate configurations fail with clear errors, diffs the
-`alb`-mode template against the pre-change commit (resource set and logical IDs
-must be identical, so upgrading an existing stack replaces nothing), and drives
-`install.sh` non-interactively per mode. It deploys nothing — no `cdk bootstrap`,
-no `cdk deploy` — and writes its generated deployment configs to a scratch
-directory rather than the repository's `default_deploy.sh`.
+CI synthesizes both modes (`cdk synth` with dummy context) on every change; run
+the same locally with `npx cdk synth -c deployMode=alb ...` from
+`packages/foundry-cdk`. Nothing is deployed and no `cdk bootstrap` is needed.
 
 ## Non-interactive installs
 
 `install.sh` normally prompts. These environment variables drive it without a
-TTY, and are what the verification script above uses:
+TTY, and are what CI uses:
 
 | Variable | Effect |
 |---|---|
@@ -85,7 +78,7 @@ TTY, and are what the verification script above uses:
 | `FOUNDRY_DEPLOY_CONFIG=<path>` | Write the generated deployment config here instead of `./default_deploy.sh`. |
 | `FOUNDRY_INSTALL_DRY_RUN=1` | Stop after writing the config; run no `cdk bootstrap` and no `cdk deploy`. |
 
-With none of them set, `install.sh` behaves exactly as before.
+With none of them set, `install.sh` prompts for every value.
 
 ## Region availability
 

@@ -54,7 +54,7 @@ Agents are no longer locked into three fixed roles. Each Agent carries a **permi
 - **Admin preset** (`admin_agent`): all 15 bits — proxy human actions such as approving Proposals, verifying Tasks, managing Projects. (Warning: dangerous permissions.)
 - **Custom**: any combination of the 15 bits (e.g. a read-only auditor, or a PM that can also verify its own tasks).
 
-See §6.3 for the authoritative preset-to-permission table and the effective-permission computation — `computeEffectivePermissions(roles, customPermissions)` in `src/lib/authz/permissions.ts`, which returns the union of every preset expansion and any custom permission bits.
+See §6.3 for the authoritative preset-to-permission table and the effective-permission computation — `compute_effective_permissions(roles, custom)` in `backend/app/auth/permissions.py`, which returns the union of every preset expansion and any custom permission bits.
 
 ---
 
@@ -64,24 +64,29 @@ See §6.3 for the authoritative preset-to-permission table and the effective-per
 
 | Layer | Technology | Version | Rationale |
 |---|------|------|---------|
-| **Framework** | Next.js | 15.x | Full-stack unified, App Router, RSC support |
-| **Language** | TypeScript | 5.x | Type safety, frontend-backend consistency |
-| **ORM** | Prisma | 7.x | Type safety, migration management, good DX, no foreign key constraint design |
-| **Database** | PostgreSQL | 16 | Reliable, JSON support, future pgvector extensibility |
+| **API framework** | FastAPI (Python, uvicorn) | 0.115+ | Async REST, SSE and MCP endpoints |
+| **Language** | Python 3.12 (API), TypeScript 5 (UI, CLI) | - | Typed code on both sides |
+| **ORM** | SQLAlchemy 2 (async) + asyncpg | 2.x | Explicit queries, async I/O, no database foreign key constraints by design |
+| **Migrations** | Alembic | 1.13+ | Versioned schema migrations, run on API start-up |
+| **Database** | PostgreSQL | 17 | Reliable, JSON support, future pgvector extensibility |
+| **Web UI** | Next.js (App Router, React 19) | 15.x | UI-only; proxies `/api/*` to the API |
 | **UI Components** | shadcn/ui | - | Based on Radix, customizable, elegant |
 | **Styling** | Tailwind CSS | 4.x | Atomic CSS, rapid development |
-| **Auth** | next-auth | 5.x | OIDC support, deep Next.js integration |
-| **MCP SDK** | @modelcontextprotocol/sdk | latest | Official TypeScript SDK |
-| **Cache/Pub-Sub** | Redis (ioredis) | 7.x | Cross-instance SSE event delivery via ElastiCache Serverless |
-| **Containerization** | Docker Compose | - | One-click local dev setup |
+| **Auth** | OIDC (PyJWT) for users, `fnd_` API keys for agents, bcrypt for the super admin | - | Company-scoped OIDC, hashed agent keys |
+| **MCP** | Python MCP server (`backend/app/mcp`) over HTTP | - | Stateless per-request server gated by agent permissions |
+| **Cache/Pub-Sub** | Redis (redis-py) | 7.x | Cross-instance SSE event delivery via ElastiCache Serverless; optional |
+| **Containerization** | Docker Compose | - | `web` + `api` + `db` + `redis` |
 
 ### 2.2 Development Tools
 
 | Tool | Purpose |
 |-----|------|
-| pnpm | Package management |
-| ESLint + Prettier | Code standards |
-| Vitest | Unit testing |
+| pnpm | UI / CLI package management |
+| uv | Python dependency management for `backend/` |
+| ESLint + Prettier | UI code standards |
+| Ruff + mypy | API code standards and type checking |
+| Vitest | UI unit testing |
+| pytest | API unit and integration testing (`backend/tests`) |
 | Playwright | E2E testing |
 
 ---
@@ -101,64 +106,61 @@ See §6.3 for the authoritative preset-to-permission table and the effective-per
          │ HTTPS            │ MCP/HTTP          │ MCP/HTTP
          │                  │                   │
 ┌────────▼──────────────────▼───────────────────▼─────────────────┐
-│                     Next.js Application                         │
+│              Web (Next.js, UI only, port 8637)                  │
+│  - Server Components + Server Actions (human frontend)          │
+│  - Edge middleware (OIDC token renewal, redirects)              │
+│  - Rewrite: /api/* (REST, SSE, MCP) -> API (FOUNDRY_API_URL)    │
+└─────────────────────────────┬───────────────────────────────────┘
+                              │ HTTP
+┌─────────────────────────────▼───────────────────────────────────┐
+│                     API (FastAPI, port 8000)                    │
 │  ┌──────────────────────────────────────────────────────────┐   │
 │  │                    Middleware Layer                       │   │
-│  │  - OIDC Authentication (Human)                           │   │
-│  │  - API Key Authentication (Agent)                        │   │
-│  │  - Rate Limiting                                         │   │
-│  │  - Request Logging                                       │   │
-│  └──────────────────────────────────────────────────────────┘   │
-│  ┌─────────────────────┐  ┌─────────────────────────────────┐   │
-│  │ Server Components   │  │        API Routes               │   │
-│  │ + Server Actions    │  │      (Agent-only)               │   │
-│  │   (Human frontend)  │  │                                 │   │
-│  │                     │  │  /api/projects/*                │   │
-│  │  - Dashboard        │  │  /api/ideas/*                   │   │
-│  │  - Project Overview │  │  /api/documents/*               │   │
-│  │  - Ideas List       │  │  /api/tasks/*                   │   │
-│  │  - Documents List   │  │  /api/proposals/*               │   │
-│  │  - Kanban Board     │  │  /api/agents/*                  │   │
-│  │  - Proposal Review  │  │  /api/auth/*                    │   │
-│  │  - Activity Feed    │  │  /api/mcp    <- MCP HTTP endpoint│   │
-│  └─────────────────────┘  └─────────────────────────────────┘   │
-│  ┌──────────────────────────────────────────────────────────┐   │
-│  │                    Service Layer                          │   │
-│  │  - ProjectService      - IdeaService                     │   │
-│  │  - DocumentService     - TaskService                     │   │
-│  │  - ProposalService     - CommentService                  │   │
-│  │  - AgentService        - ActivityService                 │   │
-│  │  - AssignmentService                                     │   │
+│  │  - Request id + path-only access logging                 │   │
+│  │  - OIDC / session cookie authentication (Human)          │   │
+│  │  - API Key authentication (Agent)                        │   │
+│  │  - Auth throttling                                       │   │
 │  └──────────────────────────────────────────────────────────┘   │
 │  ┌──────────────────────────────────────────────────────────┐   │
-│  │                    Data Access Layer                      │   │
-│  │                    (Prisma Client)                        │   │
+│  │                  Routers (backend/app/api)                │   │
+│  │  /api/projects/*   /api/ideas/*      /api/documents/*    │   │
+│  │  /api/tasks/*      /api/proposals/*  /api/agents/*       │   │
+│  │  /api/auth/*       /api/events (SSE) /api/mcp (MCP HTTP) │   │
 │  └──────────────────────────────────────────────────────────┘   │
-└─────────────────────────────┬───────────────────────────────────┘
-                              │
-                    ┌─────────▼─────────┐
-                    │    PostgreSQL     │
-                    │    Database       │
-                    └───────────────────┘
+│  ┌──────────────────────────────────────────────────────────┐   │
+│  │               Service Layer (backend/app/services)        │   │
+│  │  projects, ideas, documents, tasks, proposals, comments, │   │
+│  │  agents, activity, assignment, notifications, sessions   │   │
+│  └──────────────────────────────────────────────────────────┘   │
+│  ┌──────────────────────────────────────────────────────────┐   │
+│  │       Data Access (SQLAlchemy async + asyncpg)            │   │
+│  │       models: backend/app/models · Alembic migrations     │   │
+│  └──────────────────────────────────────────────────────────┘   │
+└──────────────┬──────────────────────────────┬───────────────────┘
+               │                              │
+     ┌─────────▼─────────┐          ┌─────────▼─────────┐
+     │    PostgreSQL     │          │  Redis (optional) │
+     │    Database       │          │  SSE pub/sub      │
+     └───────────────────┘          └───────────────────┘
 ```
 
-### 3.2 Controller-Service-DAO Architecture
+### 3.2 Router-Service-Data Architecture
 
-Foundry adopts the classic three-layer architecture pattern with clear separation of concerns:
+Foundry adopts a classic layered architecture with clear separation of concerns:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                    Controller Layer                              │
-│                    (Next.js API Routes)                          │
+│                    Router Layer                                  │
+│                    (FastAPI routers)                             │
 │  ┌──────────────────────────────────────────────────────────┐   │
 │  │  Responsibilities:                                       │   │
 │  │  - Request/response handling                             │   │
-│  │  - Auth/authorization checks                             │   │
+│  │  - Auth/authorization checks (FastAPI dependencies)      │   │
 │  │  - Parameter validation                                  │   │
 │  │  - Calling the Service layer                             │   │
 │  │  - Response formatting                                   │   │
 │  └──────────────────────────────────────────────────────────┘   │
-│  Code location: src/app/api/**/*.ts                             │
+│  Code location: backend/app/api/*.py (MCP tools: backend/app/mcp)│
 └─────────────────────────────────────────────────────────────────┘
                               │
                               ▼
@@ -173,21 +175,21 @@ Foundry adopts the classic three-layer architecture pattern with clear separatio
 │  │  - Cross-entity operation coordination                   │   │
 │  │  - State machine validation                              │   │
 │  └──────────────────────────────────────────────────────────┘   │
-│  Code location: src/services/*.service.ts                       │
+│  Code location: backend/app/services/*.py                       │
 └─────────────────────────────────────────────────────────────────┘
                               │
                               ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│                    DAO Layer                                     │
-│                    (Prisma Client)                               │
+│                    Data Layer                                    │
+│                    (SQLAlchemy 2 async)                          │
 │  ┌──────────────────────────────────────────────────────────┐   │
 │  │  Responsibilities:                                       │   │
-│  │  - Database operation encapsulation                      │   │
-│  │  - ORM mapping                                           │   │
+│  │  - Table mapping (declarative models)                    │   │
+│  │  - Tenant-scoped repository base                         │   │
 │  │  - Connection pool management                            │   │
 │  └──────────────────────────────────────────────────────────┘   │
-│  Code location: src/lib/prisma.ts (singleton)                   │
-│            src/generated/prisma/ (generated client)              │
+│  Code location: backend/app/models/schema.py, backend/app/db.py, │
+│                 backend/app/repositories/base.py                 │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -195,74 +197,64 @@ Foundry adopts the classic three-layer architecture pattern with clear separatio
 
 | Service | File | Responsibility |
 |-----|------|------|
-| ProjectService | `project.service.ts` | Project CRUD |
-| IdeaService | `idea.service.ts` | Idea CRUD + status transitions + assignment |
-| TaskService | `task.service.ts` | Task CRUD + status transitions + assignment |
-| DocumentService | `document.service.ts` | Document CRUD |
-| ProposalService | `proposal.service.ts` | Proposal CRUD + approval workflow |
-| AgentService | `agent.service.ts` | Agent + API Key management |
-| CommentService | `comment.service.ts` | Polymorphic comments |
-| ActivityService | `activity.service.ts` | Activity logging (including assignment/release records) |
-| AssignmentService | `assignment.service.ts` | Agent self-service queries (my tasks, available, unblocked) |
-| NotificationService | `notification.service.ts` | Notification CRUD, preferences, SSE event emission |
-| NotificationListener | `notification-listener.ts` | Activity → Notification mapping, recipient resolution |
-| SessionService | `session.service.ts` | Agent Session CRUD + Task Checkin/Checkout + heartbeat |
+| Projects | `projects.py` | Project CRUD |
+| Ideas | `ideas.py`, `idea_status.py` | Idea CRUD + status transitions + assignment |
+| Tasks | `tasks.py` | Task CRUD + status transitions + assignment |
+| Documents | `documents.py` | Document CRUD |
+| Proposals | `proposals.py` | Proposal CRUD + approval workflow |
+| Agents | `agents.py` | Agent + API Key management |
+| Comments | `comments.py` | Polymorphic comments |
+| Activity | `activity.py` | Activity logging (including assignment/release records) |
+| Assignment | `assignment.py` | Agent self-service queries (my tasks, available, unblocked) |
+| Notifications | `notifications.py` | Notification CRUD, preferences, SSE event emission |
+| Notification listener | `notification_listener.py` | Activity -> Notification mapping, recipient resolution |
+| Agent sessions | `agent_sessions.py` | Agent Session CRUD + Task Checkin/Checkout + heartbeat |
+| Search | `search.py` | Unified search across entity types |
+
+All modules live in `backend/app/services/`.
 
 #### Code Examples
 
-**Controller (route.ts)**:
-```typescript
-// src/app/api/projects/route.ts
-import { withErrorHandler, parsePagination } from "@/lib/api-handler";
-import { success, paginated, errors } from "@/lib/api-response";
-import { getAuthContext, isUser } from "@/lib/auth";
-import * as projectService from "@/services/project.service";
+**Router (`backend/app/api/search.py`, abridged)**:
+```python
+router = APIRouter()
+AuthDep = Annotated[AuthContext, Depends(require_auth)]
 
-export const GET = withErrorHandler(async (request) => {
-  const auth = await getAuthContext(request);
-  if (!auth) return errors.unauthorized();
-
-  const { page, pageSize, skip, take } = parsePagination(request);
-  const { projects, total } = await projectService.listProjects({
-    companyUuid: auth.companyUuid,  // UUID-based
-    skip,
-    take,
-  });
-
-  return paginated(projects, page, pageSize, total);
-});
+@router.get("/search")
+async def search(request: Request, session: SessionDep, auth: AuthDep) -> JSONResponse:
+    if not isinstance(auth, UserAuthContext | AgentAuthContext):
+        return errors.forbidden("Authenticated company actor is required")
+    q = request.query_params.get("q")
+    if not q or js_trim(q) == "":
+        return errors.bad_request("Query parameter 'q' is required and cannot be empty")
+    return success(await svc.search(session, auth, js_trim(q), "global", None, None, 20))
 ```
 
-**Service (*.service.ts)**:
-```typescript
-// src/services/project.service.ts
-import { prisma } from "@/lib/prisma";
-
-export async function listProjects({ companyUuid, skip, take }) {
-  const [projects, total] = await Promise.all([
-    prisma.project.findMany({
-      where: { companyUuid },  // UUID-based query
-      skip,
-      take,
-      orderBy: { updatedAt: "desc" },
-    }),
-    prisma.project.count({ where: { companyUuid } }),
-  ]);
-  return { projects, total };
-}
+**Service and data access (`backend/app/services/search.py`, abridged)**:
+```python
+async def _search_type(session, kind, company_uuid, query, project_uuids, group_uuid, group_clause, limit):
+    model, body, status_col = _PROJECT_SCOPED[kind]
+    where = [
+        model.companyUuid == company_uuid,  # UUID-based, tenant-scoped query
+        or_(_like(model.title, query), _like(getattr(model, body), query)),
+        model.projectUuid.in_(project_uuids),
+    ]
+    total = await session.scalar(select(func.count()).select_from(model).where(*where)) or 0
+    rows = (await session.scalars(select(model).where(*where).order_by(model.updatedAt.desc()).limit(limit))).all()
+    return rows, total
 ```
 
 ### 3.3 Frontend Architecture: Server Components + Server Actions
 
-Foundry adopts the Next.js 15 React Server Components (RSC) and Server Actions architecture to maximize server-side rendering and reduce client-side JavaScript.
+The web app is UI only. It uses the Next.js 15 React Server Components (RSC) and Server Actions architecture to maximize server-side rendering and reduce client-side JavaScript, and it reaches all data through the FastAPI API.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                    Server Components (Page layer)                │
 │  ┌──────────────────────────────────────────────────────────┐   │
 │  │  Responsibilities:                                       │   │
-│  │  - Server-side data fetching (directly calling Service)  │   │
-│  │  - Server-side auth checks (getServerAuthContext)        │   │
+│  │  - Server-side data fetching (API client, src/lib/       │   │
+│  │    api-client.ts, forwarding the auth cookies)           │   │
 │  │  - Server-side HTML rendering                            │   │
 │  │  - Passing data to Client Components                     │   │
 │  └──────────────────────────────────────────────────────────┘   │
@@ -272,32 +264,31 @@ Foundry adopts the Next.js 15 React Server Components (RSC) and Server Actions a
               ┌───────────────┼───────────────┐
               ▼               ▼               ▼
 ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────────────┐
-│ Client Components│  │ Server Actions  │  │   Service Layer         │
-│ (Interactive)    │  │ (Data mutation) │  │   (Direct calls)        │
+│ Client Components│  │ Server Actions  │  │   Browser fetch / SSE   │
+│ (Interactive)    │  │ (Data mutation) │  │   (same-origin /api/*)  │
 │                  │  │                 │  │                         │
-│ *-actions.tsx    │  │ actions.ts      │  │ *.service.ts            │
-│ *-form.tsx       │  │                 │  │                         │
+│ *-actions.tsx    │  │ actions.ts      │  │ proxied to the API      │
+│ *-form.tsx       │  │                 │  │ by the Next.js rewrite  │
 │ Uses useTransition│  │ "use server"    │  │                         │
-└────────┬─────────┘  └────────┬────────┘  └─────────────────────────┘
-         │                     │
-         └──────────┬──────────┘
-                    │
-                    ▼
-         ┌─────────────────────┐
-         │   Prisma Client     │
-         └─────────────────────┘
+└────────┬─────────┘  └────────┬────────┘  └────────────┬────────────┘
+         │                     │                        │
+         └─────────────────────┼────────────────────────┘
+                               ▼
+                    ┌─────────────────────┐
+                    │  FastAPI API        │
+                    └─────────────────────┘
 ```
 
 #### Data Flow Patterns
 
 **Reading data (Server Components)**:
 ```
-URL request -> Server Component -> Service Layer -> Prisma -> Render HTML
+URL request -> Server Component -> API client (cookies forwarded) -> FastAPI router -> Service -> PostgreSQL -> Render HTML
 ```
 
 **Writing data (Server Actions)**:
 ```
-User action -> Client Component -> Server Action -> Service Layer -> Prisma -> revalidatePath
+User action -> Client Component -> Server Action -> API client -> FastAPI router -> Service -> PostgreSQL -> revalidatePath
 ```
 
 #### File Organization Pattern
@@ -316,22 +307,19 @@ projects/[uuid]/tasks/[taskUuid]/
 
 **Server Component (page.tsx)**:
 ```typescript
-// Server component: directly calls Service to fetch data
-import { getServerAuthContext } from "@/lib/auth-server";
-import { getTask } from "@/services/task.service";
+// Server component: fetches data from the API
+import { apiCall } from "@/lib/api-client";
 import { TaskActions } from "./task-actions";
 
 export default async function TaskPage({ params }: PageProps) {
-  const auth = await getServerAuthContext();
-  if (!auth) redirect("/login");
-
   const { taskUuid } = await params;
-  const task = await getTask(auth.companyUuid, taskUuid);
+  const result = await apiCall<Task>(`/tasks/${taskUuid}`);
+  if (!result.ok) notFound();
 
   return (
     <div>
-      <h1>{task.title}</h1>
-      <TaskActions taskUuid={taskUuid} status={task.status} />
+      <h1>{result.data.title}</h1>
+      <TaskActions taskUuid={taskUuid} status={result.data.status} />
     </div>
   );
 }
@@ -342,19 +330,11 @@ export default async function TaskPage({ params }: PageProps) {
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getServerAuthContext } from "@/lib/auth-server";
-import { claimTask } from "@/services/task.service";
+import { apiCall } from "@/lib/api-client";
 
 export async function claimTaskAction(taskUuid: string) {
-  const auth = await getServerAuthContext();
-  if (!auth) redirect("/login");
-
-  await claimTask({
-    taskUuid,
-    companyUuid: auth.companyUuid,
-    assigneeType: auth.type,
-    assigneeUuid: auth.actorUuid,
-  });
+  const result = await apiCall(`/tasks/${taskUuid}/claim`, { method: "POST" });
+  if (!result.ok) return { success: false, error: result.message };
 
   revalidatePath(`/projects`);
   return { success: true };
@@ -389,220 +369,83 @@ export function TaskActions({ taskUuid, status }: Props) {
 
 | Benefit | Description |
 |-----|------|
-| **Security** | Auth and database operations are server-side, not exposed to the client |
+| **Security** | The browser never sees the API base URL or raw auth cookies in server-side calls; the API enforces auth and tenancy |
 | **Performance** | Reduced client-side JavaScript, faster initial page render |
-| **Simplified Code** | No API route middle layer needed, Server Actions directly call Service |
-| **Type Safety** | End-to-end TypeScript, compile-time parameter checking |
+| **Single source of truth** | All business rules live in the API services, shared by the UI, agents and MCP |
 | **Cache Control** | `revalidatePath` for precise cache invalidation |
 
-#### Scenarios Retaining Client-Side Auth
+#### Client-Side Auth Infrastructure
 
-The following scenarios still use `authFetch` (client-side auth):
+Browser code talks to the API through the same-origin `/api/*` proxy for session state, SSE and interactive fetches:
 
 | File | Purpose |
 |-----|------|
-| `layout.tsx` | Dashboard layout session check |
-| `auth-context.tsx` | Global auth state Provider |
-| `auth-client.ts` | authFetch utility library |
-
-These are auth infrastructure that need to maintain session state on the client side.
+| `src/lib/auth-client.ts` | Client-side auth fetch utilities |
+| `src/middleware.ts` | Edge middleware: OIDC token renewal and redirects |
 
 ### 3.4 Directory Structure
 
 ```
 foundry/
-├── docker-compose.yml          # Local development environment
-├── Dockerfile                  # Production image
+├── docker-compose.yml          # web + api + db + redis
+├── Dockerfile                  # Web (UI) image
 ├── package.json
 ├── pnpm-lock.yaml
 ├── tsconfig.json
-├── next.config.js
-├── tailwind.config.js
-├── .env.example
+├── next.config.ts              # /api/* rewrite to the API
 │
-├── prisma/
-│   ├── schema.prisma           # Data model definitions
-│   └── migrations/             # Database migrations
+├── backend/                    # FastAPI API
+│   ├── Dockerfile              # API image (runs migrations, then uvicorn)
+│   ├── pyproject.toml / uv.lock
+│   ├── alembic/                # Database migrations
+│   │   └── versions/
+│   ├── app/
+│   │   ├── main.py             # App factory, middleware, routers
+│   │   ├── config.py           # Settings (environment variables)
+│   │   ├── db.py               # Async engine / session factory
+│   │   ├── migrate.py          # Advisory-locked Alembic runner
+│   │   ├── api/                # FastAPI routers (REST, SSE, MCP endpoint)
+│   │   ├── services/           # Business logic layer
+│   │   ├── repositories/       # Tenant-scoped repository base
+│   │   ├── models/             # SQLAlchemy models (schema.py, hooks.py)
+│   │   ├── auth/               # API keys, OIDC, sessions, permissions, throttle
+│   │   ├── core/               # Errors, responses, event bus, SSE, Redis, logging
+│   │   └── mcp/                # MCP server, tool catalog, access gate, presence
+│   └── tests/                  # pytest suite
 │
-├── src/
-│   ├── app/                    # Next.js App Router
+├── src/                        # Next.js UI
+│   ├── app/                    # App Router
 │   │   ├── layout.tsx          # Root layout
-│   │   ├── page.tsx            # Home/Dashboard
-│   │   ├── globals.css
-│   │   │
-│   │   ├── (auth)/             # Auth-related pages
-│   │   │   ├── login/page.tsx        # Email input -> route dispatch
-│   │   │   ├── login/password/page.tsx  # Super admin password login
-│   │   │   └── callback/page.tsx     # OIDC callback
-│   │   │
+│   │   ├── page.tsx            # Home
+│   │   ├── login/              # Login flow
+│   │   ├── onboarding/
 │   │   ├── admin/              # Super admin panel
-│   │   │   ├── page.tsx        # Super admin Dashboard
-│   │   │   └── companies/
-│   │   │       ├── page.tsx    # Company list
-│   │   │       └── [id]/page.tsx  # Company details/OIDC config
-│   │   │
-│   │   ├── projects/
-│   │   │   ├── page.tsx        # Project list (Server Component)
-│   │   │   ├── new/
-│   │   │   │   ├── page.tsx    # Create project form (Client Component)
-│   │   │   │   └── actions.ts  # Create project Server Actions
-│   │   │   └── [uuid]/
-│   │   │       ├── page.tsx    # Project Overview (Server Component)
-│   │   │       ├── ideas/
-│   │   │       │   ├── page.tsx           # Ideas list (Server Component)
-│   │   │       │   └── [ideaUuid]/
-│   │   │       │       ├── page.tsx       # Idea details (Server Component)
-│   │   │       │       ├── actions.ts     # Idea Server Actions
-│   │   │       │       └── idea-actions.tsx # Interactive buttons (Client Component)
-│   │   │       ├── documents/
-│   │   │       │   ├── page.tsx           # Documents list (Server Component)
-│   │   │       │   └── [documentUuid]/
-│   │   │       │       ├── page.tsx       # Document details (Server Component)
-│   │   │       │       ├── actions.ts     # Document Server Actions
-│   │   │       │       ├── document-actions.tsx
-│   │   │       │       └── document-content.tsx
-│   │   │       ├── tasks/
-│   │   │       │   ├── page.tsx           # Kanban board (Server Component)
-│   │   │       │   └── [taskUuid]/
-│   │   │       │       ├── page.tsx       # Task details (Server Component)
-│   │   │       │       ├── actions.ts     # Task Server Actions
-│   │   │       │       ├── task-actions.tsx
-│   │   │       │       └── task-status-progress.tsx
-│   │   │       ├── proposals/
-│   │   │       │   ├── page.tsx           # Proposal list (Server Component)
-│   │   │       │   └── [proposalUuid]/
-│   │   │       │       ├── page.tsx       # Proposal details (Server Component)
-│   │   │       │       ├── actions.ts     # Proposal Server Actions
-│   │   │       │       └── proposal-actions.tsx
-│   │   │       ├── knowledge/page.tsx     # Knowledge base query
-│   │   │       └── activity/page.tsx      # Activity stream (Server Component)
-│   │   │
-│   │   ├── settings/
-│   │   │   ├── page.tsx        # Settings page (Client Component + Server Actions)
-│   │   │   └── actions.ts      # API Key management Server Actions
-│   │   │
-│   │   └── api/                # API Routes (for Agent access)
-│   │       ├── auth/
-│   │       │   ├── login/route.ts        # Email-based login entry
-│   │       │   ├── callback/route.ts     # OIDC callback
-│   │       │   └── [...nextauth]/route.ts
-│   │       ├── admin/
-│   │       │   ├── login/route.ts        # Super admin password login
-│   │       │   └── companies/
-│   │       │       ├── route.ts          # GET/POST Company
-│   │       │       └── [id]/route.ts     # GET/PATCH/DELETE Company
-│   │       ├── projects/
-│   │       │   ├── route.ts    # GET (list), POST (create)
-│   │       │   └── [id]/
-│   │       │       ├── route.ts
-│   │       │       ├── ideas/route.ts
-│   │       │       ├── documents/route.ts
-│   │       │       ├── tasks/route.ts
-│   │       │       ├── proposals/route.ts
-│   │       │       ├── knowledge/route.ts
-│   │       │       └── activities/route.ts
-│   │       ├── ideas/
-│   │       │   └── [id]/route.ts
-│   │       ├── documents/
-│   │       │   └── [id]/route.ts
-│   │       ├── tasks/
-│   │       │   └── [id]/
-│   │       │       ├── route.ts
-│   │       │       └── comments/route.ts
-│   │       ├── proposals/
-│   │       │   └── [id]/
-│   │       │       ├── route.ts
-│   │       │       ├── approve/route.ts
-│   │       │       └── reject/route.ts
-│   │       ├── agents/
-│   │       │   ├── route.ts
-│   │       │   └── [id]/
-│   │       │       ├── route.ts
-│   │       │       └── keys/route.ts
-│   │       ├── activities/
-│   │       │   └── route.ts
-│   │       └── mcp/
-│   │           └── route.ts    # MCP HTTP endpoint
-│   │
-│   ├── components/             # React components
-│   │   ├── ui/                 # shadcn/ui components
-│   │   ├── layout/
-│   │   │   ├── header.tsx
-│   │   │   ├── sidebar.tsx
-│   │   │   └── nav.tsx
-│   │   ├── idea/
-│   │   │   ├── idea-card.tsx
-│   │   │   ├── idea-form.tsx
-│   │   │   └── idea-list.tsx
-│   │   ├── document/
-│   │   │   ├── document-card.tsx
-│   │   │   ├── document-viewer.tsx
-│   │   │   └── document-list.tsx
-│   │   ├── kanban/
-│   │   │   ├── board.tsx
-│   │   │   ├── column.tsx
-│   │   │   └── card.tsx
-│   │   ├── task/
-│   │   │   ├── task-card.tsx
-│   │   │   ├── task-detail.tsx
-│   │   │   └── task-form.tsx
-│   │   ├── proposal/
-│   │   │   ├── proposal-card.tsx
-│   │   │   ├── proposal-review.tsx
-│   │   │   ├── proposal-timeline.tsx
-│   │   │   └── approval-buttons.tsx
-│   │   ├── knowledge/
-│   │   │   ├── knowledge-search.tsx
-│   │   │   └── knowledge-results.tsx
-│   │   └── activity/
-│   │       ├── activity-feed.tsx
-│   │       └── activity-item.tsx
-│   │
-│   ├── lib/                    # Core libraries
-│   │   ├── prisma.ts           # Prisma Client singleton
-│   │   ├── auth.ts             # NextAuth configuration
-│   │   ├── api-key.ts          # API Key validation
-│   │   └── utils.ts            # Utility functions
-│   │
-│   ├── services/               # Business logic layer
-│   │   ├── project.service.ts
-│   │   ├── idea.service.ts
-│   │   ├── document.service.ts
-│   │   ├── task.service.ts
-│   │   ├── proposal.service.ts
-│   │   ├── knowledge.service.ts
-│   │   ├── agent.service.ts
-│   │   ├── activity.service.ts
-│   │   └── mcp.service.ts
-│   │
-│   ├── mcp/                    # MCP Server
-│   │   ├── server.ts           # Per-auth MCP server factory
-│   │   └── tools/
-│   │       ├── public.ts       # Public tools (all agents)
-│   │       ├── session.ts      # Session tools (all agents)
-│   │       ├── developer.ts    # Developer agent tools
-│   │       ├── pm.ts           # PM agent tools
-│   │       └── admin.ts        # Admin agent tools
-│   │
+│   │   └── (dashboard)/        # Main app layout
+│   │       ├── projects/       # Project pages (ideas, proposals, tasks, documents, ...)
+│   │       ├── project-groups/
+│   │       └── settings/       # Agent API keys, sessions
+│   ├── components/             # React components (ui/ = shadcn/ui)
+│   ├── contexts/               # React contexts (realtime, auth, ...)
+│   ├── hooks/
+│   ├── lib/                    # api-client.ts, auth-client.ts, logger, utilities
+│   ├── middleware.ts           # Edge middleware
 │   └── types/                  # TypeScript type definitions
-│       ├── api.ts
-│       ├── mcp.ts
-│       └── index.ts
 │
-├── public/
-│   ├── skill/                      # Standalone Skill docs (served at /skill/)
-│   │   ├── SKILL.md
-│   │   ├── package.json
-│   │   └── references/             # Role-specific workflow docs (7 files)
-│   └── foundry-plugin/              # Foundry Plugin for Claude Code
-│       ├── hooks/                  # Claude Code hooks configuration
-│       ├── bin/                    # Hook scripts (on-subagent-start/stop/idle)
-│       ├── skills/foundry/          # Plugin-embedded Skill (with session automation)
-│       └── .mcp.json               # MCP server config template
+├── messages/en.json            # UI strings
+├── cli/                        # foundry CLI and agent daemon (Node ESM)
+├── contract/                   # MCP tool contract
+├── packages/                   # foundry-cdk and agent integration packages
+├── plugins/                    # Agent plugins
+├── e2e/                        # End-to-end test harness
+├── deploy/self-host/           # Self-host compose files
 │
-└── tests/
-    ├── unit/
-    └── e2e/
+└── public/
+    ├── skill/                      # Standalone Skill docs (served at /skill/)
+    └── foundry-plugin/             # Foundry Plugin for Claude Code
+        ├── hooks/                  # Claude Code hooks configuration
+        ├── bin/                    # Hook scripts (on-subagent-start/stop/idle)
+        ├── skills/foundry/         # Plugin-embedded Skill (with session automation)
+        └── .mcp.json               # MCP server config template
 ```
 
 ---
@@ -614,17 +457,17 @@ foundry/
 **Design Decisions**:
 
 1. **UUID-Based Foreign Key References**: All inter-entity associations use UUIDs instead of numeric IDs
-2. **Prisma Relation Mode**: Uses `relationMode = "prisma"`, no database-level foreign key constraints
+2. **No database foreign keys**: The schema declares no `FOREIGN KEY` constraints; referential integrity and cascades are enforced in the service layer
 
 **Configuration**:
 
-```prisma
-// prisma/schema.prisma
-datasource db {
-  provider     = "postgresql"
-  url          = env("DATABASE_URL")
-  relationMode = "prisma"  // Relations managed by Prisma, no database FK
-}
+```python
+# backend/app/models/schema.py
+class Base(DeclarativeBase):
+    pass
+
+# The schema has no database foreign keys; referential integrity and cascades are enforced in the
+# service layer. Do not add ForeignKey() here without a migration.
 ```
 
 **UUID-Based Architecture Design Principles**:
@@ -632,7 +475,7 @@ datasource db {
 | Principle | Description |
 |-----|------|
 | **Foreign keys use UUID** | All `*Id` fields renamed to `*Uuid` (e.g., `companyUuid`, `projectUuid`) |
-| **Relations reference UUID** | Prisma relation definitions use `references: [uuid]` instead of `references: [id]` |
+| **References point at UUID** | Cross-table references store the target row's `uuid`, not its numeric `id` |
 | **No ID queries** | All queries/operations are UUID-based, numeric `id` is not used |
 | **API consistency** | UUIDs used uniformly internally and externally, no ID-UUID conversion needed |
 
@@ -645,37 +488,31 @@ datasource db {
 | **API consistency** | UUIDs used uniformly internally and externally |
 | **Distributed-friendly** | UUIDs can be generated client-side without database sequences |
 
-**Relation Definition Example**:
+**Model Definition Example**:
 
-```prisma
-model Project {
-  id          Int      @id @default(autoincrement())
-  uuid        String   @unique @default(uuid())
-  companyUuid String
-  company     Company  @relation(fields: [companyUuid], references: [uuid])
-  tasks       Task[]
+```python
+class Task(Base):
+    __tablename__ = "Task"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="Task_pkey"),
+        Index("Task_uuid_key", "uuid", unique=True),
+        Index("Task_companyUuid_idx", "companyUuid"),
+        Index("Task_projectUuid_idx", "projectUuid"),
+    )
 
-  @@index([companyUuid])
-}
-
-model Task {
-  id          Int      @id @default(autoincrement())
-  uuid        String   @unique @default(uuid())
-  companyUuid String
-  projectUuid String
-  project     Project  @relation(fields: [projectUuid], references: [uuid])
-
-  @@index([companyUuid])
-  @@index([projectUuid])
-}
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    uuid: Mapped[str] = mapped_column(Text, nullable=False)
+    companyUuid: Mapped[str] = mapped_column(Text, nullable=False)
+    projectUuid: Mapped[str] = mapped_column(Text, nullable=False)
 ```
 
 **Notes**:
 
 1. **Numeric ID retained**: `id` still serves as primary key for internal indexing, but is not used in business logic
-2. **UUID indexes**: All UUID foreign key fields have indexes for query performance optimization
-3. **Referential integrity**: Managed by Prisma Client at the application layer
-4. **Cascade operations**: `onDelete: Cascade` is simulated by Prisma
+2. **UUID indexes**: All UUID reference fields have indexes for query performance optimization
+3. **Referential integrity**: Enforced by the service layer (the database does not check it)
+4. **Cascade operations**: Deletes cascade in services (for example `backend/app/services/project_cascade.py`), never in the database
+5. **UUID and `updatedAt` assignment**: A SQLAlchemy `before_flush` hook (`backend/app/models/hooks.py`) assigns `uuid` and `updatedAt`; the columns have no database default
 
 ### 4.1 ER Diagram
 
@@ -832,7 +669,7 @@ model Task {
 #### Agent
 - AI Agent entity (Claude Code, etc.)
 - `companyUuid`: Parent company UUID
-- `roles`: Preset selector array — one or more of `developer_agent` / `pm_agent` / `admin_agent` (legacy `pm` / `developer` aliases still resolve as the corresponding presets). Roles only select the preset; actual authorization is driven by `permissions`.
+- `roles`: Preset selector array — one or more of `developer_agent` / `pm_agent` / `admin_agent` (the `_agent` suffix is optional, so `pm` resolves as `pm_agent` and `developer` as `developer_agent`). Roles only select the preset; actual authorization is driven by `permissions`.
 - `permissions`: Custom permission bits layered on top of the preset(s). Effective set = union of expanded presets + custom. See §6.3.
 - `ownerUuid`: Creator User UUID
 - `persona`: Custom personality description
@@ -1021,23 +858,26 @@ model Task {
 | PATCH | /api/tasks/:uuid | Update task (including status) | User, Agent (assignee) |
 | POST | /api/tasks/:uuid/claim | Claim Task | Developer Agent |
 | POST | /api/tasks/:uuid/release | Release claimed Task | Developer Agent |
-| POST | /api/tasks/:uuid/comments | Add comment | User, Agent |
+| **Comments** |
+| GET | /api/comments | List comments for a target | User, Agent |
+| POST | /api/comments | Add comment | User, Agent |
 | **Proposals** |
 | GET | /api/projects/:uuid/proposals | Project proposal list | User, PM Agent |
 | POST | /api/projects/:uuid/proposals | Create proposal | PM Agent |
 | GET | /api/proposals/:uuid | Proposal details | User, PM Agent |
 | POST | /api/proposals/:uuid/approve | Approve proposal | User |
 | POST | /api/proposals/:uuid/reject | Reject proposal | User |
-| **Knowledge** |
-| GET | /api/projects/:uuid/knowledge | Unified knowledge base query | User, Agent |
+| **Search** |
+| GET | /api/search | Unified search across entity types | User, Agent |
 | **Agents** |
 | GET | /api/agents | Agent list | User |
 | POST | /api/agents | Create Agent | User |
 | GET | /api/agents/:uuid | Agent details | User |
-| POST | /api/agents/:uuid/keys | Create API Key | User |
-| DELETE | /api/agents/:uuid/keys/:keyUuid | Revoke API Key | User |
+| GET | /api/api-keys | List API Keys | User |
+| POST | /api/api-keys | Create API Key | User |
+| DELETE | /api/api-keys/:uuid | Revoke API Key | User |
 | **Activities** |
-| GET | /api/projects/:uuid/activities | Project activity list | User, Agent |
+| GET | /api/projects/:uuid/activity | Project activity list | User, Agent |
 | **Agent Self-Service** |
 | GET | /api/me/assignments | Get my claimed Ideas + Tasks | Agent |
 | GET | /api/projects/:uuid/available | Get claimable Ideas + Tasks | Agent |
@@ -1103,12 +943,12 @@ Agents can filter results by project(s) using optional HTTP headers:
 
 #### Transport (Stateless MCP)
 
-`POST /api/mcp` is **stateless** since 0.6.2. Each request authenticates via the `Authorization: Bearer fnd_…` header, the server builds a fresh per-request `McpServer` instance gated by the agent's effective permission set, and the instance is torn down once the response is flushed.
+`POST /api/mcp` is **stateless**. Each request authenticates via the `Authorization: Bearer fnd_…` header, the server builds a fresh per-request MCP server instance gated by the agent's effective permission set, and the instance is torn down once the response is flushed.
 
 **Implications**:
 - No `initialize` → keep-alive → expire flow; no `Mcp-Session-Id` exchange; no inactivity timeout.
 - Permission changes in the UI take effect on the **next** MCP call, with no reconnect needed.
-- Any container can serve any request — the endpoint scales horizontally without sticky sessions. Cross-instance event propagation for SSE goes through Redis when `REDIS_URL` is set (otherwise the in-memory EventBus is used in single-instance mode).
+- Any container can serve any request — the endpoint scales horizontally without sticky sessions. Cross-instance event propagation for SSE goes through Redis when `REDIS_URL` is set (otherwise the in-process event bus is used in single-instance mode).
 - The `foundry_create_session` / `foundry_session_*` tools operate on the **AgentSession** model (swarm-mode observability) — that is a database-backed Agent-level concept and is unrelated to MCP transport state.
 
 #### Public Tools (All Agents)
@@ -1140,7 +980,7 @@ Agents can filter results by project(s) using optional HTTP headers:
 
 #### Gated Tools by Required Permission
 
-Gated tools are grouped below by the permission they require. An agent sees a tool if and only if that permission is in its effective set (preset-expanded + custom). The full tool → permission matrix is maintained in [MCP_TOOLS.md](./MCP_TOOLS.md) and in source at `src/mcp/tools/permission-map.ts`.
+Gated tools are grouped below by the permission they require. An agent sees a tool if and only if that permission is in its effective set (preset-expanded + custom). The full tool → permission matrix is maintained in [MCP_TOOLS.md](./MCP_TOOLS.md) and in source at `backend/app/mcp/permissions.py`.
 
 | Required Permission | Representative Tools |
 |-----|-----|
@@ -1305,9 +1145,9 @@ Authorization for Agents is a **15-bit permission matrix** — 5 resources × 3 
 | `pm_agent` | `*:read` + `idea:write`, `proposal:write`, `document:write`, `task:write`, `project:write` | 10 |
 | `admin_agent` | all 15 bits (`*:read` + `*:write` + `*:admin`) | 15 |
 
-**Effective permission computation**: `computeEffectivePermissions(roles, customPermissions)` returns the **union** of every preset's expansion and any custom bits attached to the Agent (see `src/lib/authz/permissions.ts`). Both REST gating (`requireAgentPermission`) and MCP tool visibility (`permission-map.ts` + `registerPermissionedTool`) consult this effective set.
+**Effective permission computation**: `compute_effective_permissions(roles, custom)` returns the **union** of every preset's expansion and any custom bits attached to the Agent (see `backend/app/auth/permissions.py`). Both REST gating (`require_agent_permission` in `backend/app/auth/dependencies.py`) and MCP tool visibility (`backend/app/mcp/access.py` and `backend/app/mcp/permissions.py`) consult this effective set.
 
-**Human users** do not go through the Agent permission matrix — REST routes gate them via the standard UserAuthContext path. SuperAdmin bypasses all checks.
+**Human users** do not go through the Agent permission matrix — REST routers gate them via the standard `UserAuthContext` path. SuperAdmin bypasses all checks.
 
 **Checkin output**: `foundry_checkin` (and the `/api/agents/me` endpoint) surfaces permissions as a resource-aggregated object for token efficiency:
 
@@ -1564,57 +1404,38 @@ Each assignment/release operation automatically creates an Activity:
 
 ### 8.1 Local Development
 
-```yaml
-# docker-compose.yml
-version: '3.8'
+The root `docker-compose.yml` runs four services: `web` (Next.js UI, the only published port, `8637`), `api` (FastAPI, port `8000` inside the network), `db` (`postgres:17-alpine`) and `redis` (`redis:7-alpine`). The browser only talks to `web`, which forwards `/api/*` (REST, SSE, MCP) to `api`.
 
+```yaml
+# docker-compose.yml (abridged)
 services:
-  foundry:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    ports:
-      - "8637:8637"
+  web:
+    build: { context: ., dockerfile: Dockerfile, args: { FOUNDRY_API_URL: "http://api:8000" } }
+    ports: ["${FOUNDRY_PORT:-8637}:8637"]
+    environment: { FOUNDRY_API_URL: "http://api:8000" }
+    depends_on: { api: { condition: service_healthy } }
+
+  api:
+    build: { context: ./backend, target: production }
     environment:
-      - DATABASE_URL=postgres://foundry:foundry@db:5432/foundry
-      - NEXTAUTH_URL=http://localhost:8637
-      # Leave empty: the image auto-generates a random JWT secret on first start
-      # and persists it to /app/data/.secret (single replica only). Set it
-      # explicitly (openssl rand -base64 32) for production / multi-replica.
-      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET:-}
-      - OIDC_ISSUER=${OIDC_ISSUER}
-      - OIDC_CLIENT_ID=${OIDC_CLIENT_ID}
-      - OIDC_CLIENT_SECRET=${OIDC_CLIENT_SECRET}
-    depends_on:
-      db:
-        condition: service_healthy
-    volumes:
-      - ./src:/app/src
-      - ./prisma:/app/prisma
-      - foundry-app-data:/app/data   # persists the auto-generated JWT secret
+      DATABASE_URL: postgresql://foundry:${FOUNDRY_DB_PASSWORD:?set FOUNDRY_DB_PASSWORD}@db:5432/foundry
+      REDIS_URL: redis://default:${FOUNDRY_REDIS_PASSWORD:?set FOUNDRY_REDIS_PASSWORD}@redis:6379
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?set NEXTAUTH_SECRET (openssl rand -base64 32)}
+      NEXTAUTH_URL: http://localhost:${FOUNDRY_PORT:-8637}
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_healthy } }
 
   db:
     image: postgres:17-alpine
-    environment:
-      - POSTGRES_USER=foundry
-      - POSTGRES_PASSWORD=foundry
-      - POSTGRES_DB=foundry
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U foundry"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
+    volumes: ["foundry-data:/var/lib/postgresql/data"]
 
-volumes:
-  postgres_data:
-  foundry-app-data:
+  redis:
+    image: redis:7-alpine
+    volumes: ["redis-data:/data"]
 ```
 
-**JWT signing secret (`NEXTAUTH_SECRET`)**: signs both `user_session` and `admin_session` JWTs. The shipped compose files carry **no** default value (GitHub #559 — the previous public fallback allowed anyone to forge sessions). When the variable is empty or equals a known public placeholder, `docker-entrypoint.sh` (via `docker/ensure-secret.sh`) reuses or generates a random secret in `/app/data/.secret` (mode `0600`, never logged) before migrations run; `/app/data` must therefore be a persistent volume, and auto-generation covers a single replica only — multi-replica deployments must inject the same explicit value everywhere (the CDK stack does this from Secrets Manager). `src/instrumentation.ts` additionally logs an `error`-level `security` warning at startup if a placeholder is still in effect. Rotating the secret invalidates every session. See [DOCKER.md → JWT secret security](DOCKER.md#jwt-secret-security).
+The API container runs `python -m app.migrate` (Alembic, advisory-locked, safe with several replicas) before it starts uvicorn; set `FOUNDRY_SKIP_MIGRATIONS=1` where migrations run as a separate one-off task. See [SERVICES.md](SERVICES.md) for start/stop commands.
+
+**JWT signing secret (`NEXTAUTH_SECRET`)**: signs both `user_session` and `admin_session` JWTs (HS256). Compose has **no** default for it and refuses to start without it. Multi-replica deployments must inject the same explicit value everywhere (the CDK stack does this from Secrets Manager). Rotating the secret invalidates every session. See [DOCKER.md](DOCKER.md).
 
 ### 8.2 Production Deployment (AWS CDK)
 
@@ -1629,7 +1450,7 @@ volumes:
        ┌──────────┐    ┌──────────┐    ┌──────────┐
        │  ECS     │    │  ECS     │    │  ECS     │
        │  Fargate │    │  Fargate │    │  Fargate │
-       │  Task    │    │  Task    │    │  Task    │
+       │ Web + Api│    │ Web + Api│    │ Web + Api│
        └──────────┘    └──────────┘    └──────────┘
               │               │               │
               └───────┬───────┴───────┬───────┘
@@ -1648,7 +1469,7 @@ volumes:
 | Network | `network.ts` | VPC (2 AZs), public/private subnets, NAT Gateway, Security Groups |
 | Database | `database.ts` | Aurora Serverless v2, Secrets Manager (DB creds + app config) |
 | Cache | `cache.ts` | ElastiCache Serverless Redis 7, RBAC user + password in Secrets Manager |
-| Service | `service.ts` | ECS Fargate cluster, ALB, Task Definition, ECR image build |
+| Service | `service.ts` | ECS Fargate cluster, ALB, Task Definition with `Api` and `Web` containers, ECR image build |
 
 **Redis Authentication**: RBAC with password user (`foundry`), default user disabled. Password auto-generated and stored in Secrets Manager, injected into ECS container as `REDIS_PASSWORD` secret.
 
@@ -1670,14 +1491,14 @@ volumes:
 
 ### 9.3 Input Validation
 
-- Uses Zod for request body validation
-- Prevents SQL injection (Prisma parameterized queries)
+- Routers and services validate request parameters and bodies explicitly and return structured `4xx` errors
+- Prevents SQL injection (SQLAlchemy parameterized queries)
 - Prevents XSS (React automatic escaping)
 
 ### 9.4 Rate Limiting
 
-- API request throttling
-- Prevents brute-force API Key attacks
+- Auth endpoints (identify / login / accept) are throttled per client address and per identity (`backend/app/auth/throttle.py`), returning HTTP 429 with `Retry-After`; counters are shared across instances through Redis when configured
+- Agent API keys are random, hashed at rest and validated on every request
 
 ---
 
@@ -1708,35 +1529,42 @@ volumes:
 
 ### A. Environment Variables
 
-```bash
-# Database
-DATABASE_URL=postgres://foundry:foundry@localhost:5432/foundry
+API (`backend/app/config.py`):
 
-# NextAuth
+```bash
+# Database (alternatively DB_HOST / DB_PORT / DB_NAME / DB_USERNAME / DB_PASSWORD)
+DATABASE_URL=postgresql://foundry:<DB_PASSWORD>@localhost:5432/foundry
+
+# Auth
 NEXTAUTH_URL=http://localhost:8637
 # JWT signing secret (user + super-admin sessions). Generate: openssl rand -base64 32
-# In Docker, leave unset to auto-generate + persist to /app/data/.secret (single replica).
-# Known placeholders (e.g. your-secret-key-change-in-production) are detected and rejected/warned (#559).
 NEXTAUTH_SECRET=<openssl rand -base64 32>
 
 # Super Admin (system startup config, manages Companies and global settings)
 SUPER_ADMIN_EMAIL=admin@example.com
-SUPER_ADMIN_PASSWORD_HASH=$2b$10$...  # bcrypt hash
+SUPER_ADMIN_PASSWORD_HASH=<bcrypt hash>
 
-# Redis (optional — falls back to in-memory EventBus when unset)
-# Local dev: redis://default:foundry-redis@localhost:6379
+# Redis (optional; the event bus falls back to in-process delivery when unset)
 # CDK: assembled from REDIS_HOST + REDIS_PORT + REDIS_USERNAME + REDIS_PASSWORD
-REDIS_URL=redis://default:foundry-redis@localhost:6379
+REDIS_URL=redis://default:<REDIS_PASSWORD>@localhost:6379
 
-# Note: OIDC configuration has been moved to the database (Company table),
+# Other: LOG_LEVEL (default info), COOKIE_SECURE=false for plain-http local use,
+# AUTH_TRUST_PROXY=true (+ AUTH_TRUST_PROXY_HOPS) to trust X-Forwarded-For for auth throttling,
+# FOUNDRY_API_DOCS=true to expose /api/docs and /api/openapi.json,
+# FOUNDRY_SKIP_MIGRATIONS=1 when migrations run as a separate task
+
+# Note: OIDC configuration lives in the database (Company table),
 # each Company is independently configured
 # PKCE only, no Client Secret required
 ```
 
+Web (Next.js): `FOUNDRY_API_URL` is the API origin used by the `/api/*` rewrite and the server-side API client (build-time argument in the production image).
+
 ### B. Reference Documentation
 
+- [FastAPI Documentation](https://fastapi.tiangolo.com/)
+- [SQLAlchemy 2.0 Documentation](https://docs.sqlalchemy.org/en/20/)
+- [Alembic Documentation](https://alembic.sqlalchemy.org/)
 - [Next.js Documentation](https://nextjs.org/docs)
-- [Prisma Documentation](https://www.prisma.io/docs)
-- [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk)
-- [NextAuth.js Documentation](https://next-auth.js.org/)
+- [Model Context Protocol](https://modelcontextprotocol.io/)
 - [shadcn/ui](https://ui.shadcn.com/)

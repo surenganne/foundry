@@ -6,8 +6,9 @@ This guide covers how to start, stop, inspect, and reset the services required t
 
 | Service | Default Port | Required? | Notes |
 | --- | --- | --- | --- |
-| Foundry Web / API / MCP (`next`) | `8637` | Yes | App server and `/api/mcp` endpoint |
-| PostgreSQL (`db`) or Embedded PGlite | `5432` (Postgres) / `5433` (PGlite) | Yes | Primary database |
+| Foundry Web (`web`, Next.js UI) | `8637` | Yes | The only published port; proxies `/api/*` (REST, SSE, MCP) to the API |
+| Foundry API (`api`, FastAPI) | `8000` (internal) | Yes | REST API, SSE and the `/api/mcp` endpoint; health check at `/api/health` |
+| PostgreSQL 17 (`db`) | `5432` | Yes | Primary database; schema managed by Alembic |
 | Redis (`redis`) | `6379` | Optional | Multi-instance SSE pub/sub; falls back to in-memory when `REDIS_URL` is unset |
 | Foundry Agent Daemon (`foundry daemon`) | — (outbound SSE) | Optional | Runs on developer machines to wake local coding agents (Claude Code, Codex, Kiro, etc.) |
 
@@ -15,57 +16,54 @@ This guide covers how to start, stop, inspect, and reset the services required t
 
 ## 1. Local Development
 
-### Option A: Embedded PGlite (No Docker Required)
+### Option A: Docker Compose (all services)
 
-Uses an embedded PostgreSQL instance (`pglite-server`) stored in `.pglite/` on port `5433` and the Next.js server on port `8637`.
-
-**Start (dev mode with Turbopack):**
-```bash
-pnpm install
-cp .env.example .env   # Point DATABASE_URL to localhost:5433 and set NEXTAUTH_SECRET; comment out REDIS_URL if not running Redis
-pnpm db:generate
-pnpm dev:local
-```
-
-**Start (production-like local build):**
-```bash
-pnpm build:local
-pnpm start:local
-```
-
-**Stop:**
-- Press `Ctrl+C` in the terminal running `pnpm dev:local` or `pnpm start:local`. The script's `EXIT`/`INT`/`TERM` trap automatically stops both Next.js and the embedded `pglite-server`.
-- If a PGlite process was orphaned, check port `5433` and stop it:
-  ```bash
-  lsof -nP -iTCP:5433 -sTCP:LISTEN
-  kill <PID>
-  ```
-
-**Reset local database (destructive):**
-```bash
-rm -rf .pglite
-```
-
-### Option B: Local App + Docker PostgreSQL & Redis
-
-Runs PostgreSQL (`:5432`) and Redis (`:6379`) in Docker while running Next.js locally on `:8637`.
+Builds and runs `web`, `api`, `db` and `redis` from the repository root `docker-compose.yml`. Compose refuses to start without the required secrets (`FOUNDRY_DB_PASSWORD`, `FOUNDRY_REDIS_PASSWORD`, `NEXTAUTH_SECRET`); see the header of `docker-compose.yml` for the exact exports.
 
 **Start:**
 ```bash
-pnpm docker:db          # Starts db (5432) and redis (6379)
-pnpm db:generate
-pnpm db:migrate:dev
-pnpm dev                # Starts Next.js on http://localhost:8637
+pnpm docker:up          # Equivalent to: docker compose up -d --build
+```
+
+**View logs / status:**
+```bash
+pnpm docker:logs        # Equivalent to: docker compose logs -f api web
+docker compose ps
 ```
 
 **Stop:**
-- Press `Ctrl+C` in the terminal running `pnpm dev`.
-- Stop the Docker database and Redis containers:
-  ```bash
-  docker compose stop db redis    # Stop containers (preserves containers and data)
-  # or
-  docker compose down             # Stop and remove containers (preserves volumes)
-  ```
+```bash
+pnpm docker:down        # Equivalent to: docker compose down (keeps DB/Redis volumes)
+```
+
+**Stop and wipe all data (destructive):**
+```bash
+docker compose down -v
+```
+
+The API container runs `python -m app.migrate` (Alembic, advisory-locked) before it starts serving, so the schema is created or upgraded automatically.
+
+### Option B: Hot-reload UI + locally run API
+
+Run PostgreSQL 17 (and optionally Redis) however you prefer, then run the API and the UI as separate processes. The Next.js dev server forwards `/api/*` to the API through the `FOUNDRY_API_URL` rewrite in `next.config.ts`.
+
+**Start the API (`backend/`, Python 3.12, managed with `uv`):**
+```bash
+cd backend
+uv sync
+export DATABASE_URL=postgresql://foundry:<DB_PASSWORD>@localhost:5432/foundry
+export NEXTAUTH_SECRET=<RANDOM_SECRET>
+uv run python -m app.migrate                 # apply Alembic migrations
+uv run uvicorn app.main:app --port 8000 --reload
+```
+
+**Start the UI:**
+```bash
+pnpm install
+FOUNDRY_API_URL=http://localhost:8000 pnpm dev    # Next.js with Turbopack on http://localhost:8637
+```
+
+**Stop:** press `Ctrl+C` in each terminal, and stop any database containers you started.
 
 ### Local Agent Daemon (`foundry daemon`)
 
@@ -88,44 +86,7 @@ For full daemon configuration and multi-agent setup, see [DAEMON.md](DAEMON.md).
 
 ## 2. Docker (Docker Compose)
 
-### Full Stack (`app` + `db` + `redis`)
-
-Uses `docker-compose.yml` with the `full` profile.
-
-**Start:**
-```bash
-pnpm docker:up          # Equivalent to: docker compose --profile full up -d
-```
-
-**View logs / status:**
-```bash
-pnpm docker:logs        # Equivalent to: docker compose logs -f app
-docker compose --profile full ps
-```
-
-**Stop:**
-```bash
-pnpm docker:down        # Equivalent to: docker compose --profile full down (keeps DB/Redis volumes)
-```
-
-**Stop and wipe all data (destructive):**
-```bash
-docker compose --profile full down -v
-```
-
-### Standalone Container (Embedded PGlite)
-
-Uses `docker-compose.local.yml` (single `app` container with embedded PGlite, no external Postgres/Redis).
-
-**Start:**
-```bash
-docker compose -f docker-compose.local.yml up -d
-```
-
-**Stop:**
-```bash
-docker compose -f docker-compose.local.yml down
-```
+See Local Development, Option A for the commands to start, inspect and stop the stack with `docker-compose.yml`.
 
 For image details, environment variables, and JWT secret persistence, see [DOCKER.md](DOCKER.md).
 
@@ -145,7 +106,7 @@ docker compose -f deploy/self-host/docker-compose.yml --env-file deploy/self-hos
 **Check status / logs:**
 ```bash
 docker compose -f deploy/self-host/docker-compose.yml ps
-docker compose -f deploy/self-host/docker-compose.yml logs -f app
+docker compose -f deploy/self-host/docker-compose.yml logs -f api web
 ```
 
 **Stop:**

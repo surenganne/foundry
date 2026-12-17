@@ -9,8 +9,7 @@
     "synth": "cdk synth",
     "deploy": "cdk deploy",
     "diff": "cdk diff",
-    "destroy": "cdk destroy",
-    "verify:modes": "bash scripts/verify-deploy-modes.sh"
+    "destroy": "cdk destroy"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",

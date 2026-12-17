@@ -1,16 +1,9 @@
 # Dedicated daemon operation rollout
 
-Apply database migrations before starting this server build:
-
-```sh
-pnpm exec prisma migrate deploy
-pnpm exec prisma generate
-```
-
-Migration `20260927073000_add_daemon_operation_payload` only adds nullable JSONB
-`DaemonSessionTurn.operationPayload`. Existing triggers and rows remain unchanged.
-Deploy the server before upgrading CLI clients. Restart server processes after
-applying the migration and generating the client.
+Schema migrations are applied by the API container on start (`python -m app.migrate`, see
+[Deploying Foundry](../DEPLOYMENT.md#migrations)). Deploy the server before upgrading CLI clients.
+The change adds only a nullable JSONB `operationPayload` column on `DaemonSessionTurn`; existing
+triggers and rows remain unchanged.
 
 The default server writes `idea_creation_requested` and `research_requested`.
 `operationProtocol=1` on pending-turns returns these triggers and their versioned
@@ -36,28 +29,10 @@ session and cwd. Invalid canonical payloads return a visible 409 on admission an
 remain pending. Repeated running admission is refused; terminal retries retain
 existing backend identity and usage semantics.
 
-The real database suite requires an isolated test database on port 5435:
+The backend suite covers these protocols:
 
 ```sh
-RESEARCH_DATABASE_URL='postgresql://postgres:postgres@localhost:5435/postgres?sslmode=disable' \
-  pnpm exec vitest run src/services/__tests__/research.database.integration.test.ts
+cd backend && uv run pytest -q
 ```
 
-Do not point this test variable at the application database.
-
-The final integration suite also crosses the real CLI/HTTP/DB boundary:
-
-```sh
-env -u REDIS_URL -u REDIS_HOST \
-  RESEARCH_DATABASE_URL='postgresql://postgres:postgres@localhost:5435/postgres?sslmode=disable' \
-  pnpm exec vitest run src/services/__tests__/daemon-operation-http.database.integration.test.ts
-```
-
-It requires the migrated isolated database, opens only an ephemeral loopback HTTP
-listener, and removes its own tenant fixtures. It does not launch agents.
-Four capability combinations and an old-server flag-ignore adapter exercise
-creation, Research, terminal acknowledgement and reconnect; legacy merged rows
-do not replay. This verifies the compatibility contract rather than installing a
-historical server or CLI binary. The actual-server smoke, exact results and
-remaining execution boundaries are recorded in
-[the verification record](../verification/daemon-operation-events.md#t4-integration-acceptance).
+The end-to-end suite runs the same flows against the docker stack (`e2e/run.sh up`, then `e2e/run.sh test`); it launches no agents.

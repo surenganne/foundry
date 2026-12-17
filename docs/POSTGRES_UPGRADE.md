@@ -4,8 +4,8 @@
 
 New deployments default to PostgreSQL **17**. PostgreSQL 17 **cannot open a
 PostgreSQL 16 data directory**, even when the application uses only ordinary SQL.
-`prisma migrate deploy` updates the application schema, not the database engine.
-Do not run the new root `pnpm docker:db` against an old PG16 volume before migration.
+Application schema migrations update the schema, not the database engine.
+Do not start the root `docker compose` stack against an old PG16 volume before migration.
 Do not delete that volume or run `docker compose down -v` to resolve startup errors.
 
 The explicit helper below performs an **offline logical migration**, not automatic
@@ -25,7 +25,7 @@ or success. Row counts are a sanity check, not a complete content/application te
   `docker pull postgres:17-alpine` before scheduling downtime. The helper does not pull.
 - A trusted, default-layout official PG16 Alpine **named volume** at
   `/var/lib/postgresql/data`, with default local socket authentication and the
-  database superuser available. Not PGlite, remote/managed DBs, bind mounts,
+  database superuser available. Not remote/managed DBs, bind mounts,
   custom tablespaces or a general-purpose cluster migration tool.
 - One application database, normally `foundry`, using the public schema. Other
   databases are **not migrated**. Extra schemas/extensions, foreign tables and RLS
@@ -53,16 +53,16 @@ First identify the source volume from the **correct project's** DB container:
 docker inspect YOUR_DB_CONTAINER --format '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql/data"}}{{.Name}}{{end}}{{end}}'
 ```
 
-For root development Compose, stop the dev server and run `docker compose stop app db`.
+For the root Compose stack, run `docker compose stop web api db`.
 For an installer-managed instance, use its existing Compose command with **all**
-private overrides to stop app/db. Do not stop unrelated instances or run the installer
+private overrides to stop `web`, `api` and `db`. Do not stop unrelated instances or run the installer
 again. A DB that already failed to start after selecting PG17 can be migrated while
 stopped; the helper uses a PG16 copy to read it.
 
 Create a password file **outside the checkout** in a mode-0700 private directory,
 mode 0600, containing the existing database role password, one line. This is the DB
 password, not a Foundry login/admin password. Use the same password as the application
-configuration; the root development example uses `foundry`. Never pass it in argv.
+configuration (for the root Compose stack, the value of `FOUNDRY_DB_PASSWORD`). Never pass it in argv.
 
 Replace the volume names and paths below; the backup directory must **not exist**,
 and its parent must exist. Both new volume names (`TARGET` and `TARGET-source16`)
@@ -116,7 +116,7 @@ docker volume rm foundry-pg17-migrated-source16
 Substitute your actual target name. This is optional operator cleanup, never
 automatic. Do not delete the original source, active PG17 target or private backups.
 
-### Root development Compose
+### Root Compose stack
 
 Create a private override outside Git, for example `/absolute/private/path/pg17.yml`:
 
@@ -131,9 +131,9 @@ volumes:
 docker compose -f docker-compose.yml -f /absolute/private/path/pg17.yml up -d db redis
 ```
 
-Use this exact file combination for later Compose operations **instead of bare
-`pnpm docker:db`**. That shortcut does not read the private override. The app-data
-and Redis volumes stay unchanged. Restart the dev server only after validating the DB.
+Use this exact file combination for later Compose operations **instead of a bare
+`docker compose up`**, which does not read the private override. The Redis volume
+stays unchanged. Start `api` and `web` only after validating the DB.
 
 ### Installer-managed local deployment
 
@@ -147,9 +147,9 @@ volumes:
 ```
 
 Update private `env` to `POSTGRES_IMAGE=postgres:17-alpine`. Keep the DB password,
-all app/login credentials, app-data volume, signing secret and HTTPS override unchanged.
+all app/login credentials, `NEXTAUTH_SECRET` and HTTPS override unchanged.
 Use your saved Compose command including base/local, HTTPS if present, and this PG17
-override to start `db` and then the **same app image** for validation. Afterwards,
+override to start `db` and then the **same web and API images** for validation. Afterwards,
 `bash default_deploy_local.sh` (or the original wrapper path for an older install)
 automatically includes private `pg17.yml` on every deployment.
 It can build/pull new application code, so do not use it as a same-version DB-only test.

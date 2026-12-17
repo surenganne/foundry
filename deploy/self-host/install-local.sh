@@ -335,4 +335,4 @@ printf 'Repeat deployment with: bash %q (reuses saved accounts/data; build mode 
 printf 'Manage/stop with: docker compose --project-name %q --env-file %q' "$PROJECT" "$ENV_FILE"
 printf ' %q' "${COMPOSE_FILES[@]}"
 printf ' stop\n'
-printf 'See docs/SELF_HOST.md or docs/SELF_HOST.zh.md for OIDC, optional Tunnel and backups.\n'
+printf 'See docs/SELF_HOST.md for OIDC, optional Tunnel and backups.\n'
