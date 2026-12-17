@@ -1,5 +1,5 @@
 // cli/init/select.mjs
-// Resolve WHICH agents `foundry init` will configure, from parsed flags +
+// Resolve WHICH agents `foundry agents add` will configure, from parsed flags +
 // detection + TTY state. Pure and dependency-injected (no direct process/IO):
 // the interactive prompt uses an injected `ask`, so this unit-tests without a
 // real terminal. Mirrors the cli/*.mjs pure-module convention.

@@ -1,6 +1,6 @@
-"""GET /entities/{type}/{uuid}/root-idea. Port of src/app/api/entities/[type]/[uuid]/root-idea/route.ts.
+"""GET /entities/{type}/{uuid}/root-idea.
 Caller: app/main.py router registration. Viewer access on the entity; a hidden or missing entity
-answers 200 with resolvedVia "not_found" (legacy behaviour, so existence is not leaked);
+answers 200 with resolvedVia "not_found" (so existence is not leaked);
 idea nodes the caller cannot see are redacted.
 """
 

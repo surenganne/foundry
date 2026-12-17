@@ -1,8 +1,8 @@
-"""Projects API (core). Port of src/app/api/projects/route.ts, [uuid]/route.ts, members, access-preview and group.
+"""Projects API (core): projects, members, access-preview and group.
 
-Legacy-pinned order: 401 -> agent permission (403) -> operation access (404/403, where the route checks it before
-reading the body) -> invalid JSON 400 -> field validation (422) -> service. Not ported yet (later slices):
-agent-cwd-options, agent-cwds, available, resource-graph, tasks, team.
+Check order: 401 -> agent permission (403) -> operation access (404/403, where the route checks it before
+reading the body) -> invalid JSON 400 -> field validation (422) -> service. Agent-cwd-options, agent-cwds,
+available, resource-graph, tasks and team live in their own modules.
 """
 
 from typing import Annotated, Any
@@ -212,7 +212,7 @@ async def move_to_group(uuid: str, request: Request, session: SessionDep, auth: 
     actor = _actor(auth)
     await require_project_operation(AccessScope(session, actor), uuid, "manage_project")
     body = await _body(request)
-    target = body.get("groupUuid", False)  # a missing key is invalid, like in legacy (undefined !== null)
+    target = body.get("groupUuid", False)  # a missing key is invalid (only an explicit null clears the group)
     if target is not None and (not isinstance(target, str) or not target):
         return errors.validation_error({"groupUuid": "A group UUID or null is required"})
     result = await groups.move_project_to_group(

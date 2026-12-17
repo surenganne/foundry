@@ -1,5 +1,5 @@
-"""MCP tool handlers (legacy src/mcp/tools/*). Each is registered by name with `server.tool`; the catalog supplies the
-schema, `authorize` has already gated the project / entity, and the handler returns the text the legacy tool printed.
+"""MCP tool handlers. Each is registered by name with `server.tool`; the catalog supplies the schema, `authorize`
+has already gated the project / entity, and the handler returns the tool's text output.
 
 Callers: importing this module (app/mcp/__init__.py) fills `server.HANDLERS`.
 """
@@ -288,7 +288,7 @@ async def get_notifications(ctx: McpContext, args: dict[str, Any]) -> Any:
     if args.get("autoMarkRead", True) is not False and status == "unread":
         for n in result["notifications"]:
             if not n["readAt"]:
-                with contextlib.suppress(Exception):  # legacy swallows per-notification failures
+                with contextlib.suppress(Exception):  # per-notification failures are swallowed
                     await notifications.mark_read(ctx.session, ctx.auth, n["uuid"])
     return _authoritative(
         "notifications", result["notifications"], result["total"], offset // limit + 1, limit,
@@ -342,7 +342,7 @@ async def get_group_dashboard(ctx: McpContext, args: dict[str, Any]) -> Any:
 async def list_projects(ctx: McpContext, args: dict[str, Any]) -> Any:
     page, size, _ = _paging(args)
     rows, total = await projects.list_projects(ctx.session, group_auth(ctx.auth.company_uuid, ctx.auth), page, size)
-    legacy = [
+    slim = [
         {
             "uuid": r["uuid"], "name": r["name"], "groupUuid": r["groupUuid"],
             "_count": {k: r["counts"][k] for k in ("ideas", "documents", "tasks", "proposals")},
@@ -351,7 +351,7 @@ async def list_projects(ctx: McpContext, args: dict[str, Any]) -> Any:
         for r in rows
     ]  # fmt: skip
     keys = ["uuid", "name", "status", "visibility", "groupUuid", "_count", "createdAt", "updatedAt"]
-    return _page("projects", legacy, total, page, size, keys)
+    return _page("projects", slim, total, page, size, keys)
 
 
 @tool("foundry_get_proposals")
@@ -953,7 +953,7 @@ async def report_work(ctx: McpContext, args: dict[str, Any]) -> Any:
 
 
 def _compact(value: Any) -> str:
-    """JSON.stringify(value) with no indentation, as several legacy admin tools print."""
+    """JSON.stringify(value) with no indentation, as several admin tools print."""
     return json.dumps(value, separators=(",", ":"), ensure_ascii=False)
 
 
@@ -1182,7 +1182,7 @@ def _message(exc: BaseException) -> str:
 
 
 async def _failed(ctx: McpContext, prefix: str, work: Any) -> Any:
-    """Await `work`; any failure becomes the legacy `<prefix>: <message>` error result."""
+    """Await `work`; any failure becomes the `<prefix>: <message>` error result."""
     try:
         return await work
     except Exception as exc:

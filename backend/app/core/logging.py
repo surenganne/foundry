@@ -1,7 +1,7 @@
 """JSON logging with mandatory redaction.
 
-Output keeps the legacy pino shape ({"level":30,"time":<ms>,"service":"foundry","module":…,"msg":…}) so existing log
-pipelines keep working. Nothing credential-like may reach a log line: secrets in keys, bearer tokens, JWTs, `fnd_` API
+JSON log lines: {"level":30,"time":<ms>,"service":"foundry","module":…,"msg":…}.
+Nothing credential-like may reach a log line: secrets in keys, bearer tokens, JWTs, `fnd_` API
 keys and URL userinfo are scrubbed from every message and extra field.
 """
 

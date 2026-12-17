@@ -1,4 +1,4 @@
-"""MCP tool registration gate. Port of TOOL_PERMISSIONS in src/mcp/tools/permission-map.ts.
+"""MCP tool registration gate.
 
 A tool in this map (TOOL_PERMISSIONS plus three team read tools from TOOL_READ_PERMISSIONS) is listed, and callable,
 only when the agent's effective permissions contain its bit; every other tool is always registered (read tools are

@@ -1,10 +1,8 @@
-"""Proposals, part 1: read side, validation and creation. Port of the first half of proposal.service.ts.
+"""Proposals, part 1: read side, validation and creation.
 
 A proposal is a container: `documentDrafts` and `taskDrafts` are JSON arrays whose items carry their own `uuid`.
 Part 2 (below the create section): draft editing under a row lock, content update, submit, reject, close, delete.
 Part 3 (end of file): approve / revoke (materialize / undo documents, tasks, dependencies, criteria).
-Not ported yet: the agent-team product-delegate arm of `check_ideas_assignee` and the team "submitted" activity
-of `submit_proposal` (teams are not ported).
 """
 
 import json
@@ -262,10 +260,7 @@ async def check_ideas_availability(session: AsyncSession, scope: AccessScope, id
 async def check_ideas_assignee(
     session: AsyncSession, company_uuid: str, idea_uuids: list[str], actor_uuid: str, actor_type: str
 ) -> dict[str, Any]:
-    """Which of the ideas are not assigned to the actor (an `agent_instance` belongs to its owning agent).
-
-    Gap: legacy also accepts the agent-team product delegate; teams are not ported yet.
-    """
+    """Which of the ideas are not assigned to the actor (an `agent_instance` belongs to its owning agent)."""
     rows = (
         await session.execute(
             select(Idea.uuid, Idea.assigneeType, Idea.assigneeUuid)
@@ -527,7 +522,7 @@ def _emit(p: Proposal, action: str = "updated") -> None:
 
 
 async def _commit_and_format(session: AsyncSession, p: Proposal) -> dict[str, Any]:
-    p.updatedAt = utcnow_ms()  # Prisma bumps @updatedAt on every update
+    p.updatedAt = utcnow_ms()  # bump updatedAt on every update
     await session.commit()
     await session.refresh(p)
     return await format_proposal(session, p, None, await _project_ref(session, p.projectUuid))
@@ -549,7 +544,7 @@ async def update_proposal_content(
     """`set_*` flags mirror JS `!== undefined`: passing None with the flag stores an explicit null."""
     p = await get_proposal_row(session, company_uuid, proposal_uuid)
     if p is None:
-        raise _not_found_generic()  # Prisma P2025
+        raise _not_found_generic()
     if title:
         p.title = title
     if set_description:
@@ -588,7 +583,7 @@ async def close_proposal(
 
 
 async def delete_proposal(session: AsyncSession, company_uuid: str, proposal_uuid: str) -> None:
-    """No status check here (legacy leaves "only draft or closed" to the callers)."""
+    """No status check here (callers enforce "only draft or closed")."""
     p = await get_proposal_row(session, company_uuid, proposal_uuid)
     if p is None:
         raise ApiError(ErrorCode.NOT_FOUND, "Proposal not found", 404)
@@ -735,7 +730,7 @@ async def approve_proposal(
     if p is None:
         raise ApiError(ErrorCode.NOT_FOUND, "Proposal not found", 404)
     doc_drafts, task_drafts = _drafts(p.documentDrafts), _drafts(p.taskDrafts)
-    for d in task_drafts:  # a draft that has criteria must keep at least one non-blank one (legacy: plain Error, 500)
+    for d in task_drafts:  # a draft that has criteria must keep at least one non-blank one
         items = d.get("acceptanceCriteriaItems")
         if isinstance(items, list) and items and not normalize_acceptance_criteria(items):
             raise ApiError(

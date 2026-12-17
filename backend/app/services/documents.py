@@ -1,7 +1,7 @@
-"""Documents (PRD / tech design / report ...). Port of document.service.ts.
+"""Documents (PRD / tech design / report ...).
 
 Only `report` documents have side effects (document/idea change events and a `report_created` Activity); they are
-best-effort, exactly like legacy: the insert is the source of truth and a failed side effect is logged and swallowed.
+best-effort: the insert is the source of truth and a failed side effect is logged and swallowed.
 """
 
 import logging
@@ -191,7 +191,7 @@ async def update_document(
         doc.content = content
     if increment_version:
         doc.version = doc.version + 1
-    doc.updatedAt = utcnow_ms()  # Prisma bumps @updatedAt even when nothing else changed
+    doc.updatedAt = utcnow_ms()  # bump updatedAt even when nothing else changed
     await session.commit()
     await session.refresh(doc)
     project = await _project_ref(session, doc.projectUuid)

@@ -1,4 +1,4 @@
-"""GET /agent-connections. Port of src/app/api/agent-connections/route.ts.
+"""GET /agent-connections.
 Caller: app/main.py router registration. An agent sees its own daemon connections;
 a user sees those of the agents they own.
 """

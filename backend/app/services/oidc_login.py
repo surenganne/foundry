@@ -1,13 +1,10 @@
 """OIDC / default-auth account provisioning and login-path discovery.
-Port of findOrCreateUserByOidc + findOrCreateDefaultUser (src/services/user.service.ts) and
-getCandidateCompaniesForEmail (src/services/company.service.ts).
 
-SECURITY DEVIATION from legacy (plan §16.3, finding S-1): legacy re-pointed an EXISTING user's `oidcSub` to whatever
-subject the caller named whenever the e-mail matched. Combined with an unauthenticated callback that is an account
-takeover (name the victim's e-mail with your own `sub`, then sign in at the IdP as yourself). Here an existing user is
-only re-linked while still carrying a default-auth placeholder subject (`default_<email>`, the one legitimate
-migration path); any other subject mismatch is refused with the same opaque 401 as every other rejection.
-"""
+SECURITY: an existing user's `oidcSub` is never re-pointed to whatever subject the caller names when the e-mail
+matches: combined with an unauthenticated callback that would be an account takeover (name the victim's e-mail with
+your own `sub`, then sign in at the IdP as yourself). An existing user is only re-linked while still carrying a
+default-auth placeholder subject (`default_<email>`, the one legitimate migration path); any other subject mismatch is
+refused with the same opaque 401 as every other rejection."""
 
 from dataclasses import dataclass
 

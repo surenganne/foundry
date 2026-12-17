@@ -1,6 +1,5 @@
-"""Daemon-facing routes (API-key agents). Port of src/app/api/daemon/connection-heartbeat/route.ts.
-Caller: app/main.py router registration. More /daemon/* routes (control, execution-state, pending-turns, transcript,
-turn-advance, resume, report-interrupt, executions) land with their services.
+"""Daemon-facing routes (API-key agents).
+Caller: app/main.py router registration.
 """
 
 import logging
@@ -333,7 +332,7 @@ async def turn_advance(request: Request, session: SessionDep, auth: AuthDep) -> 
             status=str(status),
             turn_uuid=turn_uuid,
             operation_protocol=params.get("operationProtocol") == "1",
-            research_mode="isolated" if params.get("researchProtocol") == "1" else "legacy",
+            research_mode="isolated" if params.get("researchProtocol") == "1" else "default",
             backend_session_id=backend.strip() if backend else None,
             entity_type=entity_type,
             entity_uuid=entity_uuid,

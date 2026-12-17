@@ -1,4 +1,4 @@
-"""Phase 5, ideas part 3: assignee eligibility, claim and release (service level; HTTP pinned by golden 60)."""
+"""Ideas: assignee eligibility, claim and release (service level; HTTP pinned by the e2e snapshots)."""
 
 from typing import Any
 
@@ -100,7 +100,7 @@ async def test_claim_without_provenance_keeps_stale_assigned_by(session_factory:
     async with sf() as s, s.begin():
         idea = (await s.execute(select(Idea).where(Idea.uuid == i))).scalar_one()
         idea.assignedByType, idea.assignedByUuid = "user", w.u[3]  # leftover from an out-of-band unassign
-    await claim(sf, w, i, "user", w.u[1])  # no provenance supplied: legacy leaves the columns untouched
+    await claim(sf, w, i, "user", w.u[1])  # no provenance supplied: the columns are left untouched
     got = await row(sf, i)
     assert got and (got.assignedByType, got.assignedByUuid) == ("user", w.u[3])
 
@@ -156,7 +156,7 @@ async def test_claim_rules(session_factory: SF) -> None:
     await bad(claim(sf, w, "nope", "user", w.u[1]), 409, "already claimed")
     done = (await mk(sf, w, p, "done"))["uuid"]
     async with sf() as s, s.begin():
-        (await s.execute(select(Idea).where(Idea.uuid == done))).scalar_one().status = "completed"  # legacy value
+        (await s.execute(select(Idea).where(Idea.uuid == done))).scalar_one().status = "completed"  # old status value
     await bad(claim(sf, w, done, "user", w.u[1]), 400, "elaborated")
     other = (await create(sf, w, 4, "Other"))["uuid"]
     foreign_inst = (await mk(sf, w, other, "f"))["uuid"]

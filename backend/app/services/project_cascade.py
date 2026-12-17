@@ -1,10 +1,10 @@
-"""Deleting projects, with the referential actions Prisma emulated in the legacy backend.
+"""Deleting projects, with their cascading deletes.
 
-The database has no foreign keys (`relationMode = "prisma"`), so cascades lived in the Prisma client and must be done
-here by hand: Project -> Idea, Document, Task, Proposal, Activity, ProjectMember, ProjectAgentTeam,
+The schema has no database foreign keys, so referential integrity and cascading deletes are enforced in the service
+layer: Project -> Idea, Document, Task, Proposal, Activity, ProjectMember, ProjectAgentTeam,
 ProjectAgentCwdPreference; Task -> TaskDependency (both directions), AcceptanceCriterion, SessionTaskCheckin.
 ElaborationRound/Question and Comment rows carry no relation to Project in the schema and are intentionally left
-alone (legacy parity). Call inside the caller's transaction, after its permission checks.
+alone. Call inside the caller's transaction, after its permission checks.
 """
 
 from collections.abc import Sequence

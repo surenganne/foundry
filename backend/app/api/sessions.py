@@ -1,4 +1,4 @@
-"""Agent session routes. Port of src/app/api/agents/[uuid]/sessions, tasks/[uuid]/sessions and sessions/[uuid] routes.
+"""Agent session routes (agent sessions, task sessions, single session).
 Caller: app/main.py router registration. Users list an agent's fresh sessions and read/close/reopen one; users and
 agents with task:read list the sessions checked in to a task (viewer access on the task).
 """
@@ -45,7 +45,7 @@ async def task_sessions(uuid: str, session: SessionDep, auth: AuthDep) -> JSONRe
 
 @router.get("/projects/{uuid}/active-sessions")
 async def project_active_sessions(uuid: str, session: SessionDep, auth: AuthDep) -> JSONResponse:
-    """Workers shown on the project's PixelCanvas (UI read; users only, like the legacy server action)."""
+    """Workers shown on the project's PixelCanvas (UI read; users only)."""
     if not isinstance(auth, UserAuthContext):
         return errors.forbidden("Only users can view active sessions")
     await require_project_access(AccessScope(session, group_auth(auth.company_uuid, auth)), uuid, "viewer")

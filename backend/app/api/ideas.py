@@ -1,7 +1,7 @@
-"""Ideas API: detail / update / delete / claim / release / set parent. Port of src/app/api/ideas/[uuid]/*.
+"""Ideas API: detail / update / delete / claim / release / set parent.
 
-Elaboration routes are new (legacy used server actions). Wake-preview and conversational creation too. The list and
-tracker live in api/projects.py. Legacy-pinned order: 401 -> agent permission -> entity access -> body.
+Also elaboration, wake-preview and conversational creation. The list and
+tracker live in api/projects.py. Check order: 401 -> agent permission -> entity access -> body.
 """
 
 import re
@@ -238,7 +238,7 @@ async def move_idea(uuid: str, request: Request, session: SessionDep, auth: Auth
     target = body.get("targetProjectUuid")
     if not target:
         return errors.bad_request("targetProjectUuid is required")
-    if not isinstance(target, str):  # legacy 500s here; a 422 is deliberate (B-31)
+    if not isinstance(target, str):  # a non-string target is a 422
         return errors.validation_error({"targetProjectUuid": "targetProjectUuid must be a string"})
     scope = AccessScope(session, group_auth(actor.company_uuid, actor))
     await require_entity_access(scope, "idea", uuid, "editor")
@@ -356,7 +356,7 @@ async def _stage_advance(
     *,
     with_temporary: bool,
 ) -> None:
-    """Shared body of the human stage-advance routes (replaces the Next.js server actions)."""
+    """Shared body of the human stage-advance routes ."""
     if not isinstance(auth, UserAuthContext):
         raise ApiError(
             ErrorCode.FORBIDDEN, "Only users can perform a stage-advance action", 403, {"errorCode": "not_human"}

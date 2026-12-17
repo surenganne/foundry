@@ -1,5 +1,5 @@
 // cli/init/agent-type-map.mjs
-// The single translation between a `foundry init` adapter selection id (see
+// The single translation between a `foundry agents add` adapter selection id (see
 // cli/init/adapters.mjs — "claude" | "codex" | "kiro" | "opencode" | "openclaw" |
 // "pi" | "dsh" | "hermes" | "trae") and the daemon's agentType vocabulary (cli/daemon-agent.mjs
 // KNOWN_AGENTS). It lives in ONE place so the credential-seed step (which writes
@@ -42,7 +42,7 @@ export const SELECTION_TO_AGENT_TYPE = Object.freeze({
 });
 
 /**
- * Map a `foundry init` selection id to the daemon agentType written into
+ * Map a `foundry agents add` selection id to the daemon agentType written into
  * daemon.json `agents[]`. Unknown ids fail closed to "offline" (never a wakeable
  * default), so an agent is only ever woken when its backend is explicitly known.
  * @param {string} selectionId

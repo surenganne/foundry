@@ -1,4 +1,4 @@
-"""Structured Team review requests (foundry_request_review); port of src/services/review-request.service.ts.
+"""Structured Team review requests (foundry_request_review).
 
 The only route that wakes a reviewer into a purpose-scoped `review:<type>:<uuid>` session: the server validates the
 request, posts the human-readable envelope as an ordinary comment, and threads the review anchor to the named

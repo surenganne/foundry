@@ -1,4 +1,4 @@
-"""Start-up migration (`app.migrate`): fresh database is created, a Prisma-migrated one is adopted, reruns are no-ops.
+"""Start-up migration (`app.migrate`): fresh database is created, a pre-migrated one is adopted, reruns are no-ops.
 
 Needs FOUNDRY_TEST_DATABASE_URL (see test_schema_drift.py); skipped otherwise.
 """
@@ -45,13 +45,13 @@ async def test_fresh_database_is_created_then_rerun_is_a_noop(
     assert await _version(fresh_db_url) == "0001"
 
 
-async def test_prisma_migrated_database_is_adopted_without_touching_tables(
+async def test_externally_migrated_database_is_adopted_without_touching_tables(
     fresh_db_url: str, point_at: Callable[[str], None]
 ) -> None:
     point_at(fresh_db_url)
     await migrate.migrate()
     conn = await asyncpg.connect(fresh_db_url)
-    try:  # simulate the legacy state: app tables + _prisma_migrations, no alembic_version
+    try:  # simulate a database migrated by another tool: app tables + _prisma_migrations, no alembic_version
         await conn.execute("DROP TABLE alembic_version")
         await conn.execute("CREATE TABLE _prisma_migrations (id text primary key)")
         await conn.execute(

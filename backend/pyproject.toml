@@ -1,7 +1,7 @@
 [project]
 name = "foundry-api"
 version = "0.1.0"
-description = "Foundry backend (FastAPI) — replaces the Next.js/Prisma backend"
+description = "Foundry backend (FastAPI)"
 requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115",

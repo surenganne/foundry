@@ -136,7 +136,7 @@ async def test_oidc_bearer_and_cookie_authenticate(env: Any) -> None:
     assert r.json()["data"]["company"]["uuid"] == w.a
     c.cookies.set("oidc_access_token", mint())
     assert (await c.get("/api/auth/me")).status_code == 200
-    # an unverifiable bearer falls through to the cookie (legacy order)
+    # an unverifiable bearer falls through to the cookie
     bad = mint(key=OTHER_KEY)
     assert (await c.get("/api/auth/me", headers={"Authorization": f"Bearer {bad}"})).status_code == 200
 
@@ -193,7 +193,7 @@ async def test_oidc_rejections_are_opaque_401(env: Any, case: str) -> None:
 
 @needs_db
 async def test_unknown_issuer_never_triggers_a_jwks_fetch(env: Any) -> None:
-    """Legacy fetched <iss>/.well-known/jwks.json for any attacker-chosen issuer (blind SSRF)."""
+    """An attacker-chosen issuer must never cause a fetch of <iss>/.well-known/jwks.json (blind SSRF)."""
     async with env.sf() as s, s.begin():
         await _seed(s)
     c = env.build()
@@ -264,7 +264,7 @@ BAD_TOKEN = "Invalid access token"
             lambda b: b.update(companyUuid="00000000-0000-4000-8000-000000000009"),
             404,
             "Company not found not found",
-        ),  # legacy quirk: notFound() appends " not found"
+        ),  # the message is suffixed with " not found"
         (lambda b: b.pop("accessToken"), 401, BAD_TOKEN),
         (lambda b: b.update(accessToken=mint(sub="sub-new", key=OTHER_KEY)), 401, BAD_TOKEN),
         (lambda b: b.update(accessToken=mint(sub="someone-else")), 401, BAD_TOKEN),  # sub binding
@@ -294,7 +294,7 @@ async def test_callback_refuses_disabled_company_and_malformed_json(env: Any) ->
 
 @needs_db
 async def test_callback_cannot_take_over_an_existing_account(env: Any) -> None:
-    """S-1: legacy let anyone re-point a user's oidcSub by naming their e-mail."""
+    """Naming an existing user's e-mail must not re-point that user's oidcSub."""
     async with env.sf() as s, s.begin():
         w = await _seed(s)
     attacker = _cb(w, mint(sub="attacker-sub"), oidcSub="attacker-sub", email="alice@a.example.test")

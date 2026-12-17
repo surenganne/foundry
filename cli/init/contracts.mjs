@@ -1,5 +1,5 @@
 // cli/init/contracts.mjs
-// Shared contracts for `foundry init` (idea c055e285, A1 foundation). Two
+// Shared contracts for `foundry agents add` (idea c055e285, A1 foundation). Two
 // extension points let sibling ideas grow the command without editing its core:
 //
 //   1. AgentAdapter — one per coding-agent harness (Claude Code, Codex, Kiro,
@@ -23,7 +23,7 @@
 // is one source of truth for the whole cli/init tree and its tests.
 
 /**
- * Step scopes. `once` runs a single time per `foundry init` invocation;
+ * Step scopes. `once` runs a single time per `foundry agents add` invocation;
  * `per-agent` runs once for each selected agent.
  * @readonly
  */

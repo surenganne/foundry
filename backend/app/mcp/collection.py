@@ -1,7 +1,7 @@
-"""Bounded MCP collection payloads. Port of the runtime helpers in src/mcp/tools/collection-contract.ts.
+"""Bounded MCP collection payloads.
 
-Callers: app/mcp/tools.py (list / aggregate tool handlers). No existing Python equivalent (searched app/). Pure
-functions over JSON-like dicts; sizes are measured on the pretty-printed UTF-8 text (2-space indent) like legacy.
+Callers: app/mcp/tools.py (list / aggregate tool handlers). Pure functions over
+JSON-like dicts; sizes are measured on the pretty-printed UTF-8 text (2-space indent).
 Constants: page default 1, page size default 20 (max 100), 65,536-byte payload cap, summary text 256 code points.
 """
 

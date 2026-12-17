@@ -1,5 +1,4 @@
-"""Proposal submit / delete / draft editing. No legacy REST route (the UI used the server actions in
-proposals/[proposalUuid]/actions.ts), so these are new for Phase 7 with the same gates: editor access to the proposal,
+"""Proposal submit / delete / draft editing. Gates: editor access to the proposal,
 and for submit a re-check that every stored input is still readable. Humans and agents holding `proposal:write` may call
 them; draft edits require a draft proposal (service-enforced, 400 otherwise).
 """

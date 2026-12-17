@@ -1,14 +1,10 @@
-"""Daemon turn-advance for a wake (legacy protocol). Port of advanceTurnForWake (non-exact path) from
-src/services/daemon-session.service.ts, validateOperationPayload from daemon-operation.ts and
-connectionBelongsToAgent from daemon-execution.service.ts.
+"""Daemon turn-advance for a wake (default protocol).
 Caller: app/api/daemon.py (POST /daemon/turn-advance). Tables: DaemonSession, DaemonSessionTurn (read/write),
 DaemonExecution, DaemonConnection, Idea (read). Emits turn_status_changed events for coalesced (`merged`) turns.
 
-`advance_exact_wake` is the exact wake-recovery protocol (admissionUuid + turnUuids). Deviation: legacy runs it in a
-SERIALIZABLE transaction; here the session row is locked FOR UPDATE and every claim is a conditional UPDATE whose
-row count is checked, which gives the same admit-once guarantee. A research turn takes the research-project lock
-and is admitted only while the idea is still eligible (B-45).
-"""
+`advance_exact_wake` is the exact wake-recovery protocol (admissionUuid + turnUuids). The session row is locked FOR
+UPDATE and every claim is a conditional UPDATE whose row count is checked, which gives the same admit-once guarantee.
+A research turn takes the research-project lock and is admitted only while the idea is still eligible."""
 
 from datetime import datetime
 from types import SimpleNamespace
@@ -31,7 +27,7 @@ from app.services.daemon_sessions import (
     normalize_wake_error,
     turn_view,
 )
-from app.services.daemon_transcript import parse_session_anchor, resolve_legacy_idea_turn
+from app.services.daemon_transcript import parse_session_anchor, resolve_idea_turn
 from app.services.research_eligibility import get_research_eligibility, lock_research_project
 
 MERGED_TURN_STATUS = "merged"
@@ -101,7 +97,7 @@ async def advance_turn_for_wake(
     status: str,
     turn_uuid: str | None = None,
     operation_protocol: bool = False,
-    research_mode: str = "legacy",
+    research_mode: str = "default",
     backend_session_id: str | None = None,
     entity_type: str | None = None,
     entity_uuid: str | None = None,
@@ -114,7 +110,7 @@ async def advance_turn_for_wake(
     coalesced_count: int = 1,
 ) -> dict[str, Any]:
     if not turn_uuid:
-        handled, resolved = await resolve_legacy_idea_turn(
+        handled, resolved = await resolve_idea_turn(
             session,
             company=company,
             agent=agent,
@@ -166,7 +162,7 @@ async def advance_turn_for_wake(
         return {"ok": False, "reason": "invalid_transition", "from": "cli_leased", "to": status}
 
     isolate_ops = operation_protocol
-    isolate_research = isolate_ops or research_mode != "legacy"
+    isolate_research = isolate_ops or research_mode != "default"
     fence = {"companyUuid": company, "agentUuid": agent, "originConnectionUuid": connection_uuid}
     fence_sessions = select(ds.uuid).where(*(getattr(ds, k) == v for k, v in fence.items()))
     origin_compatible = or_(non_operation_turn(), t.sessionUuid.in_(fence_sessions))

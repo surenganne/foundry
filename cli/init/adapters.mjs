@@ -1,5 +1,5 @@
 // cli/init/adapters.mjs
-// The per-agent adapters `foundry init` configures. One descriptor per supported
+// The per-agent adapters `foundry agents add` configures. One descriptor per supported
 // coding-agent harness; buildAdapter() turns each into an AgentAdapter
 // (contracts.mjs). Detection is shared (cli/init/detect.mjs); the plugin-install
 // mechanism (descriptor.install) is added by the plugin-install task — until

@@ -1,4 +1,4 @@
-"""GET /api/health — port of src/app/api/health/route.ts. Deliberately NOT in the standard envelope."""
+"""GET /api/health. Deliberately NOT in the standard envelope."""
 
 from __future__ import annotations
 

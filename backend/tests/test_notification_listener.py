@@ -1,4 +1,4 @@
-"""Activity events become inbox notifications (legacy notification-listener handleActivity)."""
+"""Activity events become inbox notifications."""
 
 import uuid
 from typing import Any

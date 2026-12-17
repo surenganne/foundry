@@ -1,4 +1,4 @@
-"""Phase 5, documents: list / create / update / delete and report side effects (HTTP pinned by golden 62)."""
+"""Documents: list / create / update / delete and report side effects (HTTP pinned by the e2e snapshots)."""
 
 from typing import Any
 
@@ -64,7 +64,7 @@ async def test_get_update_delete(session_factory: SF) -> None:
         before = row.updatedAt
         same = await svc.update_document(s, row, title=None, content=None, set_content=False, increment_version=False)
         assert same["version"] == 1 and same["title"] == "Old" and same["content"] == "body"
-        assert row.updatedAt > before  # an empty update still bumps updatedAt (Prisma @updatedAt)
+        assert row.updatedAt > before  # an empty update still bumps updatedAt
         out = await svc.update_document(s, row, title="New", content=None, set_content=True, increment_version=True)
         assert (out["title"], out["content"], out["version"]) == ("New", None, 2)
         assert out["project"]["name"] == "Proj"

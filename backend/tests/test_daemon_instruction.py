@@ -202,7 +202,7 @@ async def test_notification_chokepoint_wakes_agent_once(session_factory: SF) -> 
     async with sf() as s:
         assert (await create_returning_turn(s, lonely))["turn"] is None
         ghost = NotificationParams(**{**params.__dict__, "recipientUuid": str(uuid.uuid4())})
-        with pytest.raises(ProjectAccessDeniedError):  # legacy rejects a recipient that does not exist
+        with pytest.raises(ProjectAccessDeniedError):  # a recipient that does not exist is rejected
             await create_returning_turn(s, ghost)
 
 

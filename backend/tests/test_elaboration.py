@@ -1,4 +1,4 @@
-"""Phase 5, elaboration service: rounds, answers, resolve, skip (service level; no legacy REST route to golden)."""
+"""Elaboration service: rounds, answers, resolve, skip (service level)."""
 
 from typing import Any
 
@@ -167,7 +167,7 @@ async def test_answer_flow_and_validation(session_factory: SF) -> None:
         400,
         "Question 'q1': custom text is required when no option is selected",
     )
-    # one bad answer rolls back the good one before it (B-32)
+    # one bad answer rolls back the good one before it
     await bad(answer(sf, w, i, [pick("q1"), pick("q2", "zzz")]), 400, "Invalid option")
     async with sf() as s:
         assert (await el.get_elaboration(s, w.c, i))["summary"]["answeredQuestions"] == 0
@@ -191,7 +191,7 @@ async def test_two_active_rounds_need_an_explicit_round(session_factory: SF) -> 
     sf = session_factory
     w, _, i = await setup(sf)
     await start(sf, w, i, [q("a")])
-    await start(sf, w, i, [q("a")])  # legacy does not forbid a second open round
+    await start(sf, w, i, [q("a")])  # a second open round is allowed
     await bad(answer(sf, w, i, [pick("a")]), 400, "multiple active rounds; specify roundUuid")
 
 

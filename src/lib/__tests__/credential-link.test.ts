@@ -11,7 +11,7 @@ describe("credentialLinkUrl", () => {
     expect(credentialLinkUrl(path, origin)).toBe(`${origin}${path}`);
   });
 
-  it.each(["https://backend.example.com", "http://localhost:8637"])("discards the legacy server origin %s", (backend) => {
+  it.each(["https://backend.example.com", "http://localhost:8637"])("discards the server origin %s", (backend) => {
     expect(credentialLinkUrl(`${backend}${path}`, origin)).toBe(`${origin}${path}`);
   });
 

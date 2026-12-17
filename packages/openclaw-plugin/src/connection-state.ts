@@ -1,7 +1,7 @@
 // packages/openclaw-plugin/src/connection-state.ts
 // Holds the live DaemonConnection identity for this OpenClaw plugin process —
 // the `connectionUuid` the server assigns post-handshake and reports via the
-// `connection_registered` SSE data event (see api/events/notifications/route.ts).
+// `connection_registered` SSE data event (see backend/app/api/events_notifications.py).
 //
 // WHY A DEDICATED MODULE: the connectionUuid is captured in ONE place (the SSE
 // listener, via onConnectionId) but READ in several (the daemon REST client to

@@ -1,4 +1,4 @@
-"""`account_access_changed` event of src/lib/account-access-events.ts, carried on the shared event bus so another
+"""`account_access_changed` event, carried on the shared event bus so another
 instance's revocation also reaches this instance's SSE streams (Redis relay). Broadcast is best effort and must never
 undo a committed change, so listener errors are logged and swallowed by the bus.
 """

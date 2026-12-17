@@ -1,4 +1,4 @@
-"""Wake context carried on a turn. Port of createWakeContext (src/services/daemon-wake-context.ts); the reader side is
+"""Wake context carried on a turn. Built with `create_wake_context`; the reader side is
 `daemon_transcript.parse_wake_context`. Callers: app/services/notification_create.py. Pure; no tables."""
 
 from typing import Any

@@ -1,11 +1,11 @@
-"""Identity routes. Port of src/app/api/{session,users/me/name,users/me/avatar,admin/login,admin/session}/route.ts.
+"""Identity routes (session, users/me/name, users/me/avatar, admin/login, admin/session).
 
-Legacy-pinned details:
+Contract details:
   * GET /api/session: unknown user -> 401 `{"success":false,"error":{"message":"User not found"}}` (NO code field) and
-    the session cookies are cleared; DELETE clears `user_session` + the legacy `user_refresh`;
+    the session cookies are cleared; DELETE clears `user_session` + the obsolete `user_refresh`;
   * PATCH users/me/*: 401 -> 403 (agents) -> 403 untrusted Origin -> 400 invalid JSON -> 400 shape, in that order;
-  * admin/login: DEVIATION S-5 - throttled like the other password logins (legacy had no throttle on the Super Admin
-    password); bcrypt truncates at 72 bytes (bcryptjs does silently, python-bcrypt raises), so we truncate too.
+  * admin/login: throttled like the other password logins; bcrypt truncates at 72 bytes (python-bcrypt raises),
+    so the password is truncated too.
 """
 
 import logging
@@ -20,7 +20,7 @@ from app.auth.context import AuthContext, UserAuthContext
 from app.auth.cookies import clear_session_cookie, set_session_cookie
 from app.auth.dependencies import SessionDep, get_auth_context, get_super_admin
 from app.auth.throttle import AuthThrottle
-from app.auth.tokens import ADMIN_COOKIE, ADMIN_TOKEN_EXPIRY_S, LEGACY_REFRESH_COOKIE, USER_COOKIE, create_admin_token
+from app.auth.tokens import ADMIN_COOKIE, ADMIN_TOKEN_EXPIRY_S, STALE_REFRESH_COOKIE, USER_COOKIE, create_admin_token
 from app.config import Settings
 from app.core.request import UUID_RE, has_trusted_origin, js_trim, parse_json_body
 from app.core.response import errors, success
@@ -48,7 +48,7 @@ def _throttle(request: Request) -> AuthThrottle:
 # ---- /api/session -------------------------------------------------------------
 def _clear_user_cookies(response: JSONResponse, settings: Settings) -> None:
     clear_session_cookie(response, settings, USER_COOKIE)
-    clear_session_cookie(response, settings, LEGACY_REFRESH_COOKIE)
+    clear_session_cookie(response, settings, STALE_REFRESH_COOKIE)
 
 
 @router.get("/session")

@@ -1,5 +1,4 @@
-"""Resolve a verified session token against CURRENT account state. Port of resolveUserSession /
-getUserSessionFromRequest in src/lib/user-session.ts.
+"""Resolve a verified session token against CURRENT account state. (resolveUserSession / getUserSessionFromRequest).
 
 A valid signature is not enough: the account must still exist, be active, and match the token's auth mode, so
 suspending a user, deleting them, flipping the company auth mode or bumping `sessionVersion` revokes live sessions.
@@ -59,7 +58,7 @@ async def get_user_session_from_request(
     request: Request, session: AsyncSession, secret: str | None
 ) -> UserAuthContext | None:
     # 1. Bearer JWT first. A bearer that verifies is authoritative: if the account is ineligible we do NOT fall
-    #    back to the cookie (legacy behaviour).
+    #    back to the cookie.
     m = _BEARER.match(request.headers.get("authorization") or "")
     if m:
         payload = verify_access_token(m.group(1), secret)

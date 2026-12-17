@@ -1,5 +1,5 @@
 // cli/init/detect.mjs
-// Cross-platform detection primitives for `foundry init` adapters. Dual signal:
+// Cross-platform detection primitives for `foundry agents add` adapters. Dual signal:
 // a CLI binary resolvable on PATH, and/or an agent config directory present.
 // All IO (env, filesystem, platform, home) is injectable so adapters unit-test
 // without a real machine. Zero runtime dependencies beyond node core.

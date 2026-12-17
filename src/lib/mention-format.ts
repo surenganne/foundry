@@ -5,7 +5,7 @@
 // Markup: `@[DisplayName](type:uuid)` with an OPTIONAL pinned-instance suffix
 // `?cwd=…&host=…` INSIDE the parens (cwd-addressable instances, T3). An
 // un-pinned mention is byte-identical to before this change. This module is
-// importable from client components (it pulls in NO prisma / server code).
+// importable from client components (it pulls in no server-only code).
 
 /**
  * Encode a pinned (host, cwd) into the mention markup's query-string suffix:

@@ -42,7 +42,7 @@ import type { ConnectionStateReader } from "./connection-state.js";
 /**
  * The control event shape the server publishes on `control:{connectionUuid}` and
  * forwards verbatim as a `type:"control"` SSE data event. Mirrors the server's
- * `ControlEvent` (src/lib/event-bus.ts). `entityType`/`entityUuid` are present for
+ * `ControlEvent` (backend/app/core/event_bus.py). `entityType`/`entityUuid` are present for
  * `interrupt`/`resume`; `turnUuid` is present only for `deliver_turn`.
  */
 export interface ControlEvent {

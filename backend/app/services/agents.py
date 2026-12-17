@@ -1,4 +1,4 @@
-"""Agents and their API keys. Port of src/services/agent.service.ts (+ agent-assignment-release.service.ts).
+"""Agents and their API keys.
 
 Callers: app/api/agents.py (/api/agents...) and app/api/api_keys.py (/api/api-keys...). Data: Agent, ApiKey,
 AgentInstance, AgentSession, Task, Idea rows; deleting an agent cascades by hand (the schema has no foreign keys) over
@@ -207,7 +207,7 @@ async def update_agent(
 
 def _assignee_match(model: Any, agent_uuid: str, instance_uuids: list[str]) -> ColumnElement[bool]:
     arms = [and_(model.assigneeType == "agent", model.assigneeUuid == agent_uuid)]
-    if instance_uuids:  # an empty IN matches nothing; the arm is omitted like legacy
+    if instance_uuids:  # an empty IN matches nothing; the arm is omitted
         arms.append(and_(model.assigneeType == "agent_instance", model.assigneeUuid.in_(instance_uuids)))
     return or_(*arms)
 

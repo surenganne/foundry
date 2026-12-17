@@ -1,5 +1,5 @@
 // cli/init/steps/plugin-install.mjs
-// The per-agent plugin-install step `foundry init` ships (idea c055e285, A1).
+// The per-agent plugin-install step `foundry agents add` ships (idea c055e285, A1).
 // The orchestrator invokes run(ctx) once per selected agent with ctx.agentId +
 // ctx.adapter set; the step delegates to the agent's own installPlugin (whose
 // per-agent mechanics live in cli/init/install-methods.mjs). Per-agent failures

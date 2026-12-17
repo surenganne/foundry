@@ -1,8 +1,7 @@
-"""Tasks API, parts 1-2 (reads, create / update / delete). Port of src/app/api/projects/[uuid]/tasks/route.ts,
-projects/[uuid]/tasks/dependencies/route.ts and tasks/[uuid]/route.ts.
+"""Tasks API (reads, create / update / delete, dependencies).
 
-Legacy-pinned order: 401 -> permission (403) -> project/entity access (404/403) -> body (400) -> validation (422).
-Wrong-typed body fields are a 422 here where legacy threw a 500 (B-29).
+Check order: 401 -> permission (403) -> project/entity access (404/403) -> body (400) -> validation (422).
+Wrong-typed body fields are a 422.
 """
 
 import json
@@ -86,7 +85,7 @@ async def _body(request: Request) -> dict[str, Any]:
 
 
 def _bad_points(value: Any) -> bool:
-    """`storyPoints < 0 || > 1000`; a non-number would be a legacy 500, so it is rejected the same way (B-29)."""
+    """`storyPoints < 0 || > 1000`; a non-number is rejected the same way."""
     return isinstance(value, bool) or not isinstance(value, int | float) or value < 0 or value > 1000
 
 

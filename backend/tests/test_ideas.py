@@ -1,4 +1,4 @@
-"""Phase 5, ideas part 1: create / update / set parent / delete (service level; HTTP pinned by golden 58)."""
+"""Ideas: create / update / set parent / delete (service level; HTTP pinned by the e2e snapshots)."""
 
 import asyncio
 from typing import Any, cast
@@ -186,6 +186,6 @@ async def test_delete_orphans_children_and_unlinks_tasks(session_factory: SF) ->
 def test_status_rules() -> None:
     assert svc.normalize_idea_status("in_progress") == "elaborating" and svc.normalize_idea_status("x") == "x"
     assert svc.normalize_idea_status("closed") == "elaborated"
-    assert svc.is_valid_idea_status_transition("assigned", "elaborated")  # legacy value normalises first
+    assert svc.is_valid_idea_status_transition("assigned", "elaborated")  # the old status value normalises first
     assert not svc.is_valid_idea_status_transition("open", "elaborated")
     assert not svc.is_valid_idea_status_transition("elaborated", "open")

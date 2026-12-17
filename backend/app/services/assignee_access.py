@@ -1,4 +1,4 @@
-"""Assignment eligibility. Port of assertAssigneeProjectAccess / resolveLiveAssignee (src/services/task.service.ts).
+"""Assignment eligibility.
 
 A new assignment is allowed only when the ASSIGNEE (not the caller) has `editor` access to the project: users by
 membership (and they must be active, not removed), agents via their owner, `agent_instance` via its agent.

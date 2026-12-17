@@ -1,4 +1,4 @@
-"""Response envelope — port of src/lib/api-response.ts. Shapes and key order are part of the contract."""
+"""Response envelope. Shapes and key order are part of the contract."""
 
 from __future__ import annotations
 
@@ -67,7 +67,7 @@ def error(code: str, message: str, details: Any = None, status_code: int | None 
     )
 
 
-class errors:  # mirrors the legacy `errors.*` helper namespace so ported routes read the same
+class errors:  # helper namespace: `errors.bad_request(...)` etc. build error envelopes
     @staticmethod
     def bad_request(message: str, details: Any = None) -> JSONResponse:
         return error(ErrorCode.BAD_REQUEST, message, details)

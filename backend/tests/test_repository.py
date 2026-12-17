@@ -18,7 +18,7 @@ UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[
     ("page", "size", "expected"),
     [(None, None, (1, 20)), (0, 1000, (1, 100)), (-5, 0, (1, 1)), (3, 50, (3, 50)), (2, 100, (2, 100))],
 )
-def test_pagination_matches_legacy_clamps(page: int | None, size: int | None, expected: tuple[int, int]) -> None:
+def test_pagination_clamps(page: int | None, size: int | None, expected: tuple[int, int]) -> None:
     assert clamp_pagination(page, size) == expected
 
 

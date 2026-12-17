@@ -1,6 +1,6 @@
-"""Workspace Admin account management. Port of src/app/api/workspace/users/**/route.ts.
+"""Workspace Admin account management.
 
-Legacy-pinned order: 401 (any authentication) -> invalid JSON 400 -> input validation 400 -> 403 (acting user must be an
+Check order: 401 (any authentication) -> invalid JSON 400 -> input validation 400 -> 403 (acting user must be an
 active local Workspace Admin) -> 404/409. Responses carry `Cache-Control: no-store`; those that can include a
 credential link also carry `Referrer-Policy: no-referrer`.
 """

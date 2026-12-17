@@ -1,4 +1,4 @@
-"""Explicit "Research" request for an idea. Port of requestResearch (src/services/research.service.ts).
+"""Explicit "Research" request for an idea.
 
 Callers: app/api/research.py. Tables: Idea (read, optional assignee re-pin), Agent, Project / ProjectMember
 (private-project re-check), DaemonConnection / DaemonSession / DaemonSessionTurn (origin + one pending turn),
@@ -7,7 +7,7 @@ Notification (audit row).
 Order: validate the request and resolve the agent's directory target, then under the project + idea row locks re-check
 everything that could have changed (assignment, owner, permissions, private-project membership, eligibility, origin
 online), then create the session / pending turn / notification and ping the origin daemon.
-shortcut: the legacy code did the last step in ONE transaction; the shared turn helpers here commit on their own, so a
+shortcut: the shared turn helpers commit on their own (not in one transaction), so a
 failure after the turn is created leaves the turn without its audit notification. The wake itself re-checks eligibility
 at admission (daemon_wake `research_stage_changed`), so a stale turn cannot run. Upgrade when the turn helpers accept
 a caller-owned transaction.
@@ -51,7 +51,7 @@ def compose_research_instruction(idea_uuid: str) -> str:
             "This is the existing Idea's root conversation. Before research and again before saving, re-read the Idea, "
             "ALL related proposals/tasks and execution history including theme descendants. If development has begun, "
             "report that the stage changed and STOP without research or edits.",
-            "Invoke the shared research skill for ONE bounded pass (approximately 2–5 minutes, at most 5 deeply "  # noqa: RUF001 - verbatim legacy prompt
+            "Invoke the shared research skill for ONE bounded pass (approximately 2–5 minutes, at most 5 deeply "  # noqa: RUF001 - verbatim prompt text
             "read sources). Reuse existing evidence. An explicit user instruction to skip research takes precedence. "
             "Tools unavailable, empty results, or exhausted budget: record the limitation and stop.",
             "Attach useful sources through existing references and obtain real UUIDs. Read the latest Idea content "

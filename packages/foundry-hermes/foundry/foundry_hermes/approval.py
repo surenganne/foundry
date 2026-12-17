@@ -376,7 +376,7 @@ _MENTION_MESSAGE = re.compile(r'mentioned you: "(.*)"\s*$', re.DOTALL)
 
 
 def context_snippet(content: str) -> str:
-    """Python port of ``buildContextSnippet`` (``src/services/mention.service.ts``)."""
+    """Python port of ``buildContextSnippet`` (``backend/app/services/mentions.py``)."""
     cleaned = _MENTION_MARKUP.sub(lambda m: f"@{m.group(1)}", content)
     return cleaned if len(cleaned) <= 120 else cleaned[:117] + "..."
 

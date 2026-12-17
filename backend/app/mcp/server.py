@@ -1,4 +1,4 @@
-"""Stateless MCP JSON-RPC dispatch (what the SDK's McpServer + Streamable HTTP transport do for legacy).
+"""Stateless MCP JSON-RPC dispatch (the MCP Streamable HTTP request/response contract).
 
 `handle_message(ctx, message)` returns the JSON-RPC response object, or None for a notification. Supported methods:
 initialize, ping, tools/list, tools/call. Anything else is -32601. Tool errors are results with `isError: true`
@@ -111,7 +111,7 @@ async def _dispatch_tool(ctx: McpContext, params: dict[str, Any]) -> dict[str, A
         return text_result(str(exc), is_error=True)
     except ApiError as exc:
         return text_result(exc.message, is_error=True)
-    except Exception as exc:  # legacy tools surface failures as an error result, never as a transport failure
+    except Exception as exc:  # tools surface failures as an error result, never as a transport failure
         return text_result({"error": str(exc) or exc.__class__.__name__}, is_error=True)
     if isinstance(result, dict) and isinstance(result.get("content"), list):
         return result

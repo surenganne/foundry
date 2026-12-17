@@ -1,4 +1,4 @@
-"""Authentication contexts. Port of src/types/auth.ts. Every request resolves to exactly one of these."""
+"""Authentication contexts. Every request resolves to exactly one of these."""
 
 from dataclasses import dataclass, field
 from typing import Literal

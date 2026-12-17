@@ -3,15 +3,15 @@
 // files dropped under .kiro/ (skills, the `foundry` main agent + reviewer
 // subagents, the steering doc, and the session-automation hook scripts), plus a
 // `foundry` MCP server merged into settings/mcp.json. This module drops those
-// files natively in pure JS so `foundry init` can install them CROSS-PLATFORM
+// files natively in pure JS so `foundry agents add` can install them CROSS-PLATFORM
 // (Windows-safe) with no bash / curl dependency — Node's built-in `fetch`
 // downloads the template, node:fs writes it. (The legacy public/install-kiro.sh
-// is now a deprecation stub that redirects to `foundry init`; this module is the
+// is now a deprecation stub that redirects to `foundry agents add`; this module is the
 // sole Kiro plugin installer.)
 //
 // ASSET SOURCE (owner-decided): the .kiro/ assets are DOWNLOADED from the
 // connected Foundry instance at `${FOUNDRY_URL}/kiro-plugin/…`, NOT bundled into
-// the npm package. `foundry init` already holds the connection URL, so this keeps
+// the npm package. `foundry agents add` already holds the connection URL, so this keeps
 // the assets in lockstep with the server the user is connecting to and avoids
 // shipping a second copy.
 //

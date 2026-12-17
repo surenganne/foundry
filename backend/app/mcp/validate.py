@@ -1,9 +1,8 @@
 """Validate tool arguments against a tool's JSON Schema with zod v4 wording.
 
-Legacy validates with zod and the MCP SDK reports `Invalid arguments for tool X: <issue> at <path>` per issue. The
-catalog only keeps the JSON Schema, so the zod messages are reproduced from it. Pinned by golden 60: missing string /
-number / array and a bad enum. Other keyword messages (length, range, uuid, pattern) follow zod v4 wording but are not
-pinned by a golden. Unknown properties are ignored (zod strips them).
+Failures are reported as `Invalid arguments for tool X: <issue> at <path>` per issue. The catalog only keeps the
+JSON Schema, so the zod-style messages are produced from it: missing string / number / array and a bad enum, plus
+length, range, uuid and pattern keywords. Unknown properties are ignored.
 """
 
 import re

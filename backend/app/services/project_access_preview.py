@@ -1,10 +1,9 @@
-"""Access-impact previews shared by project and group visibility/move changes. Port of the pure half of
-project-access-preview.service.ts (the project-specific preview builders arrive with the projects slice).
+"""Access-impact previews shared by project and group visibility/move changes.
 
 A confirmation token is the SHA-256 of a canonical JSON snapshot of everything the preview depended on. A mutation
 recomputes the preview inside its lock and refuses (409) if the caller's token no longer matches, so a stale review
 can never authorise a wider change than the one the person looked at. Tokens are opaque and only meaningful to the
-backend that issued them (a preview taken against the legacy backend is rejected here: re-preview).
+deployment that issued them.
 """
 
 import hashlib

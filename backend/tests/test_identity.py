@@ -1,4 +1,4 @@
-"""Phase 5, identity domain: /api/session, /api/users/me/{name,avatar}, /api/admin/{login,session}.
+"""Identity domain: /api/session, /api/users/me/{name,avatar}, /api/admin/{login,session}.
 Needs FOUNDRY_TEST_DATABASE_URL except for the pure helper tests.
 """
 
@@ -139,7 +139,7 @@ async def test_session_probe_and_logout(env: Any) -> None:
 
 # ---- name / avatar -----------------------------------------------------------
 @needs_db
-async def test_patch_name_guards_in_legacy_order(env: Any) -> None:
+async def test_patch_name_guards_in_order(env: Any) -> None:
     async with env.sf() as s, s.begin():
         w = await _seed(s)
     c = env.build(NEXTAUTH_URL="https://app.example.test")
@@ -193,7 +193,7 @@ async def test_patch_avatar(env: Any) -> None:
         r = await c.patch("/api/users/me/avatar", json=bad, headers=ORIGIN)
         assert (r.status_code, r.json()["error"]["message"]) == (400, "Expected only a valid avatarSeed UUID")
     assert (await c.patch("/api/users/me/avatar", json={"avatarSeed": seed})).status_code == 403  # no Origin
-    # a valid agent key in the Authorization header wins over the user cookie (legacy order) -> not a user
+    # a valid agent key in the Authorization header wins over the user cookie -> not a user
     agent = await c.patch(
         "/api/users/me/avatar", json={"avatarSeed": seed}, headers={**ORIGIN, "Authorization": f"Bearer {w.key}"}
     )

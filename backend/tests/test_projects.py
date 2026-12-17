@@ -1,7 +1,7 @@
-"""Phase 5, projects core: create / list / update / delete, membership rules and visibility changes.
+"""Projects core: create / list / update / delete, membership rules and visibility changes.
 
 Service-level tests against a throw-away Postgres (FOUNDRY_TEST_DATABASE_URL); the HTTP contract is pinned by the
-e2e goldens 50-matrix-projects and 56-projects. All data is synthetic.
+e2e snapshots 50-matrix-projects and 56-projects. All data is synthetic.
 """
 
 from typing import Any
@@ -263,7 +263,7 @@ async def test_visibility_change_needs_the_current_token(session_factory: SF, ev
 async def test_going_private_adds_the_actor_as_admin_only_when_needed(session_factory: SF) -> None:
     sf = session_factory
     w = await _world(sf)
-    p = await add_project(sf, w, "legacy-public", "public")  # no members: u1 is the automatic Admin
+    p = await add_project(sf, w, "old-public", "public")  # no members: u1 is the automatic Admin
     async with sf() as s:
         pv = await get_project_visibility_preview(AccessScope(s, U(w, 0)), p, "private")
     await run(sf, pm.set_visibility, U(w, 0), p, "private", pv["confirmationToken"])

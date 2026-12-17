@@ -1,5 +1,4 @@
-"""Root-idea lineage resolver. Port of src/services/lineage.service.ts (resolveRootIdea) plus
-project-access.service redactLineageByAccess. Callers: app/api/entities.py (and later MCP/daemon wake code).
+"""Root-idea lineage resolver. Callers: app/api/entities.py.
 Read-only; every lookup is company-scoped. Parent walk is bounded (MAX_PARENT_HOPS) and cycle safe.
 """
 

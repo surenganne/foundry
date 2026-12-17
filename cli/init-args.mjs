@@ -1,12 +1,12 @@
 // cli/init-args.mjs
-// Argument parsing + help text for `foundry init` (idea c055e285, A1). Pure and
+// Argument parsing + help text for `foundry agents add` (idea c055e285, A1). Pure and
 // side-effect-free so it is unit-testable — foundry.mjs (which runs side effects
 // at import) imports these helpers, mirroring cli/client-args.mjs.
 //
 // Zero dependencies — ships verbatim in the npm package alongside foundry.mjs.
 
 /**
- * Parse `foundry init` flags out of an arg list. Recognizes:
+ * Parse `foundry agents add` flags out of an arg list. Recognizes:
  *   --agents <csv>   comma-separated agent ids (space + `=` forms), repeatable
  *                    (values accumulate); e.g. `--agents claude,codex`
  *   --all            configure every supported agent
@@ -79,7 +79,7 @@ export function parseInitFlags(argv) {
 }
 
 /**
- * Help text for `foundry agents add [--help]` (formerly `foundry init`). Pure —
+ * Help text for `foundry agents add [--help]`. Pure —
  * takes the version so the caller (which already read package.json) does no IO here.
  * @param {string} version
  * @returns {string}
@@ -89,7 +89,7 @@ export function initHelpText(version) {
 Foundry agents add v${version} — one command to configure this machine's coding agents
 for Foundry. Detects installed agents, lets you pick which to configure, installs
 each one's Foundry plugin via that agent's own marketplace, and captures your
-Foundry credentials once into ~/.foundry/daemon.json. (Formerly \`foundry init\`.)
+Foundry credentials once into ~/.foundry/daemon.json.
 
 USAGE
   foundry agents add                          Interactive: detect, select, configure

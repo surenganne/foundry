@@ -1,5 +1,5 @@
 // cli/init/steps/daemon-setup.mjs
-// The `once`-scoped daemon-setup step for `foundry init` (idea a7c2a3e8). It is the
+// The `once`-scoped daemon-setup step for `foundry agents add` (idea a7c2a3e8). It is the
 // reserved sibling slot in the step registry (see registry.mjs / contracts.mjs):
 // after credentials are seeded (order 10) and each agent's plugin is installed
 // (order 20), this step (order 30) configures the local Foundry daemon and, opt-in,
@@ -107,7 +107,7 @@ export async function setupDaemon(ctx) {
   // daemon-wakeable backend. Each selected agent's own agents[] entry (with its
   // agentType) was already written by the credential-seed step; here we only need
   // the daemon-level default backend + the wakeability gate below. With NO
-  // selection (e.g. this step reused outside `foundry init`), the original
+  // selection (e.g. this step reused outside `foundry agents add`), the original
   // prompt-driven behavior is preserved.
   const selection = Array.isArray(ctx.selection)
     ? ctx.selection.filter((id) => typeof id === "string" && id.trim())
@@ -140,7 +140,7 @@ export async function setupDaemon(ctx) {
   //    — the authoritative per-agent config. The flat top-level `cwds`/`agent` are a
   //    DEPRECATED single-agent leftover (persisting them here leaked a duplicate agent
   //    config OUTSIDE the array), so we do NOT write them for a selection. Without a
-  //    selection (this step reused outside `foundry init`) we keep the original
+  //    selection (this step reused outside `foundry agents add`) we keep the original
   //    single-agent preflight: persist top-level cwds + the resolved/prompted backend.
   //    Connection-only either way: no provider secrets.
   try {

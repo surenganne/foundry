@@ -1,4 +1,4 @@
-"""Session cookie helpers. Port of src/lib/cookie-utils.ts `getCookieOptions`.
+"""Session cookie helpers.
 
 Flags are security-relevant: HttpOnly always, SameSite=Lax, Path=/, and Secure in production unless the operator
 explicitly sets COOKIE_SECURE=false (HTTP-only deployments).

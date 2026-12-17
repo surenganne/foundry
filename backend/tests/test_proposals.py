@@ -1,4 +1,4 @@
-"""Phase 5, proposals part 1: reads, validation, creation (HTTP pinned by golden 63)."""
+"""Proposals: reads, validation, creation (HTTP pinned by the e2e snapshots)."""
 
 from typing import Any
 
@@ -581,7 +581,7 @@ async def test_dashboard_proposal_requires_assigned_ideas_but_rest_does_not(sess
     body = {"title": "T", "inputType": "idea", "inputUuids": [idea]}
     denied = await c.post(f"/api/projects/{p}/proposals", json=body, headers={"X-Foundry-Client": "dashboard"})
     assert denied.status_code == 400 and "assigned to you" in denied.text
-    assert (await c.post(f"/api/projects/{p}/proposals", json=body)).status_code == 200  # plain REST: legacy behaviour
+    assert (await c.post(f"/api/projects/{p}/proposals", json=body)).status_code == 200  # plain REST is allowed
 
 
 async def test_materialized_endpoint_lists_open_tasks_and_documents(session_factory: SF) -> None:

@@ -1,4 +1,4 @@
-"""Shared plumbing for every project-group mutation. Port of project-group-mutation.service.ts.
+"""Shared plumbing for every project-group mutation.
 
 Lock order is always group(s) (sorted) then project(s) (sorted), so concurrent mutations cannot deadlock. Locks are
 row `SELECT ... FOR UPDATE` inside the caller's transaction and are released by its commit/rollback.

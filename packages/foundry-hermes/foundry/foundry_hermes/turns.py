@@ -63,7 +63,7 @@ def sanitize(text: Any, secrets: tuple = ()) -> str:
 
 def make_wake_error(message: Any, *, kind: str = "execution", details: Any = None,
                     secrets: tuple = ()) -> Dict[str, Any]:
-    """The strict ``wakeError`` wire object (``src/lib/daemon-wake-error.ts``)."""
+    """The strict ``wakeError`` wire object (``backend/app/services/daemon_sessions.py``)."""
     if kind not in WAKE_ERROR_KINDS:
         kind = "execution"
     msg = re.sub(r"\s+", " ", sanitize(message, secrets))[:500].strip() or "Hermes agent wake failed"

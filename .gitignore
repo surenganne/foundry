@@ -43,8 +43,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# prisma generated client
-/src/generated
 .playwright-mcp/
 .playwright-cli/
 .claude/settings.local.json
@@ -69,9 +67,6 @@ packages/foundry-cdk/lib/*.d.ts
 
 # Foundry CLI data directory
 .foundry-data/
-
-# PGlite local dev database
-.pglite/
 
 # npm pack output
 *.tgz

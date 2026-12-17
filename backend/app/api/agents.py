@@ -1,7 +1,7 @@
-"""Agents API. Port of src/app/api/agents/route.ts and agents/[uuid]/route.ts.
+"""Agents API.
 
-Callers: app/main.py. Every handler is users-only (403 otherwise). Wrong-typed body fields are a 422 where legacy
-threw a 500 (B-29). Order: 401 -> users only -> (lookup 404) -> body validation.
+Callers: app/main.py. Every handler is users-only (403 otherwise). Wrong-typed body fields are a 422.
+Order: 401 -> users only -> (lookup 404) -> body validation.
 """
 
 from typing import Annotated, Any
@@ -94,7 +94,7 @@ async def create_agent(request: Request, session: SessionDep, auth: AuthDep) -> 
 @router.post("/agents/with-key")
 async def create_agent_with_key(request: Request, session: SessionDep, auth: AuthDep) -> JSONResponse:
     """Settings page create (createAgentAndKeyAction): an agent plus its first API key, named after the agent.
-    The plaintext key is in the response once. Roles are checked here; legacy accepted any string."""
+    The plaintext key is in the response once. Roles are checked here."""
     if not isinstance(auth, UserAuthContext):
         return errors.forbidden("Only users can create agents")
     body = await _body(request)

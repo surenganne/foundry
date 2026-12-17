@@ -1,11 +1,11 @@
-"""Notification inbox (read side) and preferences. Port of the read half of src/services/notification.service.ts.
+"""Notification inbox (read side) and preferences.
 
 Callers: app/api/notifications.py. Data: Notification, NotificationPreference; Comment (agent comment visibility),
 Idea / Task / Proposal (orchestrator and lineage), DaemonSession + DaemonConnection + Agent (waker-session anchor).
 The recipient is always the authenticated caller. Visibility is one SQL predicate applied before paging and counting:
 empty-project notifications are the owner's own system messages; otherwise the project must be visible to the caller
 and, for agents, the entity type must be one they hold `:read` on (comment notifications carry their target's
-capability). Creation and fan-out (create / createBatch / wake turns / SSE) are Phase 6 and not here.
+capability). Creation and fan-out live in notification_create.
 """
 
 import datetime
@@ -328,7 +328,7 @@ async def _upsert_preferences(session: AsyncSession, auth: Actor, values: dict[s
         updatedAt=now,
         **values,
     )
-    # A plain GET creates defaults and leaves an existing row alone; an update touches updatedAt like Prisma does.
+    # A plain GET creates defaults and leaves an existing row alone; an update touches updatedAt.
     stmt = (
         stmt.on_conflict_do_update(
             index_elements=[NotificationPreference.ownerType, NotificationPreference.ownerUuid],

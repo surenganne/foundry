@@ -1,8 +1,8 @@
-"""API keys API. Port of src/app/api/api-keys/route.ts and api-keys/[uuid]/route.ts.
+"""API keys API.
 
 Callers: app/main.py. Users only. The plaintext key appears once, in the create response, and is never logged.
 `expiresAt` accepts an ISO-8601 timestamp (or epoch milliseconds); other free-form strings JS `new Date()` tolerates
-are a 422 here (B-37).
+are a 422.
 """
 
 import datetime

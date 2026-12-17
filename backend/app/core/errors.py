@@ -1,9 +1,9 @@
-"""Exception -> envelope mapping. Port of `withErrorHandler` in src/lib/api-handler.ts.
+"""Exception -> envelope mapping.
 
-Legacy rules reproduced here:
+Rules:
   * ApiError(code, message, status, details) -> its own status + envelope
-  * Prisma P2025 -> 404 NOT_FOUND ("Resource not found"); P2002 -> 409 CONFLICT ("Unique constraint violation");
-    P2003 -> 500 DATABASE_ERROR ("Foreign key constraint violation")   (SQLAlchemy equivalents below)
+  * no row found -> 404 NOT_FOUND ("Resource not found"); unique violation -> 409 CONFLICT ("Unique constraint
+    violation"); foreign-key violation -> 500 DATABASE_ERROR ("Foreign key constraint violation")
   * malformed JSON body -> 400 BAD_REQUEST "Invalid JSON body"
   * validation failure -> 422 VALIDATION_ERROR "Validation failed", details = {field: message}
   * anything else -> 500 INTERNAL_ERROR; the real message is shown only when NODE_ENV=development
@@ -25,7 +25,7 @@ from app.core.response import ErrorCode, error, errors
 
 log = logging.getLogger("foundry.errors")
 
-# SQLSTATEs behind the three Prisma codes the legacy handler maps
+# SQLSTATEs mapped to the unique / foreign-key violation responses
 PG_UNIQUE_VIOLATION = "23505"
 PG_FOREIGN_KEY_VIOLATION = "23503"
 
@@ -57,7 +57,7 @@ def _sqlstate(exc: IntegrityError) -> str | None:
 
 
 def validation_details(exc: RequestValidationError) -> dict[str, str]:
-    """{field: message} like the legacy hand-written details. Never echoes the submitted value (may be a secret)."""
+    """{field: message}. Never echoes the submitted value (may be a secret)."""
     details: dict[str, str] = {}
     for err in exc.errors():
         loc = [str(p) for p in err["loc"] if p not in {"body", "query", "path", "header", "cookie"}]

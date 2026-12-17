@@ -1,10 +1,9 @@
 """Project agent team: a user's per-project roster of their own agents, copied from a template or frozen.
-Port of src/services/project-agent-team.service.ts (+ lib/project-team-roles.ts). Callers: app/api/project_team.py and
-later the handoff service / MCP. Reads/writes ProjectAgentTeam; reads AgentTeam(+members), Agent, daemon liveness.
+Callers: app/api/project_team.py and
+the handoff service / MCP. Reads/writes ProjectAgentTeam; reads AgentTeam(+members), Agent, daemon liveness.
 The team is scoped to (company, owner, project); an agent actor resolves to its owner's team. Errors are ApiError with
-the legacy ProjectTeamError code (FORBIDDEN 403 / NOT_FOUND 404 / VALIDATION_ERROR 422 / CONFLICT 409).
-shortcut: legacy runs the save in a SERIALIZABLE transaction with retry; here a per-(project, owner) advisory lock
-serializes concurrent saves instead. Stored overrides/snapshot JSON is trusted (legacy re-parses it with zod).
+the ProjectTeamError code (FORBIDDEN 403 / NOT_FOUND 404 / VALIDATION_ERROR 422 / CONFLICT 409).
+Concurrent saves are serialized by a per-(project, owner) advisory lock. Stored overrides/snapshot JSON is trusted.
 """
 
 import re

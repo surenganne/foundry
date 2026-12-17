@@ -1,9 +1,9 @@
-"""Research routes for an idea (replaces ideas/[ideaUuid]/research-actions.ts; Phase 7c, no legacy REST route).
+"""Research routes for an idea.
 
 GET  /ideas/{uuid}/research-eligibility -> {eligible, reason?}; a viewer or a non-user reads as ineligible.
 POST /ideas/{uuid}/research             -> dispatch one bounded research turn to the idea's agent. Human, editor access.
 Body (all optional): {"temporary": {agentUuid, validationRequestUuid}, "selection": {agentUuid, instanceUuid?}}.
-A ResearchError becomes a failure envelope whose `details.errorCode` is the legacy code the UI maps to copy.
+A ResearchError becomes a failure envelope whose `details.errorCode` is the error code the UI maps to copy.
 """
 
 from typing import Annotated, Any

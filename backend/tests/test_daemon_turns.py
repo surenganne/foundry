@@ -187,8 +187,8 @@ async def test_transcript_append(session_factory: SF) -> None:
         assert (first["appended"], first["stored"]) == (2, 2) and [m["seq"] for m in first["messages"]] == [1, 2]
         by_session = (await c.post(url, json={"sessionId": "s", "messages": hello[:1]})).json()["data"]
         assert by_session["messages"][0]["seq"] == 3 and by_session["stored"] == 3
-        legacy = (await c.post(url, json={"sessionId": "idea-1", "messages": hello[:1]})).json()["data"]
-        assert legacy["appended"] == 1  # resolved to the task-scoped child session's running turn
+        scoped = (await c.post(url, json={"sessionId": "idea-1", "messages": hello[:1]})).json()["data"]
+        assert scoped["appended"] == 1  # resolved to the task-scoped child session's running turn
         both = await c.post(url, json={"turnUuid": "a", "sessionId": "b", "messages": []})
         assert both.json()["error"]["details"]["formErrors"] == ["Provide exactly one of turnUuid or sessionId"]
         bad = await c.post(url, json={"turnUuid": "a", "messages": [{"role": "system", "text": "x"}]})
@@ -376,11 +376,11 @@ async def test_pending_turn_views(session_factory: SF, monkeypatch: Any) -> None
     c, _ = await _pending_client(sf, world)
     url = "/api/daemon/pending-turns"
     async with c:
-        legacy = (await c.get(url, params={"connectionUuid": world.conn})).json()["data"]["turns"]
-        assert [t["trigger"] for t in legacy] == ["human_instruction", "resume", "human_instruction"]
-        assert "operationPayload" not in legacy[0]
-        assert legacy[1]["resume"] == {"entityType": "task", "entityUuid": "t1", "resumedFrom": "crash"}
-        assert [t["runtimeCwd"] for t in legacy] == ["/session", "/session", "/wake"]
+        listed = (await c.get(url, params={"connectionUuid": world.conn})).json()["data"]["turns"]
+        assert [t["trigger"] for t in listed] == ["human_instruction", "resume", "human_instruction"]
+        assert "operationPayload" not in listed[0]
+        assert listed[1]["resume"] == {"entityType": "task", "entityUuid": "t1", "resumedFrom": "crash"}
+        assert [t["runtimeCwd"] for t in listed] == ["/session", "/session", "/wake"]
         new = await c.get(url, params={"connectionUuid": world.conn, "operationProtocol": "1"})
         turns = new.json()["data"]["turns"]
         assert turns[0]["trigger"] == "idea_creation_requested" and turns[0]["operationPayload"] == {"version": 1}

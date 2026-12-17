@@ -1,6 +1,4 @@
-"""Daemon executions (what each daemon connection is running). Port of the snapshot/read half of
-src/services/daemon-execution.service.ts, resolveControlSessionId (daemon-session.service.ts),
-conversationNameFromInstruction (daemon-session-naming.ts) and filterExecutionViewsByAccess (project-access.service.ts).
+"""Daemon executions (what each daemon connection is running). Snapshot, read and control-session resolution.
 Callers: app/api/daemon.py (/daemon/executions, /daemon/execution-state, /daemon/control).
 Tables: DaemonExecution (read/upsert/end), DaemonConnection, DaemonSession, Task, Idea, Proposal, Document (read).
 Emits `execution:{connection}` with the connection's refreshed execution list.

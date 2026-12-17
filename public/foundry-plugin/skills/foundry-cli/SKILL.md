@@ -30,7 +30,7 @@ Agent configuration lives in `~/.foundry/daemon.json`; `foundry agents` is the C
   The API key is never printed; the agent named by `FOUNDRY_AGENT_PROFILE` is marked.
 - `foundry agents add [--agents <ids>] [--all] [--url <u>] [--api-key <fnd_…>] [--yes] [--dsh-profile <name>]`
   — detect installed coding agents, install each one's Foundry plugin, and seed credentials
-  (this is the former `foundry init`). Idempotent; safe to re-run. `--help` lists every flag.
+ . Idempotent; safe to re-run. `--help` lists every flag.
 - `foundry agents remove <name|uuid>` — remove a configured agent from `~/.foundry/daemon.json`
   (matched by UUID or name; an ambiguous name → use the UUID).
 

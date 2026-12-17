@@ -24,7 +24,10 @@ async def test_root_idea_walk_and_redaction(session_factory: SF) -> None:
         await s.execute(update(Project).where(Project.uuid == hidden).values(visibility="private"))
     root = await mk(sf, w, hidden, "Root")
     child = await mk(sf, w, pub, "Child")
-    async with sf() as s, s.begin():  # cross-project parents cannot be created through the API; legacy data has them
+    async with (
+        sf() as s,
+        s.begin(),
+    ):  # cross-project parents cannot be created through the API; existing data may have them
         await s.execute(update(Idea).where(Idea.uuid == child["uuid"]).values(parentUuid=root["uuid"]))
     c, _ = await _client(sf, UserAuthContext(company_uuid=w.c, actor_uuid=w.u[1]))
     async with c:

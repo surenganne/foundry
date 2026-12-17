@@ -1,4 +1,4 @@
-"""The error envelope is a public contract (see e2e/golden). Each case mirrors a legacy behaviour."""
+"""The error envelope is a public contract (see e2e/golden). Each case pins a documented response shape."""
 
 import httpx
 import pytest
@@ -142,12 +142,11 @@ async def test_integrity_errors(c: httpx.AsyncClient, state: str, status: int, c
 
 
 async def test_unknown_route_uses_envelope(c: httpx.AsyncClient) -> None:
-    # TODO(backlog B-03): confirm what legacy Next returns for an unknown /api path and pin it in e2e/golden.
     r = await c.get("/api/definitely-not-a-route")
     assert r.status_code == 404 and r.json()["error"]["code"] == "NOT_FOUND"
 
 
-def test_helper_defaults_match_legacy() -> None:
+def test_helper_defaults_match_contract() -> None:
     assert bytes(errors.unauthorized().body) == (
         b'{"success":false,"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}'
     )

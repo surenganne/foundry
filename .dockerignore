@@ -8,7 +8,6 @@ packages
 default_deploy.sh
 default_deploy_local.sh
 !.env.example
-.pglite
 .foundry
 coverage
 .playwright-mcp

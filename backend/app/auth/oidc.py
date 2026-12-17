@@ -1,12 +1,11 @@
-"""OIDC access-token verification. Port of src/lib/oidc-auth.ts.
+"""OIDC access-token verification.
 
-Differences from legacy, all deliberate and listed in the migration plan (§16.3):
+Security properties:
   * the company is looked up from the token's UNVERIFIED `iss` first and the JWKS is fetched only for an issuer an
-    administrator configured. Legacy fetched `<iss>/.well-known/jwks.json` for any attacker-chosen issuer before
-    checking it against a company (blind SSRF);
+    administrator configured (an attacker-chosen issuer never triggers a fetch: no blind SSRF);
   * only asymmetric algorithms are accepted (RS*/ES*), and `exp` is required.
-Everything else (access tokens only, `token_use`, company must be OIDC and not local-auth, user matched by `sub`,
-managed/deleted/inactive users rejected, failures answer None and are logged without token material) is unchanged.
+Also: access tokens only, `token_use`, company must be OIDC and not local-auth, user matched by `sub`,
+managed/deleted/inactive users rejected, failures answer None and are logged without token material.
 """
 
 import asyncio
@@ -36,7 +35,7 @@ class JwksProvider(Protocol):
 
 
 class RemoteJwks:
-    """JWKS fetched from `<issuer>/.well-known/jwks.json` (the legacy URL), cached per issuer by PyJWKClient."""
+    """JWKS fetched from `<issuer>/.well-known/jwks.json` , cached per issuer by PyJWKClient."""
 
     def __init__(self) -> None:
         self._clients: dict[str, PyJWKClient] = {}
@@ -59,7 +58,7 @@ def _b64json(part: str) -> dict[str, Any] | None:
 
 
 def is_oidc_token(token: str) -> bool:
-    """Routing check only (legacy isOidcToken): a JWT-shaped, non-`fnd_` token with an RS*/ES* header."""
+    """Routing check only: a JWT-shaped, non-`fnd_` token with an RS*/ES* header."""
     if token.startswith("fnd_"):
         return False
     parts = token.split(".")

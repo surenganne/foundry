@@ -1,6 +1,6 @@
-"""/api/auth/* routes for local accounts. Port of src/app/api/auth/{local/login,local/accept,logout,me,check-default}.
+"""/api/auth/* routes for local accounts (local/login, local/accept, logout, me, check-default).
 
-Contract details pinned by the legacy goldens:
+Contract details:
   * local/login: any body-shape failure is 401 "Invalid credentials" (NOT 422); malformed JSON is 400;
   * the throttle runs after body validation and before any credential work;
   * login sets `user_session` and clears every SSO cookie so a stale SSO session cannot override the chosen account;
@@ -20,7 +20,7 @@ from app.auth.dependencies import SessionDep, get_auth_context
 from app.auth.throttle import AuthThrottle
 from app.auth.tokens import (
     ACCESS_TOKEN_EXPIRY_S,
-    LEGACY_REFRESH_COOKIE,
+    STALE_REFRESH_COOKIE,
     USER_COOKIE,
     UserSessionPayload,
     create_user_access_token,
@@ -117,7 +117,7 @@ async def local_accept(request: Request, session: SessionDep) -> JSONResponse:
 async def logout(request: Request) -> JSONResponse:
     settings = _settings(request)
     response = JSONResponse({"success": True})
-    for name in (*SSO_COOKIES, USER_COOKIE, LEGACY_REFRESH_COOKIE):
+    for name in (*SSO_COOKIES, USER_COOKIE, STALE_REFRESH_COOKIE):
         clear_session_cookie(response, settings, name)
     return response
 

@@ -16,7 +16,7 @@
  *    as a mutation; a progress-only report does not.
  *  - Moving a task from `to_verify` back to `in_progress` resets acceptance marks
  *    and evidence on both the developer and admin sides
- *    (`src/services/task.service.ts`), so recovery means redoing the Step 7
+ *    (`backend/app/services/tasks.py`), so recovery means redoing the Step 7
  *    self-check — the messages say that instead of "just resubmit".
  *  - `foundry_get_my_tasks` / `foundry_claim` / `foundry_reopen_task` do not exist in
  *    the tool catalog; only `foundry_get_task` proves anything about one task, and

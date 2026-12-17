@@ -1,6 +1,6 @@
-"""Search API. Port of src/app/api/search/route.ts.
+"""Search API.
 
-Callers: app/main.py. Any authenticated user or agent (no permission bit). Validation order and messages are legacy's:
+Callers: app/main.py. Any authenticated user or agent (no permission bit). Validation order and messages:
 q required -> scope -> scopeUuid for group/project -> types -> limit (parseInt semantics, max 100, default 20).
 """
 

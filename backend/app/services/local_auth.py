@@ -1,6 +1,6 @@
 """Local (username/email + password) accounts: login verification and credential-link acceptance.
 
-Port of the login/accept parts of src/services/local-user.service.ts. Security properties kept:
+Security properties:
   * constant-work login: bcrypt is always run (against a dummy hash for missing/ineligible users) so response time does
     not reveal whether an account exists;
   * only a valid, current, unexpired, unused credential link may trigger bcrypt work on accept; the company row lock is

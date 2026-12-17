@@ -1,9 +1,9 @@
 """Agent work sessions (AgentSession + SessionTaskCheckin): the read side and close/reopen.
-Port of the used half of src/services/session.service.ts. Callers: app/api/sessions.py. A session counts as fresh
+Callers: app/api/sessions.py. A session counts as fresh
 (shown in UI / worker counts) while active and touched within SESSION_STALE_THRESHOLD.
 The MCP session tools add create / list / heartbeat / check-in / check-out. Worker counts and the project's active
 workers (PixelCanvas) serve the dashboard panels.
-Legacy plain Errors for a missing session / wrong state surface as 500 there; here they are 404 / 400.
+A missing session / wrong state is a 404 / 400.
 """
 
 from datetime import timedelta
@@ -70,7 +70,7 @@ async def _find(session: AsyncSession, company: str, uuid: str) -> AgentSession 
 
 
 async def get_session(session: AsyncSession, company: str, uuid: str) -> dict[str, Any] | None:
-    """Reading an open session counts as activity (legacy touches lastActiveAt)."""
+    """Reading an open session counts as activity (lastActiveAt is touched)."""
     row = await _find(session, company, uuid)
     if row is None:
         return None
@@ -214,7 +214,7 @@ async def session_checkin_to_task(session: AsyncSession, company: str, uuid: str
                 session, task_uuid=task_uuid, company_uuid=company, assignee_type="agent", assignee_uuid=agent_uuid
             )
         except ApiError:
-            await session.rollback()  # legacy ignores a lost claim race; the checkin still records
+            await session.rollback()  # a lost claim race is ignored; the checkin still records
     now = utcnow_ms()
     stmt = pg_insert(SessionTaskCheckin).values(sessionUuid=uuid, taskUuid=task_uuid, checkinAt=now)
     await session.execute(

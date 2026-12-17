@@ -1,4 +1,4 @@
-"""Auth slice 2: session JWTs (wire-compatible with legacy jose), cookies, account-state resolution, SuperAdmin.
+"""Auth: session JWTs (compatible with already-issued HS256 tokens), cookies, account-state resolution, SuperAdmin.
 
 Pure tests run anywhere; DB tests need FOUNDRY_TEST_DATABASE_URL.
 """
@@ -39,9 +39,9 @@ FIX = json.loads((Path(__file__).parent / "fixtures" / "jose_tokens.json").read_
 SECRET = FIX["secret"]  # throw-away test secret, not used anywhere real
 
 
-# ---- wire compatibility with tokens minted by the legacy `jose` library ------------------------------------
+# ---- compatibility with already-issued HS256 session tokens ------------------------------------
 @pytest.mark.parametrize("name", ["user_valid", "user_hs512"])
-def test_legacy_user_tokens_verify(name: str) -> None:
+def test_issued_user_tokens_verify(name: str) -> None:
     p = verify_access_token(FIX[name], SECRET)
     assert p is not None
     assert (p.userUuid, p.authType, p.sessionVersion, p.name) == (
@@ -55,11 +55,11 @@ def test_legacy_user_tokens_verify(name: str) -> None:
 @pytest.mark.parametrize(
     "name", ["user_expired", "user_wrong_secret", "user_not_access", "user_no_company", "alg_none", "admin_valid"]
 )
-def test_legacy_bad_or_wrong_kind_tokens_are_rejected_as_user_tokens(name: str) -> None:
+def test_bad_or_wrong_kind_tokens_are_rejected_as_user_tokens(name: str) -> None:
     assert verify_access_token(FIX[name], SECRET) is None
 
 
-def test_legacy_admin_token_verifies_and_user_token_is_not_an_admin() -> None:
+def test_admin_token_verifies_and_user_token_is_not_an_admin() -> None:
     assert verify_admin_token(FIX["admin_valid"], SECRET) == "admin@example.test"
     assert verify_admin_token(FIX["user_valid"], SECRET) is None
     assert verify_admin_token(FIX["alg_none"], SECRET) is None
@@ -126,7 +126,7 @@ def test_cookie_secure_in_production_by_default_and_always_httponly_lax() -> Non
         ("development", None, False),
     ],
 )
-def test_cookie_secure_matrix_matches_legacy(env: str, flag: str | None, secure: bool) -> None:
+def test_cookie_secure_matrix(env: str, flag: str | None, secure: bool) -> None:
     c = _cookie(Settings(NODE_ENV=env, COOKIE_SECURE=flag))
     assert ("Secure" in c) is secure and "HttpOnly" in c
 
@@ -276,7 +276,7 @@ async def test_http_session_resolution_rules(session_factory: async_sessionmaker
         assert (await c.get("/t/me")).status_code == 401
         assert (await c.get("/t/me", cookies={USER_COOKIE: "garbage"})).status_code == 401
         assert (await c.get("/t/me", cookies={USER_COOKIE: stale})).status_code == 401
-        # a verifying-but-ineligible bearer does NOT fall back to a good cookie (legacy behaviour)
+        # a verifying-but-ineligible bearer does NOT fall back to a good cookie
         r = await c.get("/t/me", headers={"Authorization": f"Bearer {stale}"}, cookies={USER_COOKIE: good})
         assert r.status_code == 401
         # a bearer that does not verify at all DOES fall back to the cookie

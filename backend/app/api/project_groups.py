@@ -1,6 +1,6 @@
-"""Project groups API. Port of src/app/api/project-groups/**/route.ts.
+"""Project groups API.
 
-Legacy-pinned order: 401 -> agent permission (403) -> invalid JSON 400 -> field validation (422-style
+Check order: 401 -> agent permission (403) -> invalid JSON 400 -> field validation (422-style
 `VALIDATION_ERROR`) -> service (403 / 404 / 409). Reads need `project:read`, writes `project:write` (users pass).
 """
 

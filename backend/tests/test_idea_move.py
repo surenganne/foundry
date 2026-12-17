@@ -1,4 +1,4 @@
-"""Phase 5, ideas part 4: cross-project move cascade, blocked assignees and preview (HTTP pinned by golden 61)."""
+"""Ideas: cross-project move cascade, blocked assignees and preview (HTTP pinned by the e2e snapshots)."""
 
 from typing import Any
 

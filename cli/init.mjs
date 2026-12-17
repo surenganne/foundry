@@ -1,5 +1,5 @@
 // cli/init.mjs
-// `foundry init` orchestrator (idea c055e285, A1). Dependency-injected so it
+// `foundry agents add` orchestrator (idea c055e285, A1). Dependency-injected so it
 // unit-tests without real detection / prompts / filesystem, mirroring the pure
 // entry-point style of cli/client-args.mjs.
 //
@@ -46,7 +46,7 @@ function backupFile(path) {
 }
 
 /**
- * Run `foundry init`.
+ * Run `foundry agents add`.
  * @param {string[]} argv  args after the `init` subcommand token
  * @param {{
  *   env?: NodeJS.ProcessEnv,

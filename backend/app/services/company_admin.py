@@ -1,11 +1,9 @@
-"""Company administration (Super Admin). Port of src/services/company.service.ts.
+"""Company administration (Super Admin).
 
-SECURITY/PRIVACY DEVIATION (plan §17, finding S-6): legacy `deleteCompany` removed rows from only 12 tables and
-silently left the rest of a deleted tenant's data (notifications, mentions, sessions, transcripts, memberships,
-elaboration rounds ... 18 tenant tables plus 7 child tables) in the database. The schema has no foreign keys, so
-nothing cascades. Here erasure is derived from the schema itself: every table carrying `companyUuid`, plus the child
-tables below via their parent, and a test fails if a new table is added that is in neither group.
-"""
+SECURITY/PRIVACY: deleting a company must erase all of the tenant's data (notifications, mentions, sessions,
+transcripts, memberships, elaboration rounds ...). The schema has no foreign keys, so nothing cascades. Erasure is
+derived from the schema itself: every table carrying `companyUuid`, plus the child tables below via their parent, and
+a test fails if a new table is added that is in neither group."""
 
 from dataclasses import dataclass
 from typing import Any
@@ -86,7 +84,7 @@ async def create_company(
 
 
 async def update_company(session: AsyncSession, uuid: str, changes: dict[str, Any]) -> Company:
-    """Row-locked read-check-write, like the legacy transaction (serialises with account lifecycle operations)."""
+    """Row-locked read-check-write, (serialises with account lifecycle operations)."""
     company = (
         await session.execute(select(Company).where(Company.uuid == uuid).with_for_update())
     ).scalar_one_or_none()

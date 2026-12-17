@@ -1,4 +1,4 @@
-"""Phase 5, local-user administration: /api/workspace/users/**, /api/admin/companies/local, .../initial-admin.
+"""Local-user administration: /api/workspace/users/**, /api/admin/companies/local, .../initial-admin.
 
 All data is synthetic (example.test, throw-away secrets). Needs FOUNDRY_TEST_DATABASE_URL except for the pure tests.
 """
@@ -610,7 +610,7 @@ async def test_initial_admin_input_validation_and_non_local_companies(env: Any) 
         assert _msg(await c.post(url, json=bad)) == (400, "Invalid account input"), bad
     r = await c.post(url, content=b"nope", headers={"content-type": "application/json"})
     assert r.json()["error"]["message"] == "Invalid JSON body"
-    # unknown company and non-local company are both the legacy 403
+    # unknown company and non-local company are both 403
     oidc = await _company(env.sf, localAuthEnabled=False, oidcEnabled=True)
     for target in (oidc, "00000000-0000-4000-8000-000000000000"):
         r = await c.get(f"/api/admin/companies/{target}/initial-admin")

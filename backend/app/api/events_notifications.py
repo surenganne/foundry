@@ -1,5 +1,4 @@
-"""GET /api/events/notifications: the per-user notification SSE stream (daemon wake channel). Port of
-src/app/api/events/notifications/route.ts.
+"""GET /api/events/notifications: the per-user notification SSE stream (daemon wake channel).
 
 Callers: the web UI (cookie) and daemons (`Authorization: Bearer fnd_...`, their primary wake channel). The first data
 frame tells a daemon how its registration resolved (`connection_registered` or `connection_conflict`; none for
@@ -99,7 +98,7 @@ class NotificationStream:
             self.revision += 1
 
     def on_notification(self, event: dict[str, Any]) -> None:
-        legacy = {k: v for k, v in event.items() if k not in ("wakeContext", "turnUuid", "wakeRecoveryOnly")}
+        payload = {k: v for k, v in event.items() if k not in ("wakeContext", "turnUuid", "wakeRecoveryOnly")}
         if event.get("wakeRecoveryOnly") and (self.conn is None or not self.recovery):
             return
         project = event.get("projectUuid")
@@ -113,9 +112,9 @@ class NotificationStream:
                 self.gate.send(frame(delivery))
             return
         if isinstance(project, str) and project:
-            self.guarded(legacy, lambda: self._viewer(project))
+            self.guarded(payload, lambda: self._viewer(project))
         else:
-            self.gate.send(frame(legacy))
+            self.gate.send(frame(payload))
 
     def on_control(self, event: dict[str, Any]) -> None:
         conn = self.conn

@@ -155,7 +155,7 @@ files into `~/.pi/agent/agents/`.
 For the legacy adapter configuration and env vars, see
 [`docs/CONNECT_PI.md`](../../docs/CONNECT_PI.md).
 
-`foundry init` (a.k.a. `foundry agents add`) selects the backend from the stable
+`foundry agents add` selects the backend from the stable
 host version: native hosts install Foundry only and write global `mcp.json`;
 legacy hosts install adapter5 first and write `mcp-adapter.json`. Fresh legacy
 Foundry entries enable direct tools. When the adapter primary is absent, old
@@ -164,7 +164,7 @@ files win and malformed/unreadable files are not overwritten. Other servers
 and explicit exposure settings survive. Foundry credentials use
 `Bearer ${FOUNDRY_API_KEY}`, not literal keys, with atomic 0600 writes.
 
-`foundry upgrade --plugins` and `foundry init --update-installed` use the same
+`foundry upgrade --plugins` and `foundry agents add --update-installed` use the same
 backend policy and targeted operations, never an all-extension update. The
 verified adapter5 policy pin is retained; other adapter constraints and Foundry
 pins/ranges are preserved and reported incomplete where incompatible with the
@@ -233,7 +233,7 @@ foundry daemon --agent pi
 
 The daemon resolves `pi` from PATH (override with `FOUNDRY_PI_PATH`), runs one headless
 `pi --mode rpc` process per wake (pi 0.85.0 or newer), and exports `FOUNDRY_URL` / `FOUNDRY_API_KEY` / `FOUNDRY_AGENT_PROFILE`
-into the woken session. pi has no permission system, so no sandbox flag is involved. `foundry init`
+into the woken session. pi has no permission system, so no sandbox flag is involved. `foundry agents add`
 seeds a selected pi agent as wakeable in `~/.foundry/daemon.json` and can install the boot daemon
 that wakes it. See [`docs/CONNECT_PI.md`](../../docs/CONNECT_PI.md#run-pi-as-a-wakeable-daemon-backend).
 

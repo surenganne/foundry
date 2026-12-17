@@ -1,4 +1,4 @@
-"""Phase 5, agents: delete releases unfinished work and cascades (HTTP shape pinned by golden 68)."""
+"""Agents: delete releases unfinished work and cascades (HTTP shape pinned by the e2e snapshots)."""
 
 import uuid
 from typing import Any

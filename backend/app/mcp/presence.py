@@ -1,7 +1,7 @@
-"""MCP presence emission and tool-call logging (ports of src/mcp/tools/presence.ts and tool-logger.ts).
+"""MCP presence emission and tool-call logging.
 
 Callers: `server._call_tool`. Presence goes out only for resources the central access gate already authorized.
-Deliberate deviation from legacy logging: parameter *values* are never logged (they can hold PII or secrets); only
+Parameter *values* are never logged (they can hold PII or secrets); only
 the parameter names are.
 """
 

@@ -1,6 +1,6 @@
-"""Auth rate limiting. Port of src/lib/auth-throttle.ts (rate-limiter-flexible, fixed 60 s windows).
+"""Auth rate limiting. (fixed 60 s windows).
 
-Behaviour preserved:
+Behaviour:
   * limits: identify 30 / login 10 / accept 10 per 60 s window;
   * two limiters per action: by identity (sha256 of the supplemental value, prefixed with the trusted client address)
     and by trusted client address. A known client cannot evade its address limit by rotating identifiers; with no
@@ -8,7 +8,7 @@ Behaviour preserved:
   * the client address comes ONLY from X-Forwarded-For, and only when AUTH_TRUST_PROXY=="true"; the entry used is the
     `hops`-th from the right (1..16), optionally with a port, IPv6 normalised the WHATWG way;
   * Redis keys use the same layout as rate-limiter-flexible (`foundry:auth_rl:<action>:<scope>:<key>`, plain integer
-    with a TTL) so legacy and FastAPI instances share counters during a parallel run;
+    with a TTL) so instances share counters;
   * Redis down => per-instance in-memory insurance limits (never an open door, never a hang); any other backend error
     fails open (logged).
 Rejection is HTTP 429, code RATE_LIMITED, with Retry-After.

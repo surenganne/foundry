@@ -1,9 +1,8 @@
-"""Wake-target preview of an idea. Port of src/services/wake-preview.service.ts (previewIdeaWakeTarget).
+"""Wake-target preview of an idea.
 
-Callers: app/api/ideas.py (GET /api/ideas/{uuid}/wake-preview). No existing Python equivalent (searched app/services).
-Reads Idea (assignee, project, cwd columns) and, through daemon_connection / project_agent_cwd, the assignee agent's
-connections and the caller's project cwd preference. Outcome is "pick" | "auto_pin" | "direct".
-"""
+Callers: app/api/ideas.py (GET /api/ideas/{uuid}/wake-preview). Reads Idea (assignee, project, cwd columns) and,
+through daemon_connection / project_agent_cwd, the assignee agent's connections and the caller's project cwd
+preference. Outcome is "pick" | "auto_pin" | "direct"."""
 
 from typing import Any
 

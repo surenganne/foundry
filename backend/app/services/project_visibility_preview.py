@@ -1,6 +1,4 @@
-"""Project-level lock + visibility preview. Port of lockProjectAccess / getProjectVisibilityPreview
-(project-access-preview.service.ts). Group-level previews live in project_group_preview.py.
-"""
+"""Project-level lock + visibility preview. Group-level previews live in project_group_preview.py."""
 
 from typing import Any
 

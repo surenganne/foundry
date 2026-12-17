@@ -1,7 +1,7 @@
-"""Session hooks that replace what Prisma did client-side.
+"""Session hooks that assign `uuid` and `updatedAt`.
 
-Prisma sets `uuid` (@default(uuid())) and `updatedAt` (@updatedAt) in the client; the database has no default for
-either. Doing it in one `before_flush` hook means no repository, service or script can forget it.
+The application, not the database, assigns `uuid` and `updatedAt`: the columns have no database default.
+Doing it in one `before_flush` hook means no repository, service or script can forget it.
 """
 
 import uuid
@@ -14,7 +14,7 @@ from sqlalchemy.orm.attributes import get_history
 
 
 def utcnow_ms() -> datetime:
-    """Naive UTC truncated to milliseconds: the column type is TIMESTAMP(3) WITHOUT time zone (Prisma convention)."""
+    """Naive UTC truncated to milliseconds: the column type is TIMESTAMP(3) WITHOUT time zone."""
     now = datetime.now(UTC).replace(tzinfo=None)
     return now.replace(microsecond=now.microsecond // 1000 * 1000)
 

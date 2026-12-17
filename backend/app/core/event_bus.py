@@ -1,11 +1,9 @@
-"""In-process event bus. Port of the EventEmitter core of src/lib/event-bus.ts.
+"""In-process event bus.
 
-Used by the services after a change COMMITS ("change", "activity", "project_access_changed"). Phase 6 adds the parts
-that are not ported yet: Redis fan-out between instances, presence throttling, control events and the SSE streams
-that subscribe here.
+Used by the services after a change COMMITS ("change", "activity", "project_access_changed").
 
-Deliberate difference: Node's `emit` lets a throwing listener break the emitting request; here a listener error is
-logged and swallowed, because a broadcast is best effort and must never undo or fail an already committed change.
+A listener error is logged and swallowed, because a broadcast is best effort and must never undo or fail an already
+committed change.
 """
 
 import asyncio
@@ -100,7 +98,7 @@ class EventBus:
         if last is not None and now - last < PRESENCE_THROTTLE_MS:
             return
         self._presence_seen[key] = now
-        if len(self._presence_seen) > 1024:  # evict stale keys, like legacy's 30 s sweep
+        if len(self._presence_seen) > 1024:  # evict stale keys
             self._presence_seen = {k: t for k, t in self._presence_seen.items() if now - t < 30_000}
         self.emit("presence", event)
 

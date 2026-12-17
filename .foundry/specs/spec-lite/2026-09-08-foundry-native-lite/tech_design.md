@@ -53,7 +53,7 @@ every mirror with the `foundry_check_response` halt-on-error helper (openspec-aw
 `foundry-api.sh` + `json_encode_file` when `foundry` isn't on `PATH`. `<slug>/spec.md` is NEVER mirrored.
 
 ## Delivery (docs + templates only)
-No `src/`, `prisma/`, `mcp/`, or CLI changes. Files: the `spec-lite` skill, `docs/SPEC_LITE.md`,
+No backend, UI, MCP, or CLI changes. Files: the `spec-lite` skill, `docs/SPEC_LITE.md`,
 `.foundry/specs/TEMPLATE/spec.md` + `TEMPLATE/YYYY-MM-DD-change/prd.md` (+ `tech_design.md`) + README,
 and the mode branches in the proposal/develop/yolo skills (+ the foundry/openspec-aware cross-refs).
 `.gitignore` keeps `.foundry/*` + `!.foundry/specs/`. Mode resolver + `## Spec Mode` hook untouched.

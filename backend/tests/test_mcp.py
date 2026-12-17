@@ -1,4 +1,4 @@
-"""MCP transport, tool catalog gating and argument validation (golden 60 / contract snapshot are the e2e oracles)."""
+"""MCP transport, tool catalog gating and argument validation (the e2e and contract snapshots are the oracles)."""
 
 import json
 from pathlib import Path
@@ -15,7 +15,7 @@ PROFILES = json.loads(SNAPSHOT.read_text())["profiles"] if SNAPSHOT.exists() els
 
 @pytest.mark.skipif(not PROFILES, reason="contract snapshot not present")
 @pytest.mark.parametrize("profile", list(PROFILES))
-def test_tool_visibility_matches_every_legacy_profile(profile: str) -> None:
+def test_tool_visibility_matches_every_profile(profile: str) -> None:
     data = PROFILES[profile]
     live = {t["name"]: t for t in list_tools(data["permissions"])}
     assert sorted(live) == [t["name"] for t in data["tools"]]

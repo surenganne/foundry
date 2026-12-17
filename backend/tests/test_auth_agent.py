@@ -28,7 +28,7 @@ from tests.conftest import ADMIN_URL, make_app
 needs_db = pytest.mark.skipif(not ADMIN_URL, reason="FOUNDRY_TEST_DATABASE_URL not set")
 
 
-# ---- permissions (port of lib/authz) -----------------------------------------------------------------------
+# ---- permissions  -----------------------------------------------------------------------
 def test_there_are_fifteen_bits_and_validation() -> None:
     assert len(ALL_PERMISSIONS) == 15 and is_valid_permission("task:admin")
     assert not is_valid_permission("task:delete") and not is_valid_permission("project")
@@ -125,7 +125,7 @@ async def test_track_usage_false_does_not_write(session_factory: async_sessionma
 
 @needs_db
 @pytest.mark.parametrize("case", ["format", "unknown", "revoked", "expired"])
-async def test_rejections_use_legacy_messages(session_factory: async_sessionmaker[AsyncSession], case: str) -> None:
+async def test_rejections_use_documented_messages(session_factory: async_sessionmaker[AsyncSession], case: str) -> None:
     expected = {
         "format": "Invalid API key format",
         "unknown": "API key not found",

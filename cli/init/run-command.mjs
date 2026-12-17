@@ -1,5 +1,5 @@
 // cli/init/run-command.mjs
-// Minimal synchronous command runner for `foundry init` plugin-install steps.
+// Minimal synchronous command runner for `foundry agents add` plugin-install steps.
 // Injectable (steps take `ctx.run`) so install logic unit-tests without ever
 // shelling out. Returns a plain result — never throws.
 

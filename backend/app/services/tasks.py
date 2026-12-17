@@ -1,8 +1,7 @@
-"""Tasks, part 1 (read paths). Port of the read half of src/services/task.service.ts.
+"""Tasks, part 1 (read paths).
 
 Callers: app/api/tasks.py (GET list / detail / dependency DAG). Data: Task, TaskDependency, AcceptanceCriterion,
-Comment, Project rows (all UUID-keyed, no FKs). Legacy `include` of a dependency whose other task row is missing would
-make Prisma fail; here such dangling edges are skipped.
+Comment, Project rows (all UUID-keyed, no FKs). Dangling dependency edges (other task row missing) are skipped.
 """
 
 from typing import Any
@@ -43,7 +42,7 @@ TASK_IDEA_LINK_PROPOSAL_CONFLICT_MESSAGE = "A task linked to a proposal cannot a
 TASK_IDEA_LINK_CROSS_PROJECT_MESSAGE = "Idea must be in the same project as the task"
 TASK_IDEA_LINK_CONTAINER_MESSAGE = "Theme ideas cannot have tasks; link a child idea"
 
-# Task status transition rules (ARCHITECTURE.md §7.2)
+# Task status transition rules
 TASK_STATUS_TRANSITIONS: dict[str, list[str]] = {
     "open": ["assigned", "closed"],
     "assigned": ["open", "in_progress", "closed"],
@@ -117,7 +116,7 @@ async def format_tasks(
 ) -> list[dict[str, Any]]:
     """formatTaskResponsesBatch / formatTaskResponse: bounded queries however many rows there are.
 
-    `bare` is the shape legacy create/update/claim/release return: the row was read without the dependency and
+    `bare` is the shape create/update/claim/release return: the row was read without the dependency and
     criteria includes, so dependsOn / dependedBy / criteria are empty and the acceptance status is not_started.
     """
     if not rows:
@@ -524,7 +523,7 @@ async def update_task(
             )
     for key, value in changes.items():
         setattr(row, key, value)
-    row.updatedAt = utcnow_ms()  # Prisma bumps @updatedAt even for an empty update
+    row.updatedAt = utcnow_ms()  # bump updatedAt even for an empty update
     await session.commit()
     await session.refresh(row)
     event_bus.emit_change(
@@ -633,7 +632,7 @@ async def check_dependencies_resolved(session: AsyncSession, task_uuid: str) -> 
 
 
 async def would_create_cycle(session: AsyncSession, start_uuid: str, target_uuid: str) -> bool:
-    """DFS over ALL existing edges (legacy is not project-scoped): is `target` reachable from `start`?"""
+    """DFS over ALL existing edges (not project-scoped): is `target` reachable from `start`?"""
     adjacency: dict[str, list[str]] = {}
     for dep in (await session.execute(select(TaskDependency.taskUuid, TaskDependency.dependsOnUuid))).all():
         adjacency.setdefault(dep.taskUuid, []).append(dep.dependsOnUuid)
@@ -660,8 +659,8 @@ def _emit_updated(task: Task) -> None:
 async def add_task_dependency(
     session: AsyncSession, company_uuid: str, task_uuid: str, depends_on_uuid: str
 ) -> dict[str, Any]:
-    """addTaskDependency (legacy plain Errors, mapped by message: cycle 409, not found / same project 400)."""
-    if task_uuid == depends_on_uuid:  # legacy: unmapped plain Error -> 500 (B-35: 400 here)
+    """Add a task dependency (cycle 409, not found / same project 400)."""
+    if task_uuid == depends_on_uuid:
         raise ApiError(ErrorCode.BAD_REQUEST, "A task cannot depend on itself", 400)
     task = await get_task_row(session, company_uuid, task_uuid)
     depends_on = await get_task_row(session, company_uuid, depends_on_uuid)
@@ -762,7 +761,7 @@ async def claim_task(
         "assignedAt": utcnow_ms(),
         "updatedAt": utcnow_ms(),
     }
-    if assigned_by_type and assigned_by_uuid:  # absent provenance leaves the previous values untouched (legacy)
+    if assigned_by_type and assigned_by_uuid:  # absent provenance leaves the previous values untouched
         values |= {"assignedByType": assigned_by_type, "assignedByUuid": assigned_by_uuid}
     result = await session.execute(
         update(Task).where(Task.uuid == task_uuid, Task.status.in_(["open", "assigned"])).values(**values)
@@ -796,7 +795,7 @@ async def release_task(session: AsyncSession, task_uuid: str) -> dict[str, Any]:
     return await _reload_bare(session, task_uuid)
 
 
-# ===== Acceptance criteria (service-only: legacy exposes these through MCP / server actions, not REST) =====
+# ===== Acceptance criteria (service-only: exposed through MCP, not REST) =====
 
 
 def _task_missing() -> ApiError:

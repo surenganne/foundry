@@ -1,8 +1,7 @@
-"""Notifications API. Port of src/app/api/notifications (list, unread-count, read-all, read, archive, preferences).
+"""Notifications API (list, unread-count, read-all, read, archive, preferences).
 
-Callers: app/main.py. Any authenticated user or agent; the recipient is always the caller. Differences from legacy
-(B-29 family): a non-numeric `limit`/`offset` falls back to the default (legacy passed NaN to the database and 500'd),
-and the preferences body must be an object of known boolean fields (legacy forwarded anything to the ORM and 500'd).
+Callers: app/main.py. Any authenticated user or agent; the recipient is always the caller. A non-numeric
+`limit`/`offset` falls back to the default, and the preferences body must be an object of known boolean fields.
 """
 
 import re

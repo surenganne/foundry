@@ -1,7 +1,7 @@
 """Tenant-scoped repository base.
 
-Every query is filtered by `companyUuid` (legacy "multi-tenancy" rule). Cross-tenant access yields None / empty
-results, which routes turn into 404 — never 403 (pinned by the legacy goldens).
+Every query is filtered by `companyUuid` (multi-tenancy rule). Cross-tenant access yields None / empty
+results, which routes turn into 404 — never 403.
 
 Child tables without a `companyUuid` column (AcceptanceCriterion, TaskDependency, …) are deliberately rejected here:
 they must be reached through their tenant-scoped parent, in an explicit repository that says so.
@@ -20,7 +20,7 @@ MAX_PAGE_SIZE = 100
 
 
 def clamp_pagination(page: int | None, page_size: int | None) -> tuple[int, int]:
-    """Legacy rule: page >= 1, pageSize clamped to 1..100, default 20 (page=0 and pageSize=1000 are clamped)."""
+    """Rule: page >= 1, pageSize clamped to 1..100, default 20 (page=0 and pageSize=1000 are clamped)."""
     p = max(1, page if page is not None else 1)
     s = min(MAX_PAGE_SIZE, max(1, page_size if page_size is not None else DEFAULT_PAGE_SIZE))
     return p, s
@@ -40,7 +40,7 @@ class TenantRepository[M: Base]:
         return select(self.model).where(self.model.companyUuid == self.company_uuid)  # type: ignore[attr-defined]
 
     async def get(self, uuid: str) -> M | None:
-        # A non-UUID id simply matches nothing => None => 404 (legacy behaviour).
+        # A non-UUID id simply matches nothing => None => 404.
         row = await self.session.execute(self._scoped().where(self.model.uuid == uuid))  # type: ignore[attr-defined]
         return row.scalar_one_or_none()
 

@@ -1,4 +1,4 @@
-"""GET /api/events: the browser/daemon SSE stream. Port of src/app/api/events/route.ts.
+"""GET /api/events: the browser/daemon SSE stream.
 
 Callers: the web UI (EventSource, cookie auth) and daemons (API key). Frames: `: connected`, `: heartbeat` (every 30 s),
 `data: {json}` for change / presence / execution / transcript / session-activity events. Private-project isolation:

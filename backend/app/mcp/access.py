@@ -1,9 +1,8 @@
-"""Per-call project access gate for MCP tools. Port of authorizeToolProjectAccess (src/mcp/tools/project-access.ts) and
-the policy half of src/mcp/tools/permission-map.ts; the gate runs before every handler like legacy's presence wrapper.
+"""Per-call project access gate for MCP tools; the gate runs before every tool handler.
 
 Callers: app/mcp/server.py (`authorize` before each tool handler). Reads Project / ReferenceArtifact / AgentSession /
 SessionTaskCheckin / Proposal rows and project + group access through app.services.project_access. Failures surface as
-an error result whose text is the exception message (legacy) - `McpToolError` carries those texts.
+an error result whose text is the exception message - `McpToolError` carries those texts.
 """
 
 from typing import Any

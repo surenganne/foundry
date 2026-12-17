@@ -1,6 +1,6 @@
 """Batched loader for the proposal/task state behind an Idea's derived status.
 
-Port of src/services/idea-task-context.service.ts. Counting rule (one place): tasks of the idea's LATEST approved
+Counting rule (one place): tasks of the idea's LATEST approved
 proposal (pending/approved proposals whose inputUuids cite the idea, honoured only within the idea's project) UNION
 tasks linked directly via Task.ideaUuid (Quick Tasks). Two queries regardless of idea count.
 """

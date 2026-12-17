@@ -1,4 +1,4 @@
-"""Per-user project quick access (recent + pinned). Port of src/services/project-visit.service.ts.
+"""Per-user project quick access (recent + pinned).
 
 Callers: app/api/project_visits.py. Data: ProjectVisit (one row per user+project; pinnedAt set = pinned), read together
 with the Project rows the user can see and their ProjectGroup names. Writes are skipped for projects the user cannot see

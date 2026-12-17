@@ -1,14 +1,13 @@
-"""/api/auth/* routes for SSO and default auth. Port of src/app/api/auth/{identify,company-oidc,callback,sync-token,
-default-login}.
+"""/api/auth/* routes for SSO and default auth (identify, company-oidc, callback, sync-token, default-login).
 
-Contract details (legacy-pinned unless marked DEVIATION, see plan §16.3):
-  * identify: throttled (30/min) BEFORE shape validation; every outcome is 200 except the legacy e-mail-shape 422s;
+Contract details:
+  * identify: throttled (30/min) BEFORE shape validation; every outcome is 200 except the e-mail-shape 422s;
   * company-oidc: needs `uuid` AND `email`, and the company must be one of that e-mail's candidates (no UUID->config
     enumeration);
-  * callback: DEVIATION S-1 - the access token is verified (signature, issuer = the company's issuer) and its `sub`
-    must equal the body `oidcSub`; legacy trusted the body outright;
+  * callback: the access token is verified (signature, issuer = the company's issuer) and its `sub`
+    must equal the body `oidcSub`;
   * sync-token: the stale access token only IDENTIFIES the company; client_id / issuer cookies come from the DB;
-  * default-login: DEVIATION S-2 - throttled like local login and compared in constant time.
+  * default-login: throttled like local login and compared in constant time.
 """
 
 import hashlib
@@ -60,7 +59,7 @@ def _throttle(request: Request) -> AuthThrottle:
 
 
 def _fingerprint(token: str | None) -> str | None:
-    """Same 8-hex SHA-256 prefix the legacy diagnostics log: traceable identity, never token material."""
+    """8-hex SHA-256 prefix for diagnostics: traceable identity, never token material."""
     return hashlib.sha256(token.encode()).hexdigest()[:8] if token else None
 
 

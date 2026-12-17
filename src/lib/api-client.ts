@@ -1,7 +1,6 @@
-// Server-side client for the FastAPI backend (Phase 7e). Used by Server Components and Server Actions in place of
-// direct service/Prisma calls. Forwards the caller's HTTP-only auth cookies, so FastAPI resolves the same user the
-// Next.js middleware did, and sends `X-Foundry-Client: dashboard` so the backend applies the dashboard-only side
-// effects (activity rows, key-name sync) that the old server actions performed.
+// Server-side client for the API. Used by Server Components and Server Actions. Forwards the caller's HTTP-only auth
+// cookies, so the API resolves the signed-in user, and sends `X-Foundry-Client: dashboard` so the backend applies the
+// dashboard-only side effects (activity rows, key-name sync).
 // The browser never calls this: it holds cookies server-side only, and the API base URL is a server env var.
 
 import { cookies } from "next/headers";

@@ -1,4 +1,4 @@
-"""Cross-project idea move (cascade) and its non-mutating preview. Port of moveIdea / moveIdeaPreview.
+"""Cross-project idea move (cascade) and its non-mutating preview.
 
 Moving an idea carries its whole lineage subtree plus everything that hangs off it in the SOURCE project: the
 proposals that cite any moved idea, those proposals' documents and tasks, Quick Tasks linked to a moved idea, and the

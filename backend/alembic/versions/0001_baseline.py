@@ -1,6 +1,6 @@
-"""Baseline: the Prisma-migrated schema as of 2026-12-14 (38 tables, 146 indexes, no foreign keys).
+"""Baseline schema (PostgreSQL 17): 38 tables, 146 indexes, no foreign keys.
 
-A database that Prisma already migrated must be adopted with `alembic stamp 0001` (never upgraded), because the
+A database created by an earlier release must be adopted with `alembic stamp 0001` (never upgraded), because the
 tables exist. A brand-new database gets them from baseline_schema.sql.
 
 Revision ID: 0001

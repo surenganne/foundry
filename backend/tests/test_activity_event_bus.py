@@ -89,7 +89,7 @@ async def test_activity_commits_with_the_caller_and_publishes_only_after_commit(
 
 
 @needs_db
-async def test_falsy_value_and_session_fields_are_stored_as_null_like_legacy(
+async def test_falsy_value_and_session_fields_are_stored_as_null(
     session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
     async with session_factory() as s:

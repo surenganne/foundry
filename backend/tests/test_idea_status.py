@@ -1,4 +1,4 @@
-"""Phase 5, ideas part 2: derived status, containers, task context, list / detail / tracker (service level)."""
+"""Ideas: derived status, containers, task context, list / detail / tracker (service level)."""
 
 import datetime
 from typing import Any
@@ -28,7 +28,7 @@ def ctx(**kw: Any) -> IdeaTaskContext:
     [
         ("open", None, ctx(), ("todo", "open")),
         ("elaborating", None, ctx(), ("in_progress", "researching")),
-        ("assigned", "pending_answers", ctx(), ("human_conduct_required", "answer_questions")),  # legacy value
+        ("assigned", "pending_answers", ctx(), ("human_conduct_required", "answer_questions")),  # old status value
         ("elaborating", "validating", ctx(), ("in_progress", "researching")),
         ("elaborated", None, ctx(), ("in_progress", "planning")),
         ("elaborated", None, ctx(has_pending_proposal=True), ("human_conduct_required", "review_proposal")),

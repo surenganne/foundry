@@ -1,7 +1,7 @@
-"""Phase 5, project groups: create / members / visibility + move previews / update / delete / dashboard / listing.
+"""Project groups: create / members / visibility + move previews / update / delete / dashboard / listing.
 
 Service-level tests against a throw-away Postgres (FOUNDRY_TEST_DATABASE_URL). HTTP behaviour (envelope, auth order,
-permission matrix) is pinned by the e2e goldens 50-matrix-project-groups and 55-project-groups. All data synthetic.
+permission matrix) is pinned by the e2e snapshots 50-matrix-project-groups and 55-project-groups. All data synthetic.
 """
 
 import datetime as dt
@@ -421,7 +421,7 @@ async def test_delete_adminless_group_promotes_the_automatic_admin_onto_children
     assert [(m.userUuid, m.role) for m in rows] == [(w.u[0], "admin")]
 
 
-async def test_delete_group_with_projects_cascades_like_prisma_did(session_factory: SF) -> None:
+async def test_delete_group_with_projects_cascades(session_factory: SF) -> None:
     sf = session_factory
     w = await _world(sf)
     g = await make_group(sf, w, 1, visibility="public")
@@ -460,7 +460,7 @@ async def test_delete_group_with_projects_cascades_like_prisma_did(session_facto
     )
     assert await count(sf, select(func.count()).select_from(Project).where(Project.uuid == doomed)) == 0
     assert await count(sf, select(func.count()).select_from(Project).where(Project.uuid == keep)) == 1
-    # the surviving child idea was orphaned rather than blocking the delete (parent link is a Restrict in Prisma)
+    # the surviving child idea was orphaned rather than blocking the delete
     assert (
         await count(
             sf, select(func.count()).select_from(Idea).where(Idea.uuid == child_uuid, Idea.parentUuid.is_(None))

@@ -1,5 +1,5 @@
 // cli/init/registry.mjs
-// The two seams `foundry init` runs against:
+// The two seams `foundry agents add` runs against:
 //
 //   AGENT_REGISTRY — the supported coding-agent adapters. This array is the
 //   single source of the supported-agent set. Task "Agent detection + per-agent

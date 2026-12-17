@@ -1,4 +1,4 @@
-"""Project read views. Port of projects/[uuid]/available, projects/[uuid]/resource-graph and me/assignments routes.
+"""Project read views: projects/{uuid}/available, projects/{uuid}/resource-graph and me/assignments.
 
 Callers: app/main.py. Order: 401 -> agent permission (403) -> project access viewer (404) -> data.
 `available` needs project:read (agents see ideas only with idea:write, tasks only with task:write; users see both);

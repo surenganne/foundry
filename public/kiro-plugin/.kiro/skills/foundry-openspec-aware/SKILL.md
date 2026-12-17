@@ -58,7 +58,7 @@ Branch:
 
 ### Manual fallback
 
-If you did not see a `## Spec Mode` section (e.g. the `agentSpawn` hook did not inject it, or you are a subagent), **do not hand-roll the detection** — source the *same* resolver the hook uses, so there is one computation of the mode. `foundry init` installs it at `<KIRO_DIR>/foundry-bin/resolve-spec-mode.sh` (`<KIRO_DIR>` is normally `.kiro/` at the project root), which is the exact path substituted into the main agent's hook `command`:
+If you did not see a `## Spec Mode` section (e.g. the `agentSpawn` hook did not inject it, or you are a subagent), **do not hand-roll the detection** — source the *same* resolver the hook uses, so there is one computation of the mode. `foundry agents add` installs it at `<KIRO_DIR>/foundry-bin/resolve-spec-mode.sh` (`<KIRO_DIR>` is normally `.kiro/` at the project root), which is the exact path substituted into the main agent's hook `command`:
 
 ```bash
 # The installed resolver, next to the other Foundry hooks. Run from the project root.

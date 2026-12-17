@@ -1,10 +1,10 @@
 // cli/init/steps/credential-seed.mjs
-// The `once`-scoped step that captures Foundry credentials for `foundry init` and
+// The `once`-scoped step that captures Foundry credentials for `foundry agents add` and
 // seeds them into the centralized daemon config (~/.foundry/daemon.json). It loops
 // the init SELECTION (ctx.selection) and captures ONE Foundry key per selected
 // agent, writing each as its own `agents[]` entry tagged with the daemon agentType
 // its adapter maps to (cli/init/agent-type-map.mjs — claude→claude-code, codex,
-// kiro, pi, everything else — opencode/openclaw/dsh/hermes — →offline). This is how one `foundry init` run wires several
+// kiro, pi, everything else — opencode/openclaw/dsh/hermes — →offline). This is how one `foundry agents add` run wires several
 // agents into a single daemon at once (daemon-multi-agent).
 //
 // It reuses the existing, tested credential plumbing:

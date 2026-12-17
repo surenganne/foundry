@@ -1,4 +1,4 @@
-"""Redis fan-out between event-bus instances and presence throttling (port of the Redis layer in src/lib/event-bus.ts).
+"""Redis fan-out between event-bus instances and presence throttling.
 
 Callers: pytest. Redis tests need FOUNDRY_TEST_REDIS_URL; payloads are synthetic.
 """

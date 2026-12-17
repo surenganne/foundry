@@ -1,15 +1,15 @@
-"""Wake notification -> DaemonSessionTurn bridge. Port of src/services/notification-turn.ts (createTurnAndResolveTarget,
-resolveWakeSessionAnchor, pin / origin selection). Callers: app/services/notification_create.py (the single place where
-every wake-triggering Notification row is born) and app/services/daemon_instruction.py.
-Tables read: Agent, AgentInstance, Task, Idea, Proposal, ProjectAgentCwdPreference, DaemonSession, DaemonConnection;
-written via daemon_turn_create (DaemonSession upsert / origin repoint, DaemonSessionTurn insert).
+"""Wake notification -> DaemonSessionTurn bridge. Turn creation, wake session anchor, pin / origin selection. Callers:
+app/services/notification_create.py (the single place where every wake-triggering Notification row is born) and
+app/services/daemon_instruction.py. Tables read: Agent, AgentInstance, Task, Idea, Proposal,
+ProjectAgentCwdPreference, DaemonSession, DaemonConnection; written via daemon_turn_create (DaemonSession upsert /
+origin repoint, DaemonSessionTurn insert).
 
-Policy kept from legacy: only an ONLINE connection is wakeable; every pin (mention markup, task / idea agent_instance
+Policy: only an ONLINE connection is wakeable; every pin (mention markup, task / idea agent_instance
 assignment, project cwd preference) is HARD, so an offline pin is notify-only (no turn, no ping) and `suppressWake` is
 set; a directed wake emits a `deliver_turn` control ping on the target connection. Any failure while creating the turn
 is logged and swallowed (the notification itself stands).
 
-Not ported (6d): research eligibility for `research_requested` (such wakes create no turn, as in legacy).
+`research_requested` wakes create no turn.
 """
 
 import logging

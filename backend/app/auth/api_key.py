@@ -1,6 +1,6 @@
-"""Agent API keys (`fnd_` prefix, stored as SHA-256 hex). Port of src/lib/api-key.ts.
+"""Agent API keys (`fnd_` prefix, stored as SHA-256 hex).
 
-The error strings are part of the legacy contract (surfaced to logs/clients), so they are kept verbatim.
+The error strings are part of the contract (surfaced to logs/clients).
 Keys are never logged; only the hash is used to look them up.
 """
 
@@ -40,14 +40,14 @@ def hash_api_key(key: str) -> str:
 
 
 def generate_api_key() -> tuple[str, str, str]:
-    """Returns (key, hash, display_prefix) — same shapes as the legacy generator."""
+    """Returns (key, hash, display_prefix)."""
     random_part = secrets.token_urlsafe(32)  # 32 random bytes, base64url without padding (43 chars)
     key = f"{KEY_PREFIX}{random_part}"
     return key, hash_api_key(key), f"{KEY_PREFIX}{random_part[:4]}...{random_part[-4:]}"
 
 
 def extract_bearer(auth_header: str | None) -> str | None:
-    """Legacy getAuthContext: scheme is case-insensitive, token is whatever follows 'bearer ' (trimmed)."""
+    """Scheme is case-insensitive, token is whatever follows 'bearer ' (trimmed)."""
     if auth_header and auth_header.lower().startswith("bearer "):
         return auth_header[7:].strip()
     return None
@@ -94,7 +94,7 @@ async def validate_api_key(session: AsyncSession, key: str, *, track_usage: bool
         if agent.ownerUuid and not await _owner_eligible(session, agent):
             return KeyResult(False, "Agent owner is not eligible")
         if track_usage:
-            # Best effort, must never fail the request (legacy: fire-and-forget with swallowed errors).
+            # Best effort, must never fail the request (errors are swallowed).
             try:
                 async with session.begin_nested():
                     await session.execute(

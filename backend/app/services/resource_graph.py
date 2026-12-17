@@ -1,8 +1,8 @@
 """Project resource graph (idea / proposal / task / document nodes + lineage / derive / depends edges).
 
-Port of src/services/resource-graph.service.ts. Callers: app/api/project_views.py. Reads Idea, Proposal, Task, Document,
+Callers: app/api/project_views.py. Reads Idea, Proposal, Task, Document,
 TaskDependency rows scoped by (companyUuid, projectUuid); edges whose endpoints fall outside the project are dropped.
-Rows are read in insertion order (`id`), which is what Postgres returns for the legacy un-ordered queries in practice.
+Rows are read in insertion order (`id`), which is what Postgres returns for un-ordered queries in practice.
 """
 
 from typing import Any

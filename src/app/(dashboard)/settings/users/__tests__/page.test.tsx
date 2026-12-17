@@ -98,7 +98,7 @@ describe("workspace user administration interactions", () => {
     await user.click(screen.getByRole("button", { name: "close" })); expect(screen.queryByLabelText("issuedLink")).not.toBeInTheDocument();
   });
 
-  it("discards a legacy backend origin when displaying and copying a credential link", async () => {
+  it("discards the stored server origin when displaying and copying a credential link", async () => {
     const user = setup(); const copy = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
     render(<WorkspaceUsersPage />); await loaded();
     await user.click(screen.getByRole("button", { name: "actions.invite" })); fillInvite();

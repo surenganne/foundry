@@ -1,4 +1,4 @@
-"""Phase 5, admin/companies: CRUD, auth gating, and the complete tenant erase.
+"""Admin/companies: CRUD, auth gating, and the complete tenant erase.
 Needs FOUNDRY_TEST_DATABASE_URL except for the schema guard.
 """
 

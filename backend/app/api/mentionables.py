@@ -1,4 +1,4 @@
-"""Mentionables API. Port of src/app/api/mentionables/route.ts and .../resolve/route.ts.
+"""Mentionables API (list and resolve).
 
 Callers: app/main.py. Any authenticated user or agent (no permission bit); super admin and anonymous get 401.
 """

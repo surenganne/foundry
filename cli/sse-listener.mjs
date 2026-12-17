@@ -4,12 +4,12 @@
 // uses global fetch (Node 18+) so it adds no dependency.
 //
 // Endpoint: GET /api/events/notifications, Bearer <fnd_ key>. Verified against
-// src/app/api/events/notifications/route.ts: getAuthContext accepts the Bearer
+// backend/app/api/events_notifications.py: getAuthContext accepts the Bearer
 // API key; data lines are `data: <json>\n\n`, heartbeats are `: ...` comments.
 //
 // Self-report: the listener appends ?clientType=claude_code&clientVersion=…&
 // host=…&cwd=…&startedAt=… to the endpoint so the server's DaemonConnection
-// registry (src/services/daemon-connection.service.ts → parseSelfReport) can
+// registry (backend/app/services/daemon_connection.py) can
 // record which client is on the other end. The CLI reports clientType=claude_code
 // (it only drives a local Claude Code subprocess — not a generic "daemon"). These
 // params are display-only metadata; auth remains the unchanged Bearer header.

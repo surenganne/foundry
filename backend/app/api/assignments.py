@@ -1,10 +1,9 @@
-"""Assignment, activity-list and picker routes that existed only as server actions (tasks/actions.ts,
-ideas/[ideaUuid]/actions.ts, both activity-actions.ts). Phase 7c; no legacy REST route.
+"""Assignment, activity-list and picker routes used by the web UI.
 
 assign-agent / assign-user / reassign-instance are human-only editor operations on a task or idea. assign-agent resolves
 the project's fixed agent directory (a project_fixed target overrides the picked instance) and records the `assigned`
 activity that wakes the daemon; reassign-instance pins an instance WITHOUT that activity (the pin-then-wake flow wakes
-separately); an idea assign-user records no activity unless the caller assigns themself (legacy claimIdeaAction).
+separately); an idea assign-user records no activity unless the caller assigns themself.
 Unlike /claim these may replace an existing assignee.
 """
 
@@ -264,7 +263,7 @@ async def _assign_user(kind: str, uuid: str, request: Request, session: SessionD
         result = await _assign(kind, session, actor, row, assignee=("user", user_uuid), instance_uuid=None)
     except tasks.TaskAlreadyClaimedError:
         return errors.already_claimed()
-    if kind == "task" or user_uuid == actor.actor_uuid:  # legacy: any task assignment, but an idea only on self-claim
+    if kind == "task" or user_uuid == actor.actor_uuid:  # any task assignment, but an idea only on self-claim
         await create_activity(
             session,
             ActivityParams(

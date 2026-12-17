@@ -196,13 +196,12 @@ describe.skipIf(process.env.FOUNDRY_TEST_PG_UPGRADE !== "1")("real isolated PG16
       docker(["run", "-d", "--name", source, "--network", "none", "--mount", `type=volume,src=${source},dst=/var/lib/postgresql/data`, "-e", "POSTGRES_USER=foundry", "-e", "POSTGRES_DB=foundry", "-e", "POSTGRES_PASSWORD=fixture-only-password", "postgres:16-alpine"]);
       ready(source);
       docker(["run", "--rm", "--pull", "never", "--network", `container:${source}`,
-        "--mount", `type=bind,src=${join(root, "prisma")},dst=/app/prisma,readonly`,
-        "--entrypoint", "prisma", "-e", "DATABASE_URL=postgresql://foundry:fixture-only-password@127.0.0.1:5432/foundry?sslmode=disable",
-        process.env.FOUNDRY_TEST_MIGRATION_IMAGE || "foundry-local:foundry-local", "migrate", "deploy"]);
+        "--entrypoint", "python", "-e", "DATABASE_URL=postgresql://foundry:fixture-only-password@127.0.0.1:5432/foundry?sslmode=disable",
+        process.env.FOUNDRY_TEST_MIGRATION_IMAGE || "foundry-api-local:foundry-local", "-m", "app.migrate"]);
       query(source, `CREATE TABLE migration_probe (id serial PRIMARY KEY, body jsonb, labels text[], raw bytea);
 INSERT INTO migration_probe(body, labels, raw) VALUES ('{"hello":"世界"}', ARRAY['a','b'], decode('00ff','hex'));
 SELECT setval('migration_probe_id_seq', 42, true);`);
-      const before = query(source, "SELECT id, body, labels, encode(raw,'hex') FROM migration_probe; SELECT checksum FROM _prisma_migrations ORDER BY migration_name;");
+      const before = query(source, "SELECT id, body, labels, encode(raw,'hex') FROM migration_probe; SELECT version_num FROM alembic_version;");
       docker(["stop", source]);
       docker(["volume", "create", incompatible]);
       docker(["run", "--rm", "--network", "none", "--mount", `type=volume,src=${source},dst=/source,readonly`, "--mount", `type=volume,src=${incompatible},dst=/clone`, "--entrypoint", "sh", "postgres:16-alpine", "-c", "cp -a /source/. /clone/"]);
@@ -215,11 +214,11 @@ SELECT setval('migration_probe_id_seq', 42, true);`);
       expect(readFileSync(join(backup, "source-counts-sequences.txt"), "utf8")).toBe(readFileSync(join(backup, "target-counts-sequences.txt"), "utf8"));
       docker(["start", `${target}-target17`]);
       ready(`${target}-target17`);
-      expect(query(`${target}-target17`, "SELECT id, body, labels, encode(raw,'hex') FROM migration_probe; SELECT checksum FROM _prisma_migrations ORDER BY migration_name;")).toBe(before);
+      expect(query(`${target}-target17`, "SELECT id, body, labels, encode(raw,'hex') FROM migration_probe; SELECT version_num FROM alembic_version;")).toBe(before);
       expect(query(`${target}-target17`, "INSERT INTO migration_probe DEFAULT VALUES RETURNING id;")).toBe("43");
       docker(["start", source]);
       ready(source);
-      expect(query(source, "SELECT id, body, labels, encode(raw,'hex') FROM migration_probe; SELECT checksum FROM _prisma_migrations ORDER BY migration_name;")).toBe(before);
+      expect(query(source, "SELECT id, body, labels, encode(raw,'hex') FROM migration_probe; SELECT version_num FROM alembic_version;")).toBe(before);
       expect(query(source, "SELECT current_setting('server_version_num')::int / 10000;")).toBe("16");
       query(source, "CREATE SCHEMA pgextra; CREATE TABLE pgextra.probe(id serial); INSERT INTO pgextra.probe DEFAULT VALUES;");
       docker(["stop", source]);

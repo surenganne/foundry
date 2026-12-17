@@ -1,9 +1,7 @@
-"""Per-project agent working-directory preferences. Port of the DB side of src/services/project-agent-cwd.service.ts.
-Callers: app/api/project_agent_cwds.py (+ agent-cwd-options), app/api/projects.py (project create with agentCwds), and
-later the daemon wake code (resolve_project_agent_cwd_target). Reads/writes ProjectAgentCwdPreference and AgentInstance;
-reads Agent, Project, DaemonConnection, DaemonDirectoryRequest.
-Not here (daemon slice 6b, needs the control channel): creating/answering DaemonDirectoryRequest rows.
-"""
+"""Per-project agent working-directory preferences. Callers: app/api/project_agent_cwds.py (+ agent-cwd-options),
+app/api/projects.py (project create with agentCwds), and the daemon wake code (resolve_project_agent_cwd_target).
+Reads/writes ProjectAgentCwdPreference and AgentInstance; reads Agent, Project, DaemonConnection,
+DaemonDirectoryRequest."""
 
 import uuid as uuid_lib
 from datetime import timedelta
@@ -449,7 +447,7 @@ MAX_LIMIT = 100
 
 
 def directory_request_json(row: DaemonDirectoryRequest) -> dict[str, Any]:
-    """The row as legacy returned it, minus the serial id."""
+    """The row minus the serial id."""
     return {
         "uuid": row.uuid,
         "companyUuid": row.companyUuid,

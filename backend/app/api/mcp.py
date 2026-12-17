@@ -1,7 +1,7 @@
-"""POST /api/mcp: stateless MCP over Streamable HTTP. Port of src/app/api/mcp/route.ts plus the SDK transport rules.
+"""POST /api/mcp: stateless MCP over Streamable HTTP, following the MCP SDK transport rules.
 
 Callers: app/main.py. Auth is an agent API key only (`Authorization: Bearer fnd_...` or the bare key); failures use
-legacy's `{error}` body, not the usual envelope. Replies are SSE (`event: message`) like the SDK; a POST with only
+an `{error}` body, not the usual envelope. Replies are SSE (`event: message`) like the SDK; a POST with only
 notifications is 202. `x-foundry-project-group` scopes the request to the group's visible projects
 (priority over `x-foundry-project`).
 """

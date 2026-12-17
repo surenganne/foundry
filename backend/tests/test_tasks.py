@@ -1,7 +1,7 @@
-"""Phase 5, tasks part 1 (read paths): list / detail / dependency DAG. HTTP shape is pinned by golden 65 later.
+"""Tasks (read paths): list / detail / dependency DAG. HTTP shape is pinned by the e2e snapshots.
 
 Callers: pytest. Data: inserts synthetic Task / TaskDependency / AcceptanceCriterion / Comment rows directly (no write
-path is ported yet) via the shared `_world` / `create` fixtures; all uuids are random, no PII.
+path is used) via the shared `_world` / `create` fixtures; all uuids are random, no PII.
 """
 
 import uuid
@@ -192,7 +192,7 @@ async def test_update_records_execution_resets_criteria_and_tolerates_mentions(s
         before = row.updatedAt
         out = await svc.update_task(s, row, {"status": "in_progress", "title": "Renamed"}, actor)
         assert out["status"] == "in_progress" and out["title"] == "Renamed" and out["project"]["name"] == "P"
-        assert out["acceptanceCriteriaItems"] == []  # bare shape, like legacy
+        assert out["acceptanceCriteriaItems"] == []  # bare shape
         assert row.updatedAt > before
     async with sf() as s:
         crit = (await s.execute(select(AcceptanceCriterion))).scalars().one()

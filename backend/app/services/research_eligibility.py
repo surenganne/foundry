@@ -1,4 +1,4 @@
-"""Research-phase eligibility. Port of src/services/research-eligibility.service.ts (B-45).
+"""Research-phase eligibility.
 
 A research wake is allowed only before development: once any task of the idea (or its sub-ideas) has been executed,
 a `start_development` activity / turn exists, or the idea is complete, the request is stale. Callers: the turn-advance

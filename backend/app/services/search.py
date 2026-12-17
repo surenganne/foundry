@@ -1,6 +1,6 @@
 """Unified search across tasks, ideas, proposals, documents, projects and project groups.
 
-Port of src/services/search.service.ts. Callers: app/api/search.py. Read-only. Visibility comes from the access engine
+Callers: app/api/search.py. Read-only. Visibility comes from the access engine
 (accessible projects / groups), then the scope narrows it: "project" keeps one project, "group" keeps the group's
 projects and only that group. A canonical-UUID query first tries an exact id lookup across the requested types and
 returns those hits (empty snippet) when any exist. Otherwise it is a case-insensitive substring match (ILIKE) on title

@@ -1,4 +1,4 @@
-"""Daemon session read routes. Port of src/app/api/daemon-sessions/route.ts and [sessionUuid]/route.ts (GET).
+"""Daemon session read routes (GET list and detail).
 Caller: app/main.py router registration. Users see sessions of agents they own; an agent sees its own sessions.
 CLI lease routes (cli, heartbeat, release) and the instruction routes (ad-hoc, instruction, repoint) live here too.
 """

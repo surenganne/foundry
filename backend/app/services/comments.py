@@ -1,9 +1,8 @@
-"""Comments on ideas / proposals / tasks / documents. Port of src/services/comment.service.ts.
+"""Comments on ideas / proposals / tasks / documents.
 
-Callers: app/api/comments.py (GET / POST /api/comments); `delete_comment` is service-only (legacy reaches it through a
-server action). Data: Comment rows plus the target rows for existence / project lookup; Mention rows on delete.
-@mentions in a new comment are processed after the commit (mentions.process_mentions); review anchors are not ported.
-"""
+Callers: app/api/comments.py (GET / POST /api/comments); `delete_comment` is service-only. Data: Comment rows plus the
+target rows for existence / project lookup; Mention rows on delete. @mentions in a new comment are processed after the
+commit (mentions.process_mentions)."""
 
 from typing import Any
 

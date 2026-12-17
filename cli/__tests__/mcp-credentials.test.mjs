@@ -121,7 +121,7 @@ describe("resolveMcpCredentials — multi-agent selection", () => {
 });
 
 describe("resolveMcpCredentials — profile by uuid/name (real daemon.json shape)", () => {
-  // The real ~/.foundry/daemon.json (written by foundry init / login) tags each
+  // The real ~/.foundry/daemon.json (written by foundry agents add / login) tags each
   // entry with agentUuid + agentName — NOT label/name.
   const realShape = {
     [LOGIN_PATH]: {

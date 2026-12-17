@@ -1,8 +1,7 @@
-"""Documents API: project list/create and detail/update/delete. Port of src/app/api/documents/[uuid]/route.ts and
-src/app/api/projects/[uuid]/documents/route.ts.
+"""Documents API: project list/create and detail/update/delete.
 
-Legacy-pinned order: 401 -> permission (403) -> project/entity access (404/403) -> body (400) -> validation (422).
-Wrong-typed body fields are a 422 here where legacy threw a 500 (B-29).
+Check order: 401 -> permission (403) -> project/entity access (404/403) -> body (400) -> validation (422).
+Wrong-typed body fields are a 422.
 """
 
 from typing import Annotated, Any

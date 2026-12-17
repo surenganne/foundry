@@ -1,8 +1,7 @@
-"""Idea Team state. Port of the read half of src/services/idea-team.service.ts (resolveState / getIdeaTeamContext).
+"""Idea Team state. State resolution and team context.
 
 Callers: app/mcp/tools.py (foundry_get_idea_team_context). Reads Idea, Agent, AgentInstance, ProjectAgentTeam and
 Activity rows plus the owner's project team. The write half (delegate / recommend) lives here too.
-Not ported: the orchestrator lookups used by wake routing.
 """
 
 import re
@@ -409,7 +408,7 @@ async def recommend_role(
 async def get_idea_team_orchestrators(
     session: AsyncSession, company: str, target_type: str, target_uuid: str
 ) -> list[dict[str, str]]:
-    """Orchestrators of the active Team-managed Ideas behind an idea/proposal/task (legacy getIdeaTeamOrchestrators)."""
+    """Orchestrators of the active Team-managed Ideas behind an idea/proposal/task."""
     idea_uuids: list[str] = []
     if target_type == "idea":
         idea_uuids = [target_uuid]

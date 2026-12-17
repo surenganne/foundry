@@ -1,4 +1,4 @@
-"""Auth throttle (port of src/lib/auth-throttle.ts). Redis tests need FOUNDRY_TEST_REDIS_URL."""
+"""Auth throttle. Redis tests need FOUNDRY_TEST_REDIS_URL."""
 
 import hashlib
 import os
@@ -158,7 +158,7 @@ async def test_unexpected_backend_error_fails_open(monkeypatch: pytest.MonkeyPat
 
 # ---- real Redis: key layout compatible with rate-limiter-flexible -------------------------------------------------
 @needs_redis
-async def test_redis_store_uses_legacy_key_layout_and_ttl() -> None:
+async def test_redis_store_key_layout_and_ttl() -> None:
     assert REDIS_URL
     client: Redis = Redis.from_url(REDIS_URL, decode_responses=True)
     supp = f"compat-{uuid.uuid4()}"

@@ -1,1 +1,1 @@
-"""HTTP routers. One module per legacy domain (projects, ideas, tasks, …), paths identical to the legacy API."""
+"""HTTP routers. One module per domain (projects, ideas, tasks, …)."""

@@ -1,7 +1,6 @@
--- E2E seed (synthetic data only). Backend-agnostic: loadable into the legacy Prisma schema and,
--- later, the Alembic-managed FastAPI schema. Run with psql and these variables (generated per run):
+-- E2E seed (synthetic data only). Loaded into the Alembic-managed schema. Run with psql and these variables (generated per run):
 --   -v admin_hash=<bcrypt>  -v apikey_hash=<sha256 hex>  -v apikey_prefix=<first chars of key>
--- Fixed UUIDs/timestamps so golden recordings are stable. Resets ALL data first.
+-- Fixed UUIDs/timestamps so recorded snapshots are stable. Resets ALL data first.
 \set ON_ERROR_STOP on
 
 DO $$

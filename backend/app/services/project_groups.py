@@ -1,6 +1,4 @@
 """Project groups: create / read / list / update / delete, project moves and the group dashboard.
-Port of project-group.service.ts.
-
 A group has its own visibility and membership; a private group's Admins govern it, a public group is editable by
 everyone in the company. Anything that changes who can see what (visibility, moving a project across a private
 boundary) first requires the caller's confirmation token from the matching access preview.
@@ -189,7 +187,7 @@ async def update_project_group(
         group.visibility = visibility
     if access_changed:
         group.accessVersion += 1
-    group.updatedAt = utcnow_ms()  # Prisma stamps @updatedAt even when the patch is empty
+    group.updatedAt = utcnow_ms()  # stamp updatedAt even when the patch is empty
     audit_value: dict[str, Any] = {}
     if visibility is not UNSET:
         audit_value.update(beforeVisibility=before_visibility, visibility=visibility)
@@ -246,7 +244,7 @@ async def delete_project_group(
             .values(groupUuid=None, updatedAt=utcnow_ms())
             .execution_options(synchronize_session=False)
         )
-    # no foreign keys: the group's memberships go with it (a Prisma cascade in legacy)
+    # no foreign keys: the group's memberships go with it (cascading delete done here)
     await session.execute(delete(ProjectGroupMember).where(ProjectGroupMember.groupUuid == group_uuid))
     await session.execute(delete(ProjectGroup).where(ProjectGroup.uuid == group_uuid))
     await session.commit()

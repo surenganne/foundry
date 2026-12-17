@@ -1,4 +1,4 @@
-"""Group visibility and project-move previews. Port of project-group-preview.service.ts.
+"""Group visibility and project-move previews.
 
 Each preview answers "who gains/loses access if I do this?" and returns a confirmation token over every input it
 read; the matching mutation recomputes the preview under its row locks and requires the token to still match.

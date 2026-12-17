@@ -1,7 +1,7 @@
-"""Agent-team role requirements and presets. Port of src/lib/agent-team-roles.ts + src/lib/agent-team-presets.ts.
+"""Agent-team role requirements and presets.
 
-Callers: app/services/agent_teams.py (eligibility, preset creation) and, later, the project-team service. Pure data:
-no I/O. Persona strings are copied verbatim from legacy; they are stored on the agents a preset creates.
+Callers: app/services/agent_teams.py (eligibility, preset creation) and the project-team service. Pure data:
+no I/O. Persona strings are stored on the agents a preset creates.
 """
 
 from dataclasses import dataclass

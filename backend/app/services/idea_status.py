@@ -1,4 +1,4 @@
-"""Derived idea status, container (theme) rollup and the tracker board. Port of the status half of idea.service.ts."""
+"""Derived idea status, container (theme) rollup and the tracker board."""
 
 from dataclasses import dataclass
 from typing import Any
@@ -11,7 +11,7 @@ from app.models.schema import Idea, ReferenceArtifact
 from app.services.idea_task_context import IdeaTaskContext, idea_task_statuses, load_idea_task_contexts
 
 TRACKER_STATUSES = ("todo", "in_progress", "human_conduct_required", "done")
-_LEGACY_STATUS = {
+_STATUS_ALIASES = {
     "assigned": "elaborating",
     "in_progress": "elaborating",
     "proposal_created": "elaborated",
@@ -28,7 +28,7 @@ class Derived:
 
 
 def _norm(status: str) -> str:
-    return _LEGACY_STATUS.get(status, status)
+    return _STATUS_ALIASES.get(status, status)
 
 
 def _finished(statuses: list[str]) -> bool:

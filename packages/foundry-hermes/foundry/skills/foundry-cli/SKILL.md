@@ -30,7 +30,7 @@ Agent configuration lives in `~/.foundry/daemon.json`; `foundry agents` is the C
   The API key is never printed; the agent named by `FOUNDRY_AGENT_PROFILE` is marked.
 - `foundry agents add [--agents <ids>] [--all] [--url <u>] [--api-key <fnd_…>] [--yes] [--dsh-profile <name>]`
   — detect installed coding agents, install each one's Foundry plugin, and seed credentials
-  (this is the former `foundry init`). Idempotent; safe to re-run. `--help` lists every flag.
+ . Idempotent; safe to re-run. `--help` lists every flag.
   For Hermes, `foundry agents add --agents hermes` resolves the release tag to its commit SHA,
   installs both Hermes plugin directories (`foundry` and `foundry-mcp`) pinned to it with
   `hermes plugins install … --ref <sha> --enable`, and — when `FOUNDRY_URL` is not the loopback

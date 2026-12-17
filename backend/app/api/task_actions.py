@@ -1,7 +1,7 @@
-"""Task actions that existed only as Next.js server actions (tasks/[taskUuid]/actions.ts, criteria-actions.ts,
-tasks/actions.ts): status change, verify, kanban move / force-move, acceptance-criteria marks, idea picker options.
+"""Task actions used by the web UI: status change, verify, kanban move / force-move, acceptance-criteria marks, idea
+picker options.
 
-Phase 7b. Same gates as the actions: editor access to the task, then actor type. Status / verify / move / criteria
+Gates: editor access to the task, then actor type. Status / verify / move / criteria
 marks / reset are human-only (agents move tasks through PATCH /tasks/{uuid} or MCP, which also enforce assignee
 ownership); criteria self-check also accepts an agent with `task:write`. Unlike PATCH /tasks/{uuid} these do not
 validate the transition table (the board lets a human drag anywhere), but a status must still be a known one.

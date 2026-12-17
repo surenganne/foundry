@@ -1,4 +1,4 @@
-"""MCP tool handlers end to end through `handle_message` (the e2e golden pins the read shapes against legacy).
+"""MCP tool handlers end to end through `handle_message` (the e2e snapshots pin the read shapes).
 
 Callers: pytest. Data: a synthetic company, one owner user, one admin agent and one project created through the real
 services; every uuid is random, no PII. Exercises the task lifecycle (create, claim, start, submit, mark, verify),

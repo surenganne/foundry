@@ -18,7 +18,7 @@
 // lines are redacted (the configured key and any `fnd_…` token) and never include the
 // server URL (which could carry userinfo).
 //
-// Server contract (src/app/api/daemon-sessions/cli/**, src/app/api/daemon/transcript):
+// Server contract (backend/app/api/daemon_sessions.py, backend/app/api/daemon.py):
 //   POST /api/daemon-sessions/cli                      {agentType,host,cwd,ideaUuid?,backendSessionId?,title?,continuable?}
 //   POST /api/daemon-sessions/cli/:uuid/heartbeat      {leaseHolder, backendSessionId?}   409 stale holder
 //   POST /api/daemon-sessions/cli/:uuid/release        {leaseHolder, continuable, reason?} 409 already released

@@ -1,4 +1,4 @@
-"""Project activity stream and stats. Port of listActivities* (activity.service.ts) and getProjectStats."""
+"""Project activity stream and stats."""
 
 from typing import Any
 
@@ -24,7 +24,7 @@ async def list_activities(
     rows = (
         (
             await session.execute(
-                # `id desc` is a tie-break the legacy query lacks; ties were previously unordered.
+                # `id desc` is a deterministic tie-break.
                 select(Activity)
                 .where(*where)
                 .order_by(Activity.createdAt.desc(), Activity.id.desc())

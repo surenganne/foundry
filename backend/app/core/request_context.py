@@ -1,7 +1,7 @@
 """Per-request id + access log (pure ASGI — BaseHTTPMiddleware breaks streaming/SSE and contextvars).
 
 Logs method, PATH ONLY (never the query string: credential links carry tokens there), status and duration.
-Paths in QUIET_PREFIXES are not logged at all (legacy suppressed /login/local/accept for the same reason).
+Paths in QUIET_PREFIXES are not logged at all (/login/local/accept, for the same reason).
 """
 
 from __future__ import annotations

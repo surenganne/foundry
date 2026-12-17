@@ -1,11 +1,10 @@
-"""@mention parsing, recording and search. Port of src/services/mention.service.ts and decodePinSuffix
-(src/lib/mention-format.ts). Callers: app/api/mentionables.py now; comment / idea / task services next (they refuse a
-new @mention with 501 until wired to create_mentions).
-Tables: Mention (insert, read), User, Agent, Project, Idea, ProjectAgentCwdPreference, DaemonConnection,
-DaemonExecution (read); notifications via notification_create (a `mentioned` wake per recipient).
+"""@mention parsing, recording and search. Callers: app/api/mentionables.py; comment / idea / task services (they
+refuse a new @mention with 501). Tables: Mention (insert, read), User, Agent, Project, Idea,
+ProjectAgentCwdPreference, DaemonConnection, DaemonExecution (read); notifications via notification_create (a
+`mentioned` wake per recipient).
 
 Shortcuts: name ordering uses casefold + lowercase-first tie-break instead of ICU localeCompare; search patterns are
-not wildcard-escaped (legacy parity, backlog B-39).
+not wildcard-escaped.
 """
 
 import logging
@@ -587,9 +586,9 @@ async def process_mentions(
     exclude_old: bool = False,
     review_anchor: dict[str, str] | None = None,
 ) -> list[dict[str, Any]]:
-    """Legacy processNewMentions / processCommentMentions: with `old_content`, only mentions that content did not
+    """Process new mentions: with `old_content`, only mentions that content did not
     already carry count (append-only); then one `mentioned` activity per mention on the target. Failures are logged,
-    never raised (legacy runs this fire-and-forget)."""
+    never raised (this runs fire-and-forget)."""
     try:
         old = parse_mentions(old_content) if old_content else []
         old_keys = {f"{m['type']}:{m['uuid']}" for m in old}

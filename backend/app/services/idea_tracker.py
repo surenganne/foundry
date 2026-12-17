@@ -1,11 +1,10 @@
-"""Per-actor work trackers. Port of src/services/idea-tracker.service.ts (buildIdeaTracker / buildTaskTracker).
+"""Per-actor work trackers. Idea and task trackers.
 
 Callers: app/services/assignment.py (get_my_assignments -> GET /api/me/assignments). Reads Idea, Task,
 AcceptanceCriterion and Project rows for what is assigned to the actor (agents also match their owner and their
 AgentInstances) inside the projects the actor can access, grouped by project. Ideas: closed and done are dropped,
 containers take their children's rolled-up status, ordered updatedAt desc. Tasks: done/closed dropped, ordered priority
-desc then assignedAt desc; `ac.passed` counts admin-verified criteria only. (Legacy also honoured an auth-level project
-header that nothing sets.)
+desc then assignedAt desc; `ac.passed` counts admin-verified criteria only.
 """
 
 from typing import Any

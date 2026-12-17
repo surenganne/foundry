@@ -1,8 +1,6 @@
-"""Ideas: create / update / delete / lineage parent. Port of the write half of src/services/idea.service.ts.
+"""Ideas: create / update / delete / lineage parent.
 
-Not ported yet (later slices): list, detail (needs derived status + reports), tracker, claim/assign/release, move,
-and @mention processing. A content edit that introduces a brand-new @mention is refused with 501 before anything is
-written, so the strangler router can keep sending it to legacy until the mention service is ported.
+A content edit that introduces a brand-new @mention is refused with 501 before anything is written.
 """
 
 from collections.abc import Mapping
@@ -38,7 +36,7 @@ IDEA_STATUS_TRANSITIONS: dict[str, list[str]] = {
     "elaborating": ["elaborated"],
     "elaborated": [],
 }
-_LEGACY_STATUS = {
+_STATUS_ALIASES = {
     "assigned": "elaborating",
     "in_progress": "elaborating",
     "proposal_created": "elaborated",
@@ -49,7 +47,7 @@ _LEGACY_STATUS = {
 
 
 def normalize_idea_status(status: str) -> str:
-    return _LEGACY_STATUS.get(status, status)
+    return _STATUS_ALIASES.get(status, status)
 
 
 def is_valid_idea_status_transition(from_: str, to: str) -> bool:
@@ -144,7 +142,7 @@ async def create_idea(
         projectUuid=project_uuid,
         title=title,
         content=content,
-        attachments=attachments if _js_truthy(attachments) else None,  # legacy `attachments || undefined`
+        attachments=attachments if _js_truthy(attachments) else None,  # falsy attachments are stored as NULL
         status="open",
         createdByUuid=created_by_uuid,
         parentUuid=parent_uuid or None,
@@ -168,11 +166,11 @@ async def update_idea(
     """`data` holds only the supplied fields among title, content, status, isContainer."""
     idea = await get_idea_row(session, company_uuid, uuid)
     if idea is None:
-        raise ApiError(ErrorCode.NOT_FOUND, "Resource not found", 404)  # Prisma P2025
+        raise ApiError(ErrorCode.NOT_FOUND, "Resource not found", 404)
     old_content = idea.content
     for field, value in data.items():
         setattr(idea, field, value)
-    idea.updatedAt = utcnow_ms()  # Prisma @updatedAt bumps even when nothing else changed
+    idea.updatedAt = utcnow_ms()  # bump updatedAt even when nothing else changed
     changed = [f for f in ("title", "content") if f in data]
     publish = None
     if changed:
@@ -212,7 +210,7 @@ async def update_idea(
 
 
 async def get_descendant_rows(session: AsyncSession, company_uuid: str, uuid: str) -> list[Any]:
-    """Transitive children (title + assignee), breadth first, storage order like legacy; tolerates cycles."""
+    """Transitive children (title + assignee), breadth first, storage order; tolerates cycles."""
     seen: dict[str, Any] = {}
     frontier = [uuid]
     while frontier:
@@ -538,7 +536,7 @@ async def claim_idea(
     if idea is None or idea.assigneeUuid:
         raise ApiError(ErrorCode.ALREADY_CLAIMED, "Resource is already claimed", 409)
     if normalize_idea_status(idea.status) == "elaborated":
-        raise _bad("Cannot claim an elaborated Idea")  # legacy: unhandled Error => 500 (B-30)
+        raise _bad("Cannot claim an elaborated Idea")
     stored_type, stored_uuid, access_actor = await _resolve_assignee_fields(
         session, company_uuid, assignee_type, assignee_uuid, instance_uuid
     )

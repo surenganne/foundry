@@ -1,4 +1,4 @@
-"""Settings. Env var names are the LEGACY names on purpose (no deployment, compose file or docs change)."""
+"""Settings, read from environment variables."""
 
 from __future__ import annotations
 
@@ -13,9 +13,9 @@ _SSL_MODES = {"disable", "allow", "prefer", "require", "verify-ca", "verify-full
 
 
 def to_async_dsn(url: str) -> str:
-    """postgresql://… (libpq/Prisma style) -> postgresql+asyncpg://… understood by SQLAlchemy.
+    """postgresql://… (libpq style) -> postgresql+asyncpg://… understood by SQLAlchemy.
 
-    Only `sslmode` survives (as `ssl`). Prisma-only options (schema, connection_limit, pgbouncer, …) and libpq options
+    Only `sslmode` survives (as `ssl`). Non-libpq options (schema, connection_limit, pgbouncer, …) and libpq options
     asyncpg rejects are dropped on purpose: passing them through would crash at connect time.
     """
     parts = urlsplit(url)
@@ -51,11 +51,11 @@ class Settings(BaseSettings):
     REDIS_USERNAME: str | None = None
     REDIS_PASSWORD: SecretStr | None = None
 
-    COOKIE_SECURE: str | None = None  # legacy: only the literal "false" disables Secure cookies in production
+    COOKIE_SECURE: str | None = None  # only the literal "false" disables Secure cookies in production
     LOG_LEVEL: str = "info"
-    AUTH_TRUST_PROXY: str | None = None  # legacy: only the literal "true" trusts X-Forwarded-For
-    AUTH_TRUST_PROXY_HOPS: str | None = None  # legacy: integer 1..16, default 1
-    NODE_ENV: str = "production"  # legacy switch: only "development" exposes raw 500 messages
+    AUTH_TRUST_PROXY: str | None = None  # only the literal "true" trusts X-Forwarded-For
+    AUTH_TRUST_PROXY_HOPS: str | None = None  # integer 1..16, default 1
+    NODE_ENV: str = "production"  # only "development" exposes raw 500 messages
     FOUNDRY_API_DOCS: bool = False  # /api/docs + /api/openapi.json are off unless explicitly enabled
 
     @property

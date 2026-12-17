@@ -1,6 +1,6 @@
-"""Comments API. Port of src/app/api/comments/route.ts (GET list, POST create).
+"""Comments API (GET list, POST create).
 
-Callers: app/main.py registers the router. Legacy-pinned order: 401 -> query/body validation (422) -> entity access
+Callers: app/main.py registers the router. Check order: 401 -> query/body validation (422) -> entity access
 (404/403). Unlike most routes there is no agent permission gate: access to the target's project is the only check.
 """
 

@@ -1,5 +1,4 @@
-"""Project access control: visibility (public/private) x membership level. Port of project-access.service.ts,
-project-group-access.service.ts and project-group-implicit-admin.service.ts.
+"""Project access control: visibility (public/private) x membership level.
 
 Single source of truth for "what can this actor do in this project?" - every route, MCP tool and fan-out path
 must go through here.
@@ -10,9 +9,8 @@ must go through here.
   agents            inherit their owner's membership; ownerless agents only see public projects
   no access         is indistinguishable from "does not exist" (404); insufficient level is 403
 
-A request-scoped `AccessScope` memoises results (legacy used a WeakMap keyed by the auth object); call
+A request-scoped `AccessScope` memoises results (keyed by the auth object); call
 `scope.invalidate()` after a membership / visibility mutation so later checks in the same request see it.
-Not ported yet (their consumers are not ported): redactLineageByAccess, filterExecutionViewsByAccess.
 """
 
 from collections.abc import Callable, Sequence

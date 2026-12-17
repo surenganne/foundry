@@ -1,11 +1,9 @@
-"""Human one-click stage-advance (verify elaboration, start development, yolo). Port of
-src/services/stage-advance.service.ts, start-development.service.ts, yolo-request.service.ts and the
-`elaboration_verified` definition in elaboration.service.ts.
+"""Human one-click stage-advance (verify elaboration, start development, yolo).
 
 Ordered pipeline; a failure at any step emits nothing: actor gate (humans only) -> company-scoped idea lookup ->
 per-stage precondition -> resolve where the assignee agent would run -> offline policy -> optional transition ->
 activity emit (this IS the wake signal; notification fan-out is the existing listener) + change event.
-Callers: app/api/ideas.py (replaces the Next.js server actions). Failures raise `StageAdvanceError`, whose
+Callers: app/api/ideas.py . Failures raise `StageAdvanceError`, whose
 `code`/`reason` map to the machine-readable `errorCode` the UI localises.
 """
 
@@ -32,7 +30,7 @@ class StageAdvanceError(Exception):
 
     @property
     def error_code(self) -> str:
-        """The lowercase machine code the UI maps to a message (legacy `toErrorCode`)."""
+        """The lowercase machine code the UI maps to a message."""
         if self.code == "PRECONDITION_FAILED":
             return self.reason or "unknown"
         return self.code.lower()

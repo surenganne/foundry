@@ -1,8 +1,8 @@
-"""Agent check-in payload. Port of src/services/checkin.service.ts.
+"""Agent check-in payload.
 
 Callers: app/mcp/tools.py (foundry_checkin). Touches Agent.lastActiveAt (committed), reads the owner User row, the idea
-tracker, the project teams of the owner and the unread notifications (the latest 5 are marked read). Returns the legacy
-`CheckinResponse` dict. Not ported: the `agent_checkin` presence event to the owner's notification stream.
+tracker, the project teams of the owner and the unread notifications (the latest 5 are marked read). Returns the
+`CheckinResponse` dict.
 """
 
 import datetime
@@ -29,7 +29,7 @@ def group_permissions_by_resource(permissions: list[str]) -> dict[str, list[str]
             grouped.setdefault(resource, []).append(action)
     for actions in grouped.values():
         actions.sort(key=ACTIONS.index)
-    return {r: grouped[r] for r in grouped}  # insertion order = first seen, like the legacy object
+    return {r: grouped[r] for r in grouped}  # insertion order = first seen
 
 
 async def _notification_summary(session: AsyncSession, auth: AgentAuthContext) -> dict[str, Any]:

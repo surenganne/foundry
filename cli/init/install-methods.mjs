@@ -311,7 +311,7 @@ export function installOpencode(ctx) {
   ctx.backup?.(join(dir, "opencode.json")); // back up before the CLI edits it
   // `-g` writes the GLOBAL ~/.config/opencode/opencode.json (the same file
   // readOpencodeInstallState checks); without it opencode installs project-local
-  // (cwd), which would defeat idempotency for a machine-wide `foundry init`.
+  // (cwd), which would defeat idempotency for a machine-wide `foundry agents add`.
   const args = ["plugin", OPENCODE_PLUGIN_MODULE, "-g"];
   if (state.pluginInstalled) args.push("--force");
   const r = run("opencode", args, { env });
@@ -619,7 +619,7 @@ export async function installKiro(ctx) {
   const env = ctx.env ?? process.env;
   const home = env.HOME || homedir();
   const kiroDir = env.KIRO_DIR || join(home, ".kiro");
-  // foundry init already holds the connection URL (flag/env); the .kiro/ template
+  // foundry agents add already holds the connection URL (flag/env); the .kiro/ template
   // is downloaded from that instance, so a missing URL is a hard failure.
   const foundryUrl = nonEmpty(ctx.flags?.url) ?? nonEmpty(env.FOUNDRY_URL);
 

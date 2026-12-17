@@ -12,7 +12,7 @@ import { runInit } from "../init.mjs";
 import { daemonSetupStep } from "../init/steps/daemon-setup.mjs";
 import { systemdUnitPath } from "../daemon-service.mjs";
 
-describe("foundry init → daemon-setup → installService (integration, linux)", () => {
+describe("foundry agents add → daemon-setup → installService (integration, linux)", () => {
   it("installs a coherent systemd unit and (selection path) writes NO deprecated top-level fields to daemon.json", async () => {
     const spawnCalls = [];
     const fileWrites = [];

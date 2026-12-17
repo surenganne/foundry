@@ -1,4 +1,4 @@
-"""Request helpers that reproduce JavaScript semantics the legacy contract depends on."""
+"""Request helpers that reproduce the JavaScript semantics the API contract depends on."""
 
 import json
 import math
@@ -36,7 +36,7 @@ def _reject_constant(name: str) -> Any:
 
 
 async def parse_json_body(request: Request) -> Any:
-    """Legacy parseBody: any failure to parse (including an empty body) => 400 "Invalid JSON body"."""
+    """Any failure to parse (including an empty body) => 400 "Invalid JSON body"."""
     try:
         return json.loads((await request.body()).decode("utf-8"), parse_constant=_reject_constant)
     except (ValueError, UnicodeDecodeError) as exc:
@@ -59,7 +59,7 @@ def _origin_of(scheme: str, host: str) -> str | None:
 
 def has_trusted_origin(request: Request, configured_url: str | None) -> bool:
     """CSRF guard for cookie-authenticated mutations: the Origin header must equal NEXTAUTH_URL's origin or this
-    request's own origin (legacy `requestOrigin`)."""
+    request's own origin."""
     origin = request.headers.get("origin")
     if not origin:
         return False
@@ -76,14 +76,13 @@ _JS_INT = re.compile(r"^[ \t\n\v\f\r]*([+-]?\d+)", re.ASCII)  # JS \d is ASCII-o
 
 
 def js_parse_int(value: str | None, default: int) -> int:
-    """`parseInt(value, 10)` for the digits it accepts ("5abc" -> 5, "2.9" -> 2); NaN falls back to `default`
-    (legacy produced NaN and then a 500 from Prisma - deliberately not reproduced)."""
+    """`parseInt(value, 10)` for the digits it accepts ("5abc" -> 5, "2.9" -> 2); NaN falls back to `default`."""
     m = _JS_INT.match(value or "")
     return int(m.group(1)) if m else default
 
 
 def parse_pagination(request: Request) -> tuple[int, int]:
-    """Legacy parsePagination: page >= 1, 1 <= pageSize <= 100, defaults 1 / 20. Returns (page, page_size)."""
+    """Pagination: page >= 1, 1 <= pageSize <= 100, defaults 1 / 20. Returns (page, page_size)."""
     page = max(1, js_parse_int(request.query_params.get("page"), 1))
     page_size = min(100, max(1, js_parse_int(request.query_params.get("pageSize"), 20)))
     return page, page_size
@@ -117,7 +116,7 @@ def is_safe_integer(x: float) -> bool:
 
 
 def from_dashboard(request: Request) -> bool:
-    """True for calls made by the Next.js dashboard's API client (`X-Foundry-Client: dashboard`).
-    The legacy server actions recorded a few extra side effects (activity rows, key-name sync) that the public REST
-    routes never did; the goldens pin the REST behaviour, so those effects apply only when the dashboard asks."""
+    """True for calls made by the dashboard's API client (`X-Foundry-Client: dashboard`).
+    The dashboard triggers a few extra side effects (activity rows, key-name sync) that the public REST routes do
+    not, so those effects apply only when the dashboard asks."""
     return request.headers.get("x-foundry-client") == "dashboard"

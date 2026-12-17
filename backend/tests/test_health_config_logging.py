@@ -28,7 +28,7 @@ async def _get(app: FastAPI, path: str) -> httpx.Response:
         return await c.get(path)
 
 
-# ---- health: same body/shape as src/app/api/health/route.ts ------------------------------------------
+# ---- health: body and shape ------------------------------------------
 async def test_health_ok() -> None:
     app = make_app()
     app.state.db = _Db()
@@ -102,7 +102,7 @@ def test_redaction_covers_headers_tokens_keys_and_url_userinfo() -> None:
     assert redact_text("Bearer abc123") == "Bearer <redacted>"
 
 
-def test_formatter_emits_legacy_pino_shape_and_redacts_extras() -> None:
+def test_formatter_emits_json_shape_and_redacts_extras() -> None:
     rec = logging.LogRecord("foundry.http", logging.INFO, "f", 1, "hello %s", ("fnd_secret123456",), None)
     rec.password = "nope"  # an extra field a developer might log by accident
     entry = json.loads(JsonFormatter().format(rec))

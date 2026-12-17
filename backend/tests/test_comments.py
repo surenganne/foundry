@@ -1,4 +1,4 @@
-"""Phase 5, comments: create / list (offset + cursor) / owners / delete (HTTP pinned by golden 67)."""
+"""Comments: create / list (offset + cursor) / owners / delete (HTTP pinned by the e2e snapshots)."""
 
 import uuid
 from typing import Any

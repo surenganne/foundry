@@ -1,7 +1,7 @@
 """Container start-up migration: `python -m app.migrate`.
 
 - New database (no `_prisma_migrations`, no `alembic_version`): `alembic upgrade head` creates the baseline.
-- Database migrated by the legacy Prisma app (has `_prisma_migrations`, no `alembic_version`): ADOPT with
+- Database created by an earlier release (has `_prisma_migrations`, no `alembic_version`): ADOPT with
   `alembic stamp 0001`, never upgrade (the tables already exist).
 - Already under Alembic: `alembic upgrade head`.
 
@@ -19,7 +19,7 @@ from app.config import get_settings
 
 BACKEND = Path(__file__).resolve().parent.parent
 LOCK_KEY = 726_834_501  # arbitrary constant shared by all replicas
-CONNECT_ATTEMPTS = 60  # x5s ~ 5 minutes, same patience as the legacy entrypoint
+CONNECT_ATTEMPTS = 60  # x5s ~ 5 minutes
 
 
 def _alembic(*args: str) -> None:
@@ -43,7 +43,7 @@ async def _connect() -> asyncpg.Connection:
 
 
 async def migrate() -> str:
-    """Returns the action taken: "adopted" (Prisma database stamped) or "upgraded"."""
+    """Returns the action taken: "adopted" (existing database stamped) or "upgraded"."""
     conn = await _connect()
     try:
         await conn.execute("SELECT pg_advisory_lock($1)", LOCK_KEY)

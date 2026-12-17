@@ -1,6 +1,5 @@
-"""Project-group membership. Port of project-group-member.service.ts.
-
-Rules pinned from legacy: `manage_members` is required before AND inside the lock; granting access needs an active,
+"""Project-group membership.
+Rules: `manage_members` is required before AND inside the lock; granting access needs an active,
 non-deleted user of the same company; the computed ("automatic") group Admin can neither be removed nor demoted; the
 last stored group Admin cannot be removed or demoted; every change bumps `ProjectGroup.accessVersion` (which
 invalidates outstanding access-preview tokens) and writes an audit comment.

@@ -1,6 +1,6 @@
-"""FastAPI auth dependencies. Port of src/lib/auth.ts (requireAuth / requireUser / requireAgentPermission / …).
+"""FastAPI auth dependencies (requireAuth / requireUser / requireAgentPermission / …).
 
-Resolution order (legacy getAuthContext): `fnd_` API key -> OIDC bearer -> Foundry JWT (bearer, then user_session
+Resolution order: `fnd_` API key -> OIDC bearer -> Foundry JWT (bearer, then user_session
 cookie) -> `oidc_access_token` cookie. SuperAdmin is never resolved here (see get_super_admin).
 """
 
@@ -56,8 +56,8 @@ async def resolve_auth(request: Request, session: AsyncSession, *, track_usage: 
         oidc = await verify_oidc_access_token(session, jwks, token)
         if oidc is not None:
             return oidc
-    # Foundry JWT: bearer first, then the user_session cookie. SuperAdmin is deliberately NOT resolved here (legacy
-    # getAuthContext never returns it); see get_super_admin / require_super_admin.
+    # Foundry JWT: bearer first, then the user_session cookie. SuperAdmin is deliberately NOT resolved here;
+    # see get_super_admin / require_super_admin.
     user = await get_user_session_from_request(request, session, _secret(request))
     if user is not None:
         return user
@@ -123,7 +123,7 @@ def require_agent_permission(
     permission: str,
 ) -> Callable[..., Coroutine[Any, Any, AgentAuthContext | SuperAdminAuthContext]]:
     async def dep(request: Request, session: SessionDep) -> AgentAuthContext | SuperAdminAuthContext:
-        # SuperAdmin cookie wins and bypasses permission bits (legacy requireAgentPermission).
+        # SuperAdmin cookie wins and bypasses permission bits.
         admin = get_super_admin(request)
         if admin is not None:
             return admin

@@ -1,4 +1,4 @@
-"""Permission bits and role presets. Port of src/lib/authz/{types,presets,permissions}.ts — keep identical.
+"""Permission bits and role presets.
 
 15 bits = 5 resources x 3 actions. Effective permissions = presets of the agent's roles UNION its custom bits.
 Order matters only for output stability: JS Sets iterate in insertion order, so we do too.

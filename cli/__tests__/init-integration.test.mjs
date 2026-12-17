@@ -1,5 +1,5 @@
 // cli/__tests__/init-integration.test.mjs
-// End-to-end integration for `foundry init` (spec: foundry-init "Pluggable
+// End-to-end integration for `foundry agents add` (spec: foundry-init "Pluggable
 // step-orchestration seam" + agent-plugin-install). Uses the REAL registry
 // (detectAgents / orderedSteps / getAdapter) with injected step collaborators
 // (ctxExtras) so no real server / agent CLI is touched. Exercises the full
@@ -43,7 +43,7 @@ function fakeKiroFetch() {
   };
 }
 
-describe("foundry init — end-to-end (real registry, injected collaborators)", () => {
+describe("foundry agents add — end-to-end (real registry, injected collaborators)", () => {
   it("detects an installed live dsh profile before interactive profile resolution and asks once to refresh", async () => {
     const dshHome = mkdtempSync(join(tmpdir(), "refresh-dsh-"));
     const profileDir = join(dshHome, "profiles", "work");
@@ -429,7 +429,7 @@ describe("foundry init — end-to-end (real registry, injected collaborators)", 
   });
 });
 
-describe("foundry init — step-registry is extensible", () => {
+describe("foundry agents add — step-registry is extensible", () => {
   it("an extra step registered into the registry participates with no core change", async () => {
     const io = capture();
     let fixtureRan = 0;

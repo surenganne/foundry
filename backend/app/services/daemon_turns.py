@@ -1,13 +1,9 @@
-"""Daemon turn lifecycle. Port of advanceTurn, endCliTurn, retireNotContinuableQueuedTurns, drainQueuedTurns,
-expireCliLeaseAndDrain, drainExpiredCliLeases, sweepExpiredCliLeasesForConnection, reconcileOrphanTurns(+ForSessions)
-from src/services/daemon-session.service.ts and dispatchControl from daemon-control.service.ts.
-Callers: app/services/daemon_sessions.py (read-time convergence), app/api/daemon.py.
-Tables: DaemonSession, DaemonSessionTurn, DaemonConnection (read/write); emits in-process events
-`transcript:{session}`, `session_activity`, `control:{conn}`.
+"""Daemon turn lifecycle. Turn advance, CLI turn end, queue draining, CLI lease expiry, orphan-turn reconciliation and
+control dispatch. Callers: app/services/daemon_sessions.py (read-time convergence), app/api/daemon.py. Tables:
+DaemonSession, DaemonSessionTurn, DaemonConnection (read/write); emits in-process events `transcript:{session}`,
+`session_activity`, `control:{conn}`.
 
-Deviations: (B-45) a pending research turn moving to running fails closed (retired as `research_stage_changed`)
-because the idea-stage eligibility check is not ported yet (Phase 6d); every transition claims with a status guard
-(legacy's no-guard branch could clobber a concurrent terminal transition); Redis fan-out of events is 6e.
+Every transition claims with a status guard so it cannot clobber a concurrent terminal transition.
 """
 
 import logging

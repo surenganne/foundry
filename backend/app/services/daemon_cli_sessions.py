@@ -1,5 +1,4 @@
-"""Foreground CLI sessions (lease register / heartbeat / release). Port of src/services/daemon-cli-session.service.ts
-and pathContains / lease constants from daemon-cli-lease.ts. Callers: app/api/daemon_sessions.py (POST
+"""Foreground CLI sessions (lease register / heartbeat / release). Callers: app/api/daemon_sessions.py (POST
 /daemon-sessions/cli, /cli/{uuid}/heartbeat, /cli/{uuid}/release).
 Tables: DaemonSession, DaemonSessionTurn (write), DaemonConnection, DaemonDirectoryRequest, ProjectAgentCwdPreference,
 Idea (read). Emits `turn_created` transcript and `session_started` activity events.
@@ -297,7 +296,7 @@ async def release_cli_session(
 
 
 async def bind_unbound_cli_sessions_for_connection(session: AsyncSession, company: str, connection_uuid: str) -> int:
-    """When a connection comes online, bind CLI sessions of its agent+host that had no origin yet (B-46 hook)."""
+    """When a connection comes online, bind CLI sessions of its agent+host that had no origin yet."""
     try:
         conn = (
             await session.execute(

@@ -78,7 +78,7 @@ async def test_assigned_by_type_rules(session_factory: SF) -> None:
     w = await _world(sf)
     ids = await _agents(sf, w)
     async with sf() as s:
-        # legacy row without a type: user first, then agent
+        # row without a type: user first, then agent
         assert (await ai.resolve_assignment_actor(s, w.c, None, ids["a"]))["type"] == "agent"  # type: ignore[index]
         assert (await ai.resolve_assignment_actor(s, w.c, None, w.u[1]))["type"] == "user"  # type: ignore[index]
         # an explicit "user" never falls through to the agent table

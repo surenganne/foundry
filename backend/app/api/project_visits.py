@@ -1,8 +1,8 @@
-"""Project quick-access API. Port of src/app/api/project-visits/{route,pin/route,visit/route}.ts.
+"""Project quick-access API (list, pin, visit).
 
 Callers: app/main.py. Users only (403 for agents). Mutations that return the aggregate return the fresh
 {pinned, recent}; POST /visit returns {ok: true}. A missing/blank projectUuid is a 422; a non-object body or
-non-string projectUuid is a 422 here where legacy crashed with a 500 (B-29).
+non-string projectUuid is a 422.
 """
 
 from typing import Annotated

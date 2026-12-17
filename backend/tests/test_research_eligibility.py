@@ -1,4 +1,4 @@
-"""Research eligibility (B-45): research is allowed only until development starts or the idea completes.
+"""Research eligibility: research is allowed only until development starts or the idea completes.
 Module under test: app/services/research_eligibility.py. Data is synthetic (random UUIDs, example titles).
 """
 

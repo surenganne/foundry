@@ -1,4 +1,4 @@
-"""Optional Redis client (legacy: Redis is optional; callers fall back to in-memory behaviour when absent)."""
+"""Optional Redis client (Redis is optional; callers fall back to in-memory behaviour when absent)."""
 
 from redis.asyncio import Redis
 

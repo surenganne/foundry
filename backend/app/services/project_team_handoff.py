@@ -1,13 +1,10 @@
-"""Hand a user's open ideas over to the project team's lead agent: preview, then confirm with a signed token.
-Port of src/services/project-team-handoff.service.ts. Callers: app/api/project_team.py. Reads Idea, Agent,
-AgentInstance, ProjectAgentTeam/AgentTeam, ProjectAgentCwdPreference; on confirm rewrites the assignee of the candidate
-ideas (status open -> elaborating), records an "assigned" activity each, re-anchors the cwd preference and bumps
-the team revision. The token (HMAC-SHA256 over NEXTAUTH_SECRET, 5 minute TTL) binds the exact preview state:
-any drift between preview and confirm is a 409 CONFLICT "preview again".
-shortcut: the fingerprint is a canonical-JSON hash of the same ingredients as legacy, not byte-identical, so a token
-minted by the legacy backend does not confirm here (and vice versa); previews are short lived so this only matters
-for a request pair that straddles a backend switch. Concurrent confirms are serialized by the team advisory lock.
-"""
+"""Hand a user's open ideas over to the project team's lead agent: preview, then confirm with a signed token. Callers:
+app/api/project_team.py. Reads Idea, Agent, AgentInstance, ProjectAgentTeam/AgentTeam, ProjectAgentCwdPreference; on
+confirm rewrites the assignee of the candidate ideas (status open -> elaborating), records an "assigned" activity
+each, re-anchors the cwd preference and bumps the team revision. The token (HMAC-SHA256 over NEXTAUTH_SECRET, 5 minute
+TTL) binds the exact preview state: any drift between preview and confirm is a 409 CONFLICT "preview again". The
+fingerprint is a canonical-JSON hash of the preview state. Concurrent confirms are serialized by the team advisory
+lock."""
 
 import base64
 import hashlib

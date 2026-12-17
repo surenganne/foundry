@@ -61,7 +61,7 @@ from app.services import daemon_cli_sessions, daemon_connection, daemon_turns, n
 
 
 def _install_connection_hooks(sessions: async_sessionmaker[AsyncSession]) -> None:
-    """B-46: a (re)registering daemon settles its old generation's orphaned turns and binds unbound CLI sessions."""
+    """A (re)registering daemon settles its old generation's orphaned turns and binds unbound CLI sessions."""
 
     async def reconcile(company: str, connection: str) -> None:
         async with sessions() as s:
@@ -81,7 +81,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        # Singletons that the legacy code created at import time (db pool, redis, event bus) start here instead.
+        # Singletons (db pool, redis, event bus) start here.
         app.state.db = build_database(settings)
         app.state.redis = build_redis(settings)
         app.state.throttle = AuthThrottle(app.state.redis)
@@ -123,7 +123,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     ) -> Response:
         response = await call_next(request)
         if request.url.path == "/api/mentionables/resolve":
-            response.headers["Cache-Control"] = "no-store"  # legacy sets it on every outcome, auth failures included
+            response.headers["Cache-Control"] = "no-store"  # set on every outcome, auth failures included
         return response
 
     app.include_router(health.router, prefix="/api")

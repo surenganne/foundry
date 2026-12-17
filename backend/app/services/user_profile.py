@@ -1,5 +1,5 @@
-"""Self-service profile edits. Port of src/services/user-name.service.ts, user-avatar.service.ts and
-src/lib/display-name.ts. Both writes are tenant- and state-scoped in the UPDATE itself (no read-then-write)."""
+"""Self-service profile edits. Name and avatar. Both writes are tenant- and state-scoped in the UPDATE itself (no
+read-then-write)."""
 
 import re
 

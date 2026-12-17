@@ -1,6 +1,6 @@
-"""Agent teams API. Port of src/app/api/agent-teams/{route,[uuid]/route,candidates/route,presets/route}.ts.
+"""Agent teams API (teams, candidates, presets).
 
-Callers: app/main.py. Users only (403 for agents). Quirk kept from legacy: an unparseable JSON body is a 422
+Callers: app/main.py. Users only (403 for agents). Quirk: an unparseable JSON body is a 422
 VALIDATION_ERROR "Invalid JSON body" here (not the usual 400), and PATCH looks the team up (404) before reading
 the body.
 """

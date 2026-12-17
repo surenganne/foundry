@@ -1,7 +1,7 @@
-"""Agent working-directory preference routes. Port of src/app/api/projects/agent-cwd-options/route.ts and
-src/app/api/projects/[uuid]/agent-cwds/route.ts. Caller: app/main.py (registered before the projects router so the
+"""Agent working-directory preference routes (agent-cwd-options, [uuid]/agent-cwds).
+Caller: app/main.py (registered before the projects router so the
 literal /projects/agent-cwd-options is never read as a project uuid). Users only; the saved path must come from a fresh
-successful daemon "validate" request (the daemon side lands with slice 6b).
+successful daemon "validate" request.
 """
 
 from typing import Annotated, Any

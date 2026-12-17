@@ -1,4 +1,4 @@
-"""SseGate: ordered delivery, revocation by account-access event, lease expiry (port of src/lib/sse-auth.ts).
+"""SseGate: ordered delivery, revocation by account-access event, lease expiry.
 
 Callers: pytest. No database; identities are synthetic uuids.
 """

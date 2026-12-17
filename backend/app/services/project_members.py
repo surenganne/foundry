@@ -1,4 +1,4 @@
-"""Project membership and visibility changes. Port of project-member.service.ts.
+"""Project membership and visibility changes.
 
 Every mutation runs under the project's lock (group first, then project), re-checks the operation inside the lock,
 writes an Activity in the same transaction and only after COMMIT publishes the access-changed events.

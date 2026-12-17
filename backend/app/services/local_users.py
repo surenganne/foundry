@@ -1,6 +1,6 @@
-"""Local-account administration. Port of the management half of src/services/local-user.service.ts.
+"""Local-account administration.
 
-Security properties kept from the legacy service:
+Security properties:
   * every mutation runs under a row lock on the Company, so invitations, edits, removals and credential acceptance
     serialise and a stale link or a racing "demote the other admin" cannot slip through;
   * the acting user is re-verified inside that lock (active, local, has a password, Workspace Admin);
@@ -9,7 +9,7 @@ Security properties kept from the legacy service:
   * every edit bumps `sessionVersion` (revokes live sessions and stale links) and writes a `LocalUserAudit` row;
   * removal releases the login identifiers but keeps the row (tombstone), so history keeps pointing at that UUID;
   * the plaintext token appears only in the one response that issues it (never logged, never stored).
-Deliberate difference: unique violations are detected inside a SAVEPOINT so the whole request can still answer 409.
+Unique violations are detected inside a SAVEPOINT so the whole request can still answer 409.
 """
 
 import hashlib
@@ -112,7 +112,7 @@ def _require_identity_keys(body: dict[str, Any]) -> None:
 def _optional_name(body: dict[str, Any]) -> str | None:
     if "name" not in body:
         return None
-    return _trimmed(body["name"], required=False) or None  # "" -> undefined, like the legacy transform
+    return _trimmed(body["name"], required=False) or None  # "" -> undefined
 
 
 def parse_initial_admin(value: Any) -> dict[str, Any]:
@@ -299,7 +299,7 @@ async def _delete_tokens(session: AsyncSession, company_uuid: str, user_uuid: st
 
 
 async def _flush_unique(session: AsyncSession) -> None:
-    """Flush inside a savepoint; a duplicate username/email becomes the legacy 409."""
+    """Flush inside a savepoint; a duplicate username/email becomes a 409."""
     try:
         async with session.begin_nested():
             await session.flush()

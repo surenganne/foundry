@@ -1,5 +1,4 @@
-"""Super Admin local-workspace routes. Port of src/app/api/admin/companies/local/route.ts and
-src/app/api/admin/companies/[uuid]/initial-admin/route.ts.
+"""Super Admin local-workspace routes (create local company, initial admin).
 
 401 (Super Admin) -> invalid JSON 400 -> validation 400 -> 403/409 from the service. Every response is
 `Cache-Control: no-store` + `Referrer-Policy: no-referrer` because it can carry a one-time credential link.

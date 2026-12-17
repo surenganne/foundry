@@ -1,7 +1,7 @@
 // cli/agents.mjs
 // `foundry agents` — manage this machine's configured agents (the ~/.foundry/daemon.json
 // agents[]): `list` (default), `add` (detect + install plugin + seed creds — the flow
-// formerly reached via `foundry init`, delegated to runInit), and `remove <name|uuid>`.
+// delegated to runInit), and `remove <name|uuid>`.
 // Listing lets a user/agent discover the valid `FOUNDRY_AGENT_PROFILE` /
 // `foundry mcp --agent <name|uuid>` values without hand-reading the JSON. The `fnd_`
 // API key is NEVER emitted by list/remove — not masked, omitted entirely.
@@ -65,7 +65,7 @@ USAGE
   foundry agents [list]              List configured agents (name, UUID, backend)
   foundry agents --json              Machine-readable list (API keys never included)
   foundry agents add [flags]         Configure agent(s): detect, install plugin, seed
-                                    credentials (formerly \`foundry init\`; same flags —
+                                    credentials (same flags —
                                     see \`foundry agents add --help\`)
   foundry agents run --name <n> [--type <t>] -- [args…]
                                     Launch an agent's binary in the foreground with its
@@ -306,7 +306,7 @@ export function removeAgent(argv = [], opts = {}) {
 /**
  * Run `foundry agents [list|add|remove] …`. Dispatches the sub-verb:
  *   (none) / `list`   → list configured agents
- *   `add [flags]`     → runInit (the flow formerly reached via `foundry init`)
+ *   `add [flags]`     → runInit (the agent-configuration flow)
  *   `remove <n|uuid>` → removeAgent
  * A group-level `--help`/`-h` prints the group usage. Never boots the server.
  * Returns an exit code (or a Promise thereof for `add`).

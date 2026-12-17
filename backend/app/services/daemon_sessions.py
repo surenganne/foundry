@@ -1,8 +1,7 @@
-"""Daemon conversation sessions: read side. Port of the read half of src/services/daemon-session.service.ts plus
-`getVisibleSessions*WithOrigin` from daemon-instruction.service.ts and `getFirstInstructionBySessionUuid`.
-Caller: app/api/daemon_sessions.py. Views: SessionView/TurnView/TranscriptMessageView (camelCase JSON as legacy).
+"""Daemon conversation sessions: read side. Caller: app/api/daemon_sessions.py. Views:
+SessionView/TurnView/TranscriptMessageView (camelCase JSON).
 
-Like legacy, list/page/detail reads first release lapsed CLI leases and settle orphaned running turns
+List/page/detail reads first release lapsed CLI leases and settle orphaned running turns
 (app/services/daemon_turns.py); the returned views come from the rows read before that convergence.
 """
 
@@ -58,7 +57,7 @@ def is_operation_trigger(trigger: str) -> bool:
 
 
 def non_research_turn() -> Any:
-    """SQL form of legacy NON_RESEARCH_TURN: not a research_requested turn and not a research-prefixed instruction."""
+    """SQL predicate: not a research_requested turn and not a research-prefixed instruction."""
     t = DaemonSessionTurn
     research_text = and_(
         t.trigger == "human_instruction",
@@ -69,7 +68,7 @@ def non_research_turn() -> Any:
 
 
 def non_operation_turn() -> Any:
-    """SQL form of legacy NON_OPERATION_TURN (not research, not an operation trigger)."""
+    """SQL predicate (not research, not an operation trigger)."""
     return and_(non_research_turn(), DaemonSessionTurn.trigger.not_in(OPERATION_TRIGGERS))
 
 
@@ -94,7 +93,7 @@ def _int_or_none(value: Any) -> bool:
 
 
 def normalize_wake_error(raw: Any) -> dict[str, Any] | None:
-    """Strict re-validation of a stored wakeError JSON blob; anything malformed reads as null (legacy safeParse)."""
+    """Strict re-validation of a stored wakeError JSON blob; anything malformed reads as null ."""
     if not isinstance(raw, dict) or set(raw) - _WAKE_KEYS:
         return None
     message, details, signal = raw.get("message"), raw.get("details"), raw.get("signal")
@@ -204,7 +203,7 @@ def message_view(row: DaemonTranscriptMessage) -> dict[str, Any]:
 
 
 async def _converge(session: AsyncSession, company_uuid: str, rows: list[DaemonSession]) -> None:
-    """Read-time side effects of legacy getVisibleSessions & co. Plain snapshots: the commits expire ORM rows."""
+    """Read-time side effects of the visible-session reads. Plain snapshots: the commits expire ORM rows."""
     from app.services import daemon_turns  # lazy: daemon_turns imports this module's view helpers
 
     snap = [
@@ -227,7 +226,7 @@ def _owner_scope(auth_type: str, actor_uuid: str) -> Any:
 
 
 async def _current_backend_ids(session: AsyncSession, session_uuids: list[str]) -> dict[str, str]:
-    """Latest non-operation turn's backendSessionId per session (legacy CURRENT_BACKEND_INCLUDE)."""
+    """Latest non-operation turn's backendSessionId per session."""
     if not session_uuids:
         return {}
     t = DaemonSessionTurn
@@ -371,7 +370,7 @@ async def get_visible_sessions_page_with_origin(
     cond = [ds.companyUuid == company_uuid, _owner_scope(auth_type, actor), ds.agentUuid == agent_uuid]
     if before:
         cursor = (await session.execute(select(ds.lastTurnAt, ds.uuid).where(*cond, ds.uuid == before))).first()
-        if cursor is None:  # Prisma returns an empty page for a cursor outside the filtered set
+        if cursor is None:  # an empty page is returned for a cursor outside the filtered set
             return empty
         cond.append(tuple_(ds.lastTurnAt, ds.uuid) < tuple_(cursor[0], cursor[1]))
     stmt = select(ds).where(*cond).order_by(ds.lastTurnAt.desc(), ds.uuid.desc()).limit(size + 1)

@@ -1,7 +1,6 @@
-"""Foundry session JWTs. Port of src/lib/user-session.ts + src/lib/super-admin.ts (token parts).
+"""Foundry session JWTs.
 
-Wire-compatible with the legacy `jose` tokens: HS256, signed with NEXTAUTH_SECRET (UTF-8 bytes), claims as below.
-Compatibility matters: users hold live cookies when the backend is swapped, and rollback must keep them valid.
+HS256 tokens signed with NEXTAUTH_SECRET (UTF-8 bytes), claims as below.
 
 Verification FAILS CLOSED: a bad signature, expiry, wrong shape, or an unset secret all return None (=> 401).
 """
@@ -15,7 +14,7 @@ import jwt
 ACCESS_TOKEN_EXPIRY_S = 60 * 60  # "1h"
 ADMIN_TOKEN_EXPIRY_S = 24 * 60 * 60  # "24h"
 USER_COOKIE = "user_session"
-LEGACY_REFRESH_COOKIE = "user_refresh"  # only ever cleared (its producer was deleted in legacy)
+STALE_REFRESH_COOKIE = "user_refresh"  # no longer issued; only ever cleared
 ADMIN_COOKIE = "admin_session"
 # jose accepts any HMAC alg for a symmetric key; "none" and asymmetric algs must stay rejected.
 _ALGS = ["HS256", "HS384", "HS512"]

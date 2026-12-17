@@ -1,13 +1,13 @@
-"""Activity -> notification fan-out. Port of src/services/notification-listener.ts (handleActivity).
+"""Activity -> notification fan-out.
 
 Callers: `install(db.sessions)` from the app lifespan (app/main.py) subscribes to the in-process "activity" event; tests
-call `handle_activity` directly. No existing Python equivalent. Reads Task / Idea / Proposal / Document / Agent / User /
+call `handle_activity` directly. Reads Task / Idea / Proposal / Document / Agent / User /
 Project and notification preferences; writes notifications via notification_create.create_batch.
 
 The Idea Team handoff (`notify_idea_team_handoff`) wakes the orchestrator of Team-managed Ideas as a `mentioned`
 notification.
 Events relayed from other instances (`_remote`) are skipped: the originating instance already notified. Runs
-fire-and-forget like legacy.
+fire-and-forget.
 """
 
 import asyncio

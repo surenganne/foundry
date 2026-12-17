@@ -1,10 +1,8 @@
-"""Turn creation. Port of createPendingTurn + createResumeTurn from src/services/daemon-session.service.ts.
-plus resolveOrCreateSession, findReusablePendingInstructionTurn and assertContinuable.
-Callers: app/api/daemon.py (POST /daemon/resume), app/services/notification_turn.py, app/services/daemon_instruction.py.
-Tables: DaemonSession (read, upsert, lastTurnAt write), DaemonConnection, Idea (read), DaemonSessionTurn (write).
-Emits `turn_created` / `turn_status_changed` transcript events. A turn with a wake context is inserted idempotently on
-its notification uuid (a duplicate wake returns the existing turn).
-"""
+"""Turn creation. Pending and resume turns, plus session resolution, reusable pending-instruction lookup and
+continuability checks. Callers: app/api/daemon.py (POST /daemon/resume), app/services/notification_turn.py,
+app/services/daemon_instruction.py. Tables: DaemonSession (read, upsert, lastTurnAt write), DaemonConnection, Idea
+(read), DaemonSessionTurn (write). Emits `turn_created` / `turn_status_changed` transcript events. A turn with a wake
+context is inserted idempotently on its notification uuid (a duplicate wake returns the existing turn)."""
 
 import uuid as uuid_lib
 from typing import Any

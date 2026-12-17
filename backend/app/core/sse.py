@@ -1,4 +1,4 @@
-"""SSE delivery with event-driven auth revocation and a bounded lease. Port of src/lib/sse-auth.ts.
+"""SSE delivery with event-driven auth revocation and a bounded lease.
 
 Callers: app/api/events.py (browser + daemon stream) and the notification stream. Every outbound frame (and every gate
 decision queued with `enqueue`) runs on ONE serial worker, so order is preserved. Before a frame is written the lease
@@ -6,8 +6,8 @@ must be fresh: a normal send only checks memory and the deadline, an `account_ac
 invalidates it, and a failed re-validation (or a 30 s lease that was not renewed) closes the stream. Redis is best
 effort: even a missed broadcast cannot extend delivery for a revoked identity beyond the lease.
 
-Deliberate difference: legacy re-validates the credential it captured at login; the Python auth layer keeps none, so
-`validate` re-resolves the caller from the same request (no API-key usage write) and compares identity and permissions.
+The auth layer keeps no credential captured at login, so `validate` re-resolves the caller from the same
+request (no API-key usage write) and compares identity and permissions.
 """
 
 import asyncio

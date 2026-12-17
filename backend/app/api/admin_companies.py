@@ -1,7 +1,7 @@
-"""Super Admin company routes. Port of src/app/api/admin/companies/{route,[uuid]/route}.ts.
+"""Super Admin company routes.
 
-Legacy-pinned order: 401 (Super Admin) -> for PATCH/DELETE the company lookup (404) BEFORE the body is read ->
-body validation. Inputs legacy let crash with a 500 (non-string name, non-array emailDomains ...) answer 422 here.
+Check order: 401 (Super Admin) -> for PATCH/DELETE the company lookup (404) BEFORE the body is read ->
+body validation. Wrong-typed inputs (non-string name, non-array emailDomains ...) answer 422.
 """
 
 from typing import Any

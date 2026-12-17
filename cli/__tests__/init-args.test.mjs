@@ -1,6 +1,6 @@
 // cli/__tests__/init-args.test.mjs
-// Covers the `foundry init` flag surface + help text (spec: foundry-init
-// "Scriptable non-interactive surface" + "Interactive foundry init command").
+// Covers the `foundry agents add` flag surface + help text (spec: foundry-init
+// "Scriptable non-interactive surface" + "Interactive foundry agents add command").
 import { describe, it, expect } from "vitest";
 import { parseInitFlags, initHelpText } from "../init-args.mjs";
 

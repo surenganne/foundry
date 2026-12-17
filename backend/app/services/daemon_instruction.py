@@ -1,6 +1,5 @@
-"""Human instructions to daemon sessions. Port of validateInstructionText, sendInstruction,
-createAdHocSessionWithInstruction and repointSessionOriginAndSend from src/services/daemon-instruction.service.ts.
-Callers: app/api/daemon_sessions.py (POST /daemon-sessions/ad-hoc, /{uuid}/instruction, /{uuid}/repoint).
+"""Human instructions to daemon sessions. Instruction validation, sending, ad-hoc sessions and session origin
+repointing. Callers: app/api/daemon_sessions.py (POST /daemon-sessions/ad-hoc, /{uuid}/instruction, /{uuid}/repoint).
 Tables: DaemonSession (read / repoint), Agent (ownership), Idea (project access), Notification + DaemonSessionTurn via
 notification_create. The turn is always born through the notification chokepoint (`human_instruction` wake).
 

@@ -15,7 +15,7 @@
 // the payload shapes" requirement; a drift would be caught by T5 (live e2e).
 //
 // The operations and payload fields this client supports (kept aligned with
-// cli/daemon-rest-client.mjs and accepted by src/app/api/daemon/*/route.ts):
+// cli/daemon-rest-client.mjs and accepted by backend/app/api/daemon.py):
 //   turnAdvance      → POST /api/daemon/turn-advance
 //                      { connectionUuid, sessionId, status, turnUuid?,
 //                        entityType?, entityUuid?, interruptedReason?,

@@ -1,13 +1,6 @@
-"""Elaboration (AI-DLC stage 3, requirements clarification). Port of elaboration.service.ts.
-
-Legacy has no REST route for it: the UI reaches it through Next.js server actions and agents through MCP tools. This
-port serves both (the REST routes in api/ideas.py are the server-action replacement; MCP wiring is Phase 6).
-
-Not ported here, on purpose:
-  * `verifyElaboration` (the human one-click "Verify Elaborate") rides on the stage-advance framework, which resolves
-    the project agent cwd target (daemon, Phase 6). It lands with that slice.
-  * The agent-team "product delegate" may start a round in legacy (`isIdeaTeamProductDelegate`); teams are not ported
-    yet, so only the assignee may start one for now.
+"""Elaboration (AI-DLC stage 3, requirements clarification).
+Served to the UI through the REST routes in api/ideas.py and to agents through MCP tools. The human one-click
+"Verify Elaborate" lives in stage_advance. Only the assignee may start a round.
 """
 
 from collections.abc import Mapping, Sequence
@@ -268,8 +261,7 @@ async def answer_elaboration(
 
     by_id = {q.questionId: q for q in (await _questions(session, [rnd.uuid]))[rnd.uuid]}
     now = utcnow_ms()
-    # Unlike legacy (row-by-row, so a bad later answer left the earlier ones saved) everything is validated and
-    # written in one transaction: either all answers land or none do (B-32).
+    # Everything is validated and written in one transaction: either all answers land or none do.
     for a in answers:
         qid = a.get("questionId")
         question = by_id.get(qid) if isinstance(qid, str) else None
@@ -320,7 +312,7 @@ def _as_list(value: object) -> list[Any]:
 
 
 async def _resolvable_rounds(session: AsyncSession, company_uuid: str, idea_uuid: str) -> int:
-    """Rounds of the Idea, once every one has left `pending_answers` (legacy `validated` counts as answered)."""
+    """Rounds of the Idea, once every one has left `pending_answers` (`validated` counts as answered)."""
     statuses = list(
         (
             await session.execute(

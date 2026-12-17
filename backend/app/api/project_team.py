@@ -1,4 +1,4 @@
-"""Project agent team routes. Port of src/app/api/projects/[uuid]/team/route.ts.
+"""Project agent team routes.
 Caller: app/main.py router registration. Users only; viewer access to the project is checked first (404 otherwise).
 POST /team/handoff previews or confirms handing the caller's open ideas to the team lead.
 GET answers {team: null} when the caller has no team for the project; PUT saves, DELETE removes the caller's team.

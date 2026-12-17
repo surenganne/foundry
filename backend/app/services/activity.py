@@ -1,4 +1,4 @@
-"""Activity (audit trail) writes. Port of the write half of src/services/activity.service.ts.
+"""Activity (audit trail) writes.
 
 The audited change and its Activity row commit (or roll back) together: `create_activity_in_tx` adds the row to the
 caller's session and returns a `publish` callable that MUST be invoked only AFTER the transaction commits (listeners
@@ -46,7 +46,7 @@ def _build(p: ActivityParams) -> Activity:
         actorType=p.actor_type,
         actorUuid=p.actor_uuid,
         action=p.action,
-        value=p.value if _js_truthy(p.value) else None,  # legacy `value || undefined`
+        value=p.value if _js_truthy(p.value) else None,  # falsy values are stored as NULL
         sessionUuid=p.session_uuid or None,
         sessionName=p.session_name or None,
     )

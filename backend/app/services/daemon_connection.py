@@ -1,10 +1,8 @@
-"""Daemon connection registry. Port of src/services/daemon-connection.service.ts.
-Callers: app/api/agent_connections.py now; the daemon stream/heartbeat routes (slice 6e), orchestrator and wake code
-later. Reads/writes DaemonConnection and AgentInstance (joins Agent for name/owner). A connection is "effectively
-online" when its persisted status is online and it was seen within STALE_THRESHOLD_MS.
-shortcut: the two legacy fire-and-forget follow-ups (CLI-session binding, new-generation orphan-turn reconcile)
-belong to the daemon-session slice (6b); they are module-level hooks, unset until that slice registers them.
-"""
+"""Daemon connection registry. Callers: app/api/agent_connections.py, the daemon stream/heartbeat routes, orchestrator
+and wake code. Reads/writes DaemonConnection and AgentInstance (joins Agent for name/owner). A connection is
+"effectively online" when its persisted status is online and it was seen within STALE_THRESHOLD_MS. The two
+fire-and-forget follow-ups (CLI-session binding, new-generation orphan-turn reconcile) are module-level hooks, unset
+until the daemon-session code registers them."""
 
 import logging
 import uuid as uuid_lib
@@ -28,7 +26,7 @@ DAEMON_CLIENT_TYPES = ("claude_code", "openclaw", "codex", "kiro", "dsh", "pi", 
 STALE_THRESHOLD_MS = 90_000
 _LAST = "\uffff"  # sorts after every real value: missing names and unknown cwd go last
 
-# (company_uuid, connection_uuid) -> awaitable; registered by the daemon-session slice.
+# (company_uuid, connection_uuid) -> awaitable; registered by the daemon-session code.
 BindCliSessions: Callable[[str, str], Awaitable[None]] | None = None
 ReconcileOrphanTurns: Callable[[str, str], Awaitable[None]] | None = None
 
@@ -60,7 +58,7 @@ def parse_self_report(params: Any) -> SelfReport:
     started: datetime | None = None
     raw = params.get("startedAt")
     if raw:
-        try:  # shortcut: ISO-8601 only (legacy `new Date()` also accepts looser formats); upgrade if daemons send them
+        try:  # shortcut: ISO-8601 only (looser date formats are rejected); upgrade if daemons send them
             parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
             started = (parsed.astimezone(UTC) if parsed.tzinfo else parsed).replace(tzinfo=None)
         except ValueError:
@@ -296,7 +294,7 @@ async def register_connection(
 
 
 async def _follow_up(company_uuid: str, connection_uuid: str, new_generation: bool) -> None:
-    """Fire-and-forget in legacy: a failing follow-up is logged and never fails the registration."""
+    """Fire-and-forget: a failing follow-up is logged and never fails the registration."""
     for hook, wanted in ((ReconcileOrphanTurns, new_generation), (BindCliSessions, True)):
         if hook is None or not wanted:
             continue

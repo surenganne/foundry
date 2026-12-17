@@ -13,7 +13,7 @@ global Pi configuration changes, commits, pushes or releases were made.
 - Real model: `codex-custom/global.anthropic.claude-sonnet-5-5`, thinking low.
   An initial environment-only probe found that this gateway rejects thinking
   off; no credentials or auth files are included in this evidence.
-- Local Foundry: `http://127.0.0.1:8637`, fresh isolated PGlite database,
+- Local Foundry: `http://127.0.0.1:8637`, fresh isolated PostgreSQL database,
   private project `01f9a398-01d5-4677-8316-79e956ea89ec`.
 - Final tested package: `foundry-aidlc-foundry-pi-0.22.0.tgz`;
   SHA-256 `064189cda8bf554c0aa214ab464252f5076a4724d6197a9bf2cf731d9448fad4`.

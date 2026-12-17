@@ -1,11 +1,10 @@
 """SQLAlchemy models for the 38 Foundry tables.
 
-Reflected ONCE (2026-12-14) from the live, Prisma-migrated PostgreSQL 17 schema; hand-maintained from now on and
-checked against the Alembic baseline by tests/test_schema_drift.py. Column names are the legacy camelCase ones on
-purpose: the same database is shared with the legacy backend until cutover.
+Hand-maintained and checked against the Alembic baseline (PostgreSQL 17) by tests/test_schema_drift.py. Column names
+are camelCase.
 
-The schema has NO database foreign keys (Prisma relationMode="prisma"). Referential integrity and cascading deletes
-live in the service layer; do not add ForeignKey() here without a migration AND a legacy-compat review.
+The schema has no database foreign keys; referential integrity and cascades are enforced in the service layer. Do not
+add ForeignKey() here without a migration.
 """
 
 # ruff: noqa

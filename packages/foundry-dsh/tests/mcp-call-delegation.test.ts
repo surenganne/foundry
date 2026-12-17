@@ -236,7 +236,7 @@ describe.skipIf(process.platform === "win32")("dsh foundry-mcp-call prefer-CLI/f
 
 // T6 gateway BLOCKER — regression + fix. With `foundry` OFF PATH and NO FOUNDRY_* in
 // the environment (dsh scrubs credential-shaped vars from tool subprocesses), the
-// wrapper's ONLY credential source is $DSH_HOME/.env — the channel `foundry init`
+// wrapper's ONLY credential source is $DSH_HOME/.env — the channel `foundry agents add`
 // now seeds for a dsh agent (formerly written by the retired dsh-credentials.sh).
 // Without that .env the wrapper prints "…not set" and exits 1 (the reproduced
 // failure); with it, credentials resolve and the wrapper proceeds to its native
@@ -278,7 +278,7 @@ describe.skipIf(process.platform === "win32")("dsh foundry-mcp-call $DSH_HOME/.e
 
   it("E2 (the fix): a seeded $DSH_HOME/.env resolves creds -> no 'not set', proceeds past the gate", () => {
     const dshHome = mkdtempSync(join(tmpdir(), "dsh-home-seeded-"));
-    // Exactly the dotenv shape `foundry init` writes for a dsh agent (plus an
+    // Exactly the dotenv shape `foundry agents add` writes for a dsh agent (plus an
     // unrelated line, to mirror a real merge-preserving .env).
     writeFileSync(
       join(dshHome, ".env"),

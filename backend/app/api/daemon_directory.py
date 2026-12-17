@@ -1,5 +1,4 @@
-"""Directory browsing for daemon-hosted working directories. Port of src/app/api/daemon-directory-requests/route.ts,
-daemon-directory-requests/[uuid]/route.ts and daemon/directory-request/report/route.ts.
+"""Directory browsing for daemon-hosted working directories.
 Caller: app/main.py router registration. Users create and poll requests; the agent's daemon reports the outcome with
 its API key. Responses carry the request row without the serial id. Zod details are shaped like zod v4 flatten().
 """

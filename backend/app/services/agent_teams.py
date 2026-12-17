@@ -1,11 +1,10 @@
-"""Agent teams (reusable role -> agent templates). Port of src/services/agent-team.service.ts.
+"""Agent teams (reusable role -> agent templates).
 
 Callers: app/api/agent_teams.py. Data: AgentTeam, AgentTeamMember, Agent (owner-scoped: a team only ever lists agents
-its owner owns), ProjectAgentTeam (deleting a team freezes the projects that used it). Legacy ran these in SERIALIZABLE
-transactions with retry; here update/delete take a row lock on the team instead (shortcut: concurrent member creation
-for the same owner is not serialised, upgrade if duplicate-binding races show up). Validation errors are 422
-`VALIDATION_ERROR` "Validation failed" with simplified `[{path, message}]` details (zod issue shape is not reproduced).
-"""
+its owner owns), ProjectAgentTeam (deleting a team freezes the projects that used it). Update/delete take a row lock
+on the team instead (shortcut: concurrent member creation for the same owner is not serialised, upgrade if
+duplicate-binding races show up). Validation errors are 422 `VALIDATION_ERROR` "Validation failed" with simplified
+`[{path, message}]` details (not the raw zod issue shape)."""
 
 import re
 from typing import Any
@@ -27,7 +26,7 @@ Scope = tuple[str, str]  # (companyUuid, ownerUuid)
 
 
 def _missing_string(key: str) -> dict[str, Any]:
-    """zod v4 issue for an absent required string (B-38: legacy returns the raw issue list as `details`)."""
+    """zod v4 issue for an absent required string (the raw issue list is returned as `details`)."""
     return {
         "code": "invalid_type",
         "expected": "string",
@@ -237,7 +236,7 @@ async def update_team(session: AsyncSession, scope: Scope, uuid: str, body: Any)
         if key in data:
             setattr(team, key, data[key])
     await session.flush()
-    team.updatedAt = utcnow_ms()  # Prisma @updatedAt bumps even when only members changed
+    team.updatedAt = utcnow_ms()  # bump updatedAt even when only members changed
     await session.commit()
     await session.refresh(team)
     return await _to_dto(session, scope, team)

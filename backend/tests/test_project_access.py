@@ -1,4 +1,4 @@
-"""Phase 5, project access engine (visibility x membership x groups x implicit Admin x agents).
+"""Project access engine (visibility x membership x groups x implicit Admin x agents).
 
 Strategy: hand-pinned expectations for the rules that matter, plus *consistency properties* that tie every
 independent implementation (per-project resolver, SQL list filter, member listing, recipient filter) to each other
@@ -446,7 +446,7 @@ async def test_entity_resolution_and_access(session_factory: async_sessionmaker[
         assert await resolve("idea", ids["idea"]) == priv and await resolve("task", ids["task"]) == priv
         assert await resolve("document", ids["doc"]) == priv and await resolve("proposal", ids["prop"]) == pub
         assert await resolve("comment", ids["c1"]) == priv  # comment -> its task's project
-        assert await resolve("comment", ids["c2"]) is None  # comment on a comment is not resolvable (legacy)
+        assert await resolve("comment", ids["c2"]) is None  # comment on a comment is not resolvable
         assert await resolve("comment", ids["orphan"]) is None and await resolve("idea", ids["idea"], w.d) is None
         assert await resolve("bogus", ids["idea"]) is None
         member, outsider = pa.AccessScope(s, _user(w, 1)), pa.AccessScope(s, _user(w, 4))

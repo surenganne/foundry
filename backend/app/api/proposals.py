@@ -1,10 +1,8 @@
 """Proposals API, part 1: list / create / detail / summary / validate.
 
-Port of src/app/api/projects/[uuid]/proposals/{route,summary,[proposalUuid]/validate}.ts and proposals/[uuid]/route.ts.
-Also reject and close. Not ported yet: approve and revoke. Delete, submit and draft editing have no legacy REST route
-(server actions / MCP), so they are service-only until the UI integration.
-Legacy-pinned order: 401 -> permission (403) -> project/entity access (404/403) -> body (400) -> validation (422).
-A container idea as input is a 400 here where legacy threw a 500 (B-33); wrong-typed fields are 422 (B-29).
+Also reject and close. Delete, submit and draft editing live in api/proposal_drafts.py.
+Check order: 401 -> permission (403) -> project/entity access (404/403) -> body (400) -> validation (422).
+A container idea as input is a 400; wrong-typed fields are 422.
 """
 
 from typing import Annotated, Any
@@ -99,7 +97,7 @@ async def create_proposal(uuid: str, request: Request, session: SessionDep, auth
     for input_uuid in input_uuids:
         await require_entity_access(scope, input_type, input_uuid, "viewer")
     if input_type == "idea" and from_dashboard(request):
-        # Legacy dashboard rule (REST callers keep the legacy permissive behaviour).
+        # Dashboard rule (other REST callers are not restricted).
         actor_type = "user" if isinstance(auth, UserAuthContext) else "agent"
         check = await proposals.check_ideas_assignee(
             session, auth.company_uuid, input_uuids, auth.actor_uuid, actor_type

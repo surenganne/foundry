@@ -1,5 +1,5 @@
 // cli/__tests__/init-daemon-setup.test.mjs
-// Unit tests for the `foundry init` daemon-setup step (idea a7c2a3e8). All
+// Unit tests for the `foundry agents add` daemon-setup step (idea a7c2a3e8). All
 // collaborators (capability probe, supervisor detect, installService, and the
 // reused daemon-install preflight resolvers) are injected, so the step's decision
 // logic is exercised without real systemctl / launchctl / disk / network.

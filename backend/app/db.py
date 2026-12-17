@@ -1,4 +1,4 @@
-"""Async database access. NOTE: the legacy schema has NO database foreign keys (Prisma relationMode="prisma"):
+"""Async database access. NOTE: the schema has no database foreign keys:
 cascades/SetNull are application behaviour and must be re-implemented in services, never assumed from the DB."""
 
 from __future__ import annotations

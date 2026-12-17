@@ -1,6 +1,6 @@
 // cli/__tests__/init.test.mjs
 // Covers the runInit orchestrator skeleton (detect → select → ordered steps →
-// summary) and real router dispatch of `foundry init` via foundry.mjs.
+// summary) and real router dispatch of `foundry agents add` via foundry.mjs.
 import { describe, it, expect } from "vitest";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";

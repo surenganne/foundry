@@ -1,4 +1,4 @@
-"""Projects: list / create / read / update / delete. Port of the core of project.service.ts.
+"""Projects: list / create / read / update / delete.
 
 Creation of a project with per-agent working-directory preferences (`agentCwds`) is handled by `cwd_targets`
 (project_agent_cwd.resolve_validated_preference); they are saved in the same transaction as the project.
@@ -244,7 +244,7 @@ async def update_project(session: AsyncSession, auth: Actor, project_uuid: str, 
     assert project is not None
     for key, value in data.items():
         setattr(project, key, value)
-    project.updatedAt = utcnow_ms()  # Prisma stamps @updatedAt even for an empty patch
+    project.updatedAt = utcnow_ms()  # stamp updatedAt even for an empty patch
     await session.commit()
     return project
 

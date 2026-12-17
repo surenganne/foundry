@@ -1,4 +1,4 @@
-"""Actor identity batch resolution. Port of batchResolveActorIdentities (src/lib/uuid-resolver.ts)."""
+"""Actor identity batch resolution."""
 
 import datetime
 from collections.abc import Iterable, Mapping
@@ -62,7 +62,7 @@ async def batch_resolve_actor_identities(
 
 
 def identity_json(i: ActorIdentity) -> dict[str, Any]:
-    """Legacy payload shape: only user identities carry `avatarSeed` (possibly null)."""
+    """Payload shape: only user identities carry `avatarSeed` (possibly null)."""
     out: dict[str, Any] = {"type": i.type, "uuid": i.uuid, "name": i.name}
     if i.type == "user":
         out["avatarSeed"] = i.avatar_seed
@@ -145,7 +145,7 @@ async def resolve_assignment_actor(
     assigned_by_uuid: str | None,
     identities: Mapping[str, ActorIdentity] | None = None,
 ) -> dict[str, Any] | None:
-    """resolveAssignmentActor: legacy rows have no type, so user is tried first and then agent."""
+    """Resolve an assignment actor; rows without a stored type try user first, then agent."""
     if not assigned_by_uuid:
         return None
     if assigned_by_type in ("user", None):
@@ -259,13 +259,13 @@ async def assignee_match(
         .scalars()
         .all()
     )
-    if instances:  # an empty IN matches nothing; omit the dead arm like legacy
+    if instances:  # an empty IN matches nothing; omit the dead arm
         arms.append(and_(model.assigneeType == "agent_instance", model.assigneeUuid.in_(instances)))
     return or_(*arms)
 
 
 async def get_actor_name(session: AsyncSession, actor_type: str, actor_uuid: str) -> str | None:
-    """Display name of an actor (legacy getActorName): Admin / user name or email / agent name."""
+    """Display name of an actor: Admin / user name or email / agent name."""
     if actor_type == "super_admin":
         return "Admin"
     if actor_type == "user":

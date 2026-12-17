@@ -100,7 +100,7 @@ describe("NewCompanyPage local bootstrap", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("rebases a legacy backend link to the current browser origin for display and copy", async () => {
+  it("rebases a link carrying a server origin to the current browser origin for display and copy", async () => {
     mockResponse({ success: true, data: { ...bootstrapData, credentialLink: { ...bootstrapData.credentialLink, url: `https://backend.example.com${relativeLink}` } } });
     render(<NewCompanyPage />);
     const user = await fillLocal();

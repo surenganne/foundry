@@ -1,4 +1,4 @@
-"""Reference artifact routes. Port of src/app/api/references/route.ts and references/[uuid]/route.ts.
+"""Reference artifact routes.
 Caller: app/main.py router registration. Reads document:read / writes document:write for agents; access is resolved on
 the reference's target entity (viewer to read, editor to write); a hidden reference is a plain 404.
 """

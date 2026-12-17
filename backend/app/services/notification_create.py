@@ -1,10 +1,8 @@
-"""Notification creation and fan-out. Port of createReturningTurn / create / createBatch / createBatchWithTurns /
-recipientAuth / getUnreadCount(recipient) from src/services/notification.service.ts.
-Callers: app/services/daemon_instruction.py now; mention, elaboration, task/idea/proposal flows in later slices.
+"""Notification creation and fan-out. Callers: daemon_instruction, mention, elaboration and task/idea/proposal flows.
 Tables: Notification (insert), Agent (read, recipient auth), Project (via filter_recipients_by_project_access).
 Every wake-triggering notification is born here; the wake turn comes from
 notification_turn.create_turn_and_resolve_target and a `new_notification` event is emitted on
-`notification:{type}:{uuid}` (in-process bus; Redis comes in 6e).
+`notification:{type}:{uuid}` (in-process bus).
 """
 
 from collections.abc import Sequence
@@ -41,7 +39,7 @@ _COLUMNS = (
 
 @dataclass
 class NotificationParams:
-    """Input of a notification (the legacy NotificationCreateParams); the optional fields steer the wake target."""
+    """Input of a notification; the optional fields steer the wake target."""
 
     companyUuid: str
     projectUuid: str

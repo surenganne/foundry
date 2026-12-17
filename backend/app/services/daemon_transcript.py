@@ -1,7 +1,5 @@
-"""Daemon transcript append + legacy idea-turn resolution. Port of appendTranscriptMessages, filterPersistableMessages,
-trimSessionTranscript, resolveLegacyIdeaTurn (src/services/daemon-session.service.ts), parseSessionAnchor
-(src/lib/session-anchor.ts) and parseWakeContext (src/services/daemon-wake-context.ts).
-Callers: app/api/daemon.py (POST /daemon/transcript) and, next, the turn-advance service.
+"""Daemon transcript append + idea-turn resolution.
+Callers: app/api/daemon.py (POST /daemon/transcript) and the turn-advance service.
 Tables: DaemonSession, DaemonSessionTurn (read), DaemonTranscriptMessage (read/insert/trim); emits
 `transcript:{session}` with trigger `transcript_appended`.
 """
@@ -48,7 +46,7 @@ def parse_session_anchor(session_id: str, direct_idea_uuid: str | None = None) -
 
 
 def parse_wake_context(value: Any) -> dict[str, Any] | None:
-    """The stored wake context when it matches the strict v1 schema, else None (legacy zod safeParse)."""
+    """The stored wake context when it matches the strict v1 schema, else None."""
     if not isinstance(value, dict) or value.get("version") != 1:
         return None
     note_uuid, note = value.get("notificationUuid"), value.get("notification")
@@ -68,7 +66,7 @@ def _is_scoped(anchor: dict[str, str]) -> bool:
     return anchor["kind"] in ("task", "review")
 
 
-async def resolve_legacy_idea_turn(
+async def resolve_idea_turn(
     session: AsyncSession,
     *,
     company: str,
@@ -169,7 +167,7 @@ async def append_transcript_messages(
 ) -> dict[str, Any]:
     """Append chat messages to a turn (or the session's running/latest daemon-owned turn). Non-disclosing 404."""
     if not turn_uuid and session_id:
-        handled, resolved = await resolve_legacy_idea_turn(session, company=company, agent=agent, session_id=session_id)
+        handled, resolved = await resolve_idea_turn(session, company=company, agent=agent, session_id=session_id)
         if handled:
             if not resolved:
                 return {"ok": False, "reason": "not_found"}

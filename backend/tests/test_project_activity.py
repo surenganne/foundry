@@ -1,4 +1,4 @@
-"""Phase 5: project activity stream and stats (service level; HTTP contract pinned by golden 57-project-activity)."""
+"""Project activity stream and stats (service level; HTTP contract pinned by the e2e snapshot 57-project-activity)."""
 
 import datetime
 from typing import Any

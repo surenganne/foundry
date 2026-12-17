@@ -1,6 +1,6 @@
-"""Reference artifacts (links attached to a proposal / task / idea). Port of src/services/reference-artifact.service.ts.
-Callers: app/api/references.py (and later the MCP tools). Reads/writes the ReferenceArtifact table; create also emits a
-change event and a best-effort "reference_added" activity. Plain-Error paths of legacy become 400/404 ApiError here.
+"""Reference artifacts (links attached to a proposal / task / idea).
+Callers: app/api/references.py (and the MCP tools). Reads/writes the ReferenceArtifact table; create also emits a
+change event and a best-effort "reference_added" activity. Invalid input is a 400/404 ApiError.
 """
 
 import logging
@@ -130,7 +130,7 @@ async def create_reference(
                 value={"referenceUuid": row.uuid, "type": row.type, "url": row.url, "title": row.title},
             ),
         )
-    except Exception:  # legacy: activity is best effort and never fails the create
+    except Exception:  # activity is best effort and never fails the create
         await session.rollback()
         log.warning("Failed to record reference_added activity", exc_info=True)
     return await _format(session, row)

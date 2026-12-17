@@ -1,8 +1,7 @@
-"""Reconnect backfill of unstarted turns. Port of getPendingTurnsForConnection + canAgentReceiveSessionTurn from
-src/services/daemon-session.service.ts. Caller: app/api/daemon.py (GET /daemon/pending-turns).
+"""Reconnect backfill of unstarted turns. Caller: app/api/daemon.py (GET /daemon/pending-turns).
 Tables: DaemonSession, DaemonSessionTurn, DaemonExecution, Notification (read); retires research turns (write).
 
-A pending research turn is rechecked for eligibility at delivery (B-45) and retired as `research_stage_changed`
+A pending research turn is rechecked for eligibility at delivery and retired as `research_stage_changed`
 when the idea has moved past research.
 """
 
@@ -23,7 +22,7 @@ from app.services.daemon_turns import sweep_expired_cli_leases_for_connection
 from app.services.project_access import can_actor_access_project, resolve_entity_project_uuid
 from app.services.research_eligibility import recheck_research_turn
 
-# WIRE CONTRACT: the exact prompts stored on server-created resume turns (see RESUME_TURN_PROMPT_TEXT in legacy).
+# WIRE CONTRACT: the exact prompts stored on server-created resume turns.
 RESUME_TURN_PROMPT_TEXT = {
     "user": "Resumed after an interrupt.",
     "crash": "Resumed after the previous run exited abnormally.",

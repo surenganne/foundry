@@ -1,9 +1,8 @@
-"""Agent self-service queries. Port of src/services/assignment.service.ts (getAvailableItems).
+"""Agent self-service queries.
 
 Callers: app/api/project_views.py (GET /projects/{uuid}/available and GET /me/assignments). Reads open Idea and Task
-rows of one project (max 50 each) plus the creator identity (unscoped lookup, as legacy formatCreatedBy(uuid) has no
-company argument). Project access is checked by the route, not here.
-"""
+rows of one project (max 50 each) plus the creator identity (unscoped lookup: it takes no company argument). Project
+access is checked by the route, not here."""
 
 from typing import Any
 
