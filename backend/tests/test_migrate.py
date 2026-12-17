@@ -43,3 +43,11 @@ async def test_fresh_database_is_created_then_rerun_is_a_noop(
     assert await _version(fresh_db_url) == "0001"
     await migrate.migrate()  # idempotent
     assert await _version(fresh_db_url) == "0001"
+
+
+def test_ssl_option_is_spelled_the_way_asyncpg_expects() -> None:
+    assert (
+        migrate.asyncpg_url("postgresql+asyncpg://u:p@h:5432/d?ssl=require")
+        == "postgresql://u:p@h:5432/d?sslmode=require"
+    )
+    assert migrate.asyncpg_url("postgresql+asyncpg://u:p@h:5432/d") == "postgresql://u:p@h:5432/d"

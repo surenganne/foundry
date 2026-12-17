@@ -23,11 +23,16 @@ def _alembic(*args: str) -> None:
     subprocess.run([sys.executable, "-m", "alembic", *args], cwd=BACKEND, check=True)  # noqa: S603 - fixed argv
 
 
+def asyncpg_url(dsn: str) -> str:
+    """The SQLAlchemy DSN as asyncpg.connect wants it: plain scheme, `ssl=` spelled `sslmode=`."""
+    return dsn.replace("postgresql+asyncpg://", "postgresql://", 1).replace("?ssl=", "?sslmode=", 1)
+
+
 async def _connect() -> asyncpg.Connection:
     dsn = get_settings().database_dsn
     if dsn is None:
         raise SystemExit("No database configured: set DATABASE_URL or DB_HOST/DB_NAME/DB_USERNAME/DB_PASSWORD")
-    url = dsn.get_secret_value().replace("postgresql+asyncpg://", "postgresql://", 1)
+    url = asyncpg_url(dsn.get_secret_value())
     last: Exception | None = None
     for attempt in range(CONNECT_ATTEMPTS):
         try:

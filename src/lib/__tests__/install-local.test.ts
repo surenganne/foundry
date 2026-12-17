@@ -827,7 +827,7 @@ finally:
     const privateDir = join(home, ".config/foundry-self-host/fixture");
     const https = join(privateDir, "https.yml");
     const pg17 = join(privateDir, "pg17.yml");
-    const httpsContent = 'services:\n  app:\n    environment:\n      NEXTAUTH_URL: https://fixture.example.invalid\n      COOKIE_SECURE: "true"\n';
+    const httpsContent = 'services:\n  api:\n    environment:\n      NEXTAUTH_URL: https://fixture.example.invalid\n      COOKIE_SECURE: "true"\n';
     const pg17Content = 'volumes:\n  db-data:\n    external: true\n    name: fixture_restored_pg17\n';
     writeFileSync(https, httpsContent);
     writeFileSync(pg17, pg17Content);
