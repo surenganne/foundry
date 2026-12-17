@@ -16,6 +16,7 @@ from sqlalchemy import select, update
 from app.auth.context import UserAuthContext
 from app.auth.dependencies import get_session, require_auth
 from app.config import Settings
+from app.core.event_bus import event_bus
 from app.integrations import registry
 from app.integrations.crypto import Crypto, generate_key
 from app.integrations.errors import ProviderError
@@ -691,3 +692,16 @@ async def test_worker_lifecycle_runs_passes_and_stops_gracefully(session_factory
     await running.stop()
     assert (await outbox(sf))[0].status == "done" and await ext_link(sf, t) is not None
     await running.stop()  # idempotent
+
+
+async def test_app_lifespan_installs_and_removes_the_listener_and_starts_the_worker() -> None:
+    assert ADMIN_URL
+    kw: dict[str, Any] = {"DATABASE_URL": ADMIN_URL, "INTEGRATIONS_ENCRYPTION_KEY": KEY}
+    before = len(event_bus._listeners.get("change", []))
+    app = make_app(**kw)
+    async with app.router.lifespan_context(app):
+        assert len(event_bus._listeners.get("change", [])) == before + 1
+    assert len(event_bus._listeners.get("change", [])) == before
+    off = make_app(DATABASE_URL=ADMIN_URL)  # no key: nothing is installed
+    async with off.router.lifespan_context(off):
+        assert len(event_bus._listeners.get("change", [])) == before
