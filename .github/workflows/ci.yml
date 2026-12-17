@@ -21,7 +21,6 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm db:generate
       - run: pnpm lint
       - run: npx tsc --noEmit
       - run: pnpm test
@@ -79,9 +78,35 @@ jobs:
       - uses: actions/checkout@v4
       - name: Compose file is valid and refuses to start without secrets
         run: |
-          if docker compose -f docker-compose.fastapi.yml config -q 2>/dev/null; then echo "expected failure without secrets"; exit 1; fi
-          FOUNDRY_DB_PASSWORD=x FOUNDRY_REDIS_PASSWORD=x NEXTAUTH_SECRET=x docker compose -f docker-compose.fastapi.yml config -q
+          if docker compose -f docker-compose.yml config -q 2>/dev/null; then echo "expected failure without secrets"; exit 1; fi
+          FOUNDRY_DB_PASSWORD=x FOUNDRY_REDIS_PASSWORD=x NEXTAUTH_SECRET=x docker compose -f docker-compose.yml config -q
       - name: Build api image
         run: docker build --target production -t foundry-api:ci backend
       - name: Build web image
-        run: docker build --target web --build-arg FOUNDRY_API_URL=http://api:8000 -t foundry-web:ci .
+        run: docker build --build-arg FOUNDRY_API_URL=http://api:8000 -t foundry-web:ci .
+
+  # The AWS stack must synthesise in both front-door modes (nothing is deployed).
+  cdk:
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: us-east-1
+      CDK_DEFAULT_REGION: us-east-1
+      CDK_DEFAULT_ACCOUNT: "111122223333"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 9.15.0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Synth alb mode
+        working-directory: packages/foundry-cdk
+        run: >-
+          npx cdk synth --no-staging -q
+          -c acmCertificateArn=arn:aws:acm:us-east-1:111122223333:certificate/aaaa
+          -c superAdminEmail=ci@example.test -c superAdminPassword=ci-only-not-a-secret
+      - name: Synth cloudfront mode
+        working-directory: packages/foundry-cdk
+        run: >-
+          npx cdk synth --no-staging -q -c deployMode=cloudfront
+          -c superAdminEmail=ci@example.test -c superAdminPassword=ci-only-not-a-secret
