@@ -1,0 +1,4 @@
+{"data": {"create_item": {"id": "9002", "name": "Contract task", "updated_at": "2026-03-20T12:05:00Z",
+  "url": "https://example.monday.com/boards/1001/pulses/9002",
+  "board": {"id": "1001", "columns": [{"id": "name", "type": "name"}, {"id": "status2", "type": "status"}]},
+  "column_values": [{"id": "status2", "type": "status", "value": null}]}}}

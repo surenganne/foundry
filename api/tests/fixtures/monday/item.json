@@ -1,0 +1,6 @@
+{"data": {"items": [{"id": "9001", "name": "Synthetic item", "updated_at": "2026-03-20T12:00:00Z",
+  "url": "https://example.monday.com/boards/1001/pulses/9001",
+  "board": {"id": "1001", "columns": [{"id": "name", "type": "name"}, {"id": "priority_col", "type": "status"},
+                                       {"id": "status2", "type": "status"}]},
+  "column_values": [{"id": "priority_col", "type": "status", "value": "{\"index\":0}"},
+                    {"id": "status2", "type": "status", "value": "{\"index\":1}"}]}]}}
