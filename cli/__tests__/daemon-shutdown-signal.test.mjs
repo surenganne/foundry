@@ -22,7 +22,7 @@ import { dirname, join } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 
-const ENTRY = join(dirname(dirname(dirname(fileURLToPath(import.meta.url)))), "foundry.mjs");
+const ENTRY = join(dirname(dirname(fileURLToPath(import.meta.url))), "foundry.mjs");
 
 /**
  * Start a hermetic, stateless MCP HTTP server that answers foundry_checkin with a

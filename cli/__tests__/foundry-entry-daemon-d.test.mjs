@@ -10,7 +10,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
-const ENTRY = join(dirname(dirname(dirname(fileURLToPath(import.meta.url)))), "foundry.mjs");
+const ENTRY = join(dirname(dirname(fileURLToPath(import.meta.url))), "foundry.mjs");
 
 /** Run `node foundry.mjs <args>` with creds cleared + a throwaway HOME; capture output. */
 function runEntry(args, { timeoutMs = 15000 } = {}) {

@@ -684,7 +684,7 @@ export const HERMES_PLUGINS = Object.freeze([
 ]);
 export const HERMES_INSTALL_DOCS_URL = "https://hermes-agent.nousresearch.com/docs/getting-started/installation";
 
-const CLI_PACKAGE_JSON_URL = new URL("../../package.json", import.meta.url);
+const CLI_PACKAGE_JSON_URL = new URL("../package.json", import.meta.url);
 
 /** The foundry CLI version (root package.json), or null when unreadable. */
 export function foundryCliVersion({ pkgUrl = CLI_PACKAGE_JSON_URL } = {}) {

@@ -71,7 +71,7 @@ export function launchdPlistPath(io = defaultIO()) {
  * cwd or PATH at boot.
  */
 export function resolveScriptPath() {
-  return join(dirname(dirname(fileURLToPath(import.meta.url))), "foundry.mjs");
+  return join(dirname(fileURLToPath(import.meta.url)), "foundry.mjs");
 }
 
 /**

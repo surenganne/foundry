@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseClientFlags, parseDaemonAction, daemonHelpText, loginHelpText } from "./cli/client-args.mjs";
+import { parseClientFlags, parseDaemonAction, daemonHelpText, loginHelpText } from "./client-args.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SUBCOMMANDS = new Set(["daemon", "login", "mcp", "agents", "upgrade", "update"]);
@@ -39,15 +39,15 @@ OPTIONS
 
 async function runSubcommand(name, rest) {
   if (name === "upgrade" || name === "update") {
-    const { runUpgrade } = await import("./cli/upgrade.mjs");
+    const { runUpgrade } = await import("./upgrade.mjs");
     return runUpgrade(rest);
   }
   if (name === "mcp") {
-    const { runMcp } = await import("./cli/mcp.mjs");
+    const { runMcp } = await import("./mcp.mjs");
     return runMcp(rest, { version: pkgVersion() });
   }
   if (name === "agents") {
-    const { runAgents } = await import("./cli/agents.mjs");
+    const { runAgents } = await import("./agents.mjs");
     return runAgents(rest, { version: pkgVersion() });
   }
 
@@ -57,11 +57,11 @@ async function runSubcommand(name, rest) {
     return 0;
   }
   if (name === "login") {
-    const { runLogin } = await import("./cli/login.mjs");
+    const { runLogin } = await import("./login.mjs");
     return runLogin(flags);
   }
   if (name === "daemon") {
-    const { runDaemon } = await import("./cli/daemon.mjs");
+    const { runDaemon } = await import("./daemon.mjs");
     return runDaemon({ ...flags, action: parseDaemonAction(rest) });
   }
   return 1;

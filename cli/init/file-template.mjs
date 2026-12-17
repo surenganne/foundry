@@ -26,7 +26,7 @@ import { fileURLToPath } from "node:url";
 /** The shared artifact manifest (repo path — used by the parity test; the runtime
  *  installer downloads its own copy from the instance so it works in the stripped
  *  npm package where public/ is not shipped). */
-export const KIRO_MANIFEST_URL = new URL("../../public/kiro-plugin/manifest.txt", import.meta.url);
+export const KIRO_MANIFEST_URL = new URL("../../web/public/kiro-plugin/manifest.txt", import.meta.url);
 
 /**
  * Parse the manifest text into the three artifact lists: one "<kind> <name>"

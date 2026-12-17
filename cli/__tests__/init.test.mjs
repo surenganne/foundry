@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { runInit, profileExportHint } from "../init.mjs";
 import { STEP_SCOPES, OUTCOME_ACTIONS } from "../init/contracts.mjs";
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), ".."); // the cli package root (foundry.mjs lives here)
 
 function capture() {
   const lines = [];

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { runAgents, collectAgents, removeAgent } from "../agents.mjs";
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), ".."); // the cli package root (foundry.mjs lives here)
 const LOGIN_PATH = "/home/u/.foundry/daemon.json";
 
 function cap() {

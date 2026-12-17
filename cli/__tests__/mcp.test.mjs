@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { runMcp } from "../mcp.mjs";
 
-const ENTRY = join(dirname(dirname(dirname(fileURLToPath(import.meta.url)))), "foundry.mjs");
+const ENTRY = join(dirname(dirname(fileURLToPath(import.meta.url))), "foundry.mjs");
 
 /** Capturing writable. */
 function cap() {

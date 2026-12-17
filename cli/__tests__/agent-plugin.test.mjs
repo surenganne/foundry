@@ -1,13 +1,14 @@
 import { mkdtempSync, readFileSync, readdirSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { installAgentPlugin, agentPluginDir } from "../init/agent-plugin.mjs";
 import { installCursor, installDevin, installQoder, installAntigravity } from "../init/ide-mcp-install.mjs";
 import { parseManifest } from "../init/file-template.mjs";
 
-const pub = (p) => join(process.cwd(), "public", p);
-// Serve the repo's public/ directory the way the instance does.
+const pub = (p) => join(dirname(fileURLToPath(import.meta.url)), "..", "..", "web", "public", p);
+// Serve the repo's web/public/ directory the way the instance does.
 const fetchPublic = async (url) => {
   const path = new URL(url).pathname.slice(1);
   return existsSync(pub(path)) ? { ok: true, text: async () => readFileSync(pub(path), "utf8") } : { ok: false, status: 404 };

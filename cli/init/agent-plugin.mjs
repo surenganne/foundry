@@ -23,7 +23,7 @@ const MANIFEST_DIRS = [".cursor-plugin", ".antigravity-plugin", ".claude-plugin"
 
 function cliVersion() {
   try {
-    return JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version ?? "0.0.0";
+    return JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version ?? "0.0.0";
   } catch {
     return "0.0.0";
   }

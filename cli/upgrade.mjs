@@ -6,7 +6,7 @@ import { runUpgradeCommand, runUpgradeInstall, sanitizeUpgradeOutput, upgradeFai
 import { upgradePlugins } from "./upgrade-plugins.mjs";
 
 export const PACKAGE = "foundry";
-const PACKAGE_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const PACKAGE_ROOT = dirname(fileURLToPath(import.meta.url));
 const STABLE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 export const upgradeHelp = `Usage: foundry upgrade [--plugins]
        foundry update [--plugins]

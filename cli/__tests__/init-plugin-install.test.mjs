@@ -834,7 +834,7 @@ describe("installHermes (verified against the local `hermes plugins install --he
   });
 
   it("foundryCliVersion reads the root package.json version", async () => {
-    const pkg = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
     expect(foundryCliVersion()).toBe(pkg.version);
     expect(foundryCliVersion({ pkgUrl: pathToFileURL(join(tmpdir(), "no-such-foundry-pkg.json")) })).toBeNull();
   });
