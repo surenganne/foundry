@@ -2563,5 +2563,186 @@
       "loadFailed": "Could not load users. Check your connection and retry.",
       "accessFailed": "Could not check user management access. Check your connection and retry."
     }
+  },
+  "integrations": {
+    "settingsCard": {
+      "title": "Connections",
+      "subtitle": "Sync Foundry tasks with Linear, Jira Cloud, Asana and monday.com.",
+      "manage": "Manage connections"
+    },
+    "providerNames": {
+      "linear": "Linear",
+      "jira": "Jira Cloud",
+      "asana": "Asana",
+      "monday": "monday.com"
+    },
+    "common": {
+      "retry": "Retry",
+      "cancel": "Cancel",
+      "loading": "Loading…",
+      "backToSettings": "Back to settings"
+    },
+    "errors": {
+      "generic": "Something went wrong. Check your connection and try again.",
+      "forbidden": "You do not have permission to do this.",
+      "disabled": "Connectors are not set up on this server yet.",
+      "detail": "The request was rejected: {message}"
+    },
+    "page": {
+      "title": "Connections",
+      "subtitle": "Connect an external task tracker once, then link it to projects. Credentials are encrypted on the server and never shown again.",
+      "oauthFailed": "The sign-in with the provider did not complete. Nothing was connected. Try again.",
+      "oauthConnected": "Connected successfully."
+    },
+    "readOnly": {
+      "title": "Connections are managed by workspace admins",
+      "description": "Only company admins can view and manage connections to external task trackers. Ask a workspace admin to connect the tracker, then a project admin can link it from the project's settings."
+    },
+    "disabled": {
+      "title": "Connectors need one server setting",
+      "description": "Credentials must be encrypted before they are stored, so connecting is switched off until the server has an encryption key.",
+      "step": "Ask whoever runs this Foundry server to set INTEGRATIONS_ENCRYPTION_KEY to a random 32-byte urlsafe-base64 value and restart the API."
+    },
+    "providers": {
+      "title": "Available providers",
+      "tokenAuth": "Access token",
+      "oauthAuth": "OAuth",
+      "oauthNotConfigured": "OAuth is not configured for this provider",
+      "webhooksReachable": "Real-time updates are available.",
+      "webhooksUnreachable": "This server is not publicly reachable over HTTPS, so changes from the tracker are pulled periodically instead of pushed.",
+      "connect": "Connect",
+      "connectNamed": "Connect {provider}",
+      "empty": "No providers are available on this server."
+    },
+    "connections": {
+      "title": "Connections",
+      "empty": "No connections yet. Connect a provider above to get started.",
+      "status": {
+        "active": "Active",
+        "error": "Error",
+        "disconnected": "Disconnected"
+      },
+      "lastError": "Last error: {message}",
+      "lastSync": "Last sync {date}",
+      "neverSynced": "Not synced yet",
+      "retry": "Retry",
+      "retrying": "Retrying…",
+      "retryFailed": "The connection still fails. Check the credential and try again.",
+      "delete": "Delete",
+      "deleteNamed": "Delete connection {name}",
+      "deleteTitle": "Delete this connection?",
+      "deleteDescription": "Projects linked through {name} stop syncing and their links are removed. Tasks already created in the tracker stay there. This cannot be undone.",
+      "deleteConfirm": "Delete connection",
+      "deleted": "Connection deleted."
+    },
+    "connect": {
+      "title": "Connect {provider}",
+      "description": "Paste an access token for a dedicated service account. It is sent once over HTTPS, encrypted on the server and never shown again.",
+      "notice": {
+        "heading": "What Foundry shares with {provider}",
+        "intro": "When a project is linked, these Foundry task fields are sent to the tracker:",
+        "fields": {
+          "title": "Title",
+          "description": "Description",
+          "status": "Status",
+          "priority": "Priority",
+          "storyPoints": "Story points",
+          "criteria": "Acceptance criteria checklist",
+          "link": "A link back to the task in Foundry"
+        },
+        "never": "Assignees, names, email addresses and other personal data are never sent."
+      },
+      "acknowledge": "I understand which task fields are shared with {provider}.",
+      "oauthHint": "Or sign in with the provider instead of pasting a token.",
+      "oauth": "Connect with {provider}",
+      "fields": {
+        "displayName": "Connection name (optional)",
+        "siteUrl": "Jira site URL",
+        "siteUrlPlaceholder": "https://your-team.atlassian.net",
+        "email": "Atlassian account email",
+        "token": "API token",
+        "tokenAccess": "Access token"
+      },
+      "submit": "Connect",
+      "submitting": "Connecting…",
+      "failed": "Could not connect. Check the credential and try again. Fields were cleared for your safety.",
+      "success": "Connected {provider}."
+    },
+    "project": {
+      "title": "Integrations",
+      "description": "Sync this project's tasks with an external tracker. Credentials never reach this page.",
+      "loadFailed": "Could not load integrations for this project.",
+      "adminOnly": "Only project admins can manage integrations.",
+      "disabled": "Connectors are not set up on this server yet. Ask the server operator to set an encryption key.",
+      "noConnections": "No active connection is available. A workspace admin can add one under Settings, Connections.",
+      "connectionsUnavailable": "Only workspace admins can pick a connection or browse the tracker. You can still see the existing links.",
+      "empty": "This project is not linked to any tracker.",
+      "add": "Link a tracker",
+      "edit": "Edit",
+      "closeEditor": "Close",
+      "linkedTo": "{connection} / {container}",
+      "unknownConnection": "Connection",
+      "flags": {
+        "push": "Push",
+        "pull": "Pull",
+        "comments": "Comments",
+        "import": "Import"
+      },
+      "mode": {
+        "webhook": "Webhook registered: changes arrive in real time.",
+        "polling": "Polling: changes are pulled periodically.",
+        "pollingUnreachable": "Polling: this server is not publicly reachable over HTTPS, so webhooks cannot be registered."
+      },
+      "lastPolled": "Last polled {date}",
+      "form": {
+        "connection": "Connection",
+        "connectionPlaceholder": "Choose a connection",
+        "search": "Search containers",
+        "searchHint": "Teams, projects or boards, depending on the tracker.",
+        "container": "Container",
+        "containerPlaceholder": "Choose a container",
+        "containersLoading": "Loading containers…",
+        "containersEmpty": "Nothing found.",
+        "containersFailed": "Could not load containers.",
+        "statusesTitle": "Status mapping",
+        "statusesHint": "Match each Foundry status to the tracker status it should become.",
+        "statusesLoading": "Loading statuses…",
+        "statusesFailed": "Could not load the tracker's statuses.",
+        "unmapped": "Not mapped",
+        "statuses": {
+          "todo": "To Do (open and assigned)",
+          "in_progress": "In Progress",
+          "to_verify": "To Verify",
+          "done": "Done"
+        },
+        "push": "Push changes to the tracker",
+        "pull": "Pull changes from the tracker",
+        "comments": "Sync comments",
+        "commentsHint": "Off by default. Comment text is shared with the tracker.",
+        "importNew": "Import new issues as tasks",
+        "importNewHint": "Off by default. New tracker issues are created as Foundry tasks.",
+        "save": "Save link",
+        "saving": "Saving…",
+        "saved": "Link saved.",
+        "saveFailed": "Could not save the link."
+      },
+      "sync": {
+        "now": "Sync now",
+        "syncing": "Syncing…",
+        "done": "Sync queued: {queued} of {tasks} tasks.",
+        "failed": "Could not start the sync."
+      },
+      "unlink": {
+        "button": "Unlink",
+        "title": "Unlink this tracker?",
+        "description": "Foundry stops syncing this project with {container}. Existing tasks and tracker issues are kept.",
+        "confirm": "Unlink",
+        "failed": "Could not unlink."
+      }
+    },
+    "taskLinks": {
+      "label": "External links",
+      "open": "Open {key} in {provider}"
+    }
   }
 }

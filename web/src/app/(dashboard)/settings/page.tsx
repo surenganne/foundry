@@ -288,6 +288,18 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
+      <Card className="mb-8">
+        <CardHeader>
+          <CardTitle>{t("integrations.settingsCard.title")}</CardTitle>
+          <CardDescription>{t("integrations.settingsCard.subtitle")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button variant="outline" asChild>
+            <Link href="/settings/integrations">{t("integrations.settingsCard.manage")}</Link>
+          </Button>
+        </CardContent>
+      </Card>
+
 
       {/* Setup Guide Section */}
       <Card className="mb-8">
