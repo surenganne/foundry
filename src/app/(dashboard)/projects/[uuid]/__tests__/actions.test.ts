@@ -1,118 +1,59 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// Project-access gate: allow by default (behavioural coverage lives in
-// src/app/(dashboard)/projects/__tests__/action-project-access.test.ts).
-vi.mock("@/lib/project-access-action", () => ({
-  denyUnlessProjectAccess: vi.fn(async () => null),
-  denyUnlessEntityAccess: vi.fn(async () => null),
-  denyUnlessProjectOperation: vi.fn(async () => null),
-}));
+// Authorization and cwd validation are enforced (and tested) by the FastAPI backend; these tests pin only how the
+// action maps the backend's response onto its {code,message} contract.
+const mocks = vi.hoisted(() => ({ apiCall: vi.fn(), revalidatePath: vi.fn() }));
 
-const mocks = vi.hoisted(() => ({
-  auth: vi.fn(),
-  update: vi.fn(),
-  revalidatePath: vi.fn(),
-  CwdServiceError: class CwdServiceError extends Error {
-    constructor(
-      public readonly code: string,
-      message: string,
-      public readonly agentUuid?: string,
-    ) {
-      super(message);
-    }
-  },
-}));
-
-vi.mock("@/lib/auth-server", () => ({ getServerAuthContext: mocks.auth }));
+vi.mock("@/lib/api-client", () => ({ apiCall: mocks.apiCall }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
-vi.mock("@/services/project.service", () => ({ deleteProject: vi.fn() }));
-vi.mock("@/services/session.service", () => ({ getActiveSessionsForProject: vi.fn() }));
-vi.mock("@/services/project-agent-cwd.service", () => ({
-  CwdServiceError: mocks.CwdServiceError,
-  updateProjectWithAgentCwds: mocks.update,
-}));
-vi.mock("@/lib/logger", () => ({
-  default: { error: vi.fn() },
-}));
 
-import { CwdServiceError } from "@/services/project-agent-cwd.service";
-import { denyUnlessProjectOperation } from "@/lib/project-access-action";
 import { updateProjectAction } from "../actions";
 
+const payload = { name: "Updated", description: null, agentCwds: { upserts: [], clears: [] } };
+const fail = (status: number, code: string, message: string, details?: unknown) => ({
+  ok: false,
+  status,
+  code,
+  message,
+  details,
+});
+
 describe("updateProjectAction", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    mocks.auth.mockResolvedValue({
-      companyUuid: "company-1",
-      actorUuid: "user-1",
-    });
+  beforeEach(() => vi.clearAllMocks());
+
+  it("PUTs the settings payload and revalidates the dashboard on success", async () => {
+    mocks.apiCall.mockResolvedValue({ ok: true, status: 200, data: { uuid: "project-1" } });
+    const result = await updateProjectAction("project-1", payload);
+    expect(mocks.apiCall).toHaveBeenCalledWith("/projects/project-1/settings", { method: "PUT", body: payload });
+    expect(result).toEqual({ success: true, data: { uuid: "project-1" } });
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/projects/project-1/dashboard");
   });
 
-  it.each([null, { type: "user", companyUuid: "other-company", actorUuid: "other-admin" }])(
-    "allowlists settings and preserves trusted identity despite extra caller properties: %j",
-    async (untrustedAuth) => {
-      const trustedAuth = { type: "user", companyUuid: "company-1", actorUuid: "user-1" };
-      mocks.auth.mockResolvedValue(trustedAuth);
-      mocks.update.mockResolvedValue({ uuid: "project-1" });
-      const payload = {
-        name: "Updated", description: null, agentCwds: { upserts: [], clears: [] },
-        auth: untrustedAuth, companyUuid: "other-company", userUuid: "other-admin",
-        projectUuid: "other-project", visibility: "public",
-      };
-      expect((await updateProjectAction("project-1", payload)).success).toBe(true);
-      expect(mocks.update).toHaveBeenCalledWith({
-        name: "Updated", description: null, agentCwds: payload.agentCwds,
-        companyUuid: trustedAuth.companyUuid, userUuid: trustedAuth.actorUuid,
-        projectUuid: "project-1", auth: trustedAuth,
-      });
-    },
-  );
-
-  it("returns the stable Agent-scoped cwd error contract", async () => {
-    mocks.update.mockRejectedValue(
-      new CwdServiceError("STALE_TARGET", "Fresh validation required", "agent-1"),
-    );
-
-    await expect(updateProjectAction("project-1", {
-      name: "Updated",
-      agentCwds: {
-        upserts: [{ agentUuid: "agent-1", validationRequestUuid: "stale" }],
-        clears: [],
-      },
-    })).resolves.toEqual({
-      success: false,
-      error: {
-        code: "STALE_TARGET",
-        message: "Fresh validation required",
-        agentUuid: "agent-1",
-      },
-    });
+  it.each([
+    [401, "UNAUTHORIZED"],
+    [403, "FORBIDDEN"],
+    [404, "NOT_FOUND"],
+  ])("maps HTTP %i onto %s", async (status, code) => {
+    mocks.apiCall.mockResolvedValue(fail(status, "X", "denied"));
+    const result = await updateProjectAction("project-1", payload);
+    expect(result).toMatchObject({ success: false, error: { code } });
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 
-  it("maps a manage_project denial onto the {code,message} error contract", async () => {
-    vi.mocked(denyUnlessProjectOperation).mockResolvedValueOnce({
+  it("returns the stable Agent-scoped cwd error contract", async () => {
+    mocks.apiCall.mockResolvedValue(fail(409, "CWD_STALE", "stale", { agentUuid: "agent-1" }));
+    expect(await updateProjectAction("project-1", payload)).toEqual({
       success: false,
-      error: "Only project admins can manage this project",
+      error: { code: "CWD_STALE", message: "stale", agentUuid: "agent-1" },
     });
-    await expect(
-      updateProjectAction("project-1", { name: "x", agentCwds: { upserts: [], clears: [] } }),
-    ).resolves.toEqual({
-      success: false,
-      error: { code: "FORBIDDEN", message: "Only project admins can manage this project" },
-    });
+  });
 
-    vi.mocked(denyUnlessProjectOperation).mockResolvedValueOnce({
+  it("hides unexpected failures behind a generic message", async () => {
+    mocks.apiCall.mockResolvedValue(fail(500, "INTERNAL_ERROR", "boom: secret detail"));
+    expect(await updateProjectAction("project-1", payload)).toEqual({
       success: false,
-      error: "Project not found",
+      error: { code: "INTERNAL_ERROR", message: "Failed to update project" },
     });
-    await expect(
-      updateProjectAction("project-1", { name: "x", agentCwds: { upserts: [], clears: [] } }),
-    ).resolves.toEqual({
-      success: false,
-      error: { code: "NOT_FOUND", message: "Project not found" },
-    });
-    expect(mocks.update).not.toHaveBeenCalled();
   });
 });

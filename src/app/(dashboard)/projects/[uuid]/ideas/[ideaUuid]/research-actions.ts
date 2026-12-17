@@ -1,26 +1,20 @@
 "use server";
 
-import { getServerAuthContext } from "@/lib/auth-server";
+import { apiCall } from "@/lib/api-client";
 import type { SessionView } from "@/services/daemon-session.service";
-import logger from "@/lib/logger";
-import { getResearchEligibility } from "@/services/research-eligibility.service";
-import { requestResearch, ResearchError, type ResearchErrorCode } from "@/services/research.service";
-import { resolveTemporaryRuntimeCwd } from "@/services/project-agent-cwd.service";
-import { denyUnlessEntityAccess } from "@/lib/project-access-action";
+import type { getResearchEligibility } from "@/services/research-eligibility.service";
+import type { ResearchErrorCode } from "@/services/research.service";
+
+type Eligibility = Awaited<ReturnType<typeof getResearchEligibility>>;
 
 export async function researchEligibilityAction(ideaUuid: string) {
-  const auth = await getServerAuthContext();
-  if (!auth || !["user", "super_admin"].includes(auth.type)) {
-    return { eligible: false as const, reason: "unauthorized" as const };
-  }
-  // Research dispatch is an editor operation; viewers see it as ineligible.
-  const denied = await denyUnlessEntityAccess(auth, "idea", ideaUuid, "editor");
-  if (denied) {
-    return denied.error.endsWith("not found")
-      ? { eligible: false as const, reason: "idea_not_found" as const }
-      : { eligible: false as const, reason: "unauthorized" as const };
-  }
-  return getResearchEligibility(auth.companyUuid, ideaUuid);
+  // The backend answers every refusal (not a user, hidden idea, viewer) with a 200 `{eligible:false, reason}`.
+  const result = await apiCall<Eligibility>(`/ideas/${encodeURIComponent(ideaUuid)}/research-eligibility`);
+  if (result.ok) return result.data;
+  return {
+    eligible: false as const,
+    reason: (result.status === 404 ? "idea_not_found" : "unauthorized") as "idea_not_found" | "unauthorized",
+  };
 }
 
 export async function researchIdeaAction(
@@ -31,26 +25,12 @@ export async function researchIdeaAction(
   { success: true; session: SessionView; sessionUuid: string; turnUuid: string; agentUuid: string } |
   { success: false; errorCode: ResearchErrorCode }
 > {
-  const auth = await getServerAuthContext();
-  if (!auth) return { success: false, errorCode: "unauthorized" };
-  if (!["user", "super_admin"].includes(auth.type)) return { success: false, errorCode: "unauthorized" };
-  const denied = await denyUnlessEntityAccess(auth, "idea", ideaUuid, "editor");
-  if (denied) {
-    return { success: false, errorCode: denied.error.endsWith("not found") ? "idea_not_found" : "permission_denied" };
-  }
-  try {
-    const temporaryCwd = temporary ? await resolveTemporaryRuntimeCwd({
-      companyUuid: auth.companyUuid, userUuid: auth.actorUuid, ...temporary,
-    }) : null;
-    const result = await requestResearch({
-      companyUuid: auth.companyUuid, actorUuid: auth.actorUuid, actorType: auth.type, ideaUuid, temporaryCwd,
-      ...(temporary ? { temporaryAgentUuid: temporary.agentUuid } : {}),
-      ...(selection ? { selection } : {}),
-    });
-    return { success: true, ...result };
-  } catch (error) {
-    if (error instanceof ResearchError) return { success: false, errorCode: error.code };
-    logger.error({ err: error, ideaUuid }, "Research dispatch failed");
-    return { success: false, errorCode: "unknown" };
-  }
+  const result = await apiCall<{ session: SessionView; sessionUuid: string; turnUuid: string; agentUuid: string }>(
+    `/ideas/${encodeURIComponent(ideaUuid)}/research`,
+    { method: "POST", body: temporary || selection ? { temporary, selection } : undefined },
+  );
+  if (result.ok) return { success: true, ...result.data };
+  if (result.status === 401) return { success: false, errorCode: "unauthorized" };
+  const code = (result.details as { errorCode?: ResearchErrorCode } | undefined)?.errorCode;
+  return { success: false, errorCode: code ?? "unknown" };
 }

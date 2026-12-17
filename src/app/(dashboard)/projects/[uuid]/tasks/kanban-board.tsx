@@ -150,7 +150,7 @@ export function KanbanBoard({ projectUuid, initialTasks, currentUserUuid, select
         : result.data;
       setTasks(filtered);
       // Also refresh worker counts with the new task list
-      const wcResult = await getBatchWorkerCountsAction(filtered.map((t) => t.uuid));
+      const wcResult = await getBatchWorkerCountsAction(projectUuid, filtered.map((t) => t.uuid));
       if (wcResult.success && wcResult.data) {
         setWorkerCounts(wcResult.data);
       }
@@ -176,7 +176,7 @@ export function KanbanBoard({ projectUuid, initialTasks, currentUserUuid, select
   useEffect(() => {
     if (initialTasks.length === 0) return;
 
-    getBatchWorkerCountsAction(initialTasks.map((t) => t.uuid)).then((result) => {
+    getBatchWorkerCountsAction(projectUuid, initialTasks.map((t) => t.uuid)).then((result) => {
       if (result.success && result.data) {
         setWorkerCounts(result.data);
       }

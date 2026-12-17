@@ -53,11 +53,11 @@ export function TaskListView({ tasks, projectUuid, proposalUuids, ideaUuid = nul
 
   const fetchWorkerCounts = useCallback(async () => {
     if (taskUuids.length === 0) return;
-    const result = await getBatchWorkerCountsAction(taskUuids);
+    const result = await getBatchWorkerCountsAction(projectUuid, taskUuids);
     if (result.success && result.data) {
       setWorkerCounts(result.data);
     }
-  }, [taskUuids]);
+  }, [projectUuid, taskUuids]);
 
   useEffect(() => {
     fetchWorkerCounts();

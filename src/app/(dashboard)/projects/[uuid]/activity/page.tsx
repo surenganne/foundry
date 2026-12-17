@@ -6,11 +6,22 @@ import { Card } from "@/components/ui/card";
 import { Monitor, Settings } from "lucide-react";
 import { UserIdentityAvatar as UserAvatar } from "@/components/user-identity-avatar";
 import { FormattedDateTime } from "@/components/formatted-date-time";
-import { listActivities } from "@/services/activity.service";
+import { apiCall } from "@/lib/api-client";
 import { requireProjectPageAccess } from "../access-guard";
-import { prisma } from "@/lib/prisma";
-import { batchResolveActorIdentities } from "@/lib/uuid-resolver";
 import { AnimatedEmptyState } from "@/components/animated-empty-state";
+
+interface FeedRow {
+  uuid: string;
+  targetType: string;
+  targetUuid: string;
+  action: string;
+  actorType: string;
+  actorName: string;
+  actorUuid: string;
+  actorAvatarSeed?: string | null;
+  value: unknown;
+  createdAt: string;
+}
 
 interface ActivityWithActor {
   uuid: string;
@@ -94,49 +105,14 @@ export default async function ActivityPage({ params }: PageProps) {
   const t = await getTranslations();
 
   // Access gate: unauthenticated → /login, no project access → 404
-  const { auth } = await requireProjectPageAccess(projectUuid);
+  await requireProjectPageAccess(projectUuid);
 
-  // Get Activities
-  const { activities: rawActivities } = await listActivities({
-    companyUuid: auth.companyUuid,
-    projectUuid,
-    skip: 0,
-    take: 100,
-  });
+  // Latest activities with actor names already resolved by the API
+  const res = await apiCall<FeedRow[]>(`/projects/${projectUuid}/activity/feed`);
+  if (!res.ok) throw new Error(`Failed to load activity (${res.status}): ${res.message}`);
 
-  // Get Actor information
-  const userUuids = [...new Set(rawActivities.filter((activity) => activity.actorType === "user").map((activity) => activity.actorUuid))];
-  const agentUuids = [...new Set(rawActivities.filter((activity) => activity.actorType === "agent").map((activity) => activity.actorUuid))];
-
-  const [users, agents, adminIdentities] = await Promise.all([
-    prisma.user.findMany({
-      where: { uuid: { in: userUuids }, companyUuid: auth.companyUuid },
-      select: { uuid: true, name: true, avatarSeed: true },
-    }),
-    prisma.agent.findMany({
-      where: { uuid: { in: agentUuids }, companyUuid: auth.companyUuid },
-      select: { uuid: true, name: true },
-    }),
-    batchResolveActorIdentities(auth.companyUuid, rawActivities
-      .filter((activity) => activity.actorType === "super_admin")
-      .map((activity) => ({ type: activity.actorType, uuid: activity.actorUuid }))),
-  ]);
-
-  const userMap = new Map(users.map((u) => [u.uuid, { uuid: u.uuid, name: u.name || t("common.unknown"), avatarSeed: u.avatarSeed, isAgent: false }]));
-  const agentMap = new Map(agents.map((a) => [a.uuid, { uuid: a.uuid, name: a.name, avatarSeed: null, isAgent: true }]));
-  const adminMap = new Map([...adminIdentities.values()].map((actor) => [actor.uuid, { ...actor, isAgent: false }]));
-
-  // Format Activities
-  const activities: ActivityWithActor[] = rawActivities.map((activity) => {
-    const resolvedActor = activity.actorType === "user"
-      ? userMap.get(activity.actorUuid)
-      : activity.actorType === "agent"
-        ? agentMap.get(activity.actorUuid)
-        : activity.actorType === "super_admin"
-          ? adminMap.get(activity.actorUuid)
-          : undefined;
-    const actor = resolvedActor ?? { uuid: null, name: t("common.system"), avatarSeed: null, isAgent: false };
-
+  const activities: ActivityWithActor[] = res.data.map((activity) => {
+    const known = ["user", "agent", "super_admin"].includes(activity.actorType);
     return {
       uuid: activity.uuid,
       actorType: activity.actorType,
@@ -144,11 +120,11 @@ export default async function ActivityPage({ params }: PageProps) {
       targetUuid: activity.targetUuid,
       action: activity.action,
       value: activity.value,
-      createdAt: activity.createdAt,
-      actorName: actor.name,
-      actorUuid: actor.uuid,
-      avatarSeed: actor.avatarSeed,
-      isAgent: actor.isAgent,
+      createdAt: new Date(activity.createdAt),
+      actorName: known ? activity.actorName || t("common.unknown") : t("common.system"),
+      actorUuid: known ? activity.actorUuid : null,
+      avatarSeed: activity.actorAvatarSeed ?? null,
+      isAgent: activity.actorType === "agent",
     };
   });
 

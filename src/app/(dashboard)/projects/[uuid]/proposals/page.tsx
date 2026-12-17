@@ -6,7 +6,8 @@ import { getTranslations } from "next-intl/server";
 import { Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { listProposals } from "@/services/proposal.service";
+import { apiCall } from "@/lib/api-client";
+import type { listProposals } from "@/services/proposal.service";
 import { requireProjectPageAccess } from "../access-guard";
 import { ProposalKanban } from "./proposal-kanban";
 
@@ -19,15 +20,14 @@ export default async function ProposalsPage({ params }: PageProps) {
   const t = await getTranslations();
 
   // Access gate: unauthenticated → /login, no project access → 404
-  const { auth, accessLevel } = await requireProjectPageAccess(projectUuid);
+  const { accessLevel } = await requireProjectPageAccess(projectUuid);
   const canEdit = accessLevel !== "viewer";
 
-  const { proposals } = await listProposals({
-    companyUuid: auth.companyUuid,
-    projectUuid,
-    skip: 0,
-    take: 1000,
-  });
+  const res = await apiCall<Awaited<ReturnType<typeof listProposals>>["proposals"]>(
+    `/projects/${projectUuid}/proposals/overview`
+  );
+  if (!res.ok) throw new Error(`Failed to load proposals (${res.status}): ${res.message}`);
+  const proposals = res.data;
 
   const pendingCount = proposals.filter((p) => p.status === "pending").length;
 

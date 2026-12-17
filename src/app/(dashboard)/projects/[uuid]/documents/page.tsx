@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { FilePlus } from "lucide-react";
-import { listDocuments } from "@/services/document.service";
+import { apiCall } from "@/lib/api-client";
+import type { listDocuments } from "@/services/document.service";
 import { requireProjectPageAccess } from "../access-guard";
 import { CreateDocumentDialog } from "./create-document-dialog";
 import { AnimatedEmptyState } from "@/components/animated-empty-state";
@@ -25,15 +26,14 @@ export default async function DocumentsPage({ params, searchParams }: PageProps)
   const t = await getTranslations();
 
   // Access gate: unauthenticated → /login, no project access → 404
-  const { auth } = await requireProjectPageAccess(projectUuid);
+  await requireProjectPageAccess(projectUuid);
 
   // Get all Documents
-  const { documents: allDocuments } = await listDocuments({
-    companyUuid: auth.companyUuid,
-    projectUuid,
-    skip: 0,
-    take: 1000,
-  });
+  const res = await apiCall<Awaited<ReturnType<typeof listDocuments>>["documents"]>(
+    `/projects/${projectUuid}/documents/overview`
+  );
+  if (!res.ok) throw new Error(`Failed to load documents (${res.status}): ${res.message}`);
+  const allDocuments = res.data;
 
   // Calculate count per type
   const typeCounts = allDocuments.reduce((acc, doc) => {

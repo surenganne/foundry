@@ -1,39 +1,14 @@
 "use server";
 
-import { getServerAuthContext } from "@/lib/auth-server";
-import { listActivitiesWithActorNames, type ActivityResponse } from "@/services/activity.service";
-import { getTaskByUuid } from "@/services/task.service";
-import logger from "@/lib/logger";
-import { denyUnlessEntityAccess } from "@/lib/project-access-action";
+import { apiCall } from "@/lib/api-client";
+import type { ActivityResponse } from "@/services/activity.service";
 
 export async function getTaskActivitiesAction(
   taskUuid: string
 ): Promise<{ activities: ActivityResponse[]; total: number }> {
-  const auth = await getServerAuthContext();
-  if (!auth) {
-    return { activities: [], total: 0 };
-  }
-  if (await denyUnlessEntityAccess(auth, "task", taskUuid, "viewer")) {
-    return { activities: [], total: 0 };
-  }
-
-  try {
-    // Validate task exists
-    const task = await getTaskByUuid(auth.companyUuid, taskUuid);
-    if (!task) {
-      return { activities: [], total: 0 };
-    }
-
-    return await listActivitiesWithActorNames({
-      companyUuid: auth.companyUuid,
-      projectUuid: task.projectUuid,
-      targetType: "task",
-      targetUuid: taskUuid,
-      skip: 0,
-      take: 50,
-    });
-  } catch (error) {
-    logger.error({ err: error }, "Failed to get task activities");
-    return { activities: [], total: 0 };
-  }
+  // Newest 50 with actor names; a missing or hidden task is an empty list, as before.
+  const result = await apiCall<{ activities: ActivityResponse[]; total: number }>(
+    `/tasks/${encodeURIComponent(taskUuid)}/activities`
+  );
+  return result.ok ? result.data : { activities: [], total: 0 };
 }

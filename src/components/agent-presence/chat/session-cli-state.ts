@@ -9,7 +9,7 @@
 // overrides a stale `leased: true` — the terminal's running turn ends exactly when the
 // lease does.
 
-import { CLI_SESSION_TRIGGER } from "@/services/daemon-cli-lease";
+import { CLI_SESSION_TRIGGER } from "@/lib/cli-session-trigger";
 
 // The subset of the session payload these helpers read. Optional so older payloads (and
 // fixtures predating the change) degrade to "no CLI, bound, continuable".

@@ -1,161 +1,63 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// Project-access gate: allow by default (behavioural coverage lives in
-// src/app/(dashboard)/projects/__tests__/action-project-access.test.ts).
-vi.mock("@/lib/project-access-action", () => ({
-  denyUnlessProjectAccess: vi.fn(async () => null),
-  denyUnlessEntityAccess: vi.fn(async () => null),
-  denyUnlessProjectOperation: vi.fn(async () => null),
-}));
-import type { UserAuthContext } from "@/types/auth";
+const apiCall = vi.fn();
+vi.mock("@/lib/api-client", () => ({ apiCall: (...args: unknown[]) => apiCall(...args) }));
+const revalidatePath = vi.fn();
+vi.mock("next/cache", () => ({ revalidatePath: (...args: unknown[]) => revalidatePath(...args) }));
 
-const mockGetServerAuthContext = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/auth-server", () => ({
-  getServerAuthContext: mockGetServerAuthContext,
-}));
+import { createDocumentAction, deleteDocumentAction } from "../actions";
 
-const mockGetDocumentByUuidUnscoped = vi.hoisted(() => vi.fn());
-const mockDeleteDocument = vi.hoisted(() => vi.fn());
-vi.mock("@/services/document.service", () => ({
-  // Other exports used by sibling actions in the same file are stubbed so the
-  // module loads without pulling in prisma.
-  createDocument: vi.fn(),
-  getDocumentByUuidUnscoped: mockGetDocumentByUuidUnscoped,
-  deleteDocument: mockDeleteDocument,
-}));
+const ok = (data: unknown) => ({ ok: true, status: 200, data });
+const fail = (status: number) => ({ ok: false, status, code: "X", message: "boom" });
 
-vi.mock("@/services/activity.service", () => ({
-  createActivity: vi.fn(),
-}));
-
-vi.mock("@/services/project.service", () => ({
-  projectExists: vi.fn(),
-}));
-
-const mockRevalidatePath = vi.hoisted(() => vi.fn());
-vi.mock("next/cache", () => ({
-  revalidatePath: mockRevalidatePath,
-}));
-
-vi.mock("@/lib/logger", () => {
-  const noopLogger = {
-    error: vi.fn(),
-    warn: vi.fn(),
-    info: vi.fn(),
-    debug: vi.fn(),
-    child: vi.fn(() => noopLogger),
-  };
-  return { default: noopLogger };
+beforeEach(() => {
+  apiCall.mockReset();
+  revalidatePath.mockReset();
 });
 
-import { deleteDocumentAction } from "../actions";
-import { denyUnlessEntityAccess } from "@/lib/project-access-action";
+describe("createDocumentAction", () => {
+  it("posts the document and refreshes the list", async () => {
+    apiCall.mockResolvedValue(ok({ uuid: "d1" }));
+    const result = await createDocumentAction({ projectUuid: "p1", title: "T", type: "prd", content: "c" });
+    expect(result).toEqual({ success: true, documentUuid: "d1" });
+    expect(apiCall).toHaveBeenCalledWith("/projects/p1/documents", {
+      method: "POST",
+      body: { type: "prd", title: "T", content: "c" },
+    });
+    expect(revalidatePath).toHaveBeenCalledWith("/projects/p1/documents");
+  });
 
-const COMPANY_A = "company-a";
-const COMPANY_B = "company-b";
-const PROJECT_UUID = "project-1";
-const DOCUMENT_UUID = "doc-1";
-const DOCUMENTS_PATH = `/projects/${PROJECT_UUID}/documents`;
-
-function humanAuth(companyUuid = COMPANY_A): UserAuthContext {
-  return {
-    type: "user",
-    companyUuid,
-    actorUuid: "user-1",
-    email: "u@test.com",
-  };
-}
-
-function makeDocRow(overrides: Partial<{ uuid: string; companyUuid: string; projectUuid: string }> = {}) {
-  return {
-    uuid: DOCUMENT_UUID,
-    companyUuid: COMPANY_A,
-    projectUuid: PROJECT_UUID,
-    type: "prd",
-    title: "Doc",
-    content: null,
-    version: 1,
-    proposalUuid: null,
-    createdByUuid: "user-1",
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    ...overrides,
-  };
-}
+  it("reports failures without revalidating", async () => {
+    apiCall.mockResolvedValue(fail(500));
+    expect(await createDocumentAction({ projectUuid: "p1", title: "T", type: "prd", content: "" })).toEqual({
+      success: false,
+      error: "Failed to create document",
+    });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+});
 
 describe("deleteDocumentAction", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+  it("looks the document up for its project, deletes it and refreshes that project's list", async () => {
+    apiCall.mockResolvedValueOnce(ok({ uuid: "d1", project: { uuid: "p1" } })).mockResolvedValueOnce(ok({ deleted: true }));
+    expect(await deleteDocumentAction("d1")).toEqual({ success: true, projectUuid: "p1" });
+    expect(apiCall).toHaveBeenLastCalledWith("/documents/d1", { method: "DELETE" });
+    expect(revalidatePath).toHaveBeenCalledWith("/projects/p1/documents");
   });
 
-  it("maps project-access denials onto the button's lowercase error codes", async () => {
-    mockGetServerAuthContext.mockResolvedValue(humanAuth());
-    vi.mocked(denyUnlessEntityAccess).mockResolvedValueOnce({ success: false, error: "Document not found" });
-    expect(await deleteDocumentAction(DOCUMENT_UUID)).toEqual({ success: false, error: "not_found" });
-    vi.mocked(denyUnlessEntityAccess).mockResolvedValueOnce({
-      success: false,
-      error: "Insufficient project access",
-    });
-    expect(await deleteDocumentAction(DOCUMENT_UUID)).toEqual({ success: false, error: "forbidden" });
-    expect(mockDeleteDocument).not.toHaveBeenCalled();
+  it.each([
+    [401, "unauthorized"],
+    [403, "forbidden"],
+    [404, "not_found"],
+  ])("maps a %i on lookup to %s and does not delete", async (status, error) => {
+    apiCall.mockResolvedValue(fail(status));
+    expect(await deleteDocumentAction("d1")).toEqual({ success: false, error });
+    expect(apiCall).toHaveBeenCalledTimes(1);
   });
 
-  it("returns unauthorized when no auth context", async () => {
-    mockGetServerAuthContext.mockResolvedValue(null);
-
-    const result = await deleteDocumentAction(DOCUMENT_UUID);
-
-    expect(result).toEqual({ success: false, error: "unauthorized" });
-    expect(mockGetDocumentByUuidUnscoped).not.toHaveBeenCalled();
-    expect(mockDeleteDocument).not.toHaveBeenCalled();
-    expect(mockRevalidatePath).not.toHaveBeenCalled();
-  });
-
-  it("succeeds for a human user in the same company", async () => {
-    mockGetServerAuthContext.mockResolvedValue(humanAuth());
-    mockGetDocumentByUuidUnscoped.mockResolvedValue(makeDocRow());
-    mockDeleteDocument.mockResolvedValue(undefined);
-
-    const result = await deleteDocumentAction(DOCUMENT_UUID);
-
-    expect(result).toEqual({ success: true, projectUuid: PROJECT_UUID });
-    expect(mockGetDocumentByUuidUnscoped).toHaveBeenCalledWith(DOCUMENT_UUID);
-    expect(mockDeleteDocument).toHaveBeenCalledWith(DOCUMENT_UUID);
-    expect(mockRevalidatePath).toHaveBeenCalledWith(DOCUMENTS_PATH);
-  });
-
-  it("returns not_found when the document does not exist", async () => {
-    mockGetServerAuthContext.mockResolvedValue(humanAuth());
-    mockGetDocumentByUuidUnscoped.mockResolvedValue(null);
-
-    const result = await deleteDocumentAction(DOCUMENT_UUID);
-
-    expect(result).toEqual({ success: false, error: "not_found" });
-    expect(mockDeleteDocument).not.toHaveBeenCalled();
-    expect(mockRevalidatePath).not.toHaveBeenCalled();
-  });
-
-  it("returns forbidden for cross-company access and never calls deleteDocument", async () => {
-    mockGetServerAuthContext.mockResolvedValue(humanAuth(COMPANY_A));
-    mockGetDocumentByUuidUnscoped.mockResolvedValue(
-      makeDocRow({ companyUuid: COMPANY_B }),
-    );
-
-    const result = await deleteDocumentAction(DOCUMENT_UUID);
-
-    expect(result).toEqual({ success: false, error: "forbidden" });
-    expect(mockDeleteDocument).not.toHaveBeenCalled();
-    expect(mockRevalidatePath).not.toHaveBeenCalled();
-  });
-
-  it("returns the underlying error message when deleteDocument throws", async () => {
-    mockGetServerAuthContext.mockResolvedValue(humanAuth());
-    mockGetDocumentByUuidUnscoped.mockResolvedValue(makeDocRow());
-    mockDeleteDocument.mockRejectedValue(new Error("DB connection lost"));
-
-    const result = await deleteDocumentAction(DOCUMENT_UUID);
-
-    expect(result).toEqual({ success: false, error: "DB connection lost" });
-    expect(mockRevalidatePath).not.toHaveBeenCalled();
+  it("maps a failed delete", async () => {
+    apiCall.mockResolvedValueOnce(ok({ uuid: "d1", project: { uuid: "p1" } })).mockResolvedValueOnce(fail(404));
+    expect(await deleteDocumentAction("d1")).toEqual({ success: false, error: "not_found" });
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 });

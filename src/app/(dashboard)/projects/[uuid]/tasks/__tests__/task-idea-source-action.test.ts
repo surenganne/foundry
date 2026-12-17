@@ -1,36 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ auth: vi.fn(), access: vi.fn(), getIdea: vi.fn() }));
+const apiCall = vi.fn();
+vi.mock("@/lib/api-client", () => ({ apiCall: (...args: unknown[]) => apiCall(...args) }));
 
-vi.mock("@/lib/auth-server", () => ({ getServerAuthContext: mocks.auth }));
-vi.mock("@/lib/project-access-action", () => ({ denyUnlessEntityAccess: mocks.access }));
-vi.mock("@/services/proposal.service", () => ({ getProposalByUuid: vi.fn() }));
-vi.mock("@/services/idea.service", () => ({ getIdeaByUuid: mocks.getIdea }));
+import { getTaskIdeaSourceAction, getTaskSourceAction } from "../[taskUuid]/source-actions";
 
-import { getTaskIdeaSourceAction } from "../[taskUuid]/source-actions";
+beforeEach(() => apiCall.mockReset());
 
-beforeEach(() => {
-  vi.resetAllMocks();
-  mocks.auth.mockResolvedValue({ type: "user", companyUuid: "c", actorUuid: "u" });
-  mocks.access.mockResolvedValue(null);
-});
-
-describe("getTaskIdeaSourceAction", () => {
-  it("returns the linked idea's uuid and title, company-scoped", async () => {
-    mocks.getIdea.mockResolvedValue({ uuid: "idea-1", title: "Login idea", content: "secret" });
+describe("task source actions", () => {
+  it("returns only the linked idea's uuid and title", async () => {
+    apiCall.mockResolvedValue({ ok: true, status: 200, data: { uuid: "idea-1", title: "Login idea", content: "secret" } });
     expect(await getTaskIdeaSourceAction("idea-1")).toEqual({ uuid: "idea-1", title: "Login idea" });
-    expect(mocks.getIdea).toHaveBeenCalledWith("c", "idea-1");
-    expect(mocks.access).toHaveBeenCalledWith(expect.anything(), "idea", "idea-1", "viewer");
+    expect(apiCall).toHaveBeenCalledWith("/ideas/idea-1");
   });
 
-  it("resolves to null when unauthenticated, denied, missing, or on error", async () => {
-    mocks.auth.mockResolvedValueOnce(null);
+  it("returns only the proposal's uuid and title", async () => {
+    apiCall.mockResolvedValue({ ok: true, status: 200, data: { uuid: "p1", title: "Plan", status: "approved" } });
+    expect(await getTaskSourceAction("p1")).toEqual({ uuid: "p1", title: "Plan" });
+  });
+
+  it("resolves to null when the API refuses or the entity is missing", async () => {
+    apiCall.mockResolvedValue({ ok: false, status: 404, code: "NOT_FOUND", message: "x" });
     expect(await getTaskIdeaSourceAction("idea-1")).toBeNull();
-    mocks.access.mockResolvedValueOnce({ success: false, error: "Idea not found" });
-    expect(await getTaskIdeaSourceAction("idea-1")).toBeNull();
-    mocks.getIdea.mockResolvedValueOnce(null);
-    expect(await getTaskIdeaSourceAction("idea-1")).toBeNull();
-    mocks.getIdea.mockRejectedValueOnce(new Error("db"));
-    expect(await getTaskIdeaSourceAction("idea-1")).toBeNull();
+    expect(await getTaskSourceAction("p1")).toBeNull();
   });
 });

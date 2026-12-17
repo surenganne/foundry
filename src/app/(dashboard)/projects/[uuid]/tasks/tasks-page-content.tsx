@@ -3,7 +3,8 @@
 
 import { getTranslations } from "next-intl/server";
 import { Clock } from "lucide-react";
-import { listTasks } from "@/services/task.service";
+import { apiCall } from "@/lib/api-client";
+import type { listTasks } from "@/services/task.service";
 import { requireProjectPageAccess, requireEntityInProject } from "../access-guard";
 import { TaskViewToggle } from "./task-view-toggle";
 
@@ -26,12 +27,9 @@ export async function TasksPageContent({
   }
 
   // Get all Tasks
-  const { tasks } = await listTasks({
-    companyUuid: auth.companyUuid,
-    projectUuid,
-    skip: 0,
-    take: 1000,
-  });
+  const res = await apiCall<Awaited<ReturnType<typeof listTasks>>["tasks"]>(`/projects/${projectUuid}/tasks/overview`);
+  if (!res.ok) throw new Error(`Failed to load tasks (${res.status}): ${res.message}`);
+  const tasks = res.data;
 
   const totalHours = tasks.reduce((sum, task) => sum + (task.storyPoints || 0), 0);
 

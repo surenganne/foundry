@@ -17,7 +17,8 @@
 //    fragment for query call sites.
 
 /** Trigger of the turn that represents a foreground CLI run (D2/D8). */
-export const CLI_SESSION_TRIGGER = "cli_session" as const;
+import { CLI_SESSION_TRIGGER } from "@/lib/cli-session-trigger";
+export { CLI_SESSION_TRIGGER };
 
 /** Lease TTL: a lease not renewed within this window is treated as released (D1). */
 export const CLI_LEASE_TTL_SEC = 60;

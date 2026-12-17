@@ -4,7 +4,8 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { requireProjectPageAccess } from "../../access-guard";
-import { listIdeas } from "@/services/idea.service";
+import { apiCall } from "@/lib/api-client";
+import type { listIdeas } from "@/services/idea.service";
 import { CreateProposalForm } from "./create-proposal-form";
 
 interface PageProps {
@@ -18,21 +19,16 @@ export default async function NewProposalPage({ params, searchParams }: PageProp
   const t = await getTranslations();
 
   // Access gate: unauthenticated → /login, no project access → 404
-  const { auth, accessLevel } = await requireProjectPageAccess(projectUuid);
+  const { accessLevel } = await requireProjectPageAccess(projectUuid);
   // Viewers cannot create proposals (the server rejects it too) — send them back.
   if (accessLevel === "viewer") redirect(`/projects/${projectUuid}/proposals`);
 
   // Get user's claimed Ideas (only assignees can create Proposals)
-  const { ideas } = await listIdeas({
-    companyUuid: auth.companyUuid,
-    projectUuid,
-    skip: 0,
-    take: 100,
-    assignedToMe: true,
-    actorUuid: auth.actorUuid,
-    actorType: auth.type,
-    ownerUuid: auth.ownerUuid,
-  });
+  const res = await apiCall<Awaited<ReturnType<typeof listIdeas>>["ideas"]>(
+    `/projects/${projectUuid}/ideas/assigned-to-me`
+  );
+  if (!res.ok) throw new Error(`Failed to load ideas (${res.status}): ${res.message}`);
+  const ideas = res.data;
 
   // All ideas with resolved elaboration are available (ideas can be reused across proposals)
   const availableIdeas = ideas;

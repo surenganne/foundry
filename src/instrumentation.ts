@@ -4,6 +4,8 @@ export async function register() {
     // never sets a fallback secret. Must run before any service is loaded.
     const { warnOnInsecureNextAuthSecret } = await import("./lib/secret-check");
     warnOnInsecureNextAuthSecret();
-    await import("./services/notification-listener");
+    // With the FastAPI backend (FOUNDRY_API_URL set) its own listener fans activities out; running both would
+    // notify twice. Set this at runtime as well as build time.
+    if (!process.env.FOUNDRY_API_URL) await import("./services/notification-listener");
   }
 }

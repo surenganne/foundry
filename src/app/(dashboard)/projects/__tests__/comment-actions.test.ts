@@ -1,194 +1,61 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// Project-access gate: allow by default (behavioural coverage lives in
-// src/app/(dashboard)/projects/__tests__/action-project-access.test.ts).
-vi.mock("@/lib/project-access-action", () => ({
-  denyUnlessProjectAccess: vi.fn(async () => null),
-  denyUnlessEntityAccess: vi.fn(async () => null),
-  denyUnlessProjectOperation: vi.fn(async () => null),
-}));
-import type { UserAuthContext } from "@/types/auth";
+const apiCall = vi.fn();
+vi.mock("@/lib/api-client", () => ({ apiCall: (...args: unknown[]) => apiCall(...args) }));
 
-const mockGetServerAuthContext = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/auth-server", () => ({
-  getServerAuthContext: mockGetServerAuthContext,
-}));
+import { createCommentAction, deleteCommentAction, getCommentsAction } from "../comment-actions";
 
-const mockListComments = vi.hoisted(() => vi.fn());
-const mockResolveAgentOwners = vi.hoisted(() => vi.fn());
-const mockDeleteComment = vi.hoisted(() => vi.fn());
-vi.mock("@/services/comment.service", () => ({
-  // Sibling actions in the same module reference these — stub so the module
-  // loads without pulling in prisma.
-  listComments: mockListComments,
-  createComment: vi.fn(),
-  deleteComment: mockDeleteComment,
-  resolveProjectUuid: vi.fn(),
-  resolveAgentOwners: mockResolveAgentOwners,
-}));
+beforeEach(() => apiCall.mockReset());
 
-vi.mock("@/services/activity.service", () => ({
-  createActivity: vi.fn(),
-}));
+describe("getCommentsAction", () => {
+  it("defaults to cursor mode (limit 10) and maps the page", async () => {
+    apiCall.mockResolvedValue({ ok: true, status: 200, data: { comments: [{ uuid: "c1" }], total: 1, nextCursor: null, hasMore: false } });
+    const result = await getCommentsAction("task", "t1");
+    expect(apiCall).toHaveBeenCalledWith("/comments", {
+      query: { targetType: "task", targetUuid: "t1", cursor: undefined, limit: 10 },
+    });
+    expect(result).toEqual({ success: true, comments: [{ uuid: "c1" }], total: 1, nextCursor: null, hasMore: false });
+  });
 
-vi.mock("@/lib/logger", () => {
-  const noopLogger = {
-    error: vi.fn(),
-    warn: vi.fn(),
-    info: vi.fn(),
-    debug: vi.fn(),
-    child: vi.fn(() => noopLogger),
-  };
-  return { default: noopLogger };
+  it("passes cursor and limit through", async () => {
+    apiCall.mockResolvedValue({ ok: true, status: 200, data: { comments: [], total: 5, nextCursor: "c9", hasMore: true } });
+    await getCommentsAction("idea", "i1", { cursor: "c5", limit: 3 });
+    expect(apiCall.mock.calls[0][1].query).toMatchObject({ cursor: "c5", limit: 3 });
+  });
+
+  it("rejects an invalid target type without calling the API, and maps API failures", async () => {
+    // @ts-expect-error deliberately invalid
+    expect(await getCommentsAction("project", "p1")).toEqual({ success: false, error: "Invalid target type: project" });
+    expect(apiCall).not.toHaveBeenCalled();
+    apiCall.mockResolvedValue({ ok: false, status: 401, code: "UNAUTHORIZED", message: "x" });
+    expect(await getCommentsAction("task", "t1")).toEqual({ success: false, error: "Unauthorized" });
+    apiCall.mockResolvedValue({ ok: false, status: 404, code: "NOT_FOUND", message: "x" });
+    expect(await getCommentsAction("task", "t1")).toEqual({ success: false, error: "Failed to load comments" });
+  });
 });
 
-import { deleteCommentAction, getCommentsAction } from "../comment-actions";
-
-const COMPANY = "company-a";
-const TARGET = "idea-1";
-
-function humanAuth(): UserAuthContext {
-  return { type: "user", companyUuid: COMPANY, actorUuid: "user-1", email: "u@test.com" };
-}
-
-beforeEach(() => {
-  vi.clearAllMocks();
-  mockGetServerAuthContext.mockResolvedValue(humanAuth());
-  // resolveAgentOwners passes comments through unchanged in these tests.
-  mockResolveAgentOwners.mockImplementation(async (comments: unknown[]) => comments);
-});
-
-describe("getCommentsAction (cursor pagination)", () => {
-  it("defaults to cursor mode with limit 10 and no cursor when opts omitted (back-compat call shape)", async () => {
-    mockListComments.mockResolvedValue({
-      comments: [{ uuid: "c1" }],
-      total: 1,
-      nextCursor: null,
-      hasMore: false,
-    });
-
-    const result = await getCommentsAction("idea", TARGET);
-
-    expect(result).toEqual({
-      success: true,
-      comments: [{ uuid: "c1" }],
-      total: 1,
-      nextCursor: null,
-      hasMore: false,
-    });
-    expect(mockListComments).toHaveBeenCalledWith({
-      companyUuid: COMPANY,
-      targetType: "idea",
-      targetUuid: TARGET,
-      cursor: null,
-      limit: 10,
+describe("createCommentAction", () => {
+  it("trims the content and posts it", async () => {
+    apiCall.mockResolvedValue({ ok: true, status: 200, data: { uuid: "c1" } });
+    expect(await createCommentAction("task", "t1", "  hi  ")).toEqual({ success: true, comment: { uuid: "c1" } });
+    expect(apiCall).toHaveBeenCalledWith("/comments", {
+      method: "POST",
+      body: { targetType: "task", targetUuid: "t1", content: "hi" },
     });
   });
 
-  it("passes cursor + limit through to listComments and returns continuation metadata", async () => {
-    mockListComments.mockResolvedValue({
-      comments: [{ uuid: "older-1" }],
-      total: 30,
-      nextCursor: "older-1",
-      hasMore: true,
-    });
-
-    const result = await getCommentsAction("idea", TARGET, { cursor: "c-cursor", limit: 5 });
-
-    expect(result).toEqual({
-      success: true,
-      comments: [{ uuid: "older-1" }],
-      total: 30,
-      nextCursor: "older-1",
-      hasMore: true,
-    });
-    expect(mockListComments).toHaveBeenCalledWith({
-      companyUuid: COMPANY,
-      targetType: "idea",
-      targetUuid: TARGET,
-      cursor: "c-cursor",
-      limit: 5,
-    });
-  });
-
-  it("resolves agent owners on the page slice", async () => {
-    const enriched = [{ uuid: "c1", author: { type: "agent", uuid: "a1", owner: { uuid: "o1", name: "Owner" } } }];
-    mockListComments.mockResolvedValue({ comments: [{ uuid: "c1" }], total: 1, nextCursor: null, hasMore: false });
-    mockResolveAgentOwners.mockResolvedValue(enriched);
-
-    const result = await getCommentsAction("idea", TARGET, { limit: 10 });
-
-    expect(mockResolveAgentOwners).toHaveBeenCalledWith([{ uuid: "c1" }]);
-    expect(result.success && result.comments).toEqual(enriched);
-  });
-
-  it("returns Unauthorized when there is no auth context", async () => {
-    mockGetServerAuthContext.mockResolvedValue(null);
-
-    const result = await getCommentsAction("idea", TARGET);
-
-    expect(result).toEqual({ success: false, error: "Unauthorized" });
-    expect(mockListComments).not.toHaveBeenCalled();
-  });
-
-  it("rejects an invalid target type", async () => {
-    const result = await getCommentsAction("bogus" as "idea", TARGET);
-
-    expect(result.success).toBe(false);
-    expect(mockListComments).not.toHaveBeenCalled();
-  });
-
-  it("returns an error result when listComments throws", async () => {
-    mockListComments.mockRejectedValue(new Error("DB down"));
-
-    const result = await getCommentsAction("idea", TARGET, { limit: 10 });
-
-    expect(result).toEqual({ success: false, error: "Failed to load comments" });
+  it("refuses blank content locally", async () => {
+    expect(await createCommentAction("task", "t1", "   ")).toEqual({ success: false, error: "Comment content is required" });
+    expect(apiCall).not.toHaveBeenCalled();
   });
 });
 
 describe("deleteCommentAction", () => {
-  it("uses only the authenticated user's company and identity", async () => {
-    mockDeleteComment.mockResolvedValue(undefined);
-
-    const result = await deleteCommentAction("comment-1");
-
-    expect(result).toEqual({ success: true });
-    expect(mockDeleteComment).toHaveBeenCalledWith({
-      companyUuid: COMPANY,
-      commentUuid: "comment-1",
-      actingUserUuid: "user-1",
-    });
-  });
-
-  it("returns Unauthorized without calling the service when auth is missing", async () => {
-    mockGetServerAuthContext.mockResolvedValue(null);
-
-    const result = await deleteCommentAction("comment-1");
-
-    expect(result).toEqual({ success: false, error: "Unauthorized" });
-    expect(mockDeleteComment).not.toHaveBeenCalled();
-  });
-
-  it("returns a stable failure result when the service rejects deletion", async () => {
-    mockDeleteComment.mockRejectedValue(new Error("Comment cannot be deleted"));
-
-    const result = await deleteCommentAction("comment-1");
-
-    expect(result).toEqual({
-      success: false,
-      error: "Failed to delete comment",
-    });
-  });
-
-  it("returns the same stable failure result for unexpected persistence errors", async () => {
-    mockDeleteComment.mockRejectedValue(new Error("DB down"));
-
-    const result = await deleteCommentAction("comment-1");
-
-    expect(result).toEqual({
-      success: false,
-      error: "Failed to delete comment",
-    });
+  it("maps success and failure", async () => {
+    apiCall.mockResolvedValue({ ok: true, status: 200, data: { deleted: true } });
+    expect(await deleteCommentAction("c1")).toEqual({ success: true });
+    expect(apiCall).toHaveBeenCalledWith("/comments/c1", { method: "DELETE" });
+    apiCall.mockResolvedValue({ ok: false, status: 400, code: "BAD_REQUEST", message: "Comment cannot be deleted" });
+    expect(await deleteCommentAction("c1")).toEqual({ success: false, error: "Failed to delete comment" });
   });
 });

@@ -1,45 +1,29 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getServerAuthContext } from "@/lib/auth-server";
-import {
-  getElaboration,
-  answerElaboration,
-  skipElaboration,
-  verifyElaboration,
-} from "@/services/elaboration.service";
-import { prisma } from "@/lib/prisma";
+import { apiCall } from "@/lib/api-client";
 import type {
   ElaborationResponse,
   AnswerInput,
   ElaborationRoundResponse,
 } from "@/types/elaboration";
-import logger from "@/lib/logger";
-import { denyUnlessEntityAccess } from "@/lib/project-access-action";
+
+// The actions carry no project uuid, so refresh the idea pages by route pattern.
+function refreshIdeaPages() {
+  revalidatePath("/projects/[uuid]/ideas/[ideaUuid]", "page");
+  revalidatePath("/projects/[uuid]/ideas", "page");
+}
+
+const fail = (status: number, message: string, generic: string) => ({
+  success: false as const,
+  error: status === 401 ? "Unauthorized" : status === 403 || status === 404 || status === 400 || status === 409 ? message : generic,
+});
 
 export async function getElaborationAction(
   ideaUuid: string
 ): Promise<{ success: boolean; data?: ElaborationResponse; error?: string }> {
-  const auth = await getServerAuthContext();
-  if (!auth) {
-    return { success: false, error: "Unauthorized" };
-  }
-  const denied = await denyUnlessEntityAccess(auth, "idea", ideaUuid, "viewer");
-  if (denied) return denied;
-
-  try {
-    const data = await getElaboration({
-      companyUuid: auth.companyUuid,
-      ideaUuid,
-    });
-    return { success: true, data };
-  } catch (error) {
-    logger.error({ err: error }, "Failed to get elaboration");
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Failed to get elaboration",
-    };
-  }
+  const result = await apiCall<ElaborationResponse>(`/ideas/${encodeURIComponent(ideaUuid)}/elaboration`);
+  return result.ok ? { success: true, data: result.data } : fail(result.status, result.message, "Failed to get elaboration");
 }
 
 export async function submitElaborationAnswersAction(
@@ -47,115 +31,36 @@ export async function submitElaborationAnswersAction(
   roundUuid: string,
   answers: AnswerInput[]
 ): Promise<{ success: boolean; data?: ElaborationRoundResponse; error?: string }> {
-  const auth = await getServerAuthContext();
-  if (!auth) {
-    return { success: false, error: "Unauthorized" };
-  }
-  const denied = await denyUnlessEntityAccess(auth, "idea", ideaUuid, "editor");
-  if (denied) return denied;
-
-  try {
-    const data = await answerElaboration({
-      companyUuid: auth.companyUuid,
-      ideaUuid,
-      roundUuid,
-      actorUuid: auth.actorUuid,
-      actorType: auth.type,
-      answers,
-    });
-
-    // Revalidate the ideas page so the panel refreshes
-    const idea = await prisma.idea.findFirst({ where: { uuid: ideaUuid, companyUuid: auth.companyUuid } });
-    if (idea) {
-      revalidatePath(`/projects/${idea.projectUuid}/ideas/${ideaUuid}`);
-      revalidatePath(`/projects/${idea.projectUuid}/ideas`);
-    }
-
-    return { success: true, data };
-  } catch (error) {
-    logger.error({ err: error }, "Failed to submit elaboration answers");
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Failed to submit answers",
-    };
-  }
+  const result = await apiCall<ElaborationRoundResponse>(`/ideas/${encodeURIComponent(ideaUuid)}/elaboration/answers`, {
+    method: "POST",
+    body: { roundUuid, answers },
+  });
+  if (!result.ok) return fail(result.status, result.message, "Failed to submit answers");
+  refreshIdeaPages();
+  return { success: true, data: result.data };
 }
 
 export async function verifyElaborationAction(
   ideaUuid: string
 ): Promise<{ success: boolean; data?: ElaborationResponse; error?: string }> {
-  const auth = await getServerAuthContext();
-  if (!auth) {
-    return { success: false, error: "Unauthorized" };
-  }
-
-  // Human-only path: only authenticated users (or super admins) may verify an
-  // Idea's elaboration. Agents use the assignee-gated foundry_pm_validate_elaboration
-  // tool, not this server action.
-  if (auth.type !== "user" && auth.type !== "super_admin") {
-    return { success: false, error: "Only users can verify elaboration" };
-  }
-  const denied = await denyUnlessEntityAccess(auth, "idea", ideaUuid, "editor");
-  if (denied) return denied;
-
-  try {
-    const data = await verifyElaboration({
-      companyUuid: auth.companyUuid,
-      ideaUuid,
-      actorUuid: auth.actorUuid,
-      actorType: auth.type,
-    });
-
-    // Revalidate the ideas page so the panel refreshes
-    const idea = await prisma.idea.findFirst({ where: { uuid: ideaUuid, companyUuid: auth.companyUuid } });
-    if (idea) {
-      revalidatePath(`/projects/${idea.projectUuid}/ideas/${ideaUuid}`);
-      revalidatePath(`/projects/${idea.projectUuid}/ideas`);
-    }
-
-    return { success: true, data };
-  } catch (error) {
-    logger.error({ err: error }, "Failed to verify elaboration");
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Failed to verify elaboration",
-    };
-  }
+  // Human-only: the backend refuses agents; agents use the assignee-gated MCP tool instead.
+  const result = await apiCall<ElaborationResponse>(`/ideas/${encodeURIComponent(ideaUuid)}/verify-elaboration`, {
+    method: "POST",
+  });
+  if (!result.ok) return fail(result.status, result.message, "Failed to verify elaboration");
+  refreshIdeaPages();
+  return { success: true, data: result.data };
 }
 
 export async function skipElaborationAction(
   ideaUuid: string,
   reason: string
 ): Promise<{ success: boolean; error?: string }> {
-  const auth = await getServerAuthContext();
-  if (!auth) {
-    return { success: false, error: "Unauthorized" };
-  }
-  const denied = await denyUnlessEntityAccess(auth, "idea", ideaUuid, "editor");
-  if (denied) return denied;
-
-  try {
-    await skipElaboration({
-      companyUuid: auth.companyUuid,
-      ideaUuid,
-      actorUuid: auth.actorUuid,
-      actorType: auth.type,
-      reason,
-    });
-
-    // Revalidate the ideas page so the panel refreshes
-    const idea = await prisma.idea.findFirst({ where: { uuid: ideaUuid, companyUuid: auth.companyUuid } });
-    if (idea) {
-      revalidatePath(`/projects/${idea.projectUuid}/ideas/${ideaUuid}`);
-      revalidatePath(`/projects/${idea.projectUuid}/ideas`);
-    }
-
-    return { success: true };
-  } catch (error) {
-    logger.error({ err: error }, "Failed to skip elaboration");
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Failed to skip elaboration",
-    };
-  }
+  const result = await apiCall(`/ideas/${encodeURIComponent(ideaUuid)}/elaboration/skip`, {
+    method: "POST",
+    body: { reason },
+  });
+  if (!result.ok) return fail(result.status, result.message, "Failed to skip elaboration");
+  refreshIdeaPages();
+  return { success: true };
 }

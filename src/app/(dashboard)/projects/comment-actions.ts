@@ -1,17 +1,7 @@
 "use server";
 
-import { getServerAuthContext } from "@/lib/auth-server";
-import {
-  listComments,
-  createComment,
-  deleteComment,
-  resolveProjectUuid,
-  resolveAgentOwners,
-  type CommentWithOwner,
-} from "@/services/comment.service";
-import { createActivity } from "@/services/activity.service";
-import logger from "@/lib/logger";
-import { denyUnlessEntityAccess } from "@/lib/project-access-action";
+import { apiCall } from "@/lib/api-client";
+import type { CommentWithOwner } from "@/services/comment.service";
 
 const VALID_TARGET_TYPES = ["idea", "proposal", "task", "document"] as const;
 type TargetType = (typeof VALID_TARGET_TYPES)[number];
@@ -23,10 +13,8 @@ const DEFAULT_COMMENT_PAGE_SIZE = 10;
 /**
  * Get comments for any entity type, with agent owner resolution.
  *
- * Cursor-paginated by default (newest-first, one page of `opts.limit`). Pass
- * `opts.cursor` (a comment uuid) to load the page strictly older than it. The
- * signature stays backward compatible: callers that omit `opts` get the newest
- * page. The returned `nextCursor`/`hasMore` drive infinite scroll.
+ * Cursor-paginated (newest-first, one page of `opts.limit`). Pass `opts.cursor` (a comment uuid) to load the page
+ * strictly older than it. The returned `nextCursor`/`hasMore` drive infinite scroll.
  */
 export async function getCommentsAction(
   targetType: TargetType,
@@ -42,43 +30,31 @@ export async function getCommentsAction(
     }
   | { success: false; error: string }
 > {
-  const auth = await getServerAuthContext();
-  if (!auth) {
-    return { success: false, error: "Unauthorized" };
-  }
-
   if (!VALID_TARGET_TYPES.includes(targetType)) {
     return { success: false, error: `Invalid target type: ${targetType}` };
   }
-  const denied = await denyUnlessEntityAccess(auth, targetType, targetUuid, "viewer");
-  if (denied) return denied;
-
-  try {
-    const result = await listComments({
-      companyUuid: auth.companyUuid,
+  const result = await apiCall<{
+    comments: CommentWithOwner[];
+    total: number;
+    nextCursor: string | null;
+    hasMore: boolean;
+  }>("/comments", {
+    query: {
       targetType,
       targetUuid,
-      cursor: opts?.cursor ?? null,
+      cursor: opts?.cursor ?? undefined,
       limit: opts?.limit ?? DEFAULT_COMMENT_PAGE_SIZE,
-    });
-
-    const commentsWithOwner = await resolveAgentOwners(result.comments);
-
-    return {
-      success: true,
-      comments: commentsWithOwner,
-      total: result.total,
-      nextCursor: result.nextCursor ?? null,
-      hasMore: result.hasMore ?? false,
-    };
-  } catch (error) {
-    logger.error({ err: error, targetType }, "Failed to get comments");
-    return { success: false, error: `Failed to load comments` };
+    },
+  });
+  if (!result.ok) {
+    return { success: false, error: result.status === 401 ? "Unauthorized" : "Failed to load comments" };
   }
+  const { comments, total, nextCursor, hasMore } = result.data;
+  return { success: true, comments, total, nextCursor: nextCursor ?? null, hasMore: hasMore ?? false };
 }
 
 /**
- * Create a comment on any entity type, with activity recording.
+ * Create a comment on any entity type. The dashboard header makes the backend record the `comment_added` activity.
  */
 export async function createCommentAction(
   targetType: TargetType,
@@ -88,79 +64,27 @@ export async function createCommentAction(
   | { success: true; comment: CommentWithOwner }
   | { success: false; error: string }
 > {
-  const auth = await getServerAuthContext();
-  if (!auth) {
-    return { success: false, error: "Unauthorized" };
-  }
-
   if (!VALID_TARGET_TYPES.includes(targetType)) {
     return { success: false, error: `Invalid target type: ${targetType}` };
   }
-
   if (!content.trim()) {
     return { success: false, error: "Comment content is required" };
   }
-  const denied = await denyUnlessEntityAccess(auth, targetType, targetUuid, "editor");
-  if (denied) return denied;
-
-  try {
-    const comment = await createComment({
-      companyUuid: auth.companyUuid,
-      targetType,
-      targetUuid,
-      content: content.trim(),
-      authorType: auth.type,
-      authorUuid: auth.actorUuid,
-    });
-
-    // Record activity for notification pipeline
-    const projectUuid = await resolveProjectUuid(targetType, targetUuid, auth.companyUuid);
-    if (projectUuid) {
-      await createActivity({
-        companyUuid: auth.companyUuid,
-        projectUuid,
-        targetType,
-        targetUuid,
-        actorType: auth.type,
-        actorUuid: auth.actorUuid,
-        action: "comment_added",
-      });
-    }
-
-    const [commentWithOwner] = await resolveAgentOwners([comment]);
-
-    return { success: true, comment: commentWithOwner };
-  } catch (error) {
-    logger.error({ err: error, targetType }, "Failed to create comment");
-    return { success: false, error: "Failed to create comment" };
-  }
+  const result = await apiCall<CommentWithOwner>("/comments", {
+    method: "POST",
+    body: { targetType, targetUuid, content: content.trim() },
+  });
+  if (result.ok) return { success: true, comment: result.data };
+  return { success: false, error: result.status === 401 ? "Unauthorized" : "Failed to create comment" };
 }
 
 /**
- * Delete a comment as the currently authenticated dashboard user.
- *
- * Ownership is intentionally not accepted from the client. The service derives
- * authorization from the persisted comment author and the acting user's UUID.
+ * Delete a comment as the signed-in user. Ownership is decided by the backend from the stored author.
  */
 export async function deleteCommentAction(
   commentUuid: string
 ): Promise<{ success: true } | { success: false; error: string }> {
-  const auth = await getServerAuthContext();
-  if (!auth) {
-    return { success: false, error: "Unauthorized" };
-  }
-  const denied = await denyUnlessEntityAccess(auth, "comment", commentUuid, "editor");
-  if (denied) return denied;
-
-  try {
-    await deleteComment({
-      companyUuid: auth.companyUuid,
-      commentUuid,
-      actingUserUuid: auth.actorUuid,
-    });
-    return { success: true };
-  } catch (error) {
-    logger.error({ err: error, commentUuid }, "Failed to delete comment");
-    return { success: false, error: "Failed to delete comment" };
-  }
+  const result = await apiCall(`/comments/${encodeURIComponent(commentUuid)}`, { method: "DELETE" });
+  if (result.ok) return { success: true };
+  return { success: false, error: result.status === 401 ? "Unauthorized" : "Failed to delete comment" };
 }
