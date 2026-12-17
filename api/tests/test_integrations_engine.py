@@ -16,9 +16,7 @@ from sqlalchemy import select, update
 from app.auth.context import UserAuthContext
 from app.auth.dependencies import get_session, require_auth
 from app.config import Settings
-from app.core.event_bus import event_bus
 from app.integrations import registry
-from app.integrations.base import Credentials
 from app.integrations.crypto import Crypto, generate_key
 from app.integrations.errors import ProviderError
 from app.integrations.testing import FakeProvider
@@ -37,8 +35,8 @@ from app.services import integration_sync as sync
 from app.services import integration_worker as worker
 from app.services import tasks
 from tests.conftest import ADMIN_URL, make_app
-from tests.test_projects import create
 from tests.test_project_groups import SF, _world
+from tests.test_projects import create
 from tests.test_tasks import _task
 
 pytestmark = pytest.mark.skipif(not ADMIN_URL, reason="FOUNDRY_TEST_DATABASE_URL not set")
@@ -48,7 +46,7 @@ MAPPING = {"open": "s_todo", "in_progress": "s_doing", "to_verify": "s_review", 
 
 
 def cfg(**kw: Any) -> Settings:
-    return Settings(  # type: ignore[arg-type,call-arg]
+    return Settings(
         NODE_ENV="production", INTEGRATIONS_ENCRYPTION_KEY=KEY, PUBLIC_BASE_URL="https://foundry.example.com", **kw
     )
 
@@ -65,7 +63,7 @@ async def setup(
     sf: SF, *, auth_type: str = "token", creds: dict[str, Any] | None = None, **link_flags: Any
 ) -> SimpleNamespace:
     w = await _world(sf)
-    w.project = (await create(sf, w, 1, "P"))["uuid"]
+    w.project = (await create(sf, w, 0, "P"))["uuid"]  # u[0]: oldest user, so also the implicit company admin
     conn_uuid = str(uuid.uuid4())
     data = creds or {"access_token": "good-token"}
     async with sf() as s, s.begin():
@@ -126,7 +124,7 @@ async def make_due(sf: SF) -> None:
         await s.commit()
 
 
-# ---- outbound enqueue -----------------------------------------------------------------------------------------------
+# ---- outbound enqueue -----------------------------------------------------------------------------
 async def test_listener_enqueues_on_real_task_events_and_dedupes(session_factory: SF, fake: FakeProvider) -> None:
     sf = session_factory
     w = await setup(sf)
@@ -225,7 +223,7 @@ async def test_comments_are_synced_only_when_enabled(session_factory: SF, fake: 
         assert await sync.handle_activity(s, event) == 0
 
 
-# ---- worker ---------------------------------------------------------------------------------------------------------------
+# ---- worker ---------------------------------------------------------------------------------------
 async def test_worker_pushes_minimal_fields_and_never_people(session_factory: SF, fake: FakeProvider) -> None:
     sf = session_factory
     w = await setup(sf)
@@ -373,7 +371,7 @@ async def test_concurrent_workers_never_claim_the_same_row(session_factory: SF, 
         assert [r.id for r in await worker.claim(again)] == locked_ids  # the leased third row is not re-served
 
 
-# ---- inbound: webhooks ----------------------------------------------------------------------------------------------------
+# ---- inbound: webhooks ----------------------------------------------------------------------------
 async def client_for(sf: SF) -> httpx.AsyncClient:
     app = make_app(INTEGRATIONS_ENCRYPTION_KEY=KEY, PUBLIC_BASE_URL="https://foundry.example.com")
 
@@ -437,8 +435,8 @@ async def test_webhook_for_a_disconnected_key_and_malformed_payload(session_fact
     sf = session_factory
     w = await setup(sf)
     c = await client_for(sf)
-    import hmac
     import hashlib
+    import hmac
 
     body = b"not json"
     sig = hmac.new(b"whsec", body, hashlib.sha256).hexdigest()
@@ -484,7 +482,7 @@ async def test_handshake_secret_is_only_accepted_during_registration(session_fac
     assert (await get(sf, Task, uuid=t)).title == "Signed by vendor secret"
 
 
-# ---- inbound: loop guard, LWW, gate, import, poll ---------------------------------------------------------------------------------
+# ---- inbound: loop guard, LWW, gate, import, poll -------------------------------------------------
 async def test_echo_of_our_own_push_is_ignored(session_factory: SF, fake: FakeProvider) -> None:
     sf = session_factory
     w = await setup(sf)
@@ -553,7 +551,7 @@ async def test_gate_rule_rejects_done_without_verification_and_pushes_foundry_st
     assert fake.issues[ext_id].status_id == "s_review"  # rolled back in the tool
 
     # done without ever being to_verify is refused too; with a verified path it is accepted
-    t2, ext2 = await synced_task(sf, w, fake, title="Other", status="in_progress")
+    _, ext2 = await synced_task(sf, w, fake, title="Other", status="in_progress")
     async with sf() as s:
         assert (
             await sync.apply_external_issue(s, cfg(), conn, link, fake.external_edit(ext2, status_id="s_done"))
@@ -660,7 +658,7 @@ async def test_manual_resync_requeues_everything_and_task_delete_cleans_up(
 ) -> None:
     sf = session_factory
     w = await setup(sf)
-    t, ext_id = await synced_task(sf, w, fake)
+    t, _ = await synced_task(sf, w, fake)
     t2 = await add_task(sf, w, "Second")
     link = await get(sf, IntegrationProjectLink, connectionUuid=w.conn)
     async with sf() as s:
@@ -675,3 +673,21 @@ async def test_manual_resync_requeues_everything_and_task_delete_cleans_up(
         row = (await s.execute(select(Task).where(Task.uuid == t))).scalar_one()
         await tasks.delete_task(s, row)
     assert await ext_link(sf, t) is None and await ext_link(sf, t2) is not None
+
+
+async def test_worker_lifecycle_runs_passes_and_stops_gracefully(session_factory: SF, fake: FakeProvider) -> None:
+    sf = session_factory
+    w = await setup(sf)
+    t = await add_task(sf, w)
+    await enqueue_for(sf, w, t)
+    disabled = worker.IntegrationWorker(sf, Settings(NODE_ENV="production"))
+    assert disabled.start() is False  # no INTEGRATIONS_ENCRYPTION_KEY: the worker never runs
+    running = worker.IntegrationWorker(sf, cfg(INTEGRATIONS_WORKER_INTERVAL_SECONDS=0.05))
+    assert running.start() is True
+    for _ in range(100):
+        await asyncio.sleep(0.05)
+        if (await outbox(sf))[0].status == "done":
+            break
+    await running.stop()
+    assert (await outbox(sf))[0].status == "done" and await ext_link(sf, t) is not None
+    await running.stop()  # idempotent

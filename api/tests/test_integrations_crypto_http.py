@@ -62,8 +62,8 @@ def test_crypto_key_validation_and_settings() -> None:
         with pytest.raises(CryptoError):
             Crypto(bad)
     assert Crypto.from_settings(Settings()) is None  # unset: feature "not configured", never plaintext
-    assert Crypto.from_settings(Settings(INTEGRATIONS_ENCRYPTION_KEY="short")) is None  # type: ignore[arg-type]
-    assert Crypto.from_settings(Settings(INTEGRATIONS_ENCRYPTION_KEY=generate_key())) is not None  # type: ignore[arg-type]
+    assert Crypto.from_settings(Settings(INTEGRATIONS_ENCRYPTION_KEY="short")) is None
+    assert Crypto.from_settings(Settings(INTEGRATIONS_ENCRYPTION_KEY=generate_key())) is not None
 
 
 def test_credentials_repr_hides_secrets() -> None:

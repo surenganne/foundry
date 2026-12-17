@@ -150,10 +150,14 @@ class Handshake:
 
 @runtime_checkable
 class Provider(Protocol):
-    key: str  # one of PROVIDER_KEYS
-    display_name: str
-    supports_oauth: bool
-    allowed_hosts: Sequence[str]  # https hosts; "*.example.com" matches sub-domains only
+    @property
+    def key(self) -> str: ...  # one of PROVIDER_KEYS
+    @property
+    def display_name(self) -> str: ...
+    @property
+    def supports_oauth(self) -> bool: ...
+    @property
+    def allowed_hosts(self) -> Sequence[str]: ...  # https hosts; "*.example.com" matches sub-domains only
 
     async def verify(self, creds: Credentials) -> AccountInfo: ...
     async def list_containers(self, creds: Credentials, config: Mapping[str, Any] | None = None) -> list[Container]: ...
