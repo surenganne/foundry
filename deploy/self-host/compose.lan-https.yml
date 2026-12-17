@@ -5,7 +5,7 @@ services:
     entrypoint: ["nginx"]
     command: ["-g", "daemon off;"]
     depends_on:
-      app:
+      web:
         condition: service_healthy
     ports:
       - "0.0.0.0:${FOUNDRY_HTTPS_PORT:-18638}:8443"

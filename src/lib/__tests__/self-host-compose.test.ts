@@ -53,8 +53,10 @@ describe.skipIf(!composeAvailable)("portable self-host Compose contract", () => 
     DOCKER_CONFIG: process.env.DOCKER_CONFIG,
   };
   const values: Record<string, string> = {
-    FOUNDRY_IMAGE: "foundryaidlc/foundry-app:fixture",
+    FOUNDRY_WEB_IMAGE: "foundryaidlc/foundry-web:fixture",
+    FOUNDRY_API_IMAGE: "foundryaidlc/foundry-api:fixture",
     POSTGRES_PASSWORD: "private-fixture-db-value",
+    NEXTAUTH_SECRET: "private-fixture-signing-value",
     DEFAULT_USER: "fixture@example.invalid",
     DEFAULT_PASSWORD: "private-fixture-login-value",
     FOUNDRY_PORT: "18637",
@@ -90,43 +92,44 @@ describe.skipIf(!composeAvailable)("portable self-host Compose contract", () => 
 
   it("keeps the base topology private, persistent and single-instance", () => {
     const config = render();
-    expect(Object.keys(config.services).sort()).toEqual(["app", "db"]);
+    expect(Object.keys(config.services).sort()).toEqual(["api", "db", "web"]);
     for (const service of Object.values(config.services) as Record<string, unknown>[]) {
       expect(service.ports).toBeUndefined();
       expect(service.container_name).toBeUndefined();
       expect(service.restart).toBe("unless-stopped");
     }
-    expect(config.services.app.environment.REDIS_URL).toBe("");
-    expect(config.services.app.environment.DB_HOST).toBeUndefined();
-    expect(config.services.app.environment.DATABASE_URL).toBe(
+    expect(config.services.api.environment.REDIS_URL).toBeUndefined();
+    expect(config.services.api.environment.DB_HOST).toBeUndefined();
+    expect(config.services.web.environment.FOUNDRY_API_URL).toBe("http://api:8000");
+    expect(config.services.api.environment.DATABASE_URL).toBe(
       `postgresql://foundry:${values.POSTGRES_PASSWORD}@db:5432/foundry?sslmode=disable`,
     );
     expect(config.services.db.image).toBe("postgres:17-alpine");
-    expect(config.services.app.depends_on.db.condition).toBe("service_healthy");
-    expect(config.services.app.healthcheck.test.join(" ")).toContain("/api/health");
-    expect(config.services.app.volumes[0].target).toBe("/app/data");
+    expect(config.services.api.depends_on.db.condition).toBe("service_healthy");
+    expect(config.services.web.depends_on.api.condition).toBe("service_healthy");
+    expect(config.services.web.healthcheck.test.join(" ")).toContain("/api/health");
+    expect(config.volumes["app-data"]).toBeUndefined();
     expect(config.services.db.volumes[0].target).toBe("/var/lib/postgresql/data");
-    expect(config.volumes["app-data"].name).toBe("foundry-contract_app-data");
     expect(config.volumes["db-data"].name).toBe("foundry-contract_db-data");
   });
 
   it("exposes a configurable LAN HTTP port on all IPv4 interfaces in local mode", () => {
     const config = render("local");
-    expect(config.services.app.ports).toHaveLength(1);
-    expect(config.services.app.ports[0]).toMatchObject({
+    expect(config.services.web.ports).toHaveLength(1);
+    expect(config.services.web.ports[0]).toMatchObject({
       host_ip: "0.0.0.0", published: "18637", target: 8637,
     });
     expect(config.services.db.ports).toBeUndefined();
-    expect(config.services.app.environment.COOKIE_SECURE).toBe("false");
-    expect(config.services.app.environment.NEXTAUTH_URL).toBe("http://localhost:18637");
+    expect(config.services.api.environment.COOKIE_SECURE).toBe("false");
+    expect(config.services.api.environment.NEXTAUTH_URL).toBe("http://localhost:18637");
   });
 
   it("retains port 8637 for manual Compose rather than the installer default", () => {
     const config = render("local", { FOUNDRY_PORT: "" });
-    expect(config.services.app.ports).toEqual([
+    expect(config.services.web.ports).toEqual([
       expect.objectContaining({ host_ip: "0.0.0.0", published: "8637", target: 8637 }),
     ]);
-    expect(config.services.app.environment.NEXTAUTH_URL).toBe("http://localhost:8637");
+    expect(config.services.api.environment.NEXTAUTH_URL).toBe("http://localhost:8637");
   });
 
   it("allows an explicit tested PostgreSQL image override", () => {
@@ -136,7 +139,8 @@ describe.skipIf(!composeAvailable)("portable self-host Compose contract", () => 
   it.each(["local", "tunnel"] as const)("adds HTTPS without changing the %s origin or database", mode => {
     const original = render(mode);
     const config = render(mode, {}, true);
-    expect(config.services.app).toEqual(original.services.app);
+    expect(config.services.web).toEqual(original.services.web);
+    expect(config.services.api).toEqual(original.services.api);
     expect(config.services.db).toEqual(original.services.db);
     if (mode === "tunnel") expect(config.services.cloudflared).toEqual(original.services.cloudflared);
     const proxy = config.services["lan-https"];
@@ -145,7 +149,7 @@ describe.skipIf(!composeAvailable)("portable self-host Compose contract", () => 
       expect.objectContaining({ host_ip: "0.0.0.0", published: "18638", target: 8443 }),
     ]);
     expect(proxy.read_only).toBe(true);
-    expect(proxy.depends_on.app.condition).toBe("service_healthy");
+    expect(proxy.depends_on.web.condition).toBe("service_healthy");
     expect(proxy.tmpfs).toEqual(["/var/cache/nginx", "/var/run"]);
     expect(proxy.volumes.map((volume: { source: string }) => volume.source)).toEqual([
       join(configDirectory, "nginx.lan-https.conf"), values.FOUNDRY_TLS_CERT_FILE, values.FOUNDRY_TLS_KEY_FILE,
@@ -170,7 +174,7 @@ describe.skipIf(!composeAvailable)("portable self-host Compose contract", () => 
   it("preserves secure cookies, streaming, WebSocket headers and Docker DNS in the proxy", () => {
     const config = readFileSync(join(configDirectory, "nginx.lan-https.conf"), "utf8");
     for (const directive of [
-      "listen 8443 ssl;", "ssl_protocols TLSv1.2 TLSv1.3;", "set $foundry_origin http://app:8637;",
+      "listen 8443 ssl;", "ssl_protocols TLSv1.2 TLSv1.3;", "set $foundry_origin http://web:8637;",
       "resolver 127.0.0.11 valid=10s ipv6=off;", "proxy_pass $foundry_origin;", "proxy_cookie_flags ~ secure;",
       "proxy_set_header Host $http_host;", "proxy_set_header X-Forwarded-Proto https;", "proxy_http_version 1.1;",
       "proxy_set_header Upgrade $http_upgrade;", "proxy_set_header Connection $connection_upgrade;",
@@ -180,12 +184,12 @@ describe.skipIf(!composeAvailable)("portable self-host Compose contract", () => 
 
   it("keeps Tunnel mode private and supplies the token through a file", () => {
     const config = render("tunnel");
-    expect(Object.keys(config.services).sort()).toEqual(["app", "cloudflared", "db"]);
+    expect(Object.keys(config.services).sort()).toEqual(["api", "cloudflared", "db", "web"]);
     for (const service of Object.values(config.services) as Record<string, unknown>[]) {
       expect(service.ports).toBeUndefined();
     }
-    expect(config.services.app.environment.COOKIE_SECURE).toBe("true");
-    expect(config.services.app.environment.NEXTAUTH_URL).toBe(values.FOUNDRY_PUBLIC_URL);
+    expect(config.services.api.environment.COOKIE_SECURE).toBe("true");
+    expect(config.services.api.environment.NEXTAUTH_URL).toBe(values.FOUNDRY_PUBLIC_URL);
     expect(config.services.cloudflared.command).toEqual([
       "tunnel", "--no-autoupdate", "run", "--token-file", "/run/secrets/tunnel_token",
     ]);
@@ -194,7 +198,7 @@ describe.skipIf(!composeAvailable)("portable self-host Compose contract", () => 
     expect(JSON.stringify(config)).not.toContain("not-a-real-tunnel-token");
   });
 
-  it.each(["FOUNDRY_IMAGE", "POSTGRES_PASSWORD", "DEFAULT_USER", "DEFAULT_PASSWORD"])(
+  it.each(["FOUNDRY_WEB_IMAGE", "FOUNDRY_API_IMAGE", "NEXTAUTH_SECRET", "POSTGRES_PASSWORD", "DEFAULT_USER", "DEFAULT_PASSWORD"])(
     "rejects missing required local value %s", (name) => {
       expect(() => render("local", { [name]: "" })).toThrow();
     },

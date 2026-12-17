@@ -31,20 +31,22 @@ case "$IMAGE_SOURCE" in pull|build) ;; *) fail "Image source must be pull or bui
 ENV_FILE="$PRIVATE_DIR/env"
 [ -f "$ENV_FILE" ] || fail "Saved private env is missing; no credentials will be regenerated"
 IMAGE=""
+API_IMAGE=""
 POSTGRES_IMAGE=""
 while IFS= read -r line || [ -n "$line" ]; do
   case "$line" in
-    FOUNDRY_IMAGE=*) [ -z "$IMAGE" ] || fail "Duplicate FOUNDRY_IMAGE"; IMAGE="${line#*=}" ;;
+    FOUNDRY_WEB_IMAGE=*) [ -z "$IMAGE" ] || fail "Duplicate FOUNDRY_WEB_IMAGE"; IMAGE="${line#*=}" ;;
+    FOUNDRY_API_IMAGE=*) [ -z "$API_IMAGE" ] || fail "Duplicate FOUNDRY_API_IMAGE"; API_IMAGE="${line#*=}" ;;
     POSTGRES_IMAGE=*) [ -z "$POSTGRES_IMAGE" ] || fail "Duplicate POSTGRES_IMAGE"; POSTGRES_IMAGE="${line#*=}" ;;
   esac
 done < "$ENV_FILE"
 unset line
-for image_value in "$IMAGE" "$POSTGRES_IMAGE"; do
+for image_value in "$IMAGE" "$API_IMAGE" "$POSTGRES_IMAGE"; do
   [[ "$image_value" =~ ^[A-Za-z0-9][A-Za-z0-9._/:@-]*$ ]] || fail "Saved image references must be explicit, unquoted tags/digests"
   image_tail="${image_value##*/}"
   [[ "$image_tail" == *:* && "$image_tail" != *: && "$image_tail" != *:latest ]] || fail "Saved images need explicit tags/digests, not latest"
 done
-if [ "$IMAGE_SOURCE" = build ] && [[ "$IMAGE" == *@* ]]; then
+if [ "$IMAGE_SOURCE" = build ] && [[ "$IMAGE$API_IMAGE" == *@* ]]; then
   fail "Build mode requires a mutable local image tag"
 fi
 COMPOSE_FILES=(-f "$ROOT/deploy/self-host/compose.yml" -f "$ROOT/deploy/self-host/compose.local.yml")
@@ -54,13 +56,13 @@ for override in https.yml pg17.yml lan-https.yml; do
   fi
 done
 compose() (
-  unset FOUNDRY_IMAGE POSTGRES_IMAGE POSTGRES_PASSWORD DEFAULT_USER DEFAULT_PASSWORD
+  unset FOUNDRY_WEB_IMAGE FOUNDRY_API_IMAGE POSTGRES_IMAGE POSTGRES_PASSWORD DEFAULT_USER DEFAULT_PASSWORD
   unset FOUNDRY_PORT NEXTAUTH_SECRET SUPER_ADMIN_EMAIL SUPER_ADMIN_PASSWORD SUPER_ADMIN_PASSWORD_HASH COMPOSE_FILE COMPOSE_PROJECT_NAME
   unset FOUNDRY_HTTPS_PORT FOUNDRY_HTTPS_IMAGE FOUNDRY_TLS_CERT_FILE FOUNDRY_TLS_KEY_FILE
   docker compose --project-name "$PROJECT" --env-file "$ENV_FILE" "${COMPOSE_FILES[@]}" "$@"
 )
 
-printf 'Redeploy project=%s source=%s image=%s using existing private configuration.\n' "$PROJECT" "$IMAGE_SOURCE" "$IMAGE"
+printf 'Redeploy project=%s source=%s web=%s api=%s using existing private configuration.\n' "$PROJECT" "$IMAGE_SOURCE" "$IMAGE" "$API_IMAGE"
 printf 'Local HTTP binds 0.0.0.0; restrict the published port to trusted networks.\n'
 if [ -n "$DRY_RUN" ]; then
   printf 'Dry run: would %s the application, ensure the saved database image, then Compose up --pull never --wait; no changes.\n' "$IMAGE_SOURCE"
@@ -73,9 +75,11 @@ docker compose version >/dev/null
 docker info >/dev/null
 compose config --quiet
 if [ "$IMAGE_SOURCE" = build ]; then
-  docker build --target production --file "$ROOT/Dockerfile" --tag "$IMAGE" "$ROOT"
+  docker build --build-arg FOUNDRY_API_URL=http://api:8000 --file "$ROOT/Dockerfile" --tag "$IMAGE" "$ROOT"
+  docker build --target production --tag "$API_IMAGE" "$ROOT/backend"
 else
   docker pull "$IMAGE"
+  docker pull "$API_IMAGE"
 fi
 if ! docker image inspect "$POSTGRES_IMAGE" >/dev/null 2>&1; then
   docker pull "$POSTGRES_IMAGE"

@@ -6,7 +6,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 NONINTERACTIVE="${FOUNDRY_INSTALL_NONINTERACTIVE:-}"
 DRY_RUN="${FOUNDRY_INSTALL_DRY_RUN:-}"
 IMAGE_SOURCE="${FOUNDRY_IMAGE_SOURCE:-}"
-IMAGE="${FOUNDRY_IMAGE:-}"
+IMAGE="${FOUNDRY_WEB_IMAGE:-}"
+API_IMAGE="${FOUNDRY_API_IMAGE:-}"
 PROJECT="${FOUNDRY_LOCAL_PROJECT:-foundry-local}"
 PORT="${FOUNDRY_PORT:-18637}"
 HTTPS_ENABLED="${FOUNDRY_LOCAL_HTTPS:-}"
@@ -26,11 +27,12 @@ fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --image-source|--image|--project|--port|--email|--admin-email|--password-file|--admin-password-file|--https-host|--https-port)
+    --image-source|--image|--api-image|--project|--port|--email|--admin-email|--password-file|--admin-password-file|--https-host|--https-port)
       [ "$#" -ge 2 ] || fail "$1 requires a value"
       case "$1" in
         --image-source) IMAGE_SOURCE="$2" ;;
         --image) IMAGE="$2" ;;
+        --api-image) API_IMAGE="$2" ;;
         --project) PROJECT="$2" ;;
         --port) PORT="$2" ;;
         --email) EMAIL="$2" ;;
@@ -67,7 +69,10 @@ if [ -z "$NONINTERACTIVE" ]; then
   fi
   IMAGE_SOURCE="${IMAGE_SOURCE:-pull}"
   if [ "$IMAGE_SOURCE" = pull ] && [ -z "$IMAGE" ]; then
-    read -rp "Existing Foundry image release tag or digest (required): " IMAGE
+    read -rp "Existing Foundry web image release tag or digest (required): " IMAGE
+  fi
+  if [ "$IMAGE_SOURCE" = pull ] && [ -z "$API_IMAGE" ]; then
+    read -rp "Existing Foundry API image release tag or digest (required): " API_IMAGE
   fi
   if [ -z "$EMAIL" ]; then
     read -rp "Ordinary login email (required): " EMAIL
@@ -158,15 +163,23 @@ if [ -z "$DRY_RUN" ]; then
   validate_password "$ADMIN_PASSWORD_INPUT" "Super admin"
 fi
 if [ "$IMAGE_SOURCE" = build ] && [ -z "$IMAGE" ]; then
-  IMAGE="foundry-local:$PROJECT"
+  IMAGE="foundry-web-local:$PROJECT"
 fi
-[[ "$IMAGE" =~ ^[A-Za-z0-9][A-Za-z0-9._/:@-]*$ ]] || fail "Set an image reference with --image or FOUNDRY_IMAGE"
-image_tail="${IMAGE##*/}"
-[[ "$image_tail" == *:* && "$image_tail" != *: ]] || fail "Image requires an explicit tag or digest"
-[[ "$image_tail" != *:latest ]] || fail "Choose an explicit release/digest or local build tag, not latest"
-if [ "$IMAGE_SOURCE" = build ] && [[ "$IMAGE" == *@* ]]; then
-  fail "A local build requires a tag, not an immutable digest"
+if [ "$IMAGE_SOURCE" = build ] && [ -z "$API_IMAGE" ]; then
+  API_IMAGE="foundry-api-local:$PROJECT"
 fi
+check_image() {
+  local ref="$1" flag="$2" tail
+  [[ "$ref" =~ ^[A-Za-z0-9][A-Za-z0-9._/:@-]*$ ]] || fail "Set an image reference with $flag"
+  tail="${ref##*/}"
+  [[ "$tail" == *:* && "$tail" != *: ]] || fail "Image requires an explicit tag or digest"
+  [[ "$tail" != *:latest ]] || fail "Choose an explicit release/digest or local build tag, not latest"
+  if [ "$IMAGE_SOURCE" = build ] && [[ "$ref" == *@* ]]; then
+    fail "A local build requires a tag, not an immutable digest"
+  fi
+}
+check_image "$IMAGE" "--image or FOUNDRY_WEB_IMAGE"
+check_image "$API_IMAGE" "--api-image or FOUNDRY_API_IMAGE"
 
 [ -n "${HOME:-}" ] && [ -d "$HOME" ] || fail "HOME must be an existing directory"
 PRIVATE_DIR="$(cd "$HOME" && pwd -P)/.config/foundry-self-host/$PROJECT"
@@ -183,7 +196,7 @@ while [ ! -e "$ancestor" ] && [ ! -L "$ancestor" ]; do ancestor="$(dirname "$anc
 resolved_ancestor="$(cd "$ancestor" && pwd -P)" || fail "Invalid private configuration directory"
 case "$resolved_ancestor" in "$ROOT"|"$ROOT"/*) fail "Private configuration must be outside the source checkout" ;; esac
 
-printf 'Local deployment: project=%s source=%s image=%s listen=0.0.0.0:%s\n' "$PROJECT" "$IMAGE_SOURCE" "$IMAGE" "$PORT"
+printf 'Local deployment: project=%s source=%s web=%s api=%s listen=0.0.0.0:%s\n' "$PROJECT" "$IMAGE_SOURCE" "$IMAGE" "$API_IMAGE" "$PORT"
 printf 'LAN HTTP access: restrict this port to trusted networks; do not expose it to the public Internet.\n'
 if [ "$HTTPS_ENABLED" = true ]; then
   printf 'Optional HTTPS: https://%s:%s (30-day self-signed certificate; manual browser warning acceptance required).\n' "$HTTPS_HOST" "$HTTPS_PORT"
@@ -192,14 +205,14 @@ fi
 if [ -n "$DRY_RUN" ]; then
   printf 'Dry run: no files, credentials, images or containers will be changed.\n'
   if [ "$IMAGE_SOURCE" = pull ]; then
-    printf 'Would pull application image %s\n' "$IMAGE"
+    printf 'Would pull application images %s and %s\n' "$IMAGE" "$API_IMAGE"
   else
-    printf 'Would build Dockerfile target production from %s as %s\n' "$ROOT" "$IMAGE"
+    printf 'Would build the web image from %s as %s and the API image from %s/backend as %s\n' "$ROOT" "$IMAGE" "$ROOT" "$API_IMAGE"
   fi
   printf 'Would pull postgres:17-alpine, create private config at %s, then start LAN-accessible Compose with --wait.\n' "$ENV_FILE"
   printf 'Would hash the super admin password with bcrypt and generate %s for repeat deployments.\n' "$DEPLOY_CONFIG"
   if [ "$HTTPS_ENABLED" = true ]; then
-    printf 'Would generate private TLS material outside the checkout and add lan-https.yml to Compose; Cloudflare origin remains http://app:8637.\n'
+    printf 'Would generate private TLS material outside the checkout and add lan-https.yml to Compose; Cloudflare origin remains http://web:8637.\n'
   fi
   exit 0
 fi
@@ -227,20 +240,22 @@ reject_existing_names() {
 }
 
 volume_names="$(docker volume ls --format '{{.Name}}')"
-reject_existing_names volume "$volume_names" "${PROJECT}_app-data" "${PROJECT}_db-data"
+reject_existing_names volume "$volume_names" "${PROJECT}_db-data"
 network_names="$(docker network ls --format '{{.Name}}')"
 reject_existing_names network "$network_names" "${PROJECT}_default"
 container_names="$(docker ps -a --format '{{.Names}}')"
 reject_existing_names container "$container_names" \
-  "${PROJECT}-app-1" "${PROJECT}-db-1" "${PROJECT}_app_1" "${PROJECT}_db_1"
+  "${PROJECT}-web-1" "${PROJECT}-api-1" "${PROJECT}-db-1" "${PROJECT}_web_1" "${PROJECT}_api_1" "${PROJECT}_db_1"
 if [ "$HTTPS_ENABLED" = true ]; then
   reject_existing_names container "$container_names" "${PROJECT}-lan-https-1" "${PROJECT}_lan-https_1"
 fi
 
 if [ "$IMAGE_SOURCE" = pull ]; then
   docker pull "$IMAGE"
+  docker pull "$API_IMAGE"
 else
-  docker build --target production --file "$ROOT/Dockerfile" --tag "$IMAGE" "$ROOT"
+  docker build --build-arg FOUNDRY_API_URL=http://api:8000 --file "$ROOT/Dockerfile" --tag "$IMAGE" "$ROOT"
+  docker build --target production --tag "$API_IMAGE" "$ROOT/backend"
 fi
 docker pull postgres:17-alpine
 docker pull httpd:2.4-alpine
@@ -261,10 +276,10 @@ write_private_value() {
   printf '%s="%s"\n' "$1" "$value"
 }
 {
-  printf 'FOUNDRY_IMAGE=%s\nPOSTGRES_IMAGE=postgres:17-alpine\n' "$IMAGE"
+  printf 'FOUNDRY_WEB_IMAGE=%s\nFOUNDRY_API_IMAGE=%s\nPOSTGRES_IMAGE=postgres:17-alpine\n' "$IMAGE" "$API_IMAGE"
   printf 'POSTGRES_PASSWORD=%s\nDEFAULT_USER=%s\n' "$database_password" "$EMAIL"
   write_private_value DEFAULT_PASSWORD "$LOGIN_PASSWORD"
-  printf 'FOUNDRY_PORT=%s\nNEXTAUTH_SECRET=\nSUPER_ADMIN_EMAIL=%s\n' "$PORT" "$ADMIN_EMAIL"
+  printf 'FOUNDRY_PORT=%s\nNEXTAUTH_SECRET=%s\nSUPER_ADMIN_EMAIL=%s\n' "$PORT" "$(openssl rand -base64 32)" "$ADMIN_EMAIL"
   printf "SUPER_ADMIN_PASSWORD_HASH='%s'\n" "$admin_hash"
 } > "$ENV_FILE"
 unset database_password LOGIN_PASSWORD admin_hash
@@ -299,7 +314,7 @@ fi
 chmod 700 "$DEPLOY_CONFIG"
 
 compose() (
-  unset FOUNDRY_IMAGE POSTGRES_IMAGE POSTGRES_PASSWORD DEFAULT_USER DEFAULT_PASSWORD
+  unset FOUNDRY_WEB_IMAGE FOUNDRY_API_IMAGE POSTGRES_IMAGE POSTGRES_PASSWORD DEFAULT_USER DEFAULT_PASSWORD
   unset FOUNDRY_PORT NEXTAUTH_SECRET SUPER_ADMIN_EMAIL SUPER_ADMIN_PASSWORD SUPER_ADMIN_PASSWORD_HASH COMPOSE_FILE COMPOSE_PROJECT_NAME
   unset FOUNDRY_HTTPS_PORT FOUNDRY_HTTPS_IMAGE FOUNDRY_TLS_CERT_FILE FOUNDRY_TLS_KEY_FILE
   docker compose --project-name "$PROJECT" --env-file "$ENV_FILE" "${COMPOSE_FILES[@]}" "$@"

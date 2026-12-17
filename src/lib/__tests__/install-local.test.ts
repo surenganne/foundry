@@ -7,6 +7,8 @@ import { spawnSync } from "node:child_process";
 const root = resolve(".");
 const installer = join(root, "install.sh");
 const image = "example.invalid/foundry:v1.2.3";
+const apiImage = "example.invalid/foundry-api:v1.2.3";
+const imageArgs = ["--image", image, "--api-image", apiImage];
 const password = "ordinary-fixture-password";
 const adminPassword = "admin-fixture-password";
 const adminEmail = "admin@example.invalid";
@@ -34,7 +36,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const command = path.basename(process.argv[1]);
 const args = process.argv.slice(2);
-fs.appendFileSync(process.env.STUB_LOG, JSON.stringify({ command, args, secretOverride: process.env.NEXTAUTH_SECRET ? true : undefined, passwordOverride: process.env.DEFAULT_PASSWORD ? true : undefined, imageOverride: process.env.FOUNDRY_IMAGE ? true : undefined, adminOverride: process.env.SUPER_ADMIN_PASSWORD ? true : undefined }) + '\\n');
+fs.appendFileSync(process.env.STUB_LOG, JSON.stringify({ command, args, secretOverride: process.env.NEXTAUTH_SECRET ? true : undefined, passwordOverride: process.env.DEFAULT_PASSWORD ? true : undefined, imageOverride: (process.env.FOUNDRY_WEB_IMAGE || process.env.FOUNDRY_API_IMAGE) ? true : undefined, adminOverride: process.env.SUPER_ADMIN_PASSWORD ? true : undefined }) + '\\n');
 if (process.env.STUB_FAILURE && (command + ' ' + args.join(' ')).includes(process.env.STUB_FAILURE)) process.exit(17);
 if (command === 'docker' && args[0] === 'image' && args[1] === 'inspect' && process.env.STUB_IMAGE_MISSING) process.exit(1);
 if (command === 'docker' && args[0] === 'run' && args.includes('htpasswd')) {
@@ -80,7 +82,7 @@ if (command === 'aws') console.log(args[0] === 'configure' ? 'us-east-1' : '0000
     });
   }
 
-  function runInteractive(inputs: (string | { signal: "SIGHUP" | "SIGINT" | "SIGTERM" } | { eof: true })[], overrides: Partial<NodeJS.ProcessEnv> = {}, args = [...localArgs(), "--image", image]) {
+  function runInteractive(inputs: (string | { signal: "SIGHUP" | "SIGINT" | "SIGTERM" } | { eof: true })[], overrides: Partial<NodeJS.ProcessEnv> = {}, args = [...localArgs(), ...imageArgs]) {
     const driver = `
 import json, os, pty, re, select, signal, subprocess, sys, termios, time
 inputs = json.load(sys.stdin)
@@ -174,7 +176,7 @@ finally:
   }
 
   it.each(["--password-file", "--admin-password-file"])("rejects %s inside the Docker build context before reading it", option => {
-    const result = run([...localArgs(), "--image", image, option, join(root, "package.json")]);
+    const result = run([...localArgs(), ...imageArgs, option, join(root, "package.json")]);
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("outside the source checkout");
     expect(calls()).toEqual([]);
@@ -201,11 +203,11 @@ finally:
   });
 
   it("pulls the selected app and PostgreSQL, then waits for LAN Compose without AWS", () => {
-    const result = run([...localArgs(), "--image", image]);
+    const result = run([...localArgs(), ...imageArgs]);
     expect(result.status, result.stderr).toBe(0);
     expect(calls().every(call => call.command === "docker")).toBe(true);
     expect(calls().filter(call => call.args[0] === "pull").map(call => call.args)).toEqual([
-      ["pull", image], ["pull", "postgres:17-alpine"], ["pull", "httpd:2.4-alpine"],
+      ["pull", image], ["pull", apiImage], ["pull", "postgres:17-alpine"], ["pull", "httpd:2.4-alpine"],
     ]);
     expect(calls().some(call => call.args[0] === "build")).toBe(false);
     const start = calls().find(call => call.args.includes("up"))!;
@@ -219,20 +221,20 @@ finally:
   });
 
   it.each(["pull", "build"])("defaults %s deployments to host port 18637", source => {
-    const result = run([...localArgs(source).slice(0, -2), "--image", image]);
+    const result = run([...localArgs(source).slice(0, -2), ...imageArgs]);
     expect(result.status, result.stderr).toBe(0);
     expect(readFileSync(envPath(), "utf8")).toContain("FOUNDRY_PORT=18637\n");
     expect(result.stdout).toContain("http://localhost:18637");
   });
 
   it("prefers an explicit port over the environment override", () => {
-    const result = run([...localArgs(), "--image", image], { FOUNDRY_PORT: "18639" });
+    const result = run([...localArgs(), ...imageArgs], { FOUNDRY_PORT: "18639" });
     expect(result.status, result.stderr).toBe(0);
     expect(readFileSync(envPath(), "utf8")).toContain("FOUNDRY_PORT=18638\n");
   });
 
   it("keeps HTTPS disabled unless selected", () => {
-    const result = run([...localArgs(), "--image", image], { FOUNDRY_LOCAL_HTTPS: undefined });
+    const result = run([...localArgs(), ...imageArgs], { FOUNDRY_LOCAL_HTTPS: undefined });
     expect(result.status, result.stderr).toBe(0);
     const privateDir = join(home, ".config/foundry-self-host/fixture");
     expect(existsSync(join(privateDir, "lan-https.yml"))).toBe(false);
@@ -241,7 +243,7 @@ finally:
   });
 
   it.each(["192.0.2.10", "foundry.example.invalid", `${"a".repeat(63)}.example.invalid`])("sets up optional HTTPS with a private certificate for %s", host => {
-    const result = run([...localArgs().slice(0, -2), "--image", image, "--https-host", host]);
+    const result = run([...localArgs().slice(0, -2), ...imageArgs, "--https-host", host]);
     expect(result.status, result.stderr).toBe(0);
     const privateDir = join(home, ".config/foundry-self-host/fixture");
     const certificate = join(privateDir, "lan-tls/server.crt");
@@ -268,7 +270,7 @@ finally:
       const config = JSON.parse(rendered.stdout);
       expect(config.services["lan-https"].ports[0].published).toBe("18638");
       expect(config.services["lan-https"].volumes[2].source).toBe(key);
-      expect(config.services.app.ports[0].published).toBe("18637");
+      expect(config.services.web.ports[0].published).toBe("18637");
     }
     const savedKey = readFileSync(key, "utf8");
     const savedCertificate = readFileSync(certificate, "utf8");
@@ -279,7 +281,7 @@ finally:
   });
 
   it("previews environment-enabled HTTPS without generating keys or running Docker", () => {
-    const result = run([...localArgs(), "--image", image, "--dry-run"], {
+    const result = run([...localArgs(), ...imageArgs, "--dry-run"], {
       FOUNDRY_LOCAL_HTTPS: undefined, FOUNDRY_HTTPS_HOST: "192.0.2.10", FOUNDRY_HTTPS_PORT: "28638",
     });
     expect(result.status, result.stderr).toBe(0);
@@ -290,7 +292,7 @@ finally:
   });
 
   it("lets --no-https override environment HTTPS selection", () => {
-    const result = run([...localArgs(), "--image", image, "--no-https", "--dry-run"], {
+    const result = run([...localArgs(), ...imageArgs, "--no-https", "--dry-run"], {
       FOUNDRY_LOCAL_HTTPS: "true", FOUNDRY_HTTPS_HOST: "192.0.2.10",
     });
     expect(result.status, result.stderr).toBe(0);
@@ -298,7 +300,7 @@ finally:
   });
 
   it("does not start services when the initial HTTPS proxy pull fails", () => {
-    const result = run([...localArgs().slice(0, -2), "--image", image, "--https-host", "192.0.2.10"], {
+    const result = run([...localArgs().slice(0, -2), ...imageArgs, "--https-host", "192.0.2.10"], {
       STUB_FAILURE: "pull lan-https",
     });
     expect(result.status).not.toBe(0);
@@ -316,14 +318,14 @@ finally:
     ["--https-host", "::1"], ["--https-host", "-bad.invalid"], ["--https-host", "host.invalid", "--https-port", "0"],
     ["--https-host", "host.invalid", "--https-port", "65536"], ["--https-host", "host.invalid", "--https-port", "18638"],
   ])("rejects invalid or conflicting HTTPS input %j", (...args) => {
-    const result = run([...localArgs(), "--image", image, "--https-port", "28638", ...args]);
+    const result = run([...localArgs(), ...imageArgs, "--https-port", "28638", ...args]);
     expect(result.status).not.toBe(0);
     expect(calls()).toEqual([]);
     expect(existsSync(join(home, ".config"))).toBe(false);
   });
 
   it.skipIf(!canRender)("maps default host port 18637 to unchanged internal port 8637", () => {
-    const result = run([...localArgs().slice(0, -2), "--image", image]);
+    const result = run([...localArgs().slice(0, -2), ...imageArgs]);
     expect(result.status, result.stderr).toBe(0);
     const rendered = spawnSync(realDocker, [
       "compose", "--project-name", "fixture", "--env-file", envPath(),
@@ -332,17 +334,18 @@ finally:
     ], { encoding: "utf8", env: { NODE_ENV: "test", PATH: process.env.PATH, HOME: home } });
     expect(rendered.status, rendered.stderr).toBe(0);
     const config = JSON.parse(rendered.stdout);
-    expect(config.services.app.ports).toEqual([
+    expect(config.services.web.ports).toEqual([
       expect.objectContaining({ host_ip: "0.0.0.0", published: "18637", target: 8637 }),
     ]);
-    expect(config.services.app.environment.NEXTAUTH_URL).toBe("http://localhost:18637");
+    expect(config.services.api.environment.NEXTAUTH_URL).toBe("http://localhost:18637");
   });
 
   it("builds the current checkout production stage, never pulls its app tag", () => {
     const result = run(localArgs("build"));
     expect(result.status, result.stderr).toBe(0);
-    expect(calls().find(call => call.args[0] === "build")?.args).toEqual([
-      "build", "--target", "production", "--file", join(root, "Dockerfile"), "--tag", "foundry-local:fixture", root,
+    expect(calls().filter(call => call.args[0] === "build").map(call => call.args)).toEqual([
+      ["build", "--build-arg", "FOUNDRY_API_URL=http://api:8000", "--file", join(root, "Dockerfile"), "--tag", "foundry-web-local:fixture", root],
+      ["build", "--target", "production", "--tag", "foundry-api-local:fixture", join(root, "backend")],
     ]);
     expect(calls().filter(call => call.args[0] === "pull").map(call => call.args)).toEqual([
       ["pull", "postgres:17-alpine"], ["pull", "httpd:2.4-alpine"],
@@ -350,8 +353,8 @@ finally:
   });
 
   it("accepts the ordinary password, keeps admin plaintext private and excludes inherited overrides from Compose", () => {
-    const result = run([...localArgs(), "--image", image], {
-      DEFAULT_PASSWORD: "intended-password-canary", NEXTAUTH_SECRET: "ignored-secret-canary", FOUNDRY_IMAGE: "ignored:canary",
+    const result = run([...localArgs(), ...imageArgs], {
+      DEFAULT_PASSWORD: "intended-password-canary", NEXTAUTH_SECRET: "ignored-secret-canary", FOUNDRY_WEB_IMAGE: "ignored:canary", FOUNDRY_API_IMAGE: "ignored:canary",
     });
     expect(result.status, result.stderr).toBe(0);
     const values = Object.fromEntries(readFileSync(envPath(), "utf8").trim().split("\n").map(line => line.split("=")));
@@ -380,13 +383,13 @@ finally:
   });
 
   it.skipIf(!canRender)("renders the generated private config with real Compose without starting containers", () => {
-    const result = run([...localArgs(), "--image", image], { STUB_RENDERER: realDocker });
+    const result = run([...localArgs(), ...imageArgs], { STUB_RENDERER: realDocker });
     expect(result.status, result.stderr).toBe(0);
     expect(calls().some(call => call.args.includes("config"))).toBe(true);
   });
 
   it("hashes admin credentials through isolated htpasswd stdin after preparing images", () => {
-    const result = run([...localArgs(), "--image", image]);
+    const result = run([...localArgs(), ...imageArgs]);
     expect(result.status, result.stderr).toBe(0);
     const recorded = calls();
     const hashIndex = recorded.findIndex(call => call.args[0] === "run");
@@ -395,7 +398,7 @@ finally:
       "--security-opt", "no-new-privileges", "--entrypoint", "htpasswd", "httpd:2.4-alpine", "-niBC", "12", "",
     ]);
     expect(recorded.slice(0, hashIndex).filter(call => call.args[0] === "pull").map(call => call.args[1])).toEqual([
-      image, "postgres:17-alpine", "httpd:2.4-alpine",
+      image, apiImage, "postgres:17-alpine", "httpd:2.4-alpine",
     ]);
     expect(recorded.findIndex(call => call.args.includes("config"))).toBeGreaterThan(hashIndex);
     expect(result.stdout + result.stderr + readFileSync(log, "utf8")).not.toContain(adminPassword);
@@ -404,7 +407,7 @@ finally:
 
   it.each(["DEFAULT_USER", "DEFAULT_PASSWORD", "SUPER_ADMIN_EMAIL", "SUPER_ADMIN_PASSWORD"])(
     "rejects missing %s without a terminal before Docker or file writes", name => {
-      const args = ["--target", "local", "--image-source", "pull", "--image", image, "--project", "fixture"];
+      const args = ["--target", "local", "--image-source", "pull", ...imageArgs, "--project", "fixture"];
       const result = run(args, { [name]: undefined, FOUNDRY_INSTALL_NONINTERACTIVE: undefined });
       expect(result.error).toBeUndefined();
       expect(result.status).not.toBe(0);
@@ -420,7 +423,7 @@ finally:
     ["SUPER_ADMIN_PASSWORD", "password\ninjection"], ["SUPER_ADMIN_PASSWORD", "password\rinjection"],
     ["SUPER_ADMIN_PASSWORD", "x".repeat(73)], ["SUPER_ADMIN_PASSWORD", "é".repeat(37)],
   ])("rejects invalid %s input without exposing its value", (name, value) => {
-    const result = run([...localArgs(), "--image", image], { [name]: value });
+    const result = run([...localArgs(), ...imageArgs], { [name]: value });
     expect(result.status).not.toBe(0);
     expect(result.stdout + result.stderr).not.toContain(value);
     expect(calls()).toEqual([]);
@@ -429,7 +432,7 @@ finally:
   });
 
   it.each(["x".repeat(72), "é".repeat(36)])("accepts an admin password at the 72-byte boundary", value => {
-    const result = run([...localArgs(), "--image", image], {
+    const result = run([...localArgs(), ...imageArgs], {
       SUPER_ADMIN_PASSWORD: value, STUB_EXPECTED_ADMIN_PASSWORD: value,
     });
     expect(result.status, result.stderr).toBe(0);
@@ -437,13 +440,13 @@ finally:
   });
 
   it.each(["12345678", "ordinary-".repeat(12)])("accepts an ordinary password without the admin-only byte limit", value => {
-    const result = run([...localArgs(), "--image", image], { DEFAULT_PASSWORD: value });
+    const result = run([...localArgs(), ...imageArgs], { DEFAULT_PASSWORD: value });
     expect(result.status, result.stderr).toBe(0);
     expect(readFileSync(envPath(), "utf8")).toContain(`DEFAULT_PASSWORD="${value}"\n`);
   });
 
   it.each(["--password", "--admin-password"])("rejects plaintext password argument %s", option => {
-    const result = run([...localArgs(), "--image", image, option, "argument-secret-canary"]);
+    const result = run([...localArgs(), ...imageArgs, option, "argument-secret-canary"]);
     expect(result.status).not.toBe(0);
     expect(result.stdout + result.stderr).not.toContain("argument-secret-canary");
     expect(calls()).toEqual([]);
@@ -456,7 +459,7 @@ finally:
     writeFileSync(ordinaryFile, `${password}\n`, { mode: 0o600 });
     writeFileSync(adminFile, `${adminPassword}\n`, { mode: 0o600 });
     const result = run([
-      ...localArgs(), "--image", image, "--admin-email", "explicit-admin@example.invalid",
+      ...localArgs(), ...imageArgs, "--admin-email", "explicit-admin@example.invalid",
       "--password-file", ordinaryFile, "--admin-password-file", adminFile,
     ], { DEFAULT_PASSWORD: undefined, SUPER_ADMIN_PASSWORD: undefined, SUPER_ADMIN_EMAIL: undefined });
     expect(result.status, result.stderr).toBe(0);
@@ -557,11 +560,11 @@ finally:
   });
 
   it.each(["--password-file", "--admin-password-file"])("rejects missing or multiline file for %s", option => {
-    const missing = run([...localArgs(), "--image", image, option, join(fixture, "missing")]);
+    const missing = run([...localArgs(), ...imageArgs, option, join(fixture, "missing")]);
     expect(missing.status).not.toBe(0);
     const invalidFile = join(fixture, "invalid-password");
     writeFileSync(invalidFile, "first-password\nsecond-password\n", { mode: 0o600 });
-    const invalid = run([...localArgs(), "--image", image, option, invalidFile]);
+    const invalid = run([...localArgs(), ...imageArgs, option, invalidFile]);
     expect(invalid.status).not.toBe(0);
     expect(calls()).toEqual([]);
     expect(existsSync(envPath())).toBe(false);
@@ -572,17 +575,17 @@ finally:
     ["trailing backslash", "fixture-ending-backslash\\"],
     ["backslash before apostrophe", "fixture-backslash\\'apostrophe"],
   ])("preserves %s passwords through dotenv and real Compose rendering", (_, specialPassword) => {
-    const result = run([...localArgs(), "--image", image], { DEFAULT_PASSWORD: specialPassword });
+    const result = run([...localArgs(), ...imageArgs], { DEFAULT_PASSWORD: specialPassword });
     expect(result.status, result.stderr).toBe(0);
     const escapedPassword = specialPassword.replace(/\\/g, "\\\\").replace(/"/g, '\\"').split("$").join("$$");
     expect(readFileSync(envPath(), "utf8")).toContain(`DEFAULT_PASSWORD="${escapedPassword}"\n`);
     const rendered = renderConfig();
     expect(rendered.status, rendered.stderr).toBe(0);
     const config = JSON.parse(rendered.stdout);
-    expect(config.services.app.environment.DEFAULT_PASSWORD.split("$$").join("$")).toBe(specialPassword);
-    expect(config.services.app.environment.SUPER_ADMIN_EMAIL).toBe(adminEmail);
-    expect(config.services.app.environment.SUPER_ADMIN_PASSWORD_HASH.split("$$").join("$")).toBe(adminHash);
-    expect(config.services.app.environment.SUPER_ADMIN_PASSWORD).toBeUndefined();
+    expect(config.services.api.environment.DEFAULT_PASSWORD.split("$$").join("$")).toBe(specialPassword);
+    expect(config.services.api.environment.SUPER_ADMIN_EMAIL).toBe(adminEmail);
+    expect(config.services.api.environment.SUPER_ADMIN_PASSWORD_HASH.split("$$").join("$")).toBe(adminHash);
+    expect(config.services.api.environment.SUPER_ADMIN_PASSWORD).toBeUndefined();
     const interpolation = renderConfig([], ["--environment"]);
     expect(interpolation.status, interpolation.stderr).toBe(0);
     expect(interpolation.stdout.split("\n")).toContain(`DEFAULT_PASSWORD=${specialPassword}`);
@@ -591,7 +594,7 @@ finally:
 
   it.each(["invalid-hash", `$2y$12$${"A".repeat(52)}`, `$2y$12$${"A".repeat(54)}`, ""])(
     "rejects malformed hash-tool output without saving credentials", hash => {
-      const result = run([...localArgs(), "--image", image], { STUB_HASH: hash });
+      const result = run([...localArgs(), ...imageArgs], { STUB_HASH: hash });
       expect(result.status).not.toBe(0);
       expect(existsSync(envPath())).toBe(false);
       expect(existsSync(wrapperPath())).toBe(false);
@@ -600,7 +603,7 @@ finally:
   );
 
   it.each(["pull", "build"])("dry-run %s has no command or filesystem side effects", source => {
-    const result = run([...localArgs(source), "--image", image, "--dry-run"], {
+    const result = run([...localArgs(source), ...imageArgs, "--dry-run"], {
       DEFAULT_PASSWORD: undefined, SUPER_ADMIN_PASSWORD: undefined,
     });
     expect(result.status, result.stderr).toBe(0);
@@ -614,7 +617,7 @@ finally:
   });
 
   it.each(["DEFAULT_USER", "SUPER_ADMIN_EMAIL"])("still requires %s for a dry-run", name => {
-    const result = run(["--target", "local", "--image-source", "pull", "--image", image, "--dry-run"], {
+    const result = run(["--target", "local", "--image-source", "pull", ...imageArgs, "--dry-run"], {
       [name]: undefined, DEFAULT_PASSWORD: undefined, SUPER_ADMIN_PASSWORD: undefined,
     });
     expect(result.status).not.toBe(0);
@@ -628,7 +631,7 @@ finally:
     ["--project", "../existing"], ["--email", "bad\nEMAIL=injection"], ["--admin-email", "bad\nEMAIL=injection"], ["--image", "repo:latest"],
     ["--image", "registry:5000/repo"], ["--image", "repo:tag$injection"], ["--unknown", "value"],
   ])("rejects unsafe option %s=%s without mutation", (option, value) => {
-    const result = run([...localArgs(), "--image", image, option, value]);
+    const result = run([...localArgs(), ...imageArgs, option, value]);
     expect(result.status).not.toBe(0);
     expect(calls()).toEqual([]);
     expect(existsSync(join(home, ".config"))).toBe(false);
@@ -646,7 +649,7 @@ finally:
   it("refuses an existing private directory without changing its config", () => {
     mkdirSync(join(home, ".config/foundry-self-host/fixture"), { recursive: true });
     writeFileSync(envPath(), "sentinel-original\n");
-    const result = run([...localArgs(), "--image", image]);
+    const result = run([...localArgs(), ...imageArgs]);
     expect(result.status).not.toBe(0);
     expect(readFileSync(envPath(), "utf8")).toBe("sentinel-original\n");
     expect(calls()).toEqual([]);
@@ -655,7 +658,7 @@ finally:
   it("refuses an existing deployment wrapper without overwriting or executing it", () => {
     const original = "#!/usr/bin/env bash\naws deploy unexpected\nexit 99\n";
     writeFileSync(wrapperPath(), original, { mode: 0o700 });
-    const result = run([...localArgs(), "--image", image]);
+    const result = run([...localArgs(), ...imageArgs]);
     expect(result.status).not.toBe(0);
     expect(readFileSync(wrapperPath(), "utf8")).toBe(original);
     expect(calls()).toEqual([]);
@@ -665,7 +668,7 @@ finally:
   it("refuses a dangling deployment wrapper symlink without creating its target", () => {
     const target = join(fixture, "missing-wrapper-target");
     symlinkSync(target, wrapperPath());
-    const result = run([...localArgs(), "--image", image]);
+    const result = run([...localArgs(), ...imageArgs]);
     expect(result.status).not.toBe(0);
     expect(existsSync(target)).toBe(false);
     expect(calls()).toEqual([]);
@@ -675,7 +678,7 @@ finally:
   it("writes to an alternate deployment wrapper path without touching an existing wrapper", () => {
     writeFileSync(wrapperPath(), "sentinel-original\n");
     const alternate = join(fixture, "alternate deploy.sh");
-    const result = run([...localArgs(), "--image", image], { FOUNDRY_DEPLOY_CONFIG: alternate });
+    const result = run([...localArgs(), ...imageArgs], { FOUNDRY_DEPLOY_CONFIG: alternate });
     expect(result.status, result.stderr).toBe(0);
     expect(readFileSync(wrapperPath(), "utf8")).toBe("sentinel-original\n");
     expect(statSync(alternate).mode & 0o777).toBe(0o700);
@@ -685,14 +688,14 @@ finally:
 
   it("rejects a private path redirected into the checkout", () => {
     symlinkSync(root, join(home, ".config"));
-    const result = run([...localArgs(), "--image", image]);
+    const result = run([...localArgs(), ...imageArgs]);
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("outside the source checkout");
     expect(calls()).toEqual([]);
   });
 
   it.each(["ps", "volume", "network"])("refuses existing project %s resources", resource => {
-    const result = run([...localArgs(), "--image", image], { STUB_RESOURCES: resource });
+    const result = run([...localArgs(), ...imageArgs], { STUB_RESOURCES: resource });
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("Nothing reused");
     expect(calls().some(call => ["pull", "build"].includes(call.args[0]))).toBe(false);
@@ -701,17 +704,17 @@ finally:
 
   it.each(["docker pull example", "docker pull postgres", "docker build", "docker pull httpd", "docker run"])("propagates image/hash failure %s without starting services", failure => {
     const source = failure === "docker build" ? "build" : "pull";
-    const result = run([...localArgs(source), "--image", image], { STUB_FAILURE: failure });
+    const result = run([...localArgs(source), ...imageArgs], { STUB_FAILURE: failure });
     expect(result.status).not.toBe(0);
     expect(calls().some(call => call.args.includes("up"))).toBe(false);
     expect(existsSync(envPath())).toBe(false);
   });
 
   it.each([
-    ["volume", "fixture_db-data"], ["volume", "fixture_app-data"], ["network", "fixture_default"],
-    ["ps", "fixture-app-1"], ["ps", "fixture_db_1"],
+    ["volume", "fixture_db-data"], ["network", "fixture_default"],
+    ["ps", "fixture-web-1"], ["ps", "fixture-api-1"], ["ps", "fixture_db_1"],
   ])("refuses exact-name unlabelled %s resource %s before image mutation", (kind, name) => {
-    const result = run([...localArgs(), "--image", image], { STUB_NAMED_KIND: kind, STUB_NAMED_RESOURCE: name });
+    const result = run([...localArgs(), ...imageArgs], { STUB_NAMED_KIND: kind, STUB_NAMED_RESOURCE: name });
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("regardless of labels");
     expect(calls().some(call => ["pull", "build"].includes(call.args[0]))).toBe(false);
@@ -720,7 +723,7 @@ finally:
 
   it.each(["docker volume ls --format", "docker network ls --format", "docker ps -a --format"])(
     "fails closed on resource inventory error %s", failure => {
-      const result = run([...localArgs(), "--image", image], { STUB_FAILURE: failure });
+      const result = run([...localArgs(), ...imageArgs], { STUB_FAILURE: failure });
       expect(result.status).not.toBe(0);
       expect(calls().some(call => ["pull", "build"].includes(call.args[0]))).toBe(false);
       expect(existsSync(envPath())).toBe(false);
@@ -728,14 +731,14 @@ finally:
   );
 
   it("does not confuse similar volume names with an exact collision", () => {
-    const result = run([...localArgs(), "--image", image], {
+    const result = run([...localArgs(), ...imageArgs], {
       STUB_NAMED_KIND: "volume", STUB_NAMED_RESOURCE: "other_db-data\nfixture_db-data-old\nother_app-data",
     });
     expect(result.status, result.stderr).toBe(0);
   });
 
   it("retains config on health/start failure without deleting any resources", () => {
-    const result = run([...localArgs(), "--image", image], { STUB_FAILURE: "up -d" });
+    const result = run([...localArgs(), ...imageArgs], { STUB_FAILURE: "up -d" });
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("Startup failed");
     expect(existsSync(envPath())).toBe(true);
@@ -743,7 +746,7 @@ finally:
   });
 
   it.each(["pull", "build"])("generates a private secret-free %s wrapper that reuses saved state on rerun", source => {
-    const installed = run([...localArgs(source), "--image", image]);
+    const installed = run([...localArgs(source), ...imageArgs]);
     expect(installed.status, installed.stderr).toBe(0);
     const saved = readFileSync(envPath(), "utf8");
     const wrapper = readFileSync(wrapperPath(), "utf8");
@@ -762,7 +765,7 @@ finally:
     const rerun = run([], {
       DEFAULT_USER: "ignored@example.invalid", DEFAULT_PASSWORD: "ignored-rerun-password",
       SUPER_ADMIN_PASSWORD: "ignored-rerun-admin", SUPER_ADMIN_EMAIL: "ignored-admin@example.invalid",
-      FOUNDRY_IMAGE: "ignored:canary", POSTGRES_IMAGE: "postgres:16-alpine",
+      FOUNDRY_WEB_IMAGE: "ignored:canary", FOUNDRY_API_IMAGE: "ignored:canary", POSTGRES_IMAGE: "postgres:16-alpine",
       POSTGRES_PASSWORD: "ignored-database-password", NEXTAUTH_SECRET: "ignored-auth-secret",
       COMPOSE_FILE: "/not-the-saved-compose.yml", COMPOSE_PROJECT_NAME: "ignored-project",
     }, wrapperPath());
@@ -777,14 +780,17 @@ finally:
     expect(repeated.some(call => call.args[0] === "image" && call.args[1] === "inspect" && call.args[2] === "postgres:17-alpine")).toBe(true);
     if (source === "build") {
       const builds = calls().filter(call => call.args[0] === "build");
-      expect(builds).toHaveLength(2);
-      for (const build of builds) {
-        expect(build.args).toEqual(["build", "--target", "production", "--file", join(root, "Dockerfile"), "--tag", image, root]);
+      expect(builds).toHaveLength(4);
+      for (const build of builds.slice(2)) {
+        expect([
+          ["build", "--build-arg", "FOUNDRY_API_URL=http://api:8000", "--file", join(root, "Dockerfile"), "--tag", image, root],
+          ["build", "--target", "production", "--tag", apiImage, join(root, "backend")],
+        ]).toContainEqual(build.args);
       }
       expect(repeated.some(call => call.args[0] === "pull")).toBe(false);
     } else {
       expect(calls().filter(call => call.args[0] === "pull" && call.args[1] === image)).toHaveLength(2);
-      expect(repeated.filter(call => call.args[0] === "pull").map(call => call.args)).toEqual([["pull", image]]);
+      expect(repeated.filter(call => call.args[0] === "pull").map(call => call.args)).toEqual([["pull", image], ["pull", apiImage]]);
     }
     const start = repeated.find(call => call.args.includes("up"))!;
     expect(start.args).toEqual([
@@ -802,7 +808,7 @@ finally:
   });
 
   it("pulls the saved database image on rerun only when it is missing locally", () => {
-    const installed = run([...localArgs(), "--image", image]);
+    const installed = run([...localArgs(), ...imageArgs]);
     expect(installed.status, installed.stderr).toBe(0);
     const saved = readFileSync(envPath(), "utf8").replace("POSTGRES_IMAGE=postgres:17-alpine", "POSTGRES_IMAGE=postgres:17.6-alpine");
     writeFileSync(envPath(), saved);
@@ -810,13 +816,13 @@ finally:
     const rerun = run([], { STUB_IMAGE_MISSING: "1" }, wrapperPath());
     expect(rerun.status, rerun.stderr).toBe(0);
     expect(calls().filter(call => call.args[0] === "pull").map(call => call.args)).toEqual([
-      ["pull", image], ["pull", "postgres:17.6-alpine"],
+      ["pull", image], ["pull", apiImage], ["pull", "postgres:17.6-alpine"],
     ]);
     expect(readFileSync(envPath(), "utf8")).toBe(saved);
   });
 
   it("includes private HTTPS and PG17 restore overrides on every rerun", () => {
-    const installed = run([...localArgs(), "--image", image]);
+    const installed = run([...localArgs(), ...imageArgs]);
     expect(installed.status, installed.stderr).toBe(0);
     const privateDir = join(home, ".config/foundry-self-host/fixture");
     const https = join(privateDir, "https.yml");
@@ -845,13 +851,13 @@ finally:
       expect(rendered.status, rendered.stderr).toBe(0);
       const config = JSON.parse(rendered.stdout);
       expect(config.volumes["db-data"]).toMatchObject({ name: "fixture_restored_pg17", external: true });
-      expect(config.services.app.environment.NEXTAUTH_URL).toBe("https://fixture.example.invalid");
-      expect(config.services.app.environment.COOKIE_SECURE).toBe("true");
+      expect(config.services.api.environment.NEXTAUTH_URL).toBe("https://fixture.example.invalid");
+      expect(config.services.api.environment.COOKIE_SECURE).toBe("true");
     }
   });
 
   it("prepares optional LAN HTTPS before redeploy, preserving private configuration", () => {
-    const installed = run([...localArgs(), "--image", image]);
+    const installed = run([...localArgs(), ...imageArgs]);
     expect(installed.status, installed.stderr).toBe(0);
     const override = addLanHttps();
     const saved = readFileSync(envPath(), "utf8");
@@ -874,12 +880,12 @@ finally:
       const config = JSON.parse(rendered.stdout);
       expect(config.services["lan-https"].ports[0].published).toBe("28638");
       expect(config.services["lan-https"].volumes[0].source).toBe(join(root, "deploy/self-host/nginx.lan-https.conf"));
-      expect(config.services.app.environment.COOKIE_SECURE).toBe("false");
+      expect(config.services.api.environment.COOKIE_SECURE).toBe("false");
     }
   });
 
   it("does not deploy if the optional HTTPS image pull fails", () => {
-    expect(run([...localArgs(), "--image", image]).status).toBe(0);
+    expect(run([...localArgs(), ...imageArgs]).status).toBe(0);
     addLanHttps();
     const saved = readFileSync(envPath(), "utf8");
     writeFileSync(log, "");
@@ -890,7 +896,7 @@ finally:
   });
 
   it.each([false, true])("runs wrapper dry-run with no Docker calls or credential changes (HTTPS=%s)", https => {
-    const installed = run([...localArgs(), "--image", image]);
+    const installed = run([...localArgs(), ...imageArgs]);
     expect(installed.status, installed.stderr).toBe(0);
     const override = https ? addLanHttps() : undefined;
     const saved = readFileSync(envPath(), "utf8");
@@ -915,7 +921,7 @@ finally:
     ["--project", "other"], ["--private-dir", "saved-directory"], ["--image-source", "build"],
     ["--image", "other:v2"], ["--skip-image-preparation"], ["--force-recreate"],
   ])("rejects wrapper argument overrides %s", (...args) => {
-    const installed = run([...localArgs(), "--image", image]);
+    const installed = run([...localArgs(), ...imageArgs]);
     expect(installed.status, installed.stderr).toBe(0);
     const saved = readFileSync(envPath(), "utf8");
     writeFileSync(log, "");
@@ -928,7 +934,7 @@ finally:
   it.each(["docker pull example", "docker build", "docker pull postgres", "config --quiet", "up -d"])(
     "propagates rerun failure %s without replacing config or deleting resources", failure => {
       const source = failure === "docker build" ? "build" : "pull";
-      const installed = run([...localArgs(source), "--image", image]);
+      const installed = run([...localArgs(source), ...imageArgs]);
       expect(installed.status, installed.stderr).toBe(0);
       const saved = readFileSync(envPath(), "utf8");
       const wrapper = readFileSync(wrapperPath(), "utf8");
@@ -943,7 +949,7 @@ finally:
   );
 
   it("fails a rerun with missing private env instead of regenerating credentials", () => {
-    const installed = run([...localArgs(), "--image", image]);
+    const installed = run([...localArgs(), ...imageArgs]);
     expect(installed.status, installed.stderr).toBe(0);
     rmSync(envPath());
     writeFileSync(log, "");
@@ -989,7 +995,7 @@ finally:
     const awsFile = join(checkout, "default_deploy.sh");
     const awsContent = "#!/usr/bin/env bash\n# Auto-generated by install.sh — DO NOT commit this file\nexit 99\n";
     writeFileSync(awsFile, awsContent, { mode: 0o700 });
-    const installed = run([...localArgs(), "--image", image], { FOUNDRY_DEPLOY_CONFIG: undefined }, join(checkout, "install.sh"));
+    const installed = run([...localArgs(), ...imageArgs], { FOUNDRY_DEPLOY_CONFIG: undefined }, join(checkout, "install.sh"));
     expect(installed.status, installed.stderr).toBe(0);
     const localFile = join(checkout, "default_deploy_local.sh");
     expect(readFileSync(localFile, "utf8")).toContain("FOUNDRY_DEPLOY_TARGET=local");

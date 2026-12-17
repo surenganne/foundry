@@ -1,5 +1,5 @@
 services:
-  app:
+  api:
     environment:
       NEXTAUTH_URL: ${FOUNDRY_PUBLIC_URL:?Set the external HTTPS URL}
       COOKIE_SECURE: "true"
@@ -11,7 +11,7 @@ services:
     secrets:
       - tunnel_token
     depends_on:
-      app:
+      web:
         condition: service_healthy
 
 secrets:
