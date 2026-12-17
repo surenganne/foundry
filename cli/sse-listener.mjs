@@ -174,6 +174,15 @@ export class SseListener {
 
     if (!response.ok) {
       this.logger.error(`[Foundry] SSE endpoint returned ${response.status}`);
+      if (response.status === 401 || response.status === 403) {
+        // The prefix (first 8 chars) identifies the key without exposing it.
+        this.logger.error(
+          `[Foundry] The API key ${String(this.apiKey).slice(0, 8)}… was rejected by ${this.url}: it is revoked, ` +
+            "expired, or from a different Foundry instance, so this agent will not be woken. Create a new key " +
+            "(Settings → Agents) and run `foundry login --url <url> --api-key <key>`, or remove the stale agent " +
+            "from ~/.foundry/daemon.json."
+        );
+      }
       this.#scheduleReconnect();
       return;
     }

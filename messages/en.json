@@ -1840,6 +1840,8 @@
       "elaborationNotStartedDesc": "Assign this idea to an agent to start requirement elaboration.",
       "elaborationWaiting": "Waiting for agent",
       "elaborationWaitingDesc": "The PM agent will start elaboration soon.",
+      "agentOfflineTitle": "The assigned agent is offline",
+      "agentOfflineDesc": "No daemon is connected for this agent, so nothing will start. Run `foundry daemon` on the machine where the agent works. If it is already running, check its log for a rejected API key and create a new key in Settings → Agents.",
       "elaboration": {
         "pendingAnswers": "Pending Answers",
         "validating": "Validating",

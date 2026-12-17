@@ -14,6 +14,8 @@ import { fadeIn } from "@/lib/animation";
 import type { IdeaResponse } from "@/types/api";
 import type { ElaborationResponse } from "@/types/elaboration";
 import { AssigneeSection } from "./assignee-section";
+import { useAgentPresenceOptional } from "@/contexts/agent-presence-context";
+import { assigneeOwningAgentUuid } from "@/lib/start-development";
 
 interface ElaborationViewProps {
   idea: IdeaResponse;
@@ -44,6 +46,14 @@ export function ElaborationView({
 }: ElaborationViewProps) {
   const t = useTranslations("ideaTracker");
   const tCommon = useTranslations("common");
+  // Presence is optional (absent in isolated renders): only warn when we know the live connections.
+  const presence = useAgentPresenceOptional();
+  const owningAgentUuid = assigneeOwningAgentUuid(idea.assignee);
+  const agentOffline =
+    presence !== null &&
+    presence !== undefined &&
+    owningAgentUuid !== null &&
+    !presence.connections.some((c) => c.agentUuid === owningAgentUuid && c.effectiveStatus === "online");
 
   if (isLoading) {
     return (
@@ -101,6 +111,16 @@ export function ElaborationView({
             <p className="mt-1 text-xs text-muted-foreground">
               {t("panel.elaborationWaitingDesc")}
             </p>
+            {agentOffline && (
+              <div
+                role="alert"
+                data-testid="agent-offline-warning"
+                className="mx-auto mt-3 max-w-sm rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-left text-xs text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200"
+              >
+                <p className="font-medium">{t("panel.agentOfflineTitle")}</p>
+                <p className="mt-1">{t("panel.agentOfflineDesc")}</p>
+              </div>
+            )}
           </div>
         </div>
       )}
