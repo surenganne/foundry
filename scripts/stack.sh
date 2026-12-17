@@ -14,6 +14,11 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_FILE="${FOUNDRY_STACK_ENV:-$ROOT/.env.stack}"
 cd "$ROOT"
 
+# .env.stack is the single source of truth: a stale variable exported in your shell must not override it
+# (Compose gives the shell precedence over --env-file).
+unset FOUNDRY_DB_PASSWORD FOUNDRY_REDIS_PASSWORD NEXTAUTH_SECRET COOKIE_SECURE FOUNDRY_PORT FOUNDRY_PUBLIC_URL \
+  DEFAULT_USER DEFAULT_PASSWORD SUPER_ADMIN_EMAIL SUPER_ADMIN_PASSWORD_HASH
+
 fail() { echo "ERROR: $*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || fail "$1 is required: $2"; }
 rand() { openssl rand -base64 "$1" | tr -d '/+=\n'; }
