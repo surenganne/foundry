@@ -1,7 +1,7 @@
 // cli/init.mjs
 // `foundry init` orchestrator (idea c055e285, A1). Dependency-injected so it
 // unit-tests without real detection / prompts / filesystem, mirroring the pure
-// entry-point style of cli/embedded-db.mjs and cli/client-args.mjs.
+// entry-point style of cli/client-args.mjs.
 //
 // Flow: parse flags → detect agents → resolve selection → run ordered steps →
 // print per-agent summary → exit code. The ORCHESTRATOR owns per-agent

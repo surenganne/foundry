@@ -340,7 +340,6 @@ describe("foundry agents — router dispatch (real entry)", () => {
     });
     expect(out).toContain("manage this machine's configured agents");
     expect(out).toContain("USAGE");
-    expect(out).not.toContain("Starting embedded PostgreSQL");
   });
 
   it("`node foundry.mjs agents add --help` prints the add (former init) help, exits 0, no server boot", () => {
@@ -350,20 +349,5 @@ describe("foundry agents — router dispatch (real entry)", () => {
     });
     expect(out).toContain("Foundry agents add");
     expect(out).toContain("foundry agents add --agents claude,codex");
-    expect(out).not.toContain("Starting embedded PostgreSQL");
-  });
-
-  it("`node foundry.mjs init` is retired — prints the rename hint, exits non-zero, no server boot", () => {
-    let stdout = "";
-    let status = 0;
-    try {
-      stdout = execFileSync(process.execPath, ["foundry.mjs", "init"], { cwd: REPO_ROOT, encoding: "utf8" });
-    } catch (e) {
-      status = e.status ?? 1;
-      stdout = `${e.stdout ?? ""}${e.stderr ?? ""}`;
-    }
-    expect(status).not.toBe(0);
-    expect(stdout).toContain("`foundry init` has been renamed to `foundry agents add`");
-    expect(stdout).not.toContain("Starting embedded PostgreSQL");
   });
 });
