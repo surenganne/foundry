@@ -12,25 +12,12 @@ const compat = new FlatCompat({
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
-    // Build artifacts + generated output must never be linted as source. Besides
-    // the framework outputs, this excludes: agent worktrees under `.claude/`, CDK
-    // synth output (`cdk.out/` — bundled repo snapshots), Astro's generated
-    // `.astro/`, test coverage reports, and COMPILED CDK output (`.js`/`.d.ts`
-    // emitted next to the CDK `.ts` source) — all transient and otherwise drowning
-    // a real lint run in tens of thousands of false errors from minified/generated
-    // code. NOTE: the CDK `.ts` SOURCE under `packages/foundry-cdk/{lib,bin}` is
-    // deliberately NOT ignored — only its compiled siblings are — so real CDK
-    // source is still linted (no silent error).
+    // Build artifacts + generated output must never be linted as source (framework outputs, test coverage reports).
     ignores: [
       ".next/**",
       "out/**",
       "build/**",
-      ".claude/**",
       "coverage/**",
-      "**/cdk.out/**",
-      "**/.astro/**",
-      "packages/foundry-cdk/**/*.js",
-      "packages/foundry-cdk/**/*.d.ts",
       "next-env.d.ts",
       "src/generated/**",
       "src/**/__tests__/**",

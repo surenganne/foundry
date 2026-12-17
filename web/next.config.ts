@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { join } from "node:path";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
@@ -9,8 +10,10 @@ const apiOrigin = (process.env.FOUNDRY_API_URL ?? "http://localhost:8000").repla
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // The workspace root (where pnpm-lock.yaml lives), so the standalone trace also covers ../cli/operation-contract.mjs.
+  outputFileTracingRoot: join(__dirname, ".."),
   // The rewrite proxy drops a request after 30s of socket inactivity by default, which is exactly the API's SSE heartbeat
-  // interval (HEARTBEAT_S in backend/app/api/events.py). 15 min keeps streams and slow requests alive.
+  // interval (HEARTBEAT_S in api/app/api/events.py). 15 min keeps streams and slow requests alive.
   experimental: { proxyTimeout: 15 * 60 * 1000 },
   async rewrites() {
     return { beforeFiles: [{ source: "/api/:path*", destination: `${apiOrigin}/api/:path*` }], afterFiles: [], fallback: [] };
