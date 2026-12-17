@@ -56,18 +56,20 @@ class FakeProvider(BaseProvider):
         self.issues: dict[str, ExternalIssue] = {}
         self.comments: dict[str, list[str]] = {}
         self.statuses = [Status("s_todo", "Todo", "todo"), Status("s_doing", "Doing", "in_progress")]
-        self.statuses.append(Status("s_done", "Done", "done"))
+        self.statuses += [Status("s_review", "Review", "in_progress"), Status("s_done", "Done", "done")]
         self.calls: list[tuple[str, Any]] = []
         self.fail_next: list[ProviderError] = []
         self.valid_tokens = {"good-token"}
         self.hooks: dict[str, str] = {}
-        self._tick = 0
+        self._last = _EPOCH.replace(year=2000)
         self._seq = 0
 
     # -- helpers for tests ---------------------------------------------------------------------------------------
     def now(self) -> datetime:
-        self._tick += 1
-        return _EPOCH + timedelta(seconds=self._tick)
+        """Real time, forced strictly increasing by at least 1 ms (so edits order against Foundry's own writes)."""
+        moment = max(datetime.now(UTC), self._last + timedelta(milliseconds=1))
+        self._last = moment
+        return moment
 
     def external_edit(self, external_id: str, **fields: Any) -> ExternalIssue:
         issue = replace(self.issues[external_id], updated_at=self.now(), **fields)

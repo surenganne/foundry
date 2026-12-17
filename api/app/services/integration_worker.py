@@ -100,6 +100,7 @@ async def process_row(session: AsyncSession, settings: Settings, crypto: Crypto,
         row.nextAttemptAt = utcnow_ms() + timedelta(minutes=10)  # waits for a reconnect; does not burn attempts
         await session.commit()
         return "deferred"
+    conn_uuid, provider_key = conn.uuid, conn.provider
     try:
         creds = await svc.fresh_credentials(session, settings, crypto, conn)
         try:
@@ -111,8 +112,10 @@ async def process_row(session: AsyncSession, settings: Settings, crypto: Crypto,
             result = await sync.push(session, settings, conn, creds, row)
     except ProviderError as exc:
         await session.rollback()
+        await session.refresh(row)
+        await session.refresh(conn)
         log.warning(
-            "Connector push failed", extra={"connection": conn.uuid, "provider": conn.provider, "kind": exc.kind}
+            "Connector push failed", extra={"connection": conn_uuid, "provider": provider_key, "kind": exc.kind}
         )
         return await _fail(session, row, conn, exc)
     row.status = "done"
@@ -150,19 +153,20 @@ async def poll_once(sessions: async_sessionmaker[AsyncSession], settings: Settin
             link = await s.merge(link_snapshot) if conn else None
             if conn is None or link is None:
                 continue
+            conn_uuid, provider_key = conn.uuid, conn.provider
             try:
                 handled += await sync.poll_link(s, settings, crypto, conn, link)
             except ProviderError as exc:
                 await s.rollback()
                 log.warning(
-                    "Connector poll failed",
-                    extra={"connection": conn.uuid, "provider": conn.provider, "kind": exc.kind},
+                    "Connector poll failed", extra={"connection": conn_uuid, "provider": provider_key, "kind": exc.kind}
                 )
                 if exc.kind == "auth":
+                    await s.refresh(conn)
                     await svc.set_connection_error(s, conn, exc.message)
             except Exception:
                 await s.rollback()
-                log.error("Connector poll crashed", extra={"connection": conn.uuid}, exc_info=False)
+                log.error("Connector poll crashed", extra={"connection": conn_uuid}, exc_info=False)
     return handled
 
 

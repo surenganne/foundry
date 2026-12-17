@@ -107,7 +107,11 @@ async def build_snapshot(session: AsyncSession, settings: Settings, task: Task) 
 
 
 def _naive(dt: datetime | None) -> datetime | None:
-    return dt.astimezone(UTC).replace(tzinfo=None) if dt is not None and dt.tzinfo is not None else dt
+    """Naive UTC truncated to milliseconds, exactly like the TIMESTAMP(3) columns it is compared with."""
+    if dt is None:
+        return None
+    naive = dt.astimezone(UTC).replace(tzinfo=None) if dt.tzinfo is not None else dt
+    return naive.replace(microsecond=naive.microsecond // 1000 * 1000)
 
 
 # ---- outbound: enqueue --------------------------------------------------------------------------------------
