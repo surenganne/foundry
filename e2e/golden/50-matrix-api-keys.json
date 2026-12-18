@@ -1,0 +1,206 @@
+{
+  "scenario": "50-matrix-api-keys",
+  "steps": [
+    {
+      "id": "anon:GET /api/api-keys",
+      "request": {
+        "method": "GET",
+        "path": "/api/api-keys"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/api-keys",
+      "request": {
+        "method": "GET",
+        "path": "/api/api-keys"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can view API keys"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:GET /api/api-keys",
+      "request": {
+        "method": "GET",
+        "path": "/api/api-keys"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "agent": {
+                "name": "e2e-pm-agent",
+                "roles": [
+                  "pm_agent"
+                ],
+                "uuid": "00000000-0000-4000-8000-000000000021"
+              },
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "expiresAt": null,
+              "lastUsed": "<ts>",
+              "name": "e2e key",
+              "prefix": "<apikey-prefix>",
+              "uuid": "00000000-0000-4000-8000-000000000031"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:POST /api/api-keys",
+      "request": {
+        "method": "POST",
+        "path": "/api/api-keys"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/api-keys",
+      "request": {
+        "method": "POST",
+        "path": "/api/api-keys"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can create API keys"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:POST /api/api-keys",
+      "request": {
+        "method": "POST",
+        "path": "/api/api-keys"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "agentUuid": "Agent UUID is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "anon:DELETE /api/api-keys/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/api-keys/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:DELETE /api/api-keys/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/api-keys/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can revoke API keys"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:DELETE /api/api-keys/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/api-keys/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "API Key not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    }
+  ]
+}

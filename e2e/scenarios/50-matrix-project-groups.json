@@ -1,0 +1,216 @@
+{
+ "name": "50-matrix-project-groups",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:GET /api/project-groups",
+   "method": "GET",
+   "path": "/api/project-groups",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/project-groups",
+   "method": "GET",
+   "path": "/api/project-groups",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/project-groups",
+   "method": "GET",
+   "path": "/api/project-groups",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/project-groups",
+   "method": "POST",
+   "path": "/api/project-groups",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/project-groups",
+   "method": "POST",
+   "path": "/api/project-groups",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/project-groups",
+   "method": "POST",
+   "path": "/api/project-groups",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:DELETE /api/project-groups/{uuid}",
+   "method": "DELETE",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:DELETE /api/project-groups/{uuid}",
+   "method": "DELETE",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:DELETE /api/project-groups/{uuid}",
+   "method": "DELETE",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/project-groups/{uuid}",
+   "method": "GET",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/project-groups/{uuid}",
+   "method": "GET",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/project-groups/{uuid}",
+   "method": "GET",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:PATCH /api/project-groups/{uuid}",
+   "method": "PATCH",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/project-groups/{uuid}",
+   "method": "PATCH",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/project-groups/{uuid}",
+   "method": "PATCH",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/project-groups/{uuid}/access-preview",
+   "method": "GET",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/access-preview",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/project-groups/{uuid}/access-preview",
+   "method": "GET",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/access-preview",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/project-groups/{uuid}/access-preview",
+   "method": "GET",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/access-preview",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/project-groups/{uuid}/dashboard",
+   "method": "GET",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/dashboard",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/project-groups/{uuid}/dashboard",
+   "method": "GET",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/dashboard",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/project-groups/{uuid}/dashboard",
+   "method": "GET",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/dashboard",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/project-groups/{uuid}/members",
+   "method": "GET",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/project-groups/{uuid}/members",
+   "method": "GET",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/project-groups/{uuid}/members",
+   "method": "GET",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/project-groups/{uuid}/members",
+   "method": "POST",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/project-groups/{uuid}/members",
+   "method": "POST",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/project-groups/{uuid}/members",
+   "method": "POST",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:DELETE /api/project-groups/{uuid}/members/{userUuid}",
+   "method": "DELETE",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:DELETE /api/project-groups/{uuid}/members/{userUuid}",
+   "method": "DELETE",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:DELETE /api/project-groups/{uuid}/members/{userUuid}",
+   "method": "DELETE",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:PATCH /api/project-groups/{uuid}/members/{userUuid}",
+   "method": "PATCH",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/project-groups/{uuid}/members/{userUuid}",
+   "method": "PATCH",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/project-groups/{uuid}/members/{userUuid}",
+   "method": "PATCH",
+   "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "json": {}
+  }
+ ]
+}

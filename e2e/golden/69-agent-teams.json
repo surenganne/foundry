@@ -1,0 +1,703 @@
+{
+  "scenario": "69-agent-teams",
+  "steps": [
+    {
+      "id": "agent-admin",
+      "request": {
+        "method": "POST",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "apiKeyCount": 0,
+            "createdAt": "<ts>",
+            "effectivePermissions": [
+              "idea:read",
+              "idea:write",
+              "idea:admin",
+              "proposal:read",
+              "proposal:write",
+              "proposal:admin",
+              "document:read",
+              "document:write",
+              "document:admin",
+              "task:read",
+              "task:write",
+              "task:admin",
+              "project:read",
+              "project:write",
+              "project:admin"
+            ],
+            "lastActiveAt": null,
+            "name": "Team Boss",
+            "ownerUuid": "00000000-0000-4000-8000-000000000011",
+            "permissions": [],
+            "persona": null,
+            "roles": [
+              "admin_agent"
+            ],
+            "systemPrompt": null,
+            "uuid": "<uuid:1>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "agent-dev",
+      "request": {
+        "method": "POST",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "apiKeyCount": 0,
+            "createdAt": "<ts>",
+            "effectivePermissions": [
+              "idea:read",
+              "proposal:read",
+              "document:read",
+              "project:read",
+              "task:read",
+              "task:write"
+            ],
+            "lastActiveAt": null,
+            "name": "Team Dev",
+            "ownerUuid": "00000000-0000-4000-8000-000000000011",
+            "permissions": [],
+            "persona": null,
+            "roles": [
+              "developer_agent"
+            ],
+            "systemPrompt": null,
+            "uuid": "<uuid:2>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "teams-by-agent",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-teams"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can manage agent teams"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "candidates",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-teams/candidates"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "effectivePermissions": [
+                "idea:read",
+                "idea:write",
+                "idea:admin",
+                "proposal:read",
+                "proposal:write",
+                "proposal:admin",
+                "document:read",
+                "document:write",
+                "document:admin",
+                "task:read",
+                "task:write",
+                "task:admin",
+                "project:read",
+                "project:write",
+                "project:admin"
+              ],
+              "name": "Team Boss",
+              "uuid": "<uuid:1>"
+            },
+            {
+              "effectivePermissions": [
+                "idea:read",
+                "proposal:read",
+                "document:read",
+                "project:read",
+                "task:read",
+                "task:write"
+              ],
+              "name": "Team Dev",
+              "uuid": "<uuid:2>"
+            },
+            {
+              "effectivePermissions": [
+                "idea:read",
+                "idea:write",
+                "proposal:read",
+                "proposal:write",
+                "document:read",
+                "document:write",
+                "task:read",
+                "task:write",
+                "project:read",
+                "project:write"
+              ],
+              "name": "e2e-pm-agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            }
+          ],
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "create-ineligible-lead",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-teams"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "members": [
+                {
+                  "agentUuid": "<uuid:2>",
+                  "missingPermissions": [
+                    "idea:write",
+                    "idea:admin",
+                    "proposal:write",
+                    "proposal:admin",
+                    "task:admin",
+                    "document:write"
+                  ],
+                  "role": "lead"
+                }
+              ]
+            },
+            "message": "Members lack required permissions"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-unknown-agent",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-teams"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Invalid team members"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-invalid-json",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-teams"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Invalid JSON body"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-team",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-teams"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "companyUuid": "00000000-0000-4000-8000-000000000001",
+            "createdAt": "<ts>",
+            "description": "first",
+            "members": [
+              {
+                "agentName": "Team Dev",
+                "agentUuid": "<uuid:2>",
+                "eligible": true,
+                "missingPermissions": [],
+                "role": "development"
+              },
+              {
+                "agentName": "Team Boss",
+                "agentUuid": "<uuid:1>",
+                "eligible": true,
+                "missingPermissions": [],
+                "role": "lead"
+              }
+            ],
+            "name": "Squad",
+            "ownerUuid": "00000000-0000-4000-8000-000000000011",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-team",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-teams/<uuid:3>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "companyUuid": "00000000-0000-4000-8000-000000000001",
+            "createdAt": "<ts>",
+            "description": "first",
+            "members": [
+              {
+                "agentName": "Team Dev",
+                "agentUuid": "<uuid:2>",
+                "eligible": true,
+                "missingPermissions": [],
+                "role": "development"
+              },
+              {
+                "agentName": "Team Boss",
+                "agentUuid": "<uuid:1>",
+                "eligible": true,
+                "missingPermissions": [],
+                "role": "lead"
+              }
+            ],
+            "name": "Squad",
+            "ownerUuid": "00000000-0000-4000-8000-000000000011",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-bad-uuid",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-teams/not-a-uuid"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Agent team not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "list-teams",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-teams"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "<ts>",
+              "description": "first",
+              "members": [
+                {
+                  "agentName": "Team Dev",
+                  "agentUuid": "<uuid:2>",
+                  "eligible": true,
+                  "missingPermissions": [],
+                  "role": "development"
+                },
+                {
+                  "agentName": "Team Boss",
+                  "agentUuid": "<uuid:1>",
+                  "eligible": true,
+                  "missingPermissions": [],
+                  "role": "lead"
+                }
+              ],
+              "name": "Squad",
+              "ownerUuid": "00000000-0000-4000-8000-000000000011",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:3>"
+            }
+          ],
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "patch-name",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/agent-teams/<uuid:3>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "companyUuid": "00000000-0000-4000-8000-000000000001",
+            "createdAt": "<ts>",
+            "description": "",
+            "members": [
+              {
+                "agentName": "Team Dev",
+                "agentUuid": "<uuid:2>",
+                "eligible": true,
+                "missingPermissions": [],
+                "role": "development"
+              },
+              {
+                "agentName": "Team Boss",
+                "agentUuid": "<uuid:1>",
+                "eligible": true,
+                "missingPermissions": [],
+                "role": "lead"
+              }
+            ],
+            "name": "Squad Two",
+            "ownerUuid": "00000000-0000-4000-8000-000000000011",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "patch-members",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/agent-teams/<uuid:3>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "companyUuid": "00000000-0000-4000-8000-000000000001",
+            "createdAt": "<ts>",
+            "description": "",
+            "members": [
+              {
+                "agentName": "Team Dev",
+                "agentUuid": "<uuid:2>",
+                "eligible": true,
+                "missingPermissions": [],
+                "role": "review"
+              }
+            ],
+            "name": "Squad Two",
+            "ownerUuid": "00000000-0000-4000-8000-000000000011",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "patch-ineligible",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/agent-teams/<uuid:3>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "members": [
+                {
+                  "agentUuid": "<uuid:2>",
+                  "missingPermissions": [
+                    "idea:write",
+                    "idea:admin",
+                    "proposal:write",
+                    "proposal:admin",
+                    "task:admin",
+                    "document:write"
+                  ],
+                  "role": "lead"
+                }
+              ]
+            },
+            "message": "Members lack required permissions"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "patch-missing-team",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/agent-teams/00000000-0000-4000-8000-000000000000"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Agent team not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "preset-unknown",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-teams/presets"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Agent team preset not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "preset-create",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-teams/presets"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAgents": [
+              {
+                "name": "Lead Orchestrator",
+                "role": "lead",
+                "uuid": "<uuid:6>"
+              },
+              {
+                "name": "Product & Spec Architect",
+                "role": "product",
+                "uuid": "<uuid:7>"
+              },
+              {
+                "name": "TDD Full-Stack Builder",
+                "role": "development",
+                "uuid": "<uuid:5>"
+              },
+              {
+                "name": "Security & Staff Reviewer",
+                "role": "review",
+                "uuid": "<uuid:8>"
+              }
+            ],
+            "team": {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "<ts>",
+              "description": "Plans first, tests first, and reviews before anything ships. A balanced team for everyday feature work.",
+              "members": [
+                {
+                  "agentName": "TDD Full-Stack Builder",
+                  "agentUuid": "<uuid:5>",
+                  "eligible": true,
+                  "missingPermissions": [],
+                  "role": "development"
+                },
+                {
+                  "agentName": "Lead Orchestrator",
+                  "agentUuid": "<uuid:6>",
+                  "eligible": true,
+                  "missingPermissions": [],
+                  "role": "lead"
+                },
+                {
+                  "agentName": "Product & Spec Architect",
+                  "agentUuid": "<uuid:7>",
+                  "eligible": true,
+                  "missingPermissions": [],
+                  "role": "product"
+                },
+                {
+                  "agentName": "Security & Staff Reviewer",
+                  "agentUuid": "<uuid:8>",
+                  "eligible": true,
+                  "missingPermissions": [],
+                  "role": "review"
+                }
+              ],
+              "name": "Foundry Hybrid Squad",
+              "ownerUuid": "00000000-0000-4000-8000-000000000011",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:4>"
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "delete-team",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/agent-teams/<uuid:3>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "delete-again",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/agent-teams/<uuid:3>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Agent team not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "delete-preset-team",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/agent-teams/<uuid:4>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-after",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-teams"
+      },
+      "response": {
+        "body": {
+          "data": [],
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

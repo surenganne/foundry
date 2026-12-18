@@ -1,0 +1,225 @@
+{
+  "scenario": "30-tenancy-and-auth",
+  "steps": [
+    {
+      "id": "no-credentials",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "bad-key",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "empty-bearer",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "wrong-scheme",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "other-tenant-project",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000042"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "other-tenant-project-ideas",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000042/ideas"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "other-tenant-project-tasks",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000042/tasks"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "other-tenant-idea",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/00000000-0000-4000-8000-000000000052"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Idea not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "other-tenant-task",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/00000000-0000-4000-8000-000000000062"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Task not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "other-tenant-task-patch",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/tasks/00000000-0000-4000-8000-000000000062"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Task not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "other-tenant-project-delete",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000042"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Foundry sync",
+  "url": "https://foundry.example.test/api/integrations/webhooks/abc",
+  "excludeBody": false,
+  "events": [
+    "jira:issue_created",
+    "jira:issue_updated",
+    "jira:issue_deleted"
+  ],
+  "filters": {
+    "issue-related-events-section": "project = 10000"
+  },
+  "enabled": true,
+  "self": "https://acme.atlassian.net/rest/webhooks/1.0/webhook/72",
+  "lastUpdated": 1706692865788,
+  "isSigned": true
+}

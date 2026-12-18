@@ -1,0 +1,327 @@
+{
+  "name": "74-references-entities",
+  "session": "shared",
+  "steps": [
+    {
+      "id": "mk-P",
+      "method": "POST",
+      "path": "/api/projects",
+      "auth": "session",
+      "json": {
+        "name": "Refs Project"
+      },
+      "capture": {
+        "P": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-I",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/ideas",
+      "auth": "session",
+      "json": {
+        "title": "Ref idea"
+      },
+      "capture": {
+        "I": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-child",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/ideas",
+      "auth": "session",
+      "json": {
+        "title": "Child idea",
+        "parentUuid": "{{I}}"
+      },
+      "capture": {
+        "C": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "root-child",
+      "method": "GET",
+      "path": "/api/entities/idea/{{C}}/root-idea",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "root-root",
+      "method": "GET",
+      "path": "/api/entities/idea/{{I}}/root-idea",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "root-bad-type",
+      "method": "GET",
+      "path": "/api/entities/widget/{{I}}/root-idea",
+      "auth": "session",
+      "expect_status": 400
+    },
+    {
+      "id": "root-missing",
+      "method": "GET",
+      "path": "/api/entities/idea/00000000-0000-4000-8000-000000000000/root-idea",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "root-task-missing",
+      "method": "GET",
+      "path": "/api/entities/task/00000000-0000-4000-8000-000000000000/root-idea",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "root-noauth",
+      "method": "GET",
+      "path": "/api/entities/idea/{{I}}/root-idea",
+      "auth": "none",
+      "expect_status": 401
+    },
+    {
+      "id": "ref-create",
+      "method": "POST",
+      "path": "/api/references",
+      "auth": "session",
+      "json": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}",
+        "type": "docs",
+        "url": "https://example.test/spec",
+        "title": "Spec",
+        "notes": "n1"
+      },
+      "capture": {
+        "R": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "ref-create-2",
+      "method": "POST",
+      "path": "/api/references",
+      "auth": "session",
+      "json": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}",
+        "type": "repo",
+        "url": "https://example.test/spec2",
+        "title": "Repo"
+      },
+      "capture": {
+        "R2": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "ref-bad-url",
+      "method": "POST",
+      "path": "/api/references",
+      "auth": "session",
+      "json": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}",
+        "type": "docs",
+        "url": "ftp://x",
+        "title": "T"
+      },
+      "expect_status": 400
+    },
+    {
+      "id": "ref-bad-type",
+      "method": "POST",
+      "path": "/api/references",
+      "auth": "session",
+      "json": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}",
+        "type": "nope",
+        "url": "https://example.test/spec",
+        "title": "T"
+      },
+      "expect_status": 400
+    },
+    {
+      "id": "ref-missing-target",
+      "method": "POST",
+      "path": "/api/references",
+      "auth": "session",
+      "json": {
+        "targetType": "idea",
+        "targetUuid": "00000000-0000-4000-8000-000000000000",
+        "type": "docs",
+        "url": "https://example.test/spec",
+        "title": "T"
+      },
+      "expect_status": 404
+    },
+    {
+      "id": "ref-blank-title",
+      "method": "POST",
+      "path": "/api/references",
+      "auth": "session",
+      "json": {
+        "targetType": "idea",
+        "targetUuid": "{{I}}",
+        "type": "docs",
+        "url": "https://example.test/spec",
+        "title": "  "
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "ref-list",
+      "method": "GET",
+      "path": "/api/references?targetType=idea&targetUuid={{I}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "ref-list-bad-type",
+      "method": "GET",
+      "path": "/api/references?targetType=widget&targetUuid={{I}}",
+      "auth": "session",
+      "expect_status": 422
+    },
+    {
+      "id": "ref-get",
+      "method": "GET",
+      "path": "/api/references/{{R}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "ref-patch",
+      "method": "PATCH",
+      "path": "/api/references/{{R}}",
+      "auth": "session",
+      "json": {
+        "title": "Spec v2",
+        "notes": null
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "ref-patch-bad-url",
+      "method": "PATCH",
+      "path": "/api/references/{{R}}",
+      "auth": "session",
+      "json": {
+        "url": "nope"
+      },
+      "expect_status": 400
+    },
+    {
+      "id": "ref-patch-missing",
+      "method": "PATCH",
+      "path": "/api/references/00000000-0000-4000-8000-000000000000",
+      "auth": "session",
+      "json": {
+        "title": "x"
+      },
+      "expect_status": 404
+    },
+    {
+      "id": "ref-delete",
+      "method": "DELETE",
+      "path": "/api/references/{{R2}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "ref-get-deleted",
+      "method": "GET",
+      "path": "/api/references/{{R2}}",
+      "auth": "session",
+      "expect_status": 404
+    },
+    {
+      "id": "ref-list-after",
+      "method": "GET",
+      "path": "/api/references?targetType=idea&targetUuid={{I}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "activity",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/activity",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "conns",
+      "method": "GET",
+      "path": "/api/agent-connections",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "cwd-options",
+      "method": "GET",
+      "path": "/api/projects/agent-cwd-options",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "cwd-project",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/agent-cwds",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "cwd-put-missing-fields",
+      "method": "PUT",
+      "path": "/api/projects/{{P}}/agent-cwds",
+      "auth": "session",
+      "json": {
+        "agentUuid": "x"
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "cwd-put-stale",
+      "method": "PUT",
+      "path": "/api/projects/{{P}}/agent-cwds",
+      "auth": "session",
+      "json": {
+        "agentUuid": "00000000-0000-4000-8000-000000000000",
+        "validationRequestUuid": "v"
+      },
+      "expect_status": 404
+    },
+    {
+      "id": "cwd-delete",
+      "method": "DELETE",
+      "path": "/api/projects/{{P}}/agent-cwds",
+      "auth": "session",
+      "json": {
+        "agentUuid": "a1"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "create-with-bad-cwd",
+      "method": "POST",
+      "path": "/api/projects",
+      "auth": "session",
+      "json": {
+        "name": "Cwd Project",
+        "agentCwds": [
+          {
+            "agentUuid": "00000000-0000-4000-8000-000000000000",
+            "validationRequestUuid": "v"
+          }
+        ]
+      },
+      "expect_status": 409
+    }
+  ]
+}

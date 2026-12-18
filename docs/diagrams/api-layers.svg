@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 648" width="960" height="648" role="img" aria-labelledby="api-layers-title api-layers-desc">
+<title id="api-layers-title">Foundry API layers</title>
+<desc id="api-layers-desc">Requests pass through middleware, routers, services and data access before reaching PostgreSQL and optional Redis.</desc>
+<defs><style>.n{font:600 12px 'Plus Jakarta Sans',system-ui,sans-serif;fill:#151A23}.s{font:9px 'IBM Plex Mono',ui-monospace,monospace;fill:#667085}.a{font:8px 'IBM Plex Mono',ui-monospace,monospace;fill:#5B6573;letter-spacing:.06em}.f{font:10px 'IBM Plex Mono',ui-monospace,monospace;fill:#151A23}.e{font:500 8px 'IBM Plex Mono',ui-monospace,monospace;fill:#667085;letter-spacing:.18em}</style><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#5B6573" stroke-width="1.5"/></marker><marker id="ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#047857" stroke-width="1.5"/></marker><marker id="al" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#151A23" stroke-width="1.5"/></marker></defs>
+<rect width="960" height="648" fill="#F8FAFB"/>
+<path d="M310 72 V104" fill="none" stroke="#5B6573" stroke-width="1.2" marker-end="url(#ar)"/>
+<path d="M310 180 V212" fill="none" stroke="#5B6573" stroke-width="1.2" marker-end="url(#ar)"/>
+<path d="M310 288 V320" fill="none" stroke="#047857" stroke-width="1.2" marker-end="url(#ac)"/>
+<path d="M310 396 V428" fill="none" stroke="#5B6573" stroke-width="1.2" marker-end="url(#ar)"/>
+<path d="M310 428 V516" fill="none" stroke="#5B6573" stroke-width="1.2" marker-end="url(#ar)"/>
+<path d="M520 484 V516" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#ar)"/>
+<rect x="344" y="83" width="72" height="12" fill="#F8FAFB"/><text class="a" x="380" y="92" text-anchor="middle">HTTP /api/*</text>
+<rect x="341" y="191" width="77" height="12" fill="#F8FAFB"/><text class="a" x="380" y="200" text-anchor="middle">AUTH CONTEXT</text>
+<rect x="339" y="299" width="83" height="12" fill="#F8FAFB"/><text class="a" x="380" y="308" text-anchor="middle">SERVICE CALLS</text>
+<rect x="350" y="407" width="60" height="12" fill="#F8FAFB"/><text class="a" x="380" y="416" text-anchor="middle">ASYNC SQL</text>
+<rect x="534" y="495" width="44" height="12" fill="#F8FAFB"/><text class="a" x="556" y="504" text-anchor="middle">EVENTS</text>
+<rect x="40" y="88" width="880" height="408" rx="6" fill="none" stroke="#DCE1E8" stroke-dasharray="2,3"/><text class="e" x="52" y="104"></text>
+<rect x="190" y="16" width="240" height="56" rx="6" fill="#ECEFF3" stroke="#5B6573"/><text class="e" x="202" y="32" style="fill:#667085">WEB</text><text class="n" x="202" y="50">Next.js UI :8637</text><text class="s" x="202" y="64">proxies /api/* to :8000</text>
+<text class="e" x="600" y="104">API: FASTAPI :8000</text>
+<rect x="60" y="104" width="500" height="76" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="72" y="120" style="fill:#667085">MIDDLEWARE</text><text class="n" x="72" y="138">Request context and auth</text><text class="s" x="72" y="152">request id + path-only access logging</text><text class="s" x="72" y="164">OIDC / session cookie (human), fnd_ key (agent)</text>
+<text class="s" x="600" y="134">Builds the AuthContext for every request</text>
+<text class="s" x="600" y="148">Throttles auth routes</text>
+<rect x="60" y="212" width="500" height="76" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="72" y="228" style="fill:#667085">ROUTERS</text><text class="n" x="72" y="246">api/app/api</text><text class="s" x="72" y="260">projects, ideas, proposals, tasks, documents</text><text class="s" x="72" y="272">agents, auth, events (SSE), mcp (MCP HTTP)</text>
+<text class="s" x="600" y="242">Validate parameters, check permissions</text>
+<text class="s" x="600" y="256">Call one service, shape the response envelope</text>
+<rect x="60" y="320" width="500" height="76" rx="6" fill="rgba(4,120,87,.08)" stroke="#047857"/><text class="e" x="72" y="336" style="fill:#047857">SERVICES</text><text class="n" x="72" y="354">api/app/services</text><text class="s" x="72" y="368">projects, ideas, tasks, proposals, comments, agents</text><text class="s" x="72" y="380">activity, assignment, notifications, sessions</text>
+<text class="s" x="600" y="350">All business logic, UUID-first</text>
+<text class="s" x="600" y="364">State machines and transactions</text>
+<text class="s" x="600" y="378">Shared by REST routes and MCP tools</text>
+<rect x="60" y="428" width="500" height="56" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="72" y="444" style="fill:#667085">DATA ACCESS</text><text class="n" x="72" y="462">SQLAlchemy 2 async + asyncpg</text><text class="s" x="72" y="476">api/app/models, api/app/repositories (tenant-scoped)</text>
+<text class="s" x="600" y="446">Declarative models, no DB foreign keys</text>
+<text class="s" x="600" y="460">Every query scoped by companyUuid</text>
+<rect x="190" y="516" width="240" height="56" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="202" y="532" style="fill:#667085">STORE</text><text class="n" x="202" y="550">PostgreSQL 17</text><text class="s" x="202" y="564">Alembic migrations on start</text>
+<rect x="480" y="516" width="260" height="56" rx="6" fill="#FFFFFF" stroke="#5B6573" stroke-dasharray="5,4"/><text class="e" x="492" y="532" style="fill:#667085">STORE</text><text class="n" x="492" y="550">Redis 7 (optional)</text><text class="s" x="492" y="564">event bus, throttling; in-memory fallback</text>
+<g transform="translate(40,600)"><rect width="880" height="32" fill="none" stroke="#DCE1E8"/><rect x="16" y="11" width="14" height="10" fill="rgba(4,120,87,.08)" stroke="#047857"/><text class="s" x="34" y="20">focal: business logic lives here</text><line x1="230.8" y1="16" x2="256.8" y2="16" stroke="#5B6573" stroke-width="1.2" marker-end="url(#ar)"/><text class="s" x="264.8" y="20">call</text><rect x="310.4" y="11" width="14" height="10" fill="none" stroke="#5B6573" stroke-dasharray="5,4"/><text class="s" x="328.4" y="20">optional</text></g>
+</svg>

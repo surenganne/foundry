@@ -1,0 +1,131 @@
+{
+  "packages": [
+    {
+      "label": "Foundry CLI",
+      "directory": "cli",
+      "packageName": "foundry",
+      "installCommands": [
+        "pnpm install --frozen-lockfile"
+      ],
+      "checkCommands": [
+        "pnpm -w run lint",
+        "pnpm -w run typecheck",
+        "pnpm -w run test"
+      ],
+      "buildCommands": [],
+      "packageCommands": [],
+      "requiredFiles": [
+        "package.json",
+        "foundry.mjs",
+        "daemon.mjs"
+      ],
+      "forbiddenPatterns": [
+        "^node_modules/",
+        "(^|/)__tests__/",
+        "(^|/)\\.env($|\\.)"
+      ],
+      "postPackCheck": "foundry-cli-smoke"
+    },
+    {
+      "label": "OpenClaw plugin",
+      "directory": "packages/openclaw-plugin",
+      "packageName": "@foundry/openclaw-plugin",
+      "installCommands": [
+        "npm ci --ignore-scripts --no-audit --no-fund"
+      ],
+      "checkCommands": [
+        "npm run clean",
+        "npm run typecheck",
+        "npm run test"
+      ],
+      "buildCommands": [
+        "npm run build"
+      ],
+      "packageCommands": [
+        "test -f dist/index.js",
+        "grep -F 'id: \"foundry-openclaw-plugin\"' dist/index.js"
+      ],
+      "requiredFiles": [
+        "package.json",
+        "dist/index.js",
+        "src/index.ts",
+        "openclaw.plugin.json",
+        "README.md"
+      ],
+      "forbiddenPatterns": [
+        "(^|/)node_modules/",
+        "(^|/)__tests__/",
+        "(^|/)bin/publish\\.sh$",
+        "(^|/)\\.env($|\\.)"
+      ],
+      "postPackCheck": "openclaw-plugin"
+    },
+    {
+      "label": "dsh plugin",
+      "directory": "packages/foundry-dsh",
+      "packageName": "@foundry/dsh",
+      "installCommands": [
+        "pnpm install --frozen-lockfile"
+      ],
+      "checkCommands": [
+        "pnpm lint",
+        "pnpm typecheck",
+        "pnpm test",
+        "pnpm run check:dsh-contract"
+      ],
+      "buildCommands": [
+        "pnpm build"
+      ],
+      "packageCommands": [
+        "pnpm run check:package",
+        "pnpm run check:pack"
+      ],
+      "requiredFiles": [
+        "package.json",
+        "bin/foundry-mcp-call.mjs",
+        "dist/foundry-dsh.mjs",
+        "dist/index.d.ts",
+        "dist/persona.mjs",
+        "dist/persona.d.ts",
+        "cordis.patch.yml",
+        "README.md"
+      ],
+      "forbiddenPatterns": [
+        "(^|/)node_modules/",
+        "(^|/)tests/",
+        "(^|/)install-dsh",
+        "(^|/)agent-presets/",
+        "(^|/)\\.env($|\\.)"
+      ],
+      "postPackCheck": "none"
+    },
+    {
+      "label": "foundry-pi plugin",
+      "directory": "packages/foundry-pi",
+      "packageName": "@foundry/pi",
+      "installCommands": [
+        "pnpm install --frozen-lockfile"
+      ],
+      "checkCommands": [
+        "pnpm run check:package"
+      ],
+      "buildCommands": [],
+      "packageCommands": [
+        "pnpm run check:pack"
+      ],
+      "requiredFiles": [
+        "package.json",
+        "extensions/foundry.ts",
+        "skills/foundry/SKILL.md",
+        "agents/foundry-task-reviewer.md",
+        "README.md"
+      ],
+      "forbiddenPatterns": [
+        "(^|/)node_modules/",
+        "(^|/)test/",
+        "(^|/)\\.env($|\\.)"
+      ],
+      "postPackCheck": "none"
+    }
+  ]
+}

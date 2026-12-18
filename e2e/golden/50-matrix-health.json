@@ -1,0 +1,59 @@
+{
+  "scenario": "50-matrix-health",
+  "steps": [
+    {
+      "id": "anon:GET /api/health",
+      "request": {
+        "method": "GET",
+        "path": "/api/health"
+      },
+      "response": {
+        "body": {
+          "database": "connected",
+          "status": "ok",
+          "timestamp": "<ts>"
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "key:GET /api/health",
+      "request": {
+        "method": "GET",
+        "path": "/api/health"
+      },
+      "response": {
+        "body": {
+          "database": "connected",
+          "status": "ok",
+          "timestamp": "<ts>"
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "user:GET /api/health",
+      "request": {
+        "method": "GET",
+        "path": "/api/health"
+      },
+      "response": {
+        "body": {
+          "database": "connected",
+          "status": "ok",
+          "timestamp": "<ts>"
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

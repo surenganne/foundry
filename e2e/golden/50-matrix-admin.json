@@ -1,0 +1,683 @@
+{
+  "scenario": "50-matrix-admin",
+  "steps": [
+    {
+      "id": "anon:GET /api/admin/companies",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/companies"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/admin/companies",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/companies"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "user:GET /api/admin/companies",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/companies"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "anon:POST /api/admin/companies",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/companies"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/admin/companies",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/companies"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "user:POST /api/admin/companies",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/companies"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "anon:DELETE /api/admin/companies/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:DELETE /api/admin/companies/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "user:DELETE /api/admin/companies/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "anon:GET /api/admin/companies/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/admin/companies/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "user:GET /api/admin/companies/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "anon:PATCH /api/admin/companies/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:PATCH /api/admin/companies/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "user:PATCH /api/admin/companies/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "anon:GET /api/admin/companies/{uuid}/initial-admin",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe/initial-admin"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/admin/companies/{uuid}/initial-admin",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe/initial-admin"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "user:GET /api/admin/companies/{uuid}/initial-admin",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe/initial-admin"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "anon:POST /api/admin/companies/{uuid}/initial-admin",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe/initial-admin"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/admin/companies/{uuid}/initial-admin",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe/initial-admin"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "user:POST /api/admin/companies/{uuid}/initial-admin",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/companies/00000000-0000-4000-8000-0000000000fe/initial-admin"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "anon:POST /api/admin/companies/local",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/companies/local"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/admin/companies/local",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/companies/local"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "user:POST /api/admin/companies/local",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/companies/local"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Super Admin authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "anon:POST /api/admin/login",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/login"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "email": "Email is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "key:POST /api/admin/login",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/login"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "email": "Email is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:POST /api/admin/login",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/login"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "email": "Email is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "anon:DELETE /api/admin/session",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/admin/session"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "message": "Logged out successfully",
+            "redirectTo": "/login"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json",
+          "set-cookie": [
+            "admin_session=; Path=/; Max-Age=0; HttpOnly; SameSite=lax"
+          ]
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "key:DELETE /api/admin/session",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/admin/session"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "message": "Logged out successfully",
+            "redirectTo": "/login"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json",
+          "set-cookie": [
+            "admin_session=; Path=/; Max-Age=0; HttpOnly; SameSite=lax"
+          ]
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "user:DELETE /api/admin/session",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/admin/session"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "message": "Logged out successfully",
+            "redirectTo": "/login"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json",
+          "set-cookie": [
+            "admin_session=; Path=/; Max-Age=0; HttpOnly; SameSite=lax"
+          ]
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:GET /api/admin/session",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/session"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Not authenticated"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/admin/session",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/session"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Not authenticated"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "user:GET /api/admin/session",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/session"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Not authenticated"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    }
+  ]
+}

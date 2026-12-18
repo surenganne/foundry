@@ -1,0 +1,1788 @@
+{
+  "scenario": "59-ideas-read",
+  "steps": [
+    {
+      "id": "mk-project",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Ideas R",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-private",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Ideas R private",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-empty",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": [],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 0
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "tracker-empty",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/ideas/tracker"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "done": 0,
+              "human_conduct_required": 0,
+              "in_progress": 0,
+              "todo": 0
+            },
+            "groups": {
+              "done": [],
+              "human_conduct_required": [],
+              "in_progress": [],
+              "todo": []
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-theme",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": "c",
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": true,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Theme",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-k1",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": "<uuid:3>",
+            "status": "open",
+            "title": "Kid 1",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-k2",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": "<uuid:3>",
+            "status": "open",
+            "title": "Kid 2",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-grand",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": "<uuid:5>",
+            "status": "open",
+            "title": "Grand",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:7>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-solo",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": [
+              {
+                "name": "a",
+                "type": "file"
+              }
+            ],
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Solo",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:8>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-private-idea",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:2>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Hidden",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:9>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "k1-elaborating",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/<uuid:5>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "project": {
+              "name": "Ideas R",
+              "uuid": "<uuid:1>"
+            },
+            "status": "elaborating",
+            "title": "Kid 1",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "assignee": null,
+              "attachments": [
+                {
+                  "name": "a",
+                  "type": "file"
+                }
+              ],
+              "childCount": 0,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": null,
+              "reportCount": 0,
+              "status": "open",
+              "title": "Solo",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:8>"
+            },
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 0,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": "<uuid:5>",
+              "reportCount": 0,
+              "status": "open",
+              "title": "Grand",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:7>"
+            },
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 0,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": "<uuid:3>",
+              "reportCount": 0,
+              "status": "open",
+              "title": "Kid 2",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:6>"
+            },
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 1,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": "<uuid:3>",
+              "reportCount": 0,
+              "status": "elaborating",
+              "title": "Kid 1",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:5>"
+            },
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 2,
+              "content": "c",
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": true,
+              "parentUuid": null,
+              "reportCount": 0,
+              "status": "open",
+              "title": "Theme",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:3>"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 5
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-agent",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "assignee": null,
+              "attachments": [
+                {
+                  "name": "a",
+                  "type": "file"
+                }
+              ],
+              "childCount": 0,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": null,
+              "reportCount": 0,
+              "status": "open",
+              "title": "Solo",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:8>"
+            },
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 0,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": "<uuid:5>",
+              "reportCount": 0,
+              "status": "open",
+              "title": "Grand",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:7>"
+            },
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 0,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": "<uuid:3>",
+              "reportCount": 0,
+              "status": "open",
+              "title": "Kid 2",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:6>"
+            },
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 1,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": "<uuid:3>",
+              "reportCount": 0,
+              "status": "elaborating",
+              "title": "Kid 1",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:5>"
+            },
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 2,
+              "content": "c",
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": true,
+              "parentUuid": null,
+              "reportCount": 0,
+              "status": "open",
+              "title": "Theme",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:3>"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 5
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-filter",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/ideas?status=elaborating"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 1,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": "<uuid:3>",
+              "reportCount": 0,
+              "status": "elaborating",
+              "title": "Kid 1",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:5>"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-filter-none",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/ideas?status=elaborated"
+      },
+      "response": {
+        "body": {
+          "data": [],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 0
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-page1",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/ideas?page=1&pageSize=2"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "assignee": null,
+              "attachments": [
+                {
+                  "name": "a",
+                  "type": "file"
+                }
+              ],
+              "childCount": 0,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": null,
+              "reportCount": 0,
+              "status": "open",
+              "title": "Solo",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:8>"
+            },
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 0,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": "<uuid:5>",
+              "reportCount": 0,
+              "status": "open",
+              "title": "Grand",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:7>"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 2,
+            "total": 5
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-page3",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/ideas?page=3&pageSize=2"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 2,
+              "content": "c",
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": true,
+              "parentUuid": null,
+              "reportCount": 0,
+              "status": "open",
+              "title": "Theme",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:3>"
+            }
+          ],
+          "meta": {
+            "page": 3,
+            "pageSize": 2,
+            "total": 5
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-zero",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/ideas?page=0&pageSize=0"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "assignee": null,
+              "attachments": [
+                {
+                  "name": "a",
+                  "type": "file"
+                }
+              ],
+              "childCount": 0,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": null,
+              "reportCount": 0,
+              "status": "open",
+              "title": "Solo",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:8>"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 1,
+            "total": 5
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-anon",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "list-unknown-project",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/ideas"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "list-other-company",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000042/ideas"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "tracker",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/ideas/tracker"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "done": 0,
+              "human_conduct_required": 0,
+              "in_progress": 2,
+              "todo": 3
+            },
+            "groups": {
+              "done": [],
+              "human_conduct_required": [],
+              "in_progress": [
+                {
+                  "badgeHint": "researching",
+                  "childCount": 1,
+                  "childProgress": null,
+                  "createdAt": "<ts>",
+                  "derivedStatus": "in_progress",
+                  "isContainer": false,
+                  "parentUuid": "<uuid:3>",
+                  "referenceCount": 0,
+                  "status": "elaborating",
+                  "title": "Kid 1",
+                  "uuid": "<uuid:5>"
+                },
+                {
+                  "badgeHint": "building",
+                  "childCount": 2,
+                  "childProgress": {
+                    "done": 0,
+                    "total": 2
+                  },
+                  "createdAt": "<ts>",
+                  "derivedStatus": "in_progress",
+                  "isContainer": true,
+                  "parentUuid": null,
+                  "referenceCount": 0,
+                  "status": "open",
+                  "title": "Theme",
+                  "uuid": "<uuid:3>"
+                }
+              ],
+              "todo": [
+                {
+                  "badgeHint": "open",
+                  "childCount": 0,
+                  "childProgress": null,
+                  "createdAt": "<ts>",
+                  "derivedStatus": "todo",
+                  "isContainer": false,
+                  "parentUuid": null,
+                  "referenceCount": 0,
+                  "status": "open",
+                  "title": "Solo",
+                  "uuid": "<uuid:8>"
+                },
+                {
+                  "badgeHint": "open",
+                  "childCount": 0,
+                  "childProgress": null,
+                  "createdAt": "<ts>",
+                  "derivedStatus": "todo",
+                  "isContainer": false,
+                  "parentUuid": "<uuid:5>",
+                  "referenceCount": 0,
+                  "status": "open",
+                  "title": "Grand",
+                  "uuid": "<uuid:7>"
+                },
+                {
+                  "badgeHint": "open",
+                  "childCount": 0,
+                  "childProgress": null,
+                  "createdAt": "<ts>",
+                  "derivedStatus": "todo",
+                  "isContainer": false,
+                  "parentUuid": "<uuid:3>",
+                  "referenceCount": 0,
+                  "status": "open",
+                  "title": "Kid 2",
+                  "uuid": "<uuid:6>"
+                }
+              ]
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "tracker-agent",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/ideas/tracker"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "done": 0,
+              "human_conduct_required": 0,
+              "in_progress": 2,
+              "todo": 3
+            },
+            "groups": {
+              "done": [],
+              "human_conduct_required": [],
+              "in_progress": [
+                {
+                  "badgeHint": "researching",
+                  "childCount": 1,
+                  "childProgress": null,
+                  "createdAt": "<ts>",
+                  "derivedStatus": "in_progress",
+                  "isContainer": false,
+                  "parentUuid": "<uuid:3>",
+                  "referenceCount": 0,
+                  "status": "elaborating",
+                  "title": "Kid 1",
+                  "uuid": "<uuid:5>"
+                },
+                {
+                  "badgeHint": "building",
+                  "childCount": 2,
+                  "childProgress": {
+                    "done": 0,
+                    "total": 2
+                  },
+                  "createdAt": "<ts>",
+                  "derivedStatus": "in_progress",
+                  "isContainer": true,
+                  "parentUuid": null,
+                  "referenceCount": 0,
+                  "status": "open",
+                  "title": "Theme",
+                  "uuid": "<uuid:3>"
+                }
+              ],
+              "todo": [
+                {
+                  "badgeHint": "open",
+                  "childCount": 0,
+                  "childProgress": null,
+                  "createdAt": "<ts>",
+                  "derivedStatus": "todo",
+                  "isContainer": false,
+                  "parentUuid": null,
+                  "referenceCount": 0,
+                  "status": "open",
+                  "title": "Solo",
+                  "uuid": "<uuid:8>"
+                },
+                {
+                  "badgeHint": "open",
+                  "childCount": 0,
+                  "childProgress": null,
+                  "createdAt": "<ts>",
+                  "derivedStatus": "todo",
+                  "isContainer": false,
+                  "parentUuid": "<uuid:5>",
+                  "referenceCount": 0,
+                  "status": "open",
+                  "title": "Grand",
+                  "uuid": "<uuid:7>"
+                },
+                {
+                  "badgeHint": "open",
+                  "childCount": 0,
+                  "childProgress": null,
+                  "createdAt": "<ts>",
+                  "derivedStatus": "todo",
+                  "isContainer": false,
+                  "parentUuid": "<uuid:3>",
+                  "referenceCount": 0,
+                  "status": "open",
+                  "title": "Kid 2",
+                  "uuid": "<uuid:6>"
+                }
+              ]
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "tracker-anon",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/ideas/tracker"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "tracker-unknown",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/ideas/tracker"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "tracker-other-company",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000042/ideas/tracker"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "detail-theme",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:3>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "children": [
+              {
+                "derivedStatus": "in_progress",
+                "status": "elaborating",
+                "title": "Kid 1",
+                "uuid": "<uuid:5>"
+              },
+              {
+                "derivedStatus": "todo",
+                "status": "open",
+                "title": "Kid 2",
+                "uuid": "<uuid:6>"
+              }
+            ],
+            "content": "c",
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "descendantUuids": [
+              "<uuid:6>",
+              "<uuid:5>",
+              "<uuid:7>"
+            ],
+            "isContainer": true,
+            "parent": null,
+            "parentUuid": null,
+            "project": {
+              "name": "Ideas R",
+              "uuid": "<uuid:1>"
+            },
+            "reports": [],
+            "status": "open",
+            "title": "Theme",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "detail-kid",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:5>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "children": [
+              {
+                "derivedStatus": "todo",
+                "status": "open",
+                "title": "Grand",
+                "uuid": "<uuid:7>"
+              }
+            ],
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "descendantUuids": [
+              "<uuid:7>"
+            ],
+            "isContainer": false,
+            "parent": {
+              "status": "open",
+              "title": "Theme",
+              "uuid": "<uuid:3>"
+            },
+            "parentUuid": "<uuid:3>",
+            "project": {
+              "name": "Ideas R",
+              "uuid": "<uuid:1>"
+            },
+            "reports": [],
+            "status": "elaborating",
+            "title": "Kid 1",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "detail-grand",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:7>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "children": [],
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "descendantUuids": [],
+            "isContainer": false,
+            "parent": {
+              "status": "elaborating",
+              "title": "Kid 1",
+              "uuid": "<uuid:5>"
+            },
+            "parentUuid": "<uuid:5>",
+            "project": {
+              "name": "Ideas R",
+              "uuid": "<uuid:1>"
+            },
+            "reports": [],
+            "status": "open",
+            "title": "Grand",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:7>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "detail-solo",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:8>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": [
+              {
+                "name": "a",
+                "type": "file"
+              }
+            ],
+            "children": [],
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "descendantUuids": [],
+            "isContainer": false,
+            "parent": null,
+            "parentUuid": null,
+            "project": {
+              "name": "Ideas R",
+              "uuid": "<uuid:1>"
+            },
+            "reports": [],
+            "status": "open",
+            "title": "Solo",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:8>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "detail-agent",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:8>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": [
+              {
+                "name": "a",
+                "type": "file"
+              }
+            ],
+            "children": [],
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "descendantUuids": [],
+            "isContainer": false,
+            "parent": null,
+            "parentUuid": null,
+            "project": {
+              "name": "Ideas R",
+              "uuid": "<uuid:1>"
+            },
+            "reports": [],
+            "status": "open",
+            "title": "Solo",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:8>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "detail-private",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:9>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "children": [],
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "descendantUuids": [],
+            "isContainer": false,
+            "parent": null,
+            "parentUuid": null,
+            "project": {
+              "name": "Ideas R private",
+              "uuid": "<uuid:2>"
+            },
+            "reports": [],
+            "status": "open",
+            "title": "Hidden",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:9>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "detail-anon",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:8>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "detail-unknown",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Idea not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "detail-other-company",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/00000000-0000-4000-8000-000000000052"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Idea not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "seed-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000041/ideas"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 0,
+              "content": "Synthetic idea content",
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": null,
+              "reportCount": 0,
+              "status": "open",
+              "title": "Seed idea A1",
+              "updatedAt": "2025-01-01T00:00:00.000Z",
+              "uuid": "00000000-0000-4000-8000-000000000051"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "seed-tracker",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000041/ideas/tracker"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "done": 0,
+              "human_conduct_required": 0,
+              "in_progress": 0,
+              "todo": 1
+            },
+            "groups": {
+              "done": [],
+              "human_conduct_required": [],
+              "in_progress": [],
+              "todo": [
+                {
+                  "badgeHint": "open",
+                  "childCount": 0,
+                  "childProgress": null,
+                  "createdAt": "2025-01-01T00:00:00.000Z",
+                  "derivedStatus": "todo",
+                  "isContainer": false,
+                  "parentUuid": null,
+                  "referenceCount": 0,
+                  "status": "open",
+                  "title": "Seed idea A1",
+                  "uuid": "00000000-0000-4000-8000-000000000051"
+                }
+              ]
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "seed-detail",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/00000000-0000-4000-8000-000000000051"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "children": [],
+            "content": "Synthetic idea content",
+            "createdAt": "2025-01-01T00:00:00.000Z",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "descendantUuids": [],
+            "isContainer": false,
+            "parent": null,
+            "parentUuid": null,
+            "project": {
+              "name": "Alpha Project",
+              "uuid": "00000000-0000-4000-8000-000000000041"
+            },
+            "reports": [],
+            "status": "open",
+            "title": "Seed idea A1",
+            "updatedAt": "2025-01-01T00:00:00.000Z",
+            "uuid": "00000000-0000-4000-8000-000000000051"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "delete-kid",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/ideas/<uuid:5>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "detail-theme-after",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:3>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "children": [
+              {
+                "derivedStatus": "todo",
+                "status": "open",
+                "title": "Kid 2",
+                "uuid": "<uuid:6>"
+              }
+            ],
+            "content": "c",
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "descendantUuids": [
+              "<uuid:6>"
+            ],
+            "isContainer": true,
+            "parent": null,
+            "parentUuid": null,
+            "project": {
+              "name": "Ideas R",
+              "uuid": "<uuid:1>"
+            },
+            "reports": [],
+            "status": "open",
+            "title": "Theme",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "detail-grand-after",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:7>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "children": [],
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "descendantUuids": [],
+            "isContainer": false,
+            "parent": null,
+            "parentUuid": null,
+            "project": {
+              "name": "Ideas R",
+              "uuid": "<uuid:1>"
+            },
+            "reports": [],
+            "status": "open",
+            "title": "Grand",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:7>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "cleanup",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/projects/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "cleanup-private",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/projects/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

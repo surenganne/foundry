@@ -1,0 +1,45 @@
+{
+ "name": "50-matrix-sessions",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:GET /api/sessions/{uuid}",
+   "method": "GET",
+   "path": "/api/sessions/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/sessions/{uuid}",
+   "method": "GET",
+   "path": "/api/sessions/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/sessions/{uuid}",
+   "method": "GET",
+   "path": "/api/sessions/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:PATCH /api/sessions/{uuid}",
+   "method": "PATCH",
+   "path": "/api/sessions/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/sessions/{uuid}",
+   "method": "PATCH",
+   "path": "/api/sessions/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/sessions/{uuid}",
+   "method": "PATCH",
+   "path": "/api/sessions/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "json": {}
+  }
+ ]
+}

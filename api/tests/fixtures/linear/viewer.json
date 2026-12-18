@@ -1,0 +1,12 @@
+{
+  "data": {
+    "viewer": {
+      "id": "user-1",
+      "name": "Test User",
+      "organization": {
+        "id": "org-1",
+        "name": "Example Org"
+      }
+    }
+  }
+}

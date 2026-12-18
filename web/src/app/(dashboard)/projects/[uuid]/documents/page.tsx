@@ -1,0 +1,98 @@
+// src/app/(dashboard)/projects/[uuid]/documents/page.tsx
+// Server Component - UUID obtained from URL
+
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { FilePlus } from "lucide-react";
+import { apiCall } from "@/lib/api-client";
+import type { ListDocumentsResult } from "@/types/api";
+import { requireProjectPageAccess } from "../access-guard";
+import { CreateDocumentDialog } from "./create-document-dialog";
+import { AnimatedEmptyState } from "@/components/animated-empty-state";
+import { DocumentGrid } from "./document-grid";
+import { docTypeConfig } from "./doc-type-config";
+
+interface PageProps {
+  params: Promise<{ uuid: string }>;
+  searchParams: Promise<{ type?: string }>;
+}
+
+export default async function DocumentsPage({ params, searchParams }: PageProps) {
+  const { uuid: projectUuid } = await params;
+  const { type: filter = "all" } = await searchParams;
+  const t = await getTranslations();
+
+  // Access gate: unauthenticated → /login, no project access → 404
+  await requireProjectPageAccess(projectUuid);
+
+  // Get all Documents
+  const res = await apiCall<ListDocumentsResult["documents"]>(
+    `/projects/${projectUuid}/documents/overview`
+  );
+  if (!res.ok) throw new Error(`Failed to load documents (${res.status}): ${res.message}`);
+  const allDocuments = res.data;
+
+  // Calculate count per type
+  const typeCounts = allDocuments.reduce((acc, doc) => {
+    acc[doc.type] = (acc[doc.type] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
+  // Filter by selected type
+  const filteredDocuments = filter === "all"
+    ? allDocuments
+    : allDocuments.filter((doc) => doc.type === filter);
+
+  return (
+    <div className="p-4 md:p-8">
+      {/* Header */}
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <div className="mb-1 font-mono text-[11px] font-medium uppercase tracking-widest text-primary">Knowledge Base</div>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">{t("documents.title")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("documents.subtitle")}</p>
+        </div>
+        <CreateDocumentDialog projectUuid={projectUuid} />
+      </div>
+
+      {/* Filter Tabs */}
+      <div className="mb-6 flex gap-2 overflow-x-auto border-b border-border pb-4">
+        <Link href={`/projects/${projectUuid}/documents`}>
+          <Button variant={filter === "all" ? "default" : "ghost"} size="sm">
+            {t("documents.all")} ({allDocuments.length})
+          </Button>
+        </Link>
+        {Object.entries(docTypeConfig).map(([type, config]) => {
+          const count = typeCounts[type] || 0;
+          if (count === 0) return null;
+          return (
+            <Link key={type} href={`/projects/${projectUuid}/documents?type=${type}`}>
+              <Button variant={filter === type ? "default" : "ghost"} size="sm">
+                {t(config.labelKey)} ({count})
+              </Button>
+            </Link>
+          );
+        })}
+      </div>
+
+      {/* Documents Grid */}
+      {filteredDocuments.length === 0 ? (
+        <AnimatedEmptyState>
+          <Card className="flex flex-col items-center justify-center p-12 text-center border-border">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#E8F5E9] dark:bg-[#14281a]">
+              <FilePlus className="h-8 w-8 text-[#5A9E6F] dark:text-[#6FD19A]" />
+            </div>
+            <h3 className="mb-2 text-lg font-medium text-foreground">{t("documents.noDocuments")}</h3>
+            <p className="mb-6 max-w-sm text-sm text-muted-foreground">{t("documents.noDocumentsDesc")}</p>
+            <CreateDocumentDialog projectUuid={projectUuid} />
+          </Card>
+        </AnimatedEmptyState>
+      ) : (
+        <DocumentGrid documents={filteredDocuments} projectUuid={projectUuid} />
+      )}
+    </div>
+  );
+}

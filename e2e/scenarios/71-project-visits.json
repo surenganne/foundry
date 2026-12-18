@@ -1,0 +1,169 @@
+{
+  "name": "71-project-visits",
+  "session": "shared",
+  "steps": [
+    {
+      "id": "mk-A",
+      "method": "POST",
+      "path": "/api/projects",
+      "auth": "session",
+      "json": {
+        "name": "Visit A"
+      },
+      "capture": {
+        "A": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-B",
+      "method": "POST",
+      "path": "/api/projects",
+      "auth": "session",
+      "json": {
+        "name": "Visit B"
+      },
+      "capture": {
+        "B": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "visit-A",
+      "method": "POST",
+      "path": "/api/project-visits/visit",
+      "auth": "session",
+      "json": {
+        "projectUuid": "{{A}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "visit-B",
+      "method": "POST",
+      "path": "/api/project-visits/visit",
+      "auth": "session",
+      "json": {
+        "projectUuid": "{{B}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "visit-ghost",
+      "method": "POST",
+      "path": "/api/project-visits/visit",
+      "auth": "session",
+      "json": {
+        "projectUuid": "00000000-0000-4000-8000-000000000000"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "get-1",
+      "method": "GET",
+      "path": "/api/project-visits",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "pin-A",
+      "method": "PUT",
+      "path": "/api/project-visits/pin",
+      "auth": "session",
+      "json": {
+        "projectUuid": "{{A}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "pin-A-again",
+      "method": "PUT",
+      "path": "/api/project-visits/pin",
+      "auth": "session",
+      "json": {
+        "projectUuid": "{{A}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "pin-ghost",
+      "method": "PUT",
+      "path": "/api/project-visits/pin",
+      "auth": "session",
+      "json": {
+        "projectUuid": "00000000-0000-4000-8000-000000000000"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "forget-B",
+      "method": "DELETE",
+      "path": "/api/project-visits",
+      "auth": "session",
+      "json": {
+        "projectUuid": "{{B}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "forget-A-pinned",
+      "method": "DELETE",
+      "path": "/api/project-visits",
+      "auth": "session",
+      "json": {
+        "projectUuid": "{{A}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "unpin-A",
+      "method": "DELETE",
+      "path": "/api/project-visits/pin",
+      "auth": "session",
+      "json": {
+        "projectUuid": "{{A}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "blank",
+      "method": "POST",
+      "path": "/api/project-visits/visit",
+      "auth": "session",
+      "json": {
+        "projectUuid": "  "
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "missing",
+      "method": "PUT",
+      "path": "/api/project-visits/pin",
+      "auth": "session",
+      "json": {},
+      "expect_status": 422
+    },
+    {
+      "id": "bad-json",
+      "method": "POST",
+      "path": "/api/project-visits/visit",
+      "auth": "session",
+      "raw_body": "{no",
+      "expect_status": 400
+    },
+    {
+      "id": "by-agent",
+      "method": "GET",
+      "path": "/api/project-visits",
+      "auth": "api_key",
+      "expect_status": 403
+    },
+    {
+      "id": "unauth",
+      "method": "GET",
+      "path": "/api/project-visits",
+      "auth": "none",
+      "expect_status": 401
+    }
+  ]
+}

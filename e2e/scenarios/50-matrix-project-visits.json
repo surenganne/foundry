@@ -1,0 +1,102 @@
+{
+ "name": "50-matrix-project-visits",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:DELETE /api/project-visits",
+   "method": "DELETE",
+   "path": "/api/project-visits",
+   "auth": "none"
+  },
+  {
+   "id": "key:DELETE /api/project-visits",
+   "method": "DELETE",
+   "path": "/api/project-visits",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:DELETE /api/project-visits",
+   "method": "DELETE",
+   "path": "/api/project-visits",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/project-visits",
+   "method": "GET",
+   "path": "/api/project-visits",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/project-visits",
+   "method": "GET",
+   "path": "/api/project-visits",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/project-visits",
+   "method": "GET",
+   "path": "/api/project-visits",
+   "auth": "session"
+  },
+  {
+   "id": "anon:DELETE /api/project-visits/pin",
+   "method": "DELETE",
+   "path": "/api/project-visits/pin",
+   "auth": "none"
+  },
+  {
+   "id": "key:DELETE /api/project-visits/pin",
+   "method": "DELETE",
+   "path": "/api/project-visits/pin",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:DELETE /api/project-visits/pin",
+   "method": "DELETE",
+   "path": "/api/project-visits/pin",
+   "auth": "session"
+  },
+  {
+   "id": "anon:PUT /api/project-visits/pin",
+   "method": "PUT",
+   "path": "/api/project-visits/pin",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PUT /api/project-visits/pin",
+   "method": "PUT",
+   "path": "/api/project-visits/pin",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PUT /api/project-visits/pin",
+   "method": "PUT",
+   "path": "/api/project-visits/pin",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/project-visits/visit",
+   "method": "POST",
+   "path": "/api/project-visits/visit",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/project-visits/visit",
+   "method": "POST",
+   "path": "/api/project-visits/visit",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/project-visits/visit",
+   "method": "POST",
+   "path": "/api/project-visits/visit",
+   "auth": "session",
+   "json": {}
+  }
+ ]
+}

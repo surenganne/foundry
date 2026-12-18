@@ -1,0 +1,165 @@
+{
+  "name": "52-identify",
+  "steps": [
+    {
+      "id": "local-by-email",
+      "method": "POST",
+      "path": "/api/auth/identify",
+      "auth": "none",
+      "expect_status": 200,
+      "json": {
+        "email": "admin@example.test"
+      }
+    },
+    {
+      "id": "local-by-email-upper-and-space",
+      "method": "POST",
+      "path": "/api/auth/identify",
+      "auth": "none",
+      "expect_status": 200,
+      "json": {
+        "email": "  ADMIN@Example.TEST "
+      }
+    },
+    {
+      "id": "local-by-identifier-username",
+      "method": "POST",
+      "path": "/api/auth/identify",
+      "auth": "none",
+      "expect_status": 200,
+      "json": {
+        "identifier": "e2e-admin"
+      }
+    },
+    {
+      "id": "local-by-identifier-email",
+      "method": "POST",
+      "path": "/api/auth/identify",
+      "auth": "none",
+      "expect_status": 200,
+      "json": {
+        "identifier": "admin@example.test"
+      }
+    },
+    {
+      "id": "other-tenant-local",
+      "method": "POST",
+      "path": "/api/auth/identify",
+      "auth": "none",
+      "expect_status": 200,
+      "json": {
+        "email": "admin@globex.test"
+      }
+    },
+    {
+      "id": "unknown-email",
+      "method": "POST",
+      "path": "/api/auth/identify",
+      "auth": "none",
+      "expect_status": 200,
+      "json": {
+        "email": "nobody@nowhere.test"
+      }
+    },
+    {
+      "id": "unknown-identifier",
+      "method": "POST",
+      "path": "/api/auth/identify",
+      "auth": "none",
+      "expect_status": 200,
+      "json": {
+        "identifier": "no-such-user"
+      }
+    },
+    {
+      "id": "identifier-with-space",
+      "method": "POST",
+      "path": "/api/auth/identify",
+      "auth": "none",
+      "expect_status": 200,
+      "json": {
+        "identifier": "has space"
+      }
+    },
+    {
+      "id": "identifier-too-long",
+      "method": "POST",
+      "path": "/api/auth/identify",
+      "auth": "none",
+      "expect_status": 200,
+      "json": {
+        "identifier": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "identifier-non-string",
+      "method": "POST",
+      "path": "/api/auth/identify",
+      "auth": "none",
+      "expect_status": 200,
+      "json": {
+        "identifier": 123
+      }
+    },
+    {
+      "id": "email-missing",
+      "method": "POST",
+      "path": "/api/auth/identify",
+      "auth": "none",
+      "expect_status": 422,
+      "json": {}
+    },
+    {
+      "id": "email-not-a-string",
+      "method": "POST",
+      "path": "/api/auth/identify",
+      "auth": "none",
+      "expect_status": 422,
+      "json": {
+        "email": 42
+      }
+    },
+    {
+      "id": "email-bad-format",
+      "method": "POST",
+      "path": "/api/auth/identify",
+      "auth": "none",
+      "expect_status": 422,
+      "json": {
+        "email": "not-an-email"
+      }
+    },
+    {
+      "id": "identifier-wins-over-email",
+      "method": "POST",
+      "path": "/api/auth/identify",
+      "auth": "none",
+      "expect_status": 200,
+      "json": {
+        "identifier": "e2e-admin",
+        "email": "nobody@nowhere.test"
+      }
+    },
+    {
+      "id": "company-oidc-missing-params",
+      "method": "GET",
+      "path": "/api/auth/company-oidc",
+      "auth": "none",
+      "expect_status": 422
+    },
+    {
+      "id": "company-oidc-missing-email",
+      "method": "GET",
+      "path": "/api/auth/company-oidc?uuid=00000000-0000-4000-8000-000000000001",
+      "auth": "none",
+      "expect_status": 422
+    },
+    {
+      "id": "company-oidc-local-company-is-not-a-candidate",
+      "method": "GET",
+      "path": "/api/auth/company-oidc?uuid=00000000-0000-4000-8000-000000000001&email=admin%40example.test",
+      "auth": "none",
+      "expect_status": 404
+    }
+  ]
+}

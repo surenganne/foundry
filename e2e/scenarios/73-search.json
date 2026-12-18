@@ -1,0 +1,320 @@
+{
+  "name": "73-search",
+  "session": "shared",
+  "steps": [
+    {
+      "id": "mk-group",
+      "method": "POST",
+      "path": "/api/project-groups",
+      "auth": "session",
+      "json": {
+        "name": "Zebra Collective",
+        "description": "stripes everywhere"
+      },
+      "capture": {
+        "G": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-P1",
+      "method": "POST",
+      "path": "/api/projects",
+      "auth": "session",
+      "json": {
+        "name": "Zebra Crossing",
+        "description": "A project about zebra safety",
+        "groupUuid": "{{G}}"
+      },
+      "capture": {
+        "P1": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-P2",
+      "method": "POST",
+      "path": "/api/projects",
+      "auth": "session",
+      "json": {
+        "name": "Other Place",
+        "description": "nothing relevant"
+      },
+      "capture": {
+        "P2": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-I1",
+      "method": "POST",
+      "path": "/api/projects/{{P1}}/ideas",
+      "auth": "session",
+      "json": {
+        "title": "Zebra idea",
+        "content": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. The ZEBRA walked across the road while 100% of drivers waited_patiently for it to finish crossing safely today."
+      },
+      "capture": {
+        "I1": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-I2",
+      "method": "POST",
+      "path": "/api/projects/{{P2}}/ideas",
+      "auth": "session",
+      "json": {
+        "title": "Unrelated idea",
+        "content": "mentions a zebra once"
+      },
+      "capture": {
+        "I2": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-I3",
+      "method": "POST",
+      "path": "/api/projects/{{P1}}/ideas",
+      "auth": "session",
+      "json": {
+        "title": "Plain"
+      },
+      "capture": {
+        "I3": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-T1",
+      "method": "POST",
+      "path": "/api/projects/{{P1}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "Paint zebra stripes",
+        "description": "short zebra text"
+      },
+      "capture": {
+        "T1": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-T2",
+      "method": "POST",
+      "path": "/api/projects/{{P2}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "No match here"
+      },
+      "capture": {
+        "T2": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "q-zebra",
+      "method": "GET",
+      "path": "/api/search?q=zebra",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "q-case",
+      "method": "GET",
+      "path": "/api/search?q=ZeBrA&limit=2",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "q-trim",
+      "method": "GET",
+      "path": "/api/search?q=%20zebra%20&types=task,idea",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "q-long-snippet",
+      "method": "GET",
+      "path": "/api/search?q=waited&types=idea",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "q-nomatch",
+      "method": "GET",
+      "path": "/api/search?q=qqqqnomatchqqqq",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "q-percent",
+      "method": "GET",
+      "path": "/api/search?q=%25",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "q-underscore",
+      "method": "GET",
+      "path": "/api/search?q=_",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "q-pct-text",
+      "method": "GET",
+      "path": "/api/search?q=100%25",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "q-uuid-idea",
+      "method": "GET",
+      "path": "/api/search?q={{I1}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "q-uuid-upper",
+      "method": "GET",
+      "path": "/api/search?q={{I1}}&types=idea",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "q-uuid-project",
+      "method": "GET",
+      "path": "/api/search?q={{P2}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "q-uuid-group",
+      "method": "GET",
+      "path": "/api/search?q={{G}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "q-uuid-miss",
+      "method": "GET",
+      "path": "/api/search?q=00000000-0000-4000-8000-000000000000",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "scope-project",
+      "method": "GET",
+      "path": "/api/search?q=zebra&scope=project&scopeUuid={{P1}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "scope-project-miss",
+      "method": "GET",
+      "path": "/api/search?q=zebra&scope=project&scopeUuid=00000000-0000-4000-8000-000000000000",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "scope-group",
+      "method": "GET",
+      "path": "/api/search?q=zebra&scope=group&scopeUuid={{G}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "scope-group-miss",
+      "method": "GET",
+      "path": "/api/search?q=zebra&scope=group&scopeUuid=00000000-0000-4000-8000-000000000000",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "agent-search",
+      "method": "GET",
+      "path": "/api/search?q=zebra",
+      "auth": "api_key",
+      "expect_status": 200
+    },
+    {
+      "id": "no-q",
+      "method": "GET",
+      "path": "/api/search",
+      "auth": "session",
+      "expect_status": 400
+    },
+    {
+      "id": "blank-q",
+      "method": "GET",
+      "path": "/api/search?q=%20%20",
+      "auth": "session",
+      "expect_status": 400
+    },
+    {
+      "id": "bad-scope",
+      "method": "GET",
+      "path": "/api/search?q=x&scope=planet",
+      "auth": "session",
+      "expect_status": 400
+    },
+    {
+      "id": "scope-no-uuid",
+      "method": "GET",
+      "path": "/api/search?q=x&scope=group",
+      "auth": "session",
+      "expect_status": 400
+    },
+    {
+      "id": "bad-types",
+      "method": "GET",
+      "path": "/api/search?q=x&types=task,widget,gizmo",
+      "auth": "session",
+      "expect_status": 400
+    },
+    {
+      "id": "blank-types",
+      "method": "GET",
+      "path": "/api/search?q=zebra&types=%20,%20",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "limit-zero",
+      "method": "GET",
+      "path": "/api/search?q=x&limit=0",
+      "auth": "session",
+      "expect_status": 400
+    },
+    {
+      "id": "limit-abc",
+      "method": "GET",
+      "path": "/api/search?q=x&limit=abc",
+      "auth": "session",
+      "expect_status": 400
+    },
+    {
+      "id": "limit-prefix",
+      "method": "GET",
+      "path": "/api/search?q=zebra&limit=1abc",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "limit-big",
+      "method": "GET",
+      "path": "/api/search?q=zebra&limit=100000",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "unauth",
+      "method": "GET",
+      "path": "/api/search?q=zebra",
+      "auth": "none",
+      "expect_status": 401
+    }
+  ]
+}

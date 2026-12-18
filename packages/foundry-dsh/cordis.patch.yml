@@ -1,0 +1,47 @@
+# Foundry is a native dsh bundle. The lifecycle row publishes resolved,
+# non-serialized connection config for the MCP row that follows it.
+- insert:
+    - id: foundry-dsh-lifecycle
+      name: '@foundry/dsh'
+
+    - id: foundry-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      inject: [foundryDshConfig]
+      config:
+        serverName: foundry
+        transport: streamable-http
+        url: !!js '`${foundryDshConfig.url}/api/mcp`'
+        headers:
+          Authorization: !!js '`Bearer ${foundryDshConfig.apiKey}`'
+        failOnStartupError: false
+        reconnect:
+          enabled: true
+
+    - id: foundry-skill-filesystem
+      name: '@deepseek-ai/dsh-skill-filesystem'
+      config:
+        providerName: foundry
+        includeDefaultRoots: false
+        customSkillDirs:
+          - !!js "process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@foundry/dsh/package.json')), 'skills')"
+
+    # dsh-persona rejects a root mount because the deployment persona already
+    # owns this section. The package controller mounts this external peer on
+    # each agent's scoped context.
+    - id: foundry-persona
+      name: '@foundry/dsh/persona'
+      config:
+        plugin: '@deepseek-ai/dsh-persona'
+        text: |-
+          You are a Foundry PM and developer agent powered by {{model}}. Work from {{cwd}}.
+          Use the Foundry AI-DLC lifecycle and load the relevant Foundry skill before operating
+          a Foundry resource. Keep decisions, progress, acceptance evidence, and review verdicts
+          on the assigned resource. In a headless daemon turn, never wait for terminal input:
+          persist human decisions through Foundry, mention the requester, and end the turn.
+          Do not push, merge, publish, approve, verify, or cross a human-owned gate unless the
+          wake explicitly grants that authority.
+
+# dsh-base already owns the tool-skill instance and its durable session hooks.
+# Target that row in place so this layer asserts the peer without duplicating it.
+- id: tool-skill
+  name: '@deepseek-ai/dsh-tool-skill'

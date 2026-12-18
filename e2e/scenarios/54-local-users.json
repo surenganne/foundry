@@ -1,0 +1,521 @@
+{
+ "name": "54-local-users",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "create-alice",
+   "method": "POST",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "json": {
+    "username": "Alice-Test",
+    "email": "Alice@Example.Test",
+    "name": "  Alice  "
+   },
+   "capture": {
+    "ALICE": "data.user.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "create-dup-username",
+   "method": "POST",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "json": {
+    "username": "alice-test",
+    "email": "other@example.test"
+   },
+   "expect_status": 409
+  },
+  {
+   "id": "create-dup-email",
+   "method": "POST",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "json": {
+    "username": "other-name",
+    "email": "ALICE@example.test"
+   },
+   "expect_status": 409
+  },
+  {
+   "id": "create-missing-username",
+   "method": "POST",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "json": {
+    "email": "x@example.test"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "create-null-identity",
+   "method": "POST",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "json": {
+    "username": null,
+    "email": null
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "create-number-email",
+   "method": "POST",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "json": {
+    "username": "abc",
+    "email": 7
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "create-extra-key",
+   "method": "POST",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "json": {
+    "username": "abc",
+    "email": "x@example.test",
+    "role": "admin"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "create-bad-email",
+   "method": "POST",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "json": {
+    "username": "abc",
+    "email": "not-an-email"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "create-bad-username",
+   "method": "POST",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "json": {
+    "username": "a@b",
+    "email": "x@example.test"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "create-short-username",
+   "method": "POST",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "json": {
+    "username": "ab",
+    "email": "x@example.test"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "create-name-null",
+   "method": "POST",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "json": {
+    "username": "abc",
+    "email": "x@example.test",
+    "name": null
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "create-admin-flag-string",
+   "method": "POST",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "json": {
+    "username": "abc",
+    "email": "x@example.test",
+    "workspaceAdmin": "yes"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "create-invalid-json",
+   "method": "POST",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "raw_body": "{nope",
+   "headers": {
+    "content-type": "application/json"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "create-bob-admin",
+   "method": "POST",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "json": {
+    "username": "bob-admin",
+    "email": "bob@example.test",
+    "workspaceAdmin": true,
+    "name": ""
+   },
+   "capture": {
+    "BOB": "data.user.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "list-default",
+   "method": "GET",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "list-page-2-size-2",
+   "method": "GET",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "query": {
+    "page": "2",
+    "pageSize": "2"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "list-bad-pagination-0",
+   "method": "GET",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "query": {
+    "page": "0"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "list-bad-pagination-1",
+   "method": "GET",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "query": {
+    "page": "1.5"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "list-bad-pagination-2",
+   "method": "GET",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "query": {
+    "page": "abc"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "list-bad-pagination-3",
+   "method": "GET",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "query": {
+    "page": ""
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "list-bad-pagination-4",
+   "method": "GET",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "query": {
+    "pageSize": "101"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "list-bad-pagination-5",
+   "method": "GET",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "query": {
+    "pageSize": "0"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "list-bad-pagination-6",
+   "method": "GET",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "query": {
+    "pageSize": "-1"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "patch-alice-name",
+   "method": "PATCH",
+   "path": "/api/workspace/users/{{ALICE}}",
+   "auth": "session",
+   "json": {
+    "name": "  Alice B  "
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "patch-alice-activate-invited",
+   "method": "PATCH",
+   "path": "/api/workspace/users/{{ALICE}}",
+   "auth": "session",
+   "json": {
+    "status": "active"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "patch-alice-empty",
+   "method": "PATCH",
+   "path": "/api/workspace/users/{{ALICE}}",
+   "auth": "session",
+   "json": {},
+   "expect_status": 400
+  },
+  {
+   "id": "patch-alice-bad-status",
+   "method": "PATCH",
+   "path": "/api/workspace/users/{{ALICE}}",
+   "auth": "session",
+   "json": {
+    "status": "deleted"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "patch-alice-blank-name",
+   "method": "PATCH",
+   "path": "/api/workspace/users/{{ALICE}}",
+   "auth": "session",
+   "json": {
+    "name": "   "
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "patch-alice-extra-key",
+   "method": "PATCH",
+   "path": "/api/workspace/users/{{ALICE}}",
+   "auth": "session",
+   "json": {
+    "name": "x",
+    "passwordHash": "x"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "patch-alice-dup-username",
+   "method": "PATCH",
+   "path": "/api/workspace/users/{{ALICE}}",
+   "auth": "session",
+   "json": {
+    "username": "BOB-admin"
+   },
+   "expect_status": 409
+  },
+  {
+   "id": "patch-alice-identity",
+   "method": "PATCH",
+   "path": "/api/workspace/users/{{ALICE}}",
+   "auth": "session",
+   "json": {
+    "username": "alice-2",
+    "email": "Alice2@Example.test"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "patch-alice-disable",
+   "method": "PATCH",
+   "path": "/api/workspace/users/{{ALICE}}",
+   "auth": "session",
+   "json": {
+    "status": "disabled"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "patch-alice-reenable-as-invited",
+   "method": "PATCH",
+   "path": "/api/workspace/users/{{ALICE}}",
+   "auth": "session",
+   "json": {
+    "status": "active"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "cred-alice-reset-while-invited",
+   "method": "POST",
+   "path": "/api/workspace/users/{{ALICE}}/credentials",
+   "auth": "session",
+   "json": {
+    "purpose": "reset"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "cred-alice-invite",
+   "method": "POST",
+   "path": "/api/workspace/users/{{ALICE}}/credentials",
+   "auth": "session",
+   "json": {
+    "purpose": "invite"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "cred-bad-purpose",
+   "method": "POST",
+   "path": "/api/workspace/users/{{ALICE}}/credentials",
+   "auth": "session",
+   "json": {
+    "purpose": "other"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "cred-extra-key",
+   "method": "POST",
+   "path": "/api/workspace/users/{{ALICE}}/credentials",
+   "auth": "session",
+   "json": {
+    "purpose": "invite",
+    "x": 1
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "cred-empty",
+   "method": "POST",
+   "path": "/api/workspace/users/{{ALICE}}/credentials",
+   "auth": "session",
+   "json": {},
+   "expect_status": 400
+  },
+  {
+   "id": "cred-admin-invite-not-invited",
+   "method": "POST",
+   "path": "/api/workspace/users/{{USER_A}}/credentials",
+   "auth": "session",
+   "json": {
+    "purpose": "invite"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "patch-self-demote",
+   "method": "PATCH",
+   "path": "/api/workspace/users/{{USER_A}}",
+   "auth": "session",
+   "json": {
+    "workspaceAdmin": false
+   },
+   "expect_status": 409
+  },
+  {
+   "id": "patch-self-disable",
+   "method": "PATCH",
+   "path": "/api/workspace/users/{{USER_A}}",
+   "auth": "session",
+   "json": {
+    "status": "disabled"
+   },
+   "expect_status": 409
+  },
+  {
+   "id": "delete-self",
+   "method": "DELETE",
+   "path": "/api/workspace/users/{{USER_A}}",
+   "auth": "session",
+   "expect_status": 409
+  },
+  {
+   "id": "patch-cross-tenant",
+   "method": "PATCH",
+   "path": "/api/workspace/users/00000000-0000-4000-8000-000000000012",
+   "auth": "session",
+   "json": {
+    "name": "x"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "delete-cross-tenant",
+   "method": "DELETE",
+   "path": "/api/workspace/users/00000000-0000-4000-8000-000000000012",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "cred-cross-tenant",
+   "method": "POST",
+   "path": "/api/workspace/users/00000000-0000-4000-8000-000000000012/credentials",
+   "auth": "session",
+   "json": {
+    "purpose": "reset"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "patch-unknown",
+   "method": "PATCH",
+   "path": "/api/workspace/users/not-a-uuid",
+   "auth": "session",
+   "json": {
+    "name": "x"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "delete-bob-invited-admin",
+   "method": "DELETE",
+   "path": "/api/workspace/users/{{BOB}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "delete-alice",
+   "method": "DELETE",
+   "path": "/api/workspace/users/{{ALICE}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "delete-alice-again",
+   "method": "DELETE",
+   "path": "/api/workspace/users/{{ALICE}}",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "create-alice-name-reused",
+   "method": "POST",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "json": {
+    "username": "alice-test",
+    "email": "alice@example.test"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "list-final",
+   "method": "GET",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "expect_status": 200
+  }
+ ]
+}

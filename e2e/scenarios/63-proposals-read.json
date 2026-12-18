@@ -1,0 +1,425 @@
+{
+ "name": "63-proposals-read",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "mk-project",
+   "method": "POST",
+   "path": "/api/projects",
+   "auth": "session",
+   "json": {
+    "name": "Props"
+   },
+   "capture": {
+    "P": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-other",
+   "method": "POST",
+   "path": "/api/projects",
+   "auth": "session",
+   "json": {
+    "name": "Other"
+   },
+   "capture": {
+    "Q": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-I1",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "Idea one"
+   },
+   "capture": {
+    "I1": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-I2",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "Idea two"
+   },
+   "capture": {
+    "I2": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-PR1",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/proposals",
+   "auth": "session",
+   "json": {
+    "title": "  Full  ",
+    "description": "  desc  ",
+    "inputType": "idea",
+    "inputUuids": [
+     "{{I1}}"
+    ],
+    "documentDrafts": [
+     {
+      "type": "prd",
+      "title": "Short",
+      "content": "tiny"
+     },
+     {
+      "uuid": "doc-fixed",
+      "type": "tech_design",
+      "title": "Design",
+      "content": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     }
+    ],
+    "taskDrafts": [
+     {
+      "uuid": "t1",
+      "title": "One",
+      "description": "do it",
+      "priority": "high",
+      "storyPoints": 2,
+      "acceptanceCriteriaItems": [
+       {
+        "description": "works"
+       }
+      ],
+      "dependsOnDraftUuids": [
+       "t2",
+       "ghost"
+      ],
+      "kind": "verification"
+     },
+     {
+      "uuid": "t2",
+      "title": "Two",
+      "description": "do it",
+      "priority": "high",
+      "storyPoints": 2,
+      "acceptanceCriteriaItems": [
+       {
+        "description": "works"
+       }
+      ],
+      "dependsOnDraftUuids": [
+       "t1",
+       "t2"
+      ]
+     },
+     {
+      "title": "Three"
+     }
+    ]
+   },
+   "capture": {
+    "PR1": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-PR2",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/proposals",
+   "auth": "session",
+   "json": {
+    "title": "Bare",
+    "inputType": "idea",
+    "inputUuids": [
+     "{{I2}}"
+    ]
+   },
+   "capture": {
+    "PR2": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-PR3",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/proposals",
+   "auth": "api_key",
+   "json": {
+    "title": "By agent",
+    "inputType": "idea",
+    "inputUuids": [
+     "{{I2}}"
+    ],
+    "description": ""
+   },
+   "capture": {
+    "PR3": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "create-no-title",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/proposals",
+   "auth": "session",
+   "json": {
+    "inputType": "idea",
+    "inputUuids": [
+     "{{I1}}"
+    ]
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "create-blank-title",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/proposals",
+   "auth": "session",
+   "json": {
+    "title": " ",
+    "inputType": "idea",
+    "inputUuids": [
+     "{{I1}}"
+    ]
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "create-bad-type",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/proposals",
+   "auth": "session",
+   "json": {
+    "title": "x",
+    "inputType": "task",
+    "inputUuids": [
+     "{{I1}}"
+    ]
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "create-no-inputs",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/proposals",
+   "auth": "session",
+   "json": {
+    "title": "x",
+    "inputType": "idea",
+    "inputUuids": []
+   },
+   "expect_status": 422
+  },
+  {
+   "id": "create-unknown-input",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/proposals",
+   "auth": "session",
+   "json": {
+    "title": "x",
+    "inputType": "idea",
+    "inputUuids": [
+     "00000000-0000-4000-8000-0000000000fe"
+    ]
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "create-bad-json",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/proposals",
+   "auth": "session",
+   "raw_body": "{x",
+   "headers": {
+    "content-type": "application/json"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "create-unknown-project",
+   "method": "POST",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/proposals",
+   "auth": "session",
+   "json": {
+    "title": "x",
+    "inputType": "idea",
+    "inputUuids": [
+     "{{I1}}"
+    ]
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "create-anon",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/proposals",
+   "auth": "none",
+   "json": {
+    "title": "x",
+    "inputType": "idea",
+    "inputUuids": [
+     "{{I1}}"
+    ]
+   },
+   "expect_status": 401
+  },
+  {
+   "id": "list",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/proposals",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "list-draft",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/proposals",
+   "auth": "session",
+   "query": {
+    "status": "draft"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "list-approved",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/proposals",
+   "auth": "session",
+   "query": {
+    "status": "approved"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "list-page",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/proposals",
+   "auth": "session",
+   "query": {
+    "page": "2",
+    "pageSize": "1"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "list-agent",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/proposals",
+   "auth": "api_key",
+   "expect_status": 200
+  },
+  {
+   "id": "list-unknown-project",
+   "method": "GET",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/proposals",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "list-anon",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/proposals",
+   "auth": "none",
+   "expect_status": 401
+  },
+  {
+   "id": "get",
+   "method": "GET",
+   "path": "/api/proposals/{{PR1}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "get-agent-made",
+   "method": "GET",
+   "path": "/api/proposals/{{PR3}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "get-by-agent",
+   "method": "GET",
+   "path": "/api/proposals/{{PR2}}",
+   "auth": "api_key",
+   "expect_status": 200
+  },
+  {
+   "id": "get-unknown",
+   "method": "GET",
+   "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "get-anon",
+   "method": "GET",
+   "path": "/api/proposals/{{PR1}}",
+   "auth": "none",
+   "expect_status": 401
+  },
+  {
+   "id": "summary",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/proposals/summary",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "summary-unknown-project",
+   "method": "GET",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/proposals/summary",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "summary-anon",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/proposals/summary",
+   "auth": "none",
+   "expect_status": 401
+  },
+  {
+   "id": "validate-full",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/proposals/{{PR1}}/validate",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "validate-bare",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/proposals/{{PR2}}/validate",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "validate-agent",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/proposals/{{PR2}}/validate",
+   "auth": "api_key",
+   "expect_status": 200
+  },
+  {
+   "id": "validate-wrong-project",
+   "method": "GET",
+   "path": "/api/projects/{{Q}}/proposals/{{PR1}}/validate",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "validate-unknown-proposal",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/proposals/00000000-0000-4000-8000-0000000000fe/validate",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "validate-anon",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/proposals/{{PR1}}/validate",
+   "auth": "none",
+   "expect_status": 401
+  }
+ ]
+}

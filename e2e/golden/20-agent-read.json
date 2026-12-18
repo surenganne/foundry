@@ -1,0 +1,561 @@
+{
+  "scenario": "20-agent-read",
+  "steps": [
+    {
+      "id": "projects-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 1,
+                "proposals": 0,
+                "tasks": 1
+              },
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "description": "Seed project A1",
+              "groupUuid": null,
+              "name": "Alpha Project",
+              "updatedAt": "2025-01-01T00:00:00.000Z",
+              "uuid": "00000000-0000-4000-8000-000000000041",
+              "visibility": "public"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "projects-page-clamp",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects?page=0&pageSize=1000"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "counts": {
+                "documents": 0,
+                "doneTasks": 0,
+                "ideas": 1,
+                "proposals": 0,
+                "tasks": 1
+              },
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "description": "Seed project A1",
+              "groupUuid": null,
+              "name": "Alpha Project",
+              "updatedAt": "2025-01-01T00:00:00.000Z",
+              "uuid": "00000000-0000-4000-8000-000000000041",
+              "visibility": "public"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 100,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "projects-page-2-size-1",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects?page=2&pageSize=1"
+      },
+      "response": {
+        "body": {
+          "data": [],
+          "meta": {
+            "page": 2,
+            "pageSize": 1,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "project-get",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000041"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "accessLevel": "admin",
+            "counts": {
+              "activities": 0,
+              "documents": 0,
+              "ideas": 1,
+              "proposals": 0,
+              "tasks": 1
+            },
+            "createdAt": "2025-01-01T00:00:00.000Z",
+            "description": "Seed project A1",
+            "groupUuid": null,
+            "name": "Alpha Project",
+            "updatedAt": "2025-01-01T00:00:00.000Z",
+            "uuid": "00000000-0000-4000-8000-000000000041",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "project-stats",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000041/stats"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "recentActivities": [],
+            "stats": {
+              "documents": {
+                "total": 0
+              },
+              "ideas": {
+                "open": 1,
+                "total": 1
+              },
+              "proposals": {
+                "pending": 0,
+                "total": 0
+              },
+              "tasks": {
+                "done": 0,
+                "inProgress": 0,
+                "toVerify": 0,
+                "todo": 1,
+                "total": 1
+              }
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "project-ideas",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000041/ideas"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 0,
+              "content": "Synthetic idea content",
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "createdBy": {
+                "avatarSeed": "<uuid:1>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": null,
+              "reportCount": 0,
+              "status": "open",
+              "title": "Seed idea A1",
+              "updatedAt": "2025-01-01T00:00:00.000Z",
+              "uuid": "00000000-0000-4000-8000-000000000051"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "project-tasks",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000041/tasks"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "acceptanceCriteria": null,
+              "acceptanceCriteriaItems": [],
+              "acceptanceStatus": "not_started",
+              "acceptanceSummary": {
+                "failed": 0,
+                "passed": 0,
+                "pending": 0,
+                "required": 0,
+                "requiredFailed": 0,
+                "requiredPassed": 0,
+                "requiredPending": 0,
+                "total": 0
+              },
+              "assignee": null,
+              "commentCount": 0,
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "createdBy": {
+                "avatarSeed": "<uuid:1>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "dependedBy": [],
+              "dependsOn": [],
+              "description": "Synthetic task",
+              "ideaUuid": null,
+              "priority": "medium",
+              "proposalUuid": null,
+              "status": "open",
+              "storyPoints": null,
+              "title": "Seed task A1",
+              "updatedAt": "2025-01-01T00:00:00.000Z",
+              "uuid": "00000000-0000-4000-8000-000000000061"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "project-documents",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000041/documents"
+      },
+      "response": {
+        "body": {
+          "data": [],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 0
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "project-proposals",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000041/proposals"
+      },
+      "response": {
+        "body": {
+          "data": [],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 0
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "project-activity",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000041/activity"
+      },
+      "response": {
+        "body": {
+          "data": [],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 0
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "idea-get",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/00000000-0000-4000-8000-000000000051"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "children": [],
+            "content": "Synthetic idea content",
+            "createdAt": "2025-01-01T00:00:00.000Z",
+            "createdBy": {
+              "avatarSeed": "<uuid:1>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "descendantUuids": [],
+            "isContainer": false,
+            "parent": null,
+            "parentUuid": null,
+            "project": {
+              "name": "Alpha Project",
+              "uuid": "00000000-0000-4000-8000-000000000041"
+            },
+            "reports": [],
+            "status": "open",
+            "title": "Seed idea A1",
+            "updatedAt": "2025-01-01T00:00:00.000Z",
+            "uuid": "00000000-0000-4000-8000-000000000051"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "task-get",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/00000000-0000-4000-8000-000000000061"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "2025-01-01T00:00:00.000Z",
+            "createdBy": {
+              "avatarSeed": "<uuid:1>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": "Synthetic task",
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "Alpha Project",
+              "uuid": "00000000-0000-4000-8000-000000000041"
+            },
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "Seed task A1",
+            "updatedAt": "2025-01-01T00:00:00.000Z",
+            "uuid": "00000000-0000-4000-8000-000000000061"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "task-dependencies",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/00000000-0000-4000-8000-000000000061/dependencies"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "dependedBy": [],
+            "dependsOn": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "agents-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can view agents"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "agent-get",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents/00000000-0000-4000-8000-000000000021"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can view agent details"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "notifications-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "notifications": [],
+            "unreadCount": 0
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "unknown-uuid",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "not-a-uuid",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/not-a-uuid"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    }
+  ]
+}

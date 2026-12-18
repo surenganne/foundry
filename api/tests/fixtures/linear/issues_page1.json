@@ -1,0 +1,26 @@
+{
+  "data": {
+    "issues": {
+      "nodes": [
+        {
+          "id": "issue-2",
+          "identifier": "ENG-2",
+          "url": "https://linear.app/example/issue/ENG-2/x",
+          "title": "Changed B",
+          "description": "Body",
+          "updatedAt": "2026-03-02T09:00:00.000Z",
+          "state": {
+            "id": "state-1"
+          },
+          "team": {
+            "id": "team-1"
+          }
+        }
+      ],
+      "pageInfo": {
+        "hasNextPage": true,
+        "endCursor": "i-1"
+      }
+    }
+  }
+}

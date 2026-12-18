@@ -1,0 +1,16 @@
+# Skills shipped in the Foundry agent plugin for Cursor, Antigravity, Devin and Qoder.
+# One "skill <name>" per line; each is downloaded from <instance>/foundry-plugin/skills/<name>/SKILL.md.
+skill brainstorm
+skill develop
+skill docs
+skill foundry
+skill foundry-cli
+skill idea
+skill openspec-aware
+skill orchestrate
+skill proposal
+skill quick-dev
+skill research
+skill review
+skill spec-lite
+skill yolo

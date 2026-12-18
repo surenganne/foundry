@@ -1,0 +1,60 @@
+{
+  "name": "@foundry/pi",
+  "version": "0.24.1",
+  "description": "Foundry AI-DLC collaboration platform extension for Pi >=0.84.4 <2. Supports native MCP on Pi >=0.99.0 and a verified adapter on older hosts, with lifecycle skills and read-only reviewers.",
+  "author": {
+    "name": "Foundry-AIDLC"
+  },
+  "homepage": "",
+  "repository": {
+    "type": "git",
+    "url": "git+.git",
+    "directory": "packages/foundry-pi"
+  },
+  "keywords": [
+    "foundry",
+    "ai-dlc",
+    "project-management",
+    "multi-agent",
+    "collaboration",
+    "pi-extension",
+    "pi-package"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "extensions/foundry.ts",
+  "type": "module",
+  "bin": {
+    "foundry-mcp-call": "bin/foundry-mcp-call.sh"
+  },
+  "files": [
+    "extensions",
+    "lib",
+    "skills",
+    "agents",
+    "bin",
+    "README.md"
+  ],
+  "scripts": {
+    "prepublishOnly": "pnpm run check:package",
+    "check:package": "node scripts/validate-package.mjs",
+    "check:pack": "bash scripts/check-pack.sh"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": ">=0.84.4 <2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-coding-agent": {
+      "optional": true
+    }
+  },
+  "pi": {
+    "extensions": ["./extensions"],
+    "skills": ["./skills"],
+    "subagents": {
+      "agents": ["./agents"]
+    }
+  },
+  "//note": "Reviewer subagents use pi's official subagent pattern, bundled at extensions/subagent/ (index.ts + agents.ts, copied from earendil-works/pi's examples). The copied agents.ts discovers this package's own agents/*.md via a package-relative BUNDLED_DIR, so the 3 reviewer agents load with ZERO manual copy into ~/.pi/agent/agents/. pi auto-loads extensions/subagent/index.ts as a subdirectory-with-index extension (no manifest entry needed)."
+}

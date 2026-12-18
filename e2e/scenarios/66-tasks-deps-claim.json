@@ -1,0 +1,357 @@
+{
+  "name": "66-tasks-deps-claim",
+  "session": "shared",
+  "steps": [
+    {
+      "id": "mk-project",
+      "method": "POST",
+      "path": "/api/projects",
+      "auth": "session",
+      "json": {
+        "name": "TaskFlow"
+      },
+      "capture": {
+        "P": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-Q",
+      "method": "POST",
+      "path": "/api/projects",
+      "auth": "session",
+      "json": {
+        "name": "Other"
+      },
+      "capture": {
+        "Q": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-A",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "Task A"
+      },
+      "capture": {
+        "A": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-B",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "Task B"
+      },
+      "capture": {
+        "B": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-C",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "Task C"
+      },
+      "capture": {
+        "C": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-far",
+      "method": "POST",
+      "path": "/api/projects/{{Q}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "Far"
+      },
+      "capture": {
+        "FAR": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "dep-add-BA",
+      "method": "POST",
+      "path": "/api/tasks/{{B}}/dependencies",
+      "auth": "session",
+      "json": {
+        "dependsOnUuid": "{{A}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "dep-add-CB",
+      "method": "POST",
+      "path": "/api/tasks/{{C}}/dependencies",
+      "auth": "session",
+      "json": {
+        "dependsOnUuid": "{{B}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "dep-dup",
+      "method": "POST",
+      "path": "/api/tasks/{{C}}/dependencies",
+      "auth": "session",
+      "json": {
+        "dependsOnUuid": "{{B}}"
+      },
+      "expect_status": 409
+    },
+    {
+      "id": "dep-cycle",
+      "method": "POST",
+      "path": "/api/tasks/{{A}}/dependencies",
+      "auth": "session",
+      "json": {
+        "dependsOnUuid": "{{C}}"
+      },
+      "expect_status": 409
+    },
+    {
+      "id": "dep-cross-project",
+      "method": "POST",
+      "path": "/api/tasks/{{A}}/dependencies",
+      "auth": "session",
+      "json": {
+        "dependsOnUuid": "{{FAR}}"
+      },
+      "expect_status": 400
+    },
+    {
+      "id": "dep-unknown",
+      "method": "POST",
+      "path": "/api/tasks/{{A}}/dependencies",
+      "auth": "session",
+      "json": {
+        "dependsOnUuid": "00000000-0000-4000-8000-000000000000"
+      },
+      "expect_status": 400
+    },
+    {
+      "id": "dep-missing-field",
+      "method": "POST",
+      "path": "/api/tasks/{{A}}/dependencies",
+      "auth": "session",
+      "json": {},
+      "expect_status": 422
+    },
+    {
+      "id": "dep-unknown-task",
+      "method": "POST",
+      "path": "/api/tasks/00000000-0000-4000-8000-000000000000/dependencies",
+      "auth": "session",
+      "json": {
+        "dependsOnUuid": "{{A}}"
+      },
+      "expect_status": 404
+    },
+    {
+      "id": "dep-get-B",
+      "method": "GET",
+      "path": "/api/tasks/{{B}}/dependencies",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "dep-get-agent",
+      "method": "GET",
+      "path": "/api/tasks/{{B}}/dependencies",
+      "auth": "api_key",
+      "expect_status": 200
+    },
+    {
+      "id": "dag",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/tasks/dependencies",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "blocked-start",
+      "method": "PATCH",
+      "path": "/api/tasks/{{B}}",
+      "auth": "session",
+      "json": {
+        "status": "assigned"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "blocked-start-2",
+      "method": "PATCH",
+      "path": "/api/tasks/{{B}}",
+      "auth": "session",
+      "json": {
+        "status": "in_progress"
+      },
+      "expect_status": 409
+    },
+    {
+      "id": "blocked-agent-force",
+      "method": "PATCH",
+      "path": "/api/tasks/{{B}}",
+      "auth": "api_key",
+      "json": {
+        "status": "in_progress",
+        "force": true
+      },
+      "expect_status": 403
+    },
+    {
+      "id": "force-start",
+      "method": "PATCH",
+      "path": "/api/tasks/{{B}}",
+      "auth": "session",
+      "json": {
+        "status": "in_progress",
+        "force": true
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "activity",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/activity",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "claim-self",
+      "method": "POST",
+      "path": "/api/tasks/{{A}}/claim",
+      "auth": "session",
+      "json": {},
+      "expect_status": 200
+    },
+    {
+      "id": "claim-reassign-agent",
+      "method": "POST",
+      "path": "/api/tasks/{{A}}/claim",
+      "auth": "session",
+      "json": {
+        "agentUuid": "{{AGENT_A}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "claim-unknown-agent",
+      "method": "POST",
+      "path": "/api/tasks/{{A}}/claim",
+      "auth": "session",
+      "json": {
+        "agentUuid": "00000000-0000-4000-8000-000000000000"
+      },
+      "expect_status": 404
+    },
+    {
+      "id": "claim-bad-instance",
+      "method": "POST",
+      "path": "/api/tasks/{{A}}/claim",
+      "auth": "session",
+      "json": {
+        "agentUuid": "{{AGENT_A}}",
+        "instanceUuid": "00000000-0000-4000-8000-000000000000"
+      },
+      "expect_status": 400
+    },
+    {
+      "id": "claim-in-progress",
+      "method": "POST",
+      "path": "/api/tasks/{{B}}/claim",
+      "auth": "session",
+      "json": {},
+      "expect_status": 409
+    },
+    {
+      "id": "claim-agent-self",
+      "method": "POST",
+      "path": "/api/tasks/{{C}}/claim",
+      "auth": "api_key",
+      "expect_status": 200
+    },
+    {
+      "id": "claim-unknown",
+      "method": "POST",
+      "path": "/api/tasks/00000000-0000-4000-8000-000000000000/claim",
+      "auth": "session",
+      "json": {},
+      "expect_status": 404
+    },
+    {
+      "id": "get-A",
+      "method": "GET",
+      "path": "/api/tasks/{{A}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "release-A",
+      "method": "POST",
+      "path": "/api/tasks/{{A}}/release",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "release-A-again",
+      "method": "POST",
+      "path": "/api/tasks/{{A}}/release",
+      "auth": "session",
+      "expect_status": 400
+    },
+    {
+      "id": "release-C-agent",
+      "method": "POST",
+      "path": "/api/tasks/{{C}}/release",
+      "auth": "api_key",
+      "expect_status": 200
+    },
+    {
+      "id": "release-unknown",
+      "method": "POST",
+      "path": "/api/tasks/00000000-0000-4000-8000-000000000000/release",
+      "auth": "session",
+      "expect_status": 404
+    },
+    {
+      "id": "dep-remove",
+      "method": "DELETE",
+      "path": "/api/tasks/{{C}}/dependencies/{{B}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "dep-remove-again",
+      "method": "DELETE",
+      "path": "/api/tasks/{{C}}/dependencies/{{B}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "dep-remove-unknown",
+      "method": "DELETE",
+      "path": "/api/tasks/{{C}}/dependencies/00000000-0000-4000-8000-000000000000",
+      "auth": "session",
+      "expect_status": 404
+    },
+    {
+      "id": "dag-after",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/tasks/dependencies",
+      "auth": "session",
+      "expect_status": 200
+    }
+  ]
+}

@@ -1,0 +1,609 @@
+{
+  "scenario": "50-matrix-tasks",
+  "steps": [
+    {
+      "id": "anon:DELETE /api/tasks/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:DELETE /api/tasks/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can delete tasks"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:DELETE /api/tasks/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Task not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:GET /api/tasks/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/00000000-0000-4000-8000-000000000061"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/tasks/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/00000000-0000-4000-8000-000000000061"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "2025-01-01T00:00:00.000Z",
+            "createdBy": {
+              "avatarSeed": "<uuid:1>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": "Synthetic task",
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "Alpha Project",
+              "uuid": "00000000-0000-4000-8000-000000000041"
+            },
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "Seed task A1",
+            "updatedAt": "2025-01-01T00:00:00.000Z",
+            "uuid": "00000000-0000-4000-8000-000000000061"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "user:GET /api/tasks/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/00000000-0000-4000-8000-000000000061"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "2025-01-01T00:00:00.000Z",
+            "createdBy": {
+              "avatarSeed": "<uuid:1>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": "Synthetic task",
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "Alpha Project",
+              "uuid": "00000000-0000-4000-8000-000000000041"
+            },
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "Seed task A1",
+            "updatedAt": "2025-01-01T00:00:00.000Z",
+            "uuid": "00000000-0000-4000-8000-000000000061"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:PATCH /api/tasks/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:PATCH /api/tasks/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Task not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:PATCH /api/tasks/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Task not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:POST /api/tasks/{uuid}/claim",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/claim"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/tasks/{uuid}/claim",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/claim"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Task not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:POST /api/tasks/{uuid}/claim",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/claim"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Task not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:GET /api/tasks/{uuid}/dependencies",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/00000000-0000-4000-8000-000000000061/dependencies"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/tasks/{uuid}/dependencies",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/00000000-0000-4000-8000-000000000061/dependencies"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "dependedBy": [],
+            "dependsOn": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "user:GET /api/tasks/{uuid}/dependencies",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/00000000-0000-4000-8000-000000000061/dependencies"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "dependedBy": [],
+            "dependsOn": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:POST /api/tasks/{uuid}/dependencies",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/dependencies"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/tasks/{uuid}/dependencies",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/dependencies"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Task not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:POST /api/tasks/{uuid}/dependencies",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/dependencies"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Task not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:DELETE /api/tasks/{uuid}/dependencies/{dependsOnUuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/dependencies/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:DELETE /api/tasks/{uuid}/dependencies/{dependsOnUuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/dependencies/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Task not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:DELETE /api/tasks/{uuid}/dependencies/{dependsOnUuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/dependencies/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Task not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:POST /api/tasks/{uuid}/release",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/release"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/tasks/{uuid}/release",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/release"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Task not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:POST /api/tasks/{uuid}/release",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/release"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Task not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:GET /api/tasks/{uuid}/sessions",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/00000000-0000-4000-8000-000000000061/sessions"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/tasks/{uuid}/sessions",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/00000000-0000-4000-8000-000000000061/sessions"
+      },
+      "response": {
+        "body": {
+          "data": [],
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "user:GET /api/tasks/{uuid}/sessions",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/00000000-0000-4000-8000-000000000061/sessions"
+      },
+      "response": {
+        "body": {
+          "data": [],
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+ "name": "50-matrix-auth",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:POST /api/auth/callback",
+   "method": "POST",
+   "path": "/api/auth/callback",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/auth/callback",
+   "method": "POST",
+   "path": "/api/auth/callback",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/auth/callback",
+   "method": "POST",
+   "path": "/api/auth/callback",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/auth/check-default",
+   "method": "GET",
+   "path": "/api/auth/check-default",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/auth/check-default",
+   "method": "GET",
+   "path": "/api/auth/check-default",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/auth/check-default",
+   "method": "GET",
+   "path": "/api/auth/check-default",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/auth/company-oidc",
+   "method": "GET",
+   "path": "/api/auth/company-oidc",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/auth/company-oidc",
+   "method": "GET",
+   "path": "/api/auth/company-oidc",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/auth/company-oidc",
+   "method": "GET",
+   "path": "/api/auth/company-oidc",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/auth/default-login",
+   "method": "POST",
+   "path": "/api/auth/default-login",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/auth/default-login",
+   "method": "POST",
+   "path": "/api/auth/default-login",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/auth/default-login",
+   "method": "POST",
+   "path": "/api/auth/default-login",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/auth/me",
+   "method": "GET",
+   "path": "/api/auth/me",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/auth/me",
+   "method": "GET",
+   "path": "/api/auth/me",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/auth/me",
+   "method": "GET",
+   "path": "/api/auth/me",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/auth/sync-token",
+   "method": "POST",
+   "path": "/api/auth/sync-token",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/auth/sync-token",
+   "method": "POST",
+   "path": "/api/auth/sync-token",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/auth/sync-token",
+   "method": "POST",
+   "path": "/api/auth/sync-token",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/auth/logout",
+   "method": "POST",
+   "path": "/api/auth/logout",
+   "auth": "session",
+   "json": {}
+  }
+ ]
+}

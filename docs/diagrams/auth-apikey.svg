@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 488" width="960" height="488" role="img" aria-labelledby="auth-apikey-title auth-apikey-desc">
+<title id="auth-apikey-title">Foundry agent authentication with an API key</title>
+<desc id="auth-apikey-desc">An agent calls the MCP endpoint with a fnd_ key; the API hashes it, looks it up, and exposes only the tools the agent is permitted to use.</desc>
+<defs><style>.n{font:600 12px 'Plus Jakarta Sans',system-ui,sans-serif;fill:#151A23}.s{font:9px 'IBM Plex Mono',ui-monospace,monospace;fill:#667085}.a{font:8px 'IBM Plex Mono',ui-monospace,monospace;fill:#5B6573;letter-spacing:.06em}.f{font:10px 'IBM Plex Mono',ui-monospace,monospace;fill:#151A23}.e{font:500 8px 'IBM Plex Mono',ui-monospace,monospace;fill:#667085;letter-spacing:.18em}</style><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#5B6573" stroke-width="1.5"/></marker><marker id="ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#047857" stroke-width="1.5"/></marker><marker id="al" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#151A23" stroke-width="1.5"/></marker></defs>
+<rect width="960" height="488" fill="#F8FAFB"/>
+<path d="M164 148 H476" fill="none" stroke="#047857" stroke-width="1.2" marker-end="url(#ac)"/>
+<path d="M484 204 H796" fill="none" stroke="#5B6573" stroke-width="1.2" marker-end="url(#ar)"/>
+<path d="M796 260 H484" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#ar)"/>
+<path d="M476 372 H164" fill="none" stroke="#047857" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#ac)"/>
+<rect x="176" y="126" width="287" height="13" fill="#F8FAFB"/><text class="a" x="320" y="136" text-anchor="middle">1  JSON-RPC request + Authorization: Bearer fnd_...</text>
+<rect x="542" y="182" width="196" height="13" fill="#F8FAFB"/><text class="a" x="640" y="192" text-anchor="middle">2  look up SHA-256 hash of the key</text>
+<rect x="496" y="238" width="287" height="13" fill="#F8FAFB"/><text class="a" x="640" y="248" text-anchor="middle">3  agent + permissions (key not revoked or expired)</text>
+<rect x="217" y="350" width="206" height="13" fill="#F8FAFB"/><text class="a" x="320" y="360" text-anchor="middle">5  tools/list and tools/call results</text>
+<line x1="800" y1="96" x2="800" y2="404" stroke="#DCE1E8" stroke-dasharray="4,4"/>
+<line x1="480" y1="96" x2="480" y2="404" stroke="#DCE1E8" stroke-dasharray="4,4"/>
+<line x1="160" y1="96" x2="160" y2="404" stroke="#DCE1E8" stroke-dasharray="4,4"/>
+<rect x="60" y="40" width="200" height="56" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="72" y="56" style="fill:#667085">CLIENT</text><text class="n" x="72" y="74">AI agent</text><text class="s" x="72" y="88">Claude Code, Cursor, Codex</text>
+<rect x="380" y="40" width="200" height="56" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="392" y="56" style="fill:#667085">API</text><text class="n" x="392" y="74">Foundry API</text><text class="s" x="392" y="88">POST /api/mcp</text>
+<rect x="700" y="40" width="200" height="56" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="712" y="56" style="fill:#667085">STORE</text><text class="n" x="712" y="74">PostgreSQL</text><text class="s" x="712" y="88">ApiKey, Agent</text>
+<rect x="304" y="302" width="352" height="28" rx="4" fill="#F8FAFB"/><rect x="304" y="302" width="352" height="28" rx="4" fill="rgba(4,120,87,.08)" stroke="#047857"/><text class="a" x="480" y="319" text-anchor="middle" style="fill:#151A23">4  build per-request MCP server; filter tools by permission set</text>
+<g transform="translate(40,440)"><rect width="880" height="32" fill="none" stroke="#DCE1E8"/><line x1="16" y1="16" x2="42" y2="16" stroke="#5B6573" stroke-width="1.2" marker-end="url(#ar)"/><text class="s" x="50" y="20">request</text><rect x="111.80000000000001" y="11" width="14" height="10" fill="none" stroke="#5B6573" stroke-dasharray="5,4"/><text class="s" x="129.8" y="20">response</text></g>
+</svg>

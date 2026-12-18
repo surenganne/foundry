@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="task-status-title task-status-desc">
+<title id="task-status-title">Foundry task status transitions</title>
+<desc id="task-status-desc">A task moves open, assigned, in progress, to verify, done; rework and release go backwards, and any non-closed task can be closed.</desc>
+<defs><style>.n{font:600 12px 'Plus Jakarta Sans',system-ui,sans-serif;fill:#151A23}.s{font:9px 'IBM Plex Mono',ui-monospace,monospace;fill:#667085}.a{font:8px 'IBM Plex Mono',ui-monospace,monospace;fill:#5B6573;letter-spacing:.06em}.f{font:10px 'IBM Plex Mono',ui-monospace,monospace;fill:#151A23}.e{font:500 8px 'IBM Plex Mono',ui-monospace,monospace;fill:#667085;letter-spacing:.18em}</style><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#5B6573" stroke-width="1.5"/></marker><marker id="ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#047857" stroke-width="1.5"/></marker><marker id="al" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#151A23" stroke-width="1.5"/></marker></defs>
+<rect width="960" height="360" fill="#F8FAFB"/>
+<path d="M168 112 H228" fill="none" stroke="#5B6573" stroke-width="1.2" marker-end="url(#ar)"/>
+<path d="M356 112 H416" fill="none" stroke="#5B6573" stroke-width="1.2" marker-end="url(#ar)"/>
+<path d="M544 112 H604" fill="none" stroke="#5B6573" stroke-width="1.2" marker-end="url(#ar)"/>
+<path d="M732 112 H792" fill="none" stroke="#047857" stroke-width="1.2" marker-end="url(#ac)"/>
+<path d="M310 80 V56 Q310 48 302 48 H112 Q104 48 104 56 V80" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#ar)"/>
+<path d="M690 80 V56 Q690 48 682 48 H488 Q480 48 480 56 V80" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#ar)"/>
+<path d="M104 144 V232" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#ar)"/>
+<path d="M292 144 V232" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#ar)"/>
+<path d="M480 144 V232" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#ar)"/>
+<path d="M668 144 V232" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#ar)"/>
+<path d="M856 144 V232" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#ar)"/>
+<rect x="176" y="94" width="44" height="13" fill="#F8FAFB"/><text class="a" x="198" y="104" text-anchor="middle">ASSIGN</text>
+<rect x="366" y="94" width="39" height="13" fill="#F8FAFB"/><text class="a" x="386" y="104" text-anchor="middle">START</text>
+<rect x="552" y="94" width="44" height="13" fill="#F8FAFB"/><text class="a" x="574" y="104" text-anchor="middle">SUBMIT</text>
+<rect x="740" y="94" width="44" height="13" fill="#F8FAFB"/><text class="a" x="762" y="104" text-anchor="middle">VERIFY</text>
+<rect x="182" y="28" width="50" height="13" fill="#F8FAFB"/><text class="a" x="207" y="38" text-anchor="middle">RELEASE</text>
+<rect x="557" y="28" width="55" height="13" fill="#F8FAFB"/><text class="a" x="585" y="38" text-anchor="middle">REJECTED</text>
+<rect x="40" y="80" width="128" height="64" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="52" y="96" style="fill:#667085">STATE</text><text class="n" x="52" y="114">open</text><text class="s" x="52" y="128">unassigned</text>
+<rect x="228" y="80" width="128" height="64" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="240" y="96" style="fill:#667085">STATE</text><text class="n" x="240" y="114">assigned</text><text class="s" x="240" y="128">claimed</text>
+<rect x="416" y="80" width="128" height="64" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="428" y="96" style="fill:#667085">STATE</text><text class="n" x="428" y="114">in_progress</text><text class="s" x="428" y="128">agent executing</text>
+<rect x="604" y="80" width="128" height="64" rx="6" fill="rgba(4,120,87,.08)" stroke="#047857"/><text class="e" x="616" y="96" style="fill:#047857">STATE</text><text class="n" x="616" y="114">to_verify</text><text class="s" x="616" y="128">human verifies</text>
+<rect x="792" y="80" width="128" height="64" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="804" y="96" style="fill:#667085">STATE</text><text class="n" x="804" y="114">done</text><text class="s" x="804" y="128">completed</text>
+<rect x="40" y="232" width="880" height="56" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="52" y="248" style="fill:#667085">TERMINAL</text><text class="n" x="52" y="266">closed</text><text class="s" x="52" y="280">reachable from every other state</text>
+<g transform="translate(40,312)"><rect width="880" height="32" fill="none" stroke="#DCE1E8"/><rect x="16" y="11" width="14" height="10" fill="rgba(4,120,87,.08)" stroke="#047857"/><text class="s" x="34" y="20">focal: the human verification gate</text><line x1="241.60000000000002" y1="16" x2="267.6" y2="16" stroke="#5B6573" stroke-width="1.2" marker-end="url(#ar)"/><text class="s" x="275.6" y="20">forward</text><rect x="337.40000000000003" y="11" width="14" height="10" fill="none" stroke="#5B6573" stroke-dasharray="5,4"/><text class="s" x="355.40000000000003" y="20">back or close</text></g>
+</svg>

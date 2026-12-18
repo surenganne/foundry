@@ -1,0 +1,12 @@
+{
+  "errors": [
+    {
+      "message": "Authentication required",
+      "extensions": {
+        "type": "authentication error",
+        "code": "AUTHENTICATION_ERROR",
+        "userError": true
+      }
+    }
+  ]
+}

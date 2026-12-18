@@ -1,0 +1,201 @@
+{
+  "name": "72-me-assignments",
+  "session": "shared",
+  "steps": [
+    {
+      "id": "mk-P1",
+      "method": "POST",
+      "path": "/api/projects",
+      "auth": "session",
+      "json": {
+        "name": "Assign One"
+      },
+      "capture": {
+        "P1": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-P2",
+      "method": "POST",
+      "path": "/api/projects",
+      "auth": "session",
+      "json": {
+        "name": "Assign Two"
+      },
+      "capture": {
+        "P2": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-I1",
+      "method": "POST",
+      "path": "/api/projects/{{P1}}/ideas",
+      "auth": "session",
+      "json": {
+        "title": "Mine idea"
+      },
+      "capture": {
+        "I1": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-I2",
+      "method": "POST",
+      "path": "/api/projects/{{P2}}/ideas",
+      "auth": "session",
+      "json": {
+        "title": "Other idea"
+      },
+      "capture": {
+        "I2": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-I3",
+      "method": "POST",
+      "path": "/api/projects/{{P1}}/ideas",
+      "auth": "session",
+      "json": {
+        "title": "Agent idea"
+      },
+      "capture": {
+        "I3": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-T1",
+      "method": "POST",
+      "path": "/api/projects/{{P1}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "Mine task",
+        "priority": "low"
+      },
+      "capture": {
+        "T1": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-T2",
+      "method": "POST",
+      "path": "/api/projects/{{P1}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "Mine task hi",
+        "priority": "high"
+      },
+      "capture": {
+        "T2": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-T3",
+      "method": "POST",
+      "path": "/api/projects/{{P2}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "Agent task"
+      },
+      "capture": {
+        "T3": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "claim-I1",
+      "method": "POST",
+      "path": "/api/ideas/{{I1}}/claim",
+      "auth": "session",
+      "json": {},
+      "expect_status": 200
+    },
+    {
+      "id": "claim-I2",
+      "method": "POST",
+      "path": "/api/ideas/{{I2}}/claim",
+      "auth": "session",
+      "json": {},
+      "expect_status": 200
+    },
+    {
+      "id": "claim-T1",
+      "method": "POST",
+      "path": "/api/tasks/{{T1}}/claim",
+      "auth": "session",
+      "json": {},
+      "expect_status": 200
+    },
+    {
+      "id": "claim-T2",
+      "method": "POST",
+      "path": "/api/tasks/{{T2}}/claim",
+      "auth": "session",
+      "json": {},
+      "expect_status": 200
+    },
+    {
+      "id": "agent-claim-T3",
+      "method": "POST",
+      "path": "/api/tasks/{{T3}}/claim",
+      "auth": "api_key",
+      "expect_status": 200
+    },
+    {
+      "id": "agent-claim-I3",
+      "method": "POST",
+      "path": "/api/ideas/{{I3}}/claim",
+      "auth": "api_key",
+      "json": {},
+      "expect_status": 200
+    },
+    {
+      "id": "me-user",
+      "method": "GET",
+      "path": "/api/me/assignments",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "me-user-filter",
+      "method": "GET",
+      "path": "/api/me/assignments?projectUuids={{P1}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "me-user-filter-blank",
+      "method": "GET",
+      "path": "/api/me/assignments?projectUuids=%20,%20",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "me-user-filter-none",
+      "method": "GET",
+      "path": "/api/me/assignments?projectUuids=00000000-0000-4000-8000-000000000000",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "me-agent",
+      "method": "GET",
+      "path": "/api/me/assignments",
+      "auth": "api_key",
+      "expect_status": 200
+    },
+    {
+      "id": "me-unauth",
+      "method": "GET",
+      "path": "/api/me/assignments",
+      "auth": "none",
+      "expect_status": 401
+    }
+  ]
+}

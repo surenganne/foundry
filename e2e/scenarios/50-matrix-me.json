@@ -1,0 +1,24 @@
+{
+ "name": "50-matrix-me",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:GET /api/me/assignments",
+   "method": "GET",
+   "path": "/api/me/assignments",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/me/assignments",
+   "method": "GET",
+   "path": "/api/me/assignments",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/me/assignments",
+   "method": "GET",
+   "path": "/api/me/assignments",
+   "auth": "session"
+  }
+ ]
+}

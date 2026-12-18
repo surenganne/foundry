@@ -1,0 +1,424 @@
+{
+  "scenario": "50-matrix-agents",
+  "steps": [
+    {
+      "id": "anon:GET /api/agents",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/agents",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can view agents"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:GET /api/agents",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "apiKeyCount": 1,
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "effectivePermissions": [
+                "idea:read",
+                "idea:write",
+                "proposal:read",
+                "proposal:write",
+                "document:read",
+                "document:write",
+                "task:read",
+                "task:write",
+                "project:read",
+                "project:write"
+              ],
+              "lastActiveAt": null,
+              "name": "e2e-pm-agent",
+              "ownerUuid": "00000000-0000-4000-8000-000000000011",
+              "permissions": [],
+              "persona": null,
+              "roles": [
+                "pm_agent"
+              ],
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:POST /api/agents",
+      "request": {
+        "method": "POST",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/agents",
+      "request": {
+        "method": "POST",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can create agents"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:POST /api/agents",
+      "request": {
+        "method": "POST",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "name": "Name is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "anon:DELETE /api/agents/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/agents/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:DELETE /api/agents/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/agents/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can delete agents"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:DELETE /api/agents/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/agents/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Agent not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:GET /api/agents/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents/00000000-0000-4000-8000-000000000021"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/agents/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents/00000000-0000-4000-8000-000000000021"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can view agent details"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:GET /api/agents/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents/00000000-0000-4000-8000-000000000021"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "apiKeys": [
+              {
+                "createdAt": "2025-01-01T00:00:00.000Z",
+                "expiresAt": null,
+                "lastUsed": "<ts>",
+                "name": "e2e key",
+                "prefix": "<apikey-prefix>",
+                "uuid": "00000000-0000-4000-8000-000000000031"
+              }
+            ],
+            "createdAt": "2025-01-01T00:00:00.000Z",
+            "effectivePermissions": [
+              "idea:read",
+              "idea:write",
+              "proposal:read",
+              "proposal:write",
+              "document:read",
+              "document:write",
+              "task:read",
+              "task:write",
+              "project:read",
+              "project:write"
+            ],
+            "lastActiveAt": null,
+            "name": "e2e-pm-agent",
+            "ownerUuid": "00000000-0000-4000-8000-000000000011",
+            "permissions": [],
+            "persona": null,
+            "roles": [
+              "pm_agent"
+            ],
+            "systemPrompt": null,
+            "uuid": "00000000-0000-4000-8000-000000000021"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:PATCH /api/agents/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/agents/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:PATCH /api/agents/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/agents/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can update agents"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:PATCH /api/agents/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/agents/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Agent not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:GET /api/agents/{uuid}/sessions",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents/00000000-0000-4000-8000-000000000021/sessions"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/agents/{uuid}/sessions",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents/00000000-0000-4000-8000-000000000021/sessions"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can view agent sessions"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:GET /api/agents/{uuid}/sessions",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents/00000000-0000-4000-8000-000000000021/sessions"
+      },
+      "response": {
+        "body": {
+          "data": [],
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

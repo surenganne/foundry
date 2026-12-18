@@ -1,0 +1,125 @@
+{
+  "scenario": "50-matrix-users",
+  "steps": [
+    {
+      "id": "anon:PATCH /api/users/me/avatar",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/users/me/avatar"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:PATCH /api/users/me/avatar",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/users/me/avatar"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can update their avatar"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:PATCH /api/users/me/avatar",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/users/me/avatar"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "A trusted Origin is required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "anon:PATCH /api/users/me/name",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/users/me/name"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:PATCH /api/users/me/name",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/users/me/name"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can update their display name"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:PATCH /api/users/me/name",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/users/me/name"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "A trusted Origin is required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    }
+  ]
+}

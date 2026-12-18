@@ -1,0 +1,7 @@
+{
+  "access_token": "synthetic-access",
+  "token_type": "Bearer",
+  "expires_in": 86399,
+  "scope": "read issues:create comments:create",
+  "refresh_token": "synthetic-refresh"
+}

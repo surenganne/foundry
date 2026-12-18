@@ -1,0 +1,6 @@
+{
+  "name": "00-health",
+  "steps": [
+    {"id": "health", "method": "GET", "path": "/api/health", "auth": "none", "expect_status": 200}
+  ]
+}

@@ -1,0 +1,1034 @@
+{
+  "scenario": "67-comments",
+  "steps": [
+    {
+      "id": "mk-project",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Comments",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-idea",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Idea",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-task",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/tasks"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "Task",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:4>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-doc",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/documents"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "proposalUuid": null,
+            "title": "Doc",
+            "type": "prd",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>",
+            "version": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "c1",
+      "request": {
+        "method": "POST",
+        "path": "/api/comments"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "author": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "content": "comment 1",
+            "createdAt": "<ts>",
+            "targetType": "idea",
+            "targetUuid": "<uuid:2>",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "c2",
+      "request": {
+        "method": "POST",
+        "path": "/api/comments"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "author": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "content": "comment 2",
+            "createdAt": "<ts>",
+            "targetType": "idea",
+            "targetUuid": "<uuid:2>",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:7>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "c3",
+      "request": {
+        "method": "POST",
+        "path": "/api/comments"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "author": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "content": "comment 3",
+            "createdAt": "<ts>",
+            "targetType": "idea",
+            "targetUuid": "<uuid:2>",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:8>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "c4",
+      "request": {
+        "method": "POST",
+        "path": "/api/comments"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "author": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "content": "comment 4",
+            "createdAt": "<ts>",
+            "targetType": "idea",
+            "targetUuid": "<uuid:2>",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:9>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "c-agent",
+      "request": {
+        "method": "POST",
+        "path": "/api/comments"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "author": {
+              "name": "e2e-pm-agent",
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            },
+            "content": "from agent",
+            "createdAt": "<ts>",
+            "targetType": "idea",
+            "targetUuid": "<uuid:2>",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:10>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "c-task",
+      "request": {
+        "method": "POST",
+        "path": "/api/comments"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "author": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "content": "on task",
+            "createdAt": "<ts>",
+            "targetType": "task",
+            "targetUuid": "<uuid:4>",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:11>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "c-doc",
+      "request": {
+        "method": "POST",
+        "path": "/api/comments"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "author": {
+              "avatarSeed": "<uuid:3>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "content": "on doc",
+            "createdAt": "<ts>",
+            "targetType": "document",
+            "targetUuid": "<uuid:5>",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:12>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "bad-type",
+      "request": {
+        "method": "POST",
+        "path": "/api/comments"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "targetType": "Invalid target type"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "no-type",
+      "request": {
+        "method": "POST",
+        "path": "/api/comments"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "targetType": "Invalid target type"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "no-uuid",
+      "request": {
+        "method": "POST",
+        "path": "/api/comments"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "targetUuid": "Target UUID is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "blank",
+      "request": {
+        "method": "POST",
+        "path": "/api/comments"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "content": "Content is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "unknown-target",
+      "request": {
+        "method": "POST",
+        "path": "/api/comments"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Idea not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "list-offset",
+      "request": {
+        "method": "GET",
+        "path": "/api/comments?targetType=idea&targetUuid=<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "author": {
+                "name": "e2e-pm-agent",
+                "type": "agent",
+                "uuid": "00000000-0000-4000-8000-000000000021"
+              },
+              "content": "from agent",
+              "createdAt": "<ts>",
+              "targetType": "idea",
+              "targetUuid": "<uuid:2>",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:10>"
+            },
+            {
+              "author": {
+                "avatarSeed": "<uuid:3>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "content": "comment 4",
+              "createdAt": "<ts>",
+              "targetType": "idea",
+              "targetUuid": "<uuid:2>",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:9>"
+            },
+            {
+              "author": {
+                "avatarSeed": "<uuid:3>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "content": "comment 3",
+              "createdAt": "<ts>",
+              "targetType": "idea",
+              "targetUuid": "<uuid:2>",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:8>"
+            },
+            {
+              "author": {
+                "avatarSeed": "<uuid:3>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "content": "comment 2",
+              "createdAt": "<ts>",
+              "targetType": "idea",
+              "targetUuid": "<uuid:2>",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:7>"
+            },
+            {
+              "author": {
+                "avatarSeed": "<uuid:3>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "content": "comment 1",
+              "createdAt": "<ts>",
+              "targetType": "idea",
+              "targetUuid": "<uuid:2>",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:6>"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 5
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-offset-page",
+      "request": {
+        "method": "GET",
+        "path": "/api/comments?targetType=idea&targetUuid=<uuid:2>&page=2&pageSize=2"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "author": {
+                "avatarSeed": "<uuid:3>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "content": "comment 3",
+              "createdAt": "<ts>",
+              "targetType": "idea",
+              "targetUuid": "<uuid:2>",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:8>"
+            },
+            {
+              "author": {
+                "avatarSeed": "<uuid:3>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "content": "comment 2",
+              "createdAt": "<ts>",
+              "targetType": "idea",
+              "targetUuid": "<uuid:2>",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:7>"
+            }
+          ],
+          "meta": {
+            "page": 2,
+            "pageSize": 2,
+            "total": 5
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-cursor-1",
+      "request": {
+        "method": "GET",
+        "path": "/api/comments?targetType=idea&targetUuid=<uuid:2>&limit=2"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "comments": [
+              {
+                "author": {
+                  "name": "e2e-pm-agent",
+                  "owner": {
+                    "name": "E2E Admin",
+                    "uuid": "00000000-0000-4000-8000-000000000011"
+                  },
+                  "type": "agent",
+                  "uuid": "00000000-0000-4000-8000-000000000021"
+                },
+                "content": "from agent",
+                "createdAt": "<ts>",
+                "targetType": "idea",
+                "targetUuid": "<uuid:2>",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:10>"
+              },
+              {
+                "author": {
+                  "avatarSeed": "<uuid:3>",
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "content": "comment 4",
+                "createdAt": "<ts>",
+                "targetType": "idea",
+                "targetUuid": "<uuid:2>",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:9>"
+              }
+            ],
+            "hasMore": true,
+            "nextCursor": "<uuid:9>",
+            "total": 5
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-cursor-2",
+      "request": {
+        "method": "GET",
+        "path": "/api/comments?targetType=idea&targetUuid=<uuid:2>&limit=2&cursor=<uuid:8>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "comments": [
+              {
+                "author": {
+                  "avatarSeed": "<uuid:3>",
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "content": "comment 2",
+                "createdAt": "<ts>",
+                "targetType": "idea",
+                "targetUuid": "<uuid:2>",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:7>"
+              },
+              {
+                "author": {
+                  "avatarSeed": "<uuid:3>",
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "content": "comment 1",
+                "createdAt": "<ts>",
+                "targetType": "idea",
+                "targetUuid": "<uuid:2>",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:6>"
+              }
+            ],
+            "hasMore": false,
+            "nextCursor": null,
+            "total": 5
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-cursor-stale",
+      "request": {
+        "method": "GET",
+        "path": "/api/comments?targetType=idea&targetUuid=<uuid:2>&limit=1&cursor=00000000-0000-4000-8000-000000000000"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "comments": [
+              {
+                "author": {
+                  "name": "e2e-pm-agent",
+                  "owner": {
+                    "name": "E2E Admin",
+                    "uuid": "00000000-0000-4000-8000-000000000011"
+                  },
+                  "type": "agent",
+                  "uuid": "00000000-0000-4000-8000-000000000021"
+                },
+                "content": "from agent",
+                "createdAt": "<ts>",
+                "targetType": "idea",
+                "targetUuid": "<uuid:2>",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:10>"
+              }
+            ],
+            "hasMore": true,
+            "nextCursor": "<uuid:10>",
+            "total": 5
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-cursor-only",
+      "request": {
+        "method": "GET",
+        "path": "/api/comments?targetType=idea&targetUuid=<uuid:2>&cursor=<uuid:9>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "comments": [
+              {
+                "author": {
+                  "avatarSeed": "<uuid:3>",
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "content": "comment 3",
+                "createdAt": "<ts>",
+                "targetType": "idea",
+                "targetUuid": "<uuid:2>",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:8>"
+              },
+              {
+                "author": {
+                  "avatarSeed": "<uuid:3>",
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "content": "comment 2",
+                "createdAt": "<ts>",
+                "targetType": "idea",
+                "targetUuid": "<uuid:2>",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:7>"
+              },
+              {
+                "author": {
+                  "avatarSeed": "<uuid:3>",
+                  "name": "E2E Admin",
+                  "type": "user",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                },
+                "content": "comment 1",
+                "createdAt": "<ts>",
+                "targetType": "idea",
+                "targetUuid": "<uuid:2>",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:6>"
+              }
+            ],
+            "hasMore": false,
+            "nextCursor": null,
+            "total": 5
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-limit-bad",
+      "request": {
+        "method": "GET",
+        "path": "/api/comments?targetType=idea&targetUuid=<uuid:2>&limit=0"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "limit": "limit must be an integer from 1 to 100"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "list-limit-word",
+      "request": {
+        "method": "GET",
+        "path": "/api/comments?targetType=idea&targetUuid=<uuid:2>&limit=abc"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "limit": "limit must be an integer from 1 to 100"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "list-limit-big",
+      "request": {
+        "method": "GET",
+        "path": "/api/comments?targetType=idea&targetUuid=<uuid:2>&limit=101"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "limit": "limit must be an integer from 1 to 100"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "list-task",
+      "request": {
+        "method": "GET",
+        "path": "/api/comments?targetType=task&targetUuid=<uuid:4>"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "author": {
+                "avatarSeed": "<uuid:3>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "content": "on task",
+              "createdAt": "<ts>",
+              "targetType": "task",
+              "targetUuid": "<uuid:4>",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:11>"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-doc-agent",
+      "request": {
+        "method": "GET",
+        "path": "/api/comments?targetType=document&targetUuid=<uuid:5>"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "author": {
+                "avatarSeed": "<uuid:3>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "content": "on doc",
+              "createdAt": "<ts>",
+              "targetType": "document",
+              "targetUuid": "<uuid:5>",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:12>"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-missing-params",
+      "request": {
+        "method": "GET",
+        "path": "/api/comments"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "targetType": "targetType is required",
+              "targetUuid": "targetUuid is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "list-bad-type",
+      "request": {
+        "method": "GET",
+        "path": "/api/comments?targetType=x&targetUuid=<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "targetType": "Invalid target type"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "list-unknown",
+      "request": {
+        "method": "GET",
+        "path": "/api/comments?targetType=idea&targetUuid=00000000-0000-4000-8000-000000000000"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Idea not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    }
+  ]
+}

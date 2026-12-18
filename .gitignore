@@ -1,0 +1,91 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+package-lock.json
+# OpenClaw is an npm-managed package published via `npm ci`; its lockfile is tracked.
+!packages/openclaw-plugin/package-lock.json
+
+# testing
+coverage/
+
+# next.js
+/web/.next/
+/web/out/
+
+# production
+/web/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+.playwright-mcp/
+.playwright-cli/
+.claude/settings.local.json
+.claude/worktrees/
+.mcp.json
+.testdata/
+
+# CDK
+packages/foundry-cdk/cdk.out/
+default_deploy.sh
+default_deploy_local.sh
+
+packages/foundry-cdk/lib/*.js
+packages/foundry-cdk/lib/*.d.ts
+
+# Foundry plugin state (ignore runtime state, but keep git-tracked spec-lite specs)
+.foundry/*
+!.foundry/specs/
+
+# local smoke-test specs (generated during manual verification, not product docs)
+.foundry/specs/readme-dev-server-smoke-test/
+
+# Foundry CLI data directory
+.foundry-data/
+
+# npm pack output
+*.tgz
+/.release-artifacts/
+
+#demo
+dev-story-demo/
+
+# local package-manager store and tool caches (pnpm store is 1GB+)
+.pnpm-store/
+.npm/
+.eslintcache
+
+# editor and OS files
+.idea/
+.vscode/
+!.vscode/extensions.json
+Thumbs.db
+
+# logs and local scratch output
+*.log
+/tmp/

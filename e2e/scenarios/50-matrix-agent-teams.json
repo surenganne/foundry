@@ -1,0 +1,141 @@
+{
+ "name": "50-matrix-agent-teams",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:GET /api/agent-teams",
+   "method": "GET",
+   "path": "/api/agent-teams",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/agent-teams",
+   "method": "GET",
+   "path": "/api/agent-teams",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/agent-teams",
+   "method": "GET",
+   "path": "/api/agent-teams",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/agent-teams",
+   "method": "POST",
+   "path": "/api/agent-teams",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/agent-teams",
+   "method": "POST",
+   "path": "/api/agent-teams",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/agent-teams",
+   "method": "POST",
+   "path": "/api/agent-teams",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:DELETE /api/agent-teams/{uuid}",
+   "method": "DELETE",
+   "path": "/api/agent-teams/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:DELETE /api/agent-teams/{uuid}",
+   "method": "DELETE",
+   "path": "/api/agent-teams/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:DELETE /api/agent-teams/{uuid}",
+   "method": "DELETE",
+   "path": "/api/agent-teams/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/agent-teams/{uuid}",
+   "method": "GET",
+   "path": "/api/agent-teams/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/agent-teams/{uuid}",
+   "method": "GET",
+   "path": "/api/agent-teams/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/agent-teams/{uuid}",
+   "method": "GET",
+   "path": "/api/agent-teams/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:PATCH /api/agent-teams/{uuid}",
+   "method": "PATCH",
+   "path": "/api/agent-teams/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/agent-teams/{uuid}",
+   "method": "PATCH",
+   "path": "/api/agent-teams/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/agent-teams/{uuid}",
+   "method": "PATCH",
+   "path": "/api/agent-teams/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/agent-teams/candidates",
+   "method": "GET",
+   "path": "/api/agent-teams/candidates",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/agent-teams/candidates",
+   "method": "GET",
+   "path": "/api/agent-teams/candidates",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/agent-teams/candidates",
+   "method": "GET",
+   "path": "/api/agent-teams/candidates",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/agent-teams/presets",
+   "method": "POST",
+   "path": "/api/agent-teams/presets",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/agent-teams/presets",
+   "method": "POST",
+   "path": "/api/agent-teams/presets",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/agent-teams/presets",
+   "method": "POST",
+   "path": "/api/agent-teams/presets",
+   "auth": "session",
+   "json": {}
+  }
+ ]
+}

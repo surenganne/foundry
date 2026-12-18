@@ -1,0 +1,86 @@
+[
+  {
+    "self": "https://acme.atlassian.net/rest/api/3/issueType/10001",
+    "id": "10001",
+    "name": "Task",
+    "subtask": false,
+    "statuses": [
+      {
+        "self": "https://acme.atlassian.net/rest/api/3/status/10000",
+        "id": "10000",
+        "name": "To Do",
+        "statusCategory": {
+          "id": 1,
+          "key": "new",
+          "name": "To Do"
+        }
+      },
+      {
+        "self": "https://acme.atlassian.net/rest/api/3/status/10001",
+        "id": "10001",
+        "name": "In Progress",
+        "statusCategory": {
+          "id": 1,
+          "key": "indeterminate",
+          "name": "In Progress"
+        }
+      },
+      {
+        "self": "https://acme.atlassian.net/rest/api/3/status/10002",
+        "id": "10002",
+        "name": "Done",
+        "statusCategory": {
+          "id": 1,
+          "key": "done",
+          "name": "Done"
+        }
+      }
+    ]
+  },
+  {
+    "self": "https://acme.atlassian.net/rest/api/3/issueType/10002",
+    "id": "10002",
+    "name": "Bug",
+    "subtask": false,
+    "statuses": [
+      {
+        "self": "https://acme.atlassian.net/rest/api/3/status/10000",
+        "id": "10000",
+        "name": "To Do",
+        "statusCategory": {
+          "id": 1,
+          "key": "new",
+          "name": "To Do"
+        }
+      },
+      {
+        "self": "https://acme.atlassian.net/rest/api/3/status/10003",
+        "id": "10003",
+        "name": "Triage",
+        "statusCategory": {
+          "id": 1,
+          "key": "indeterminate",
+          "name": "Triage"
+        }
+      }
+    ]
+  },
+  {
+    "self": "https://acme.atlassian.net/rest/api/3/issueType/10003",
+    "id": "10003",
+    "name": "Sub-task",
+    "subtask": true,
+    "statuses": [
+      {
+        "self": "https://acme.atlassian.net/rest/api/3/status/10009",
+        "id": "10009",
+        "name": "Subtask only",
+        "statusCategory": {
+          "id": 1,
+          "key": "new",
+          "name": "Subtask only"
+        }
+      }
+    ]
+  }
+]

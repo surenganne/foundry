@@ -1,0 +1,21 @@
+{
+  "data": {
+    "issueUpdate": {
+      "success": true,
+      "issue": {
+        "id": "issue-1",
+        "identifier": "ENG-1",
+        "url": "https://linear.app/example/issue/ENG-1/x",
+        "title": "Contract task v2",
+        "description": "Body",
+        "updatedAt": "2026-03-01T10:05:00.000Z",
+        "state": {
+          "id": "state-1"
+        },
+        "team": {
+          "id": "team-1"
+        }
+      }
+    }
+  }
+}

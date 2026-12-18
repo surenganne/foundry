@@ -1,0 +1,2307 @@
+{
+ "name": "60-mcp-calls",
+ "steps": [
+  {
+   "id": "initialize",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "initialize",
+    "params": {
+     "protocolVersion": "2025-03-26",
+     "capabilities": {},
+     "clientInfo": {
+      "name": "e2e",
+      "version": "0"
+     }
+    }
+   }
+  },
+  {
+   "id": "tools-list",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "tools/list"
+   }
+  },
+  {
+   "id": "empty:foundry_add_comment",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 10,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_add_comment",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_add_reference",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 11,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_add_reference",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_admin_approve_proposal",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 12,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_admin_approve_proposal",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_admin_close_proposal",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 13,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_admin_close_proposal",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_admin_close_task",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 14,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_admin_close_task",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_admin_create_project",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 15,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_admin_create_project",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_admin_create_project_group",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 16,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_admin_create_project_group",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_admin_delete_document",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 17,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_admin_delete_document",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_admin_delete_idea",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 18,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_admin_delete_idea",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_admin_delete_project_group",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 19,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_admin_delete_project_group",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_admin_delete_task",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 20,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_admin_delete_task",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_admin_move_project_to_group",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 21,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_admin_move_project_to_group",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_admin_reopen_task",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 22,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_admin_reopen_task",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_admin_update_project_group",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 23,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_admin_update_project_group",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_admin_verify_task",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 24,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_admin_verify_task",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_answer_elaboration",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 25,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_answer_elaboration",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_checkin",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 26,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_checkin",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_claim_idea",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 27,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_claim_idea",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_claim_task",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 28,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_claim_task",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_close_session",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 29,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_close_session",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_create_report",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 30,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_create_report",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_create_session",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 31,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_create_session",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_create_tasks",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 32,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_create_tasks",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_delegate_team_product",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 33,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_delegate_team_product",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_edit_idea",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 34,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_edit_idea",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_activity",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 35,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_activity",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_activity",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 36,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_activity",
+     "arguments": {
+      "projectUuid": "{{PROJECT_A}}"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_available_ideas",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 37,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_available_ideas",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_available_ideas",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 38,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_available_ideas",
+     "arguments": {
+      "projectUuid": "{{PROJECT_A}}"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_available_tasks",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 39,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_available_tasks",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_available_tasks",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 40,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_available_tasks",
+     "arguments": {
+      "projectUuid": "{{PROJECT_A}}"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_comments",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 41,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_comments",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_comments",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 42,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_comments",
+     "arguments": {
+      "targetType": "idea",
+      "targetUuid": "{{IDEA_A}}"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_document",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 43,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_document",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_document",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 44,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_document",
+     "arguments": {
+      "documentUuid": "00000000-0000-4000-8000-0000000000fe"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_documents",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 45,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_documents",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_documents",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 46,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_documents",
+     "arguments": {
+      "projectUuid": "{{PROJECT_A}}"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_elaboration",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 47,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_elaboration",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_elaboration",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 48,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_elaboration",
+     "arguments": {
+      "ideaUuid": "{{IDEA_A}}"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_group_dashboard",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 49,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_group_dashboard",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_group_dashboard",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 50,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_group_dashboard",
+     "arguments": {
+      "groupUuid": "00000000-0000-4000-8000-0000000000fe"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_idea",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 51,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_idea",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_idea",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 52,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_idea",
+     "arguments": {
+      "ideaUuid": "{{IDEA_A}}"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_idea_team_context",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 53,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_idea_team_context",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_idea_team_context",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 54,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_idea_team_context",
+     "arguments": {
+      "ideaUuid": "{{IDEA_A}}"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_ideas",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 55,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_ideas",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_ideas",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 56,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_ideas",
+     "arguments": {
+      "projectUuid": "{{PROJECT_A}}"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_my_assignments",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 57,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_my_assignments",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_my_assignments",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 58,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_my_assignments",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_notifications",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 59,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_notifications",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_notifications",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 60,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_notifications",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_project",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 61,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_project",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_project",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 62,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_project",
+     "arguments": {
+      "projectUuid": "{{PROJECT_A}}"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_project_group",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 63,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_project_group",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_project_group",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 64,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_project_group",
+     "arguments": {
+      "groupUuid": "00000000-0000-4000-8000-0000000000fe"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_project_groups",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 65,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_project_groups",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_project_groups",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 66,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_project_groups",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_project_team",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 67,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_project_team",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_project_team",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 68,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_project_team",
+     "arguments": {
+      "projectUuid": "{{PROJECT_A}}"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_proposal",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 69,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_proposal",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_proposal",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 70,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_proposal",
+     "arguments": {
+      "proposalUuid": "00000000-0000-4000-8000-0000000000fe"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_proposals",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 71,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_proposals",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_proposals",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 72,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_proposals",
+     "arguments": {
+      "projectUuid": "{{PROJECT_A}}"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_session",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 73,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_session",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_session",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 74,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_session",
+     "arguments": {
+      "sessionUuid": "00000000-0000-4000-8000-0000000000fe"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_task",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 75,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_task",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_task",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 76,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_task",
+     "arguments": {
+      "taskUuid": "{{TASK_A}}"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_get_unblocked_tasks",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 77,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_unblocked_tasks",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_get_unblocked_tasks",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 78,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_get_unblocked_tasks",
+     "arguments": {
+      "projectUuid": "{{PROJECT_A}}"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_list_projects",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 79,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_list_projects",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_list_projects",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 80,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_list_projects",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_list_sessions",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 81,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_list_sessions",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_list_sessions",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 82,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_list_sessions",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_list_tasks",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 83,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_list_tasks",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_list_tasks",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 84,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_list_tasks",
+     "arguments": {
+      "projectUuid": "{{PROJECT_A}}"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_mark_acceptance_criteria",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 85,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_mark_acceptance_criteria",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_mark_notification_read",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 86,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_mark_notification_read",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_move_idea",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 87,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_move_idea",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_pm_add_document_draft",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 88,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_pm_add_document_draft",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_pm_add_task_draft",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 89,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_pm_add_task_draft",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_pm_assign_idea",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 90,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_pm_assign_idea",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_pm_assign_task",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 91,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_pm_assign_task",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_pm_create_document",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 92,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_pm_create_document",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_pm_create_idea",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 93,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_pm_create_idea",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_pm_create_proposal",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 94,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_pm_create_proposal",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_pm_reject_proposal",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 95,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_pm_reject_proposal",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_pm_remove_document_draft",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 96,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_pm_remove_document_draft",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_pm_remove_task_draft",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 97,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_pm_remove_task_draft",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_pm_revoke_proposal",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 98,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_pm_revoke_proposal",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_pm_skip_elaboration",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 99,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_pm_skip_elaboration",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_pm_start_elaboration",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 100,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_pm_start_elaboration",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_pm_submit_proposal",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 101,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_pm_submit_proposal",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_pm_update_document",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 102,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_pm_update_document",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_pm_update_document_draft",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 103,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_pm_update_document_draft",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_pm_update_task_draft",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 104,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_pm_update_task_draft",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_pm_validate_elaboration",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 105,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_pm_validate_elaboration",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_pm_validate_proposal",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 106,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_pm_validate_proposal",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_recommend_team_agent",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 107,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_recommend_team_agent",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_release_idea",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 108,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_release_idea",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_release_task",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 109,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_release_task",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_remove_reference",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 110,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_remove_reference",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_reopen_session",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 111,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_reopen_session",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_report_criteria_self_check",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 112,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_report_criteria_self_check",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_report_work",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 113,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_report_work",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_request_review",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 114,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_request_review",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_search",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 115,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_search",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_search",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 116,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_search",
+     "arguments": {
+      "query": "seed"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_search_mentionables",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 117,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_search_mentionables",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "seeded:foundry_search_mentionables",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 118,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_search_mentionables",
+     "arguments": {
+      "query": "seed"
+     }
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_session_checkin_task",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 119,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_session_checkin_task",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_session_checkout_task",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 120,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_session_checkout_task",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_session_heartbeat",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 121,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_session_heartbeat",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_submit_for_verify",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 122,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_submit_for_verify",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_update_reference",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 123,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_update_reference",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "empty:foundry_update_task",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 124,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_update_task",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "unknown-tool",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 125,
+    "method": "tools/call",
+    "params": {
+     "name": "foundry_does_not_exist",
+     "arguments": {}
+    }
+   }
+  },
+  {
+   "id": "unknown-method",
+   "method": "POST",
+   "path": "/api/mcp",
+   "auth": "api_key",
+   "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 126,
+    "method": "no/such/method"
+   }
+  }
+ ]
+}

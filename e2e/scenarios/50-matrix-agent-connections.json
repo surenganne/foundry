@@ -1,0 +1,24 @@
+{
+ "name": "50-matrix-agent-connections",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:GET /api/agent-connections",
+   "method": "GET",
+   "path": "/api/agent-connections",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/agent-connections",
+   "method": "GET",
+   "path": "/api/agent-connections",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/agent-connections",
+   "method": "GET",
+   "path": "/api/agent-connections",
+   "auth": "session"
+  }
+ ]
+}

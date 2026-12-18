@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "foundry-mcp",
+  "version": "0.24.1",
+  "description": "Foundry MCP server (streamable HTTP) for Hermes Agent and other Agent Plugins v1 hosts.",
+  "author": { "name": "Foundry-AIDLC" },
+  "homepage": "",
+  "repository": "",
+  "keywords": ["foundry", "mcp", "ai-dlc"]
+}

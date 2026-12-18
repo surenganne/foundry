@@ -1,0 +1,48 @@
+{
+ "name": "50-matrix-users",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:PATCH /api/users/me/avatar",
+   "method": "PATCH",
+   "path": "/api/users/me/avatar",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/users/me/avatar",
+   "method": "PATCH",
+   "path": "/api/users/me/avatar",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/users/me/avatar",
+   "method": "PATCH",
+   "path": "/api/users/me/avatar",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:PATCH /api/users/me/name",
+   "method": "PATCH",
+   "path": "/api/users/me/name",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/users/me/name",
+   "method": "PATCH",
+   "path": "/api/users/me/name",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/users/me/name",
+   "method": "PATCH",
+   "path": "/api/users/me/name",
+   "auth": "session",
+   "json": {}
+  }
+ ]
+}

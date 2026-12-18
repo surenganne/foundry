@@ -1,0 +1,5 @@
+{
+  "access_token": "new-access-token",
+  "expires_in": 3600,
+  "scope": "read:jira-work"
+}

@@ -1,0 +1,45 @@
+{
+ "name": "50-matrix-daemon-directory-requests",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:POST /api/daemon-directory-requests",
+   "method": "POST",
+   "path": "/api/daemon-directory-requests",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/daemon-directory-requests",
+   "method": "POST",
+   "path": "/api/daemon-directory-requests",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/daemon-directory-requests",
+   "method": "POST",
+   "path": "/api/daemon-directory-requests",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/daemon-directory-requests/{uuid}",
+   "method": "GET",
+   "path": "/api/daemon-directory-requests/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/daemon-directory-requests/{uuid}",
+   "method": "GET",
+   "path": "/api/daemon-directory-requests/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/daemon-directory-requests/{uuid}",
+   "method": "GET",
+   "path": "/api/daemon-directory-requests/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  }
+ ]
+}

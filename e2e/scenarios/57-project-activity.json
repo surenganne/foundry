@@ -1,0 +1,164 @@
+{
+ "name": "57-project-activity",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "create",
+   "method": "POST",
+   "path": "/api/projects",
+   "auth": "session",
+   "json": {
+    "name": "Activity P",
+    "visibility": "private"
+   },
+   "capture": {
+    "P": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "rename",
+   "method": "PATCH",
+   "path": "/api/projects/{{P}}",
+   "auth": "session",
+   "json": {
+    "name": "Activity P2"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "activity-user",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/activity",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "activity-agent-member-less",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/activity",
+   "auth": "api_key",
+   "expect_status": 200
+  },
+  {
+   "id": "activity-unknown",
+   "method": "GET",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/activity",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "activity-other-company",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_B}}/activity",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "activity-anon",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/activity",
+   "auth": "none",
+   "expect_status": 401
+  },
+  {
+   "id": "stats-user",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/stats",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "stats-agent-member-less",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/stats",
+   "auth": "api_key",
+   "expect_status": 200
+  },
+  {
+   "id": "stats-unknown",
+   "method": "GET",
+   "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/stats",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "stats-other-company",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_B}}/stats",
+   "auth": "session",
+   "expect_status": 404
+  },
+  {
+   "id": "stats-anon",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/stats",
+   "auth": "none",
+   "expect_status": 401
+  },
+  {
+   "id": "activity-page1",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/activity",
+   "auth": "session",
+   "query": {
+    "page": "1",
+    "pageSize": "1"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "activity-page2",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/activity",
+   "auth": "session",
+   "query": {
+    "page": "2",
+    "pageSize": "1"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "activity-page-zero",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/activity",
+   "auth": "session",
+   "query": {
+    "page": "0",
+    "pageSize": "0"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "activity-page-big",
+   "method": "GET",
+   "path": "/api/projects/{{P}}/activity",
+   "auth": "session",
+   "query": {
+    "pageSize": "1000"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "seed-activity",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/activity",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "seed-stats",
+   "method": "GET",
+   "path": "/api/projects/{{PROJECT_A}}/stats",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "cleanup",
+   "method": "DELETE",
+   "path": "/api/projects/{{P}}",
+   "auth": "session",
+   "expect_status": 200
+  }
+ ]
+}

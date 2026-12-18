@@ -1,0 +1,45 @@
+{
+ "name": "50-matrix-comments",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:GET /api/comments",
+   "method": "GET",
+   "path": "/api/comments",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/comments",
+   "method": "GET",
+   "path": "/api/comments",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/comments",
+   "method": "GET",
+   "path": "/api/comments",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/comments",
+   "method": "POST",
+   "path": "/api/comments",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/comments",
+   "method": "POST",
+   "path": "/api/comments",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/comments",
+   "method": "POST",
+   "path": "/api/comments",
+   "auth": "session",
+   "json": {}
+  }
+ ]
+}

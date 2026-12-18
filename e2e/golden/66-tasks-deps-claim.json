@@ -1,0 +1,1364 @@
+{
+  "scenario": "66-tasks-deps-claim",
+  "steps": [
+    {
+      "id": "mk-project",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "TaskFlow",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-Q",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Other",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-A",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/tasks"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "Task A",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-B",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/tasks"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "Task B",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-C",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/tasks"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "Task C",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-far",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:2>/tasks"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "Far",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:7>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "dep-add-BA",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:5>/dependencies"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "dependsOnUuid": "<uuid:3>",
+            "taskUuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "dep-add-CB",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:6>/dependencies"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "dependsOnUuid": "<uuid:5>",
+            "taskUuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "dep-dup",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:6>/dependencies"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Unique constraint violation"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "dep-cycle",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:3>/dependencies"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Adding this dependency would create a cycle"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "dep-cross-project",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:3>/dependencies"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Tasks must belong to the same project"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "dep-unknown",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:3>/dependencies"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Dependency task not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "dep-missing-field",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:3>/dependencies"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "dependsOnUuid": "dependsOnUuid is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "dep-unknown-task",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/00000000-0000-4000-8000-000000000000/dependencies"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Task not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "dep-get-B",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/<uuid:5>/dependencies"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "dependedBy": [
+              {
+                "status": "open",
+                "title": "Task C",
+                "uuid": "<uuid:6>"
+              }
+            ],
+            "dependsOn": [
+              {
+                "status": "open",
+                "title": "Task A",
+                "uuid": "<uuid:3>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "dep-get-agent",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/<uuid:5>/dependencies"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "dependedBy": [
+              {
+                "status": "open",
+                "title": "Task C",
+                "uuid": "<uuid:6>"
+              }
+            ],
+            "dependsOn": [
+              {
+                "status": "open",
+                "title": "Task A",
+                "uuid": "<uuid:3>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "dag",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/tasks/dependencies"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "edges": [
+              {
+                "from": "<uuid:5>",
+                "to": "<uuid:3>"
+              },
+              {
+                "from": "<uuid:6>",
+                "to": "<uuid:5>"
+              }
+            ],
+            "nodes": [
+              {
+                "priority": "medium",
+                "proposalUuid": null,
+                "status": "open",
+                "title": "Task A",
+                "uuid": "<uuid:3>"
+              },
+              {
+                "priority": "medium",
+                "proposalUuid": null,
+                "status": "open",
+                "title": "Task B",
+                "uuid": "<uuid:5>"
+              },
+              {
+                "priority": "medium",
+                "proposalUuid": null,
+                "status": "open",
+                "title": "Task C",
+                "uuid": "<uuid:6>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "blocked-start",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/tasks/<uuid:5>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "TaskFlow",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "status": "assigned",
+            "storyPoints": null,
+            "title": "Task B",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "blocked-start-2",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/tasks/<uuid:5>"
+      },
+      "response": {
+        "body": {
+          "blocked": true,
+          "blockers": [
+            {
+              "assignee": null,
+              "sessionCheckin": null,
+              "status": "open",
+              "title": "Task A",
+              "uuid": "<uuid:3>"
+            }
+          ],
+          "error": "Dependencies not resolved",
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "blocked-agent-force",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/tasks/<uuid:5>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "PERMISSION_DENIED",
+            "message": "Permission denied: Only assignee can update status"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "force-start",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/tasks/<uuid:5>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "TaskFlow",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "status": "in_progress",
+            "storyPoints": null,
+            "title": "Task B",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "activity",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/activity"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "action": "execution_started",
+              "actor": {
+                "avatarSeed": "<uuid:4>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "task",
+              "targetUuid": "<uuid:5>",
+              "uuid": "<uuid:8>",
+              "value": {
+                "from": "assigned",
+                "to": "in_progress"
+              }
+            },
+            {
+              "action": "force_status_change",
+              "actor": {
+                "avatarSeed": "<uuid:4>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "task",
+              "targetUuid": "<uuid:5>",
+              "uuid": "<uuid:9>",
+              "value": "{\"from\":\"assigned\",\"to\":\"in_progress\",\"blockers\":[{\"uuid\":\"<uuid:3>\",\"title\":\"Task A\",\"status\":\"open\",\"assignee\":null,\"sessionCheckin\":null}]}"
+            },
+            {
+              "action": "created",
+              "actor": {
+                "avatarSeed": "<uuid:4>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "project",
+              "targetUuid": "<uuid:1>",
+              "uuid": "<uuid:10>",
+              "value": {
+                "visibility": "public"
+              }
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 3
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "claim-self",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:3>/claim"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": {
+              "assignedAt": "<ts>",
+              "assignedBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "TaskFlow",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "status": "assigned",
+            "storyPoints": null,
+            "title": "Task A",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "claim-reassign-agent",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:3>/claim"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": {
+              "assignedAt": "<ts>",
+              "assignedBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "name": "e2e-pm-agent",
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            },
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "TaskFlow",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "status": "assigned",
+            "storyPoints": null,
+            "title": "Task A",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "claim-unknown-agent",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:3>/claim"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Agent not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "claim-bad-instance",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:3>/claim"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Agent instance not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "claim-in-progress",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:5>/claim"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "ALREADY_CLAIMED",
+            "message": "Resource is already claimed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 409
+      }
+    },
+    {
+      "id": "claim-agent-self",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:6>/claim"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": {
+              "assignedAt": "<ts>",
+              "assignedBy": null,
+              "name": "e2e-pm-agent",
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            },
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "TaskFlow",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "status": "assigned",
+            "storyPoints": null,
+            "title": "Task C",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "claim-unknown",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/00000000-0000-4000-8000-000000000000/claim"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Task not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "get-A",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/<uuid:3>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": {
+              "assignedAt": "<ts>",
+              "assignedBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "name": "e2e-pm-agent",
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            },
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [
+              {
+                "status": "in_progress",
+                "title": "Task B",
+                "uuid": "<uuid:5>"
+              }
+            ],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "TaskFlow",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "status": "assigned",
+            "storyPoints": null,
+            "title": "Task A",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "release-A",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:3>/release"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "TaskFlow",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "Task A",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "release-A-again",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:3>/release"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Can only release tasks with assigned status"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "release-C-agent",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:6>/release"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "TaskFlow",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "Task C",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "release-unknown",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/00000000-0000-4000-8000-000000000000/release"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Task not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "dep-remove",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/tasks/<uuid:6>/dependencies/<uuid:5>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "dep-remove-again",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/tasks/<uuid:6>/dependencies/<uuid:5>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "dep-remove-unknown",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/tasks/<uuid:6>/dependencies/00000000-0000-4000-8000-000000000000"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Task not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "dag-after",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/tasks/dependencies"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "edges": [
+              {
+                "from": "<uuid:5>",
+                "to": "<uuid:3>"
+              }
+            ],
+            "nodes": [
+              {
+                "priority": "medium",
+                "proposalUuid": null,
+                "status": "in_progress",
+                "title": "Task B",
+                "uuid": "<uuid:5>"
+              },
+              {
+                "priority": "medium",
+                "proposalUuid": null,
+                "status": "open",
+                "title": "Task A",
+                "uuid": "<uuid:3>"
+              },
+              {
+                "priority": "medium",
+                "proposalUuid": null,
+                "status": "open",
+                "title": "Task C",
+                "uuid": "<uuid:6>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

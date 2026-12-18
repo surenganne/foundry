@@ -1,0 +1,65 @@
+{
+  "scenario": "50-matrix-me",
+  "steps": [
+    {
+      "id": "anon:GET /api/me/assignments",
+      "request": {
+        "method": "GET",
+        "path": "/api/me/assignments"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/me/assignments",
+      "request": {
+        "method": "GET",
+        "path": "/api/me/assignments"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "ideaTracker": {},
+            "taskTracker": {}
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "user:GET /api/me/assignments",
+      "request": {
+        "method": "GET",
+        "path": "/api/me/assignments"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "ideaTracker": {},
+            "taskTracker": {}
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

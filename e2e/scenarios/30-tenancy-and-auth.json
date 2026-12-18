@@ -1,0 +1,16 @@
+{
+  "name": "30-tenancy-and-auth",
+  "steps": [
+    {"id": "no-credentials", "method": "GET", "path": "/api/projects", "auth": "none", "expect_status": 401},
+    {"id": "bad-key", "method": "GET", "path": "/api/projects", "auth": "none", "headers": {"Authorization": "Bearer fnd_0000000000000000000000000000000000000000000000"}, "expect_status": 401},
+    {"id": "empty-bearer", "method": "GET", "path": "/api/projects", "auth": "none", "headers": {"Authorization": "Bearer"}},
+    {"id": "wrong-scheme", "method": "GET", "path": "/api/projects", "auth": "none", "headers": {"Authorization": "Basic Zm9vOmJhcg=="}},
+    {"id": "other-tenant-project", "method": "GET", "path": "/api/projects/{{PROJECT_B}}", "auth": "api_key"},
+    {"id": "other-tenant-project-ideas", "method": "GET", "path": "/api/projects/{{PROJECT_B}}/ideas", "auth": "api_key"},
+    {"id": "other-tenant-project-tasks", "method": "GET", "path": "/api/projects/{{PROJECT_B}}/tasks", "auth": "api_key"},
+    {"id": "other-tenant-idea", "method": "GET", "path": "/api/ideas/{{IDEA_B}}", "auth": "api_key"},
+    {"id": "other-tenant-task", "method": "GET", "path": "/api/tasks/{{TASK_B}}", "auth": "api_key"},
+    {"id": "other-tenant-task-patch", "method": "PATCH", "path": "/api/tasks/{{TASK_B}}", "auth": "api_key", "json": {"title": "hijack"}},
+    {"id": "other-tenant-project-delete", "method": "DELETE", "path": "/api/projects/{{PROJECT_B}}", "auth": "api_key"}
+  ]
+}

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-labelledby="wf-title wf-desc" id="ai-dlc-workflow-root">
+<title id="wf-title">Foundry AI-DLC workflow</title>
+<desc id="wf-desc">An idea becomes an agent proposal, a human approves it, the agent executes tasks, a human verifies, and rejected work loops back.</desc>
+<defs>
+      <style>#ai-dlc-workflow-root { --paper:#F8FAFB;--ink:#151A23;--muted:#5B6573;--soft:#667085;--accent:#047857 }
+      #ai-dlc-workflow-root { color: var(--ink); font-family: system-ui,sans-serif; }
+      #ai-dlc-workflow-root p.sub { margin:0 0 20px;color:var(--soft);font-size:14px }
+      #ai-dlc-workflow-root .wrap { overflow-x:auto }
+      #ai-dlc-workflow-root .n { font:600 12px 'Plus Jakarta Sans',system-ui,sans-serif;fill:var(--ink) }
+      #ai-dlc-workflow-root .s { font:9px 'IBM Plex Mono',ui-monospace,monospace;fill:var(--soft) }
+      #ai-dlc-workflow-root .a { font:8px 'IBM Plex Mono',ui-monospace,monospace;fill:var(--muted);letter-spacing:.06em }
+      #ai-dlc-workflow-root .e { font:500 8px 'IBM Plex Mono',ui-monospace,monospace;fill:var(--soft);letter-spacing:.18em }</style>
+<marker id="ai-dlc-workflow-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#5B6573" stroke-width="1.5"/></marker>
+<marker id="ai-dlc-workflow-ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#047857" stroke-width="1.5"/></marker>
+</defs>
+<rect width="960" height="300" fill="#F8FAFB"/>
+<g fill="none" stroke="#5B6573" stroke-width="1.2">
+<path d="M180 80 H220" marker-end="url(#ai-dlc-workflow-ar)"/>
+<path d="M400 80 H440" stroke="#047857" marker-end="url(#ai-dlc-workflow-ac)"/>
+<path d="M620 80 H660" marker-end="url(#ai-dlc-workflow-ar)"/>
+<path d="M840 80 H880" marker-end="url(#ai-dlc-workflow-ar)"/>
+<path d="M910 108 V176 Q910 184 902 184 H758 Q750 184 750 176 V112" stroke-dasharray="5,4" marker-end="url(#ai-dlc-workflow-ar)"/>
+</g>
+<g><rect x="184" y="64" width="32" height="12" fill="#F8FAFB"/><text class="a" x="200" y="73" text-anchor="middle">PLAN</text>
+<rect x="404" y="64" width="32" height="12" fill="#F8FAFB"/><text class="a" x="420" y="73" text-anchor="middle">OK</text>
+<rect x="624" y="64" width="32" height="12" fill="#F8FAFB"/><text class="a" x="640" y="73" text-anchor="middle">DONE</text>
+<rect x="778" y="190" width="104" height="12" fill="#F8FAFB"/><text class="a" x="830" y="199" text-anchor="middle">REJECTED: REWORK</text></g>
+<g>
+<rect x="20" y="52" width="160" height="56" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="32" y="68">HUMAN</text><text class="n" x="32" y="86">Idea</text><text class="s" x="32" y="100">a goal, elaborated</text>
+<rect x="220" y="52" width="180" height="56" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="232" y="68">AGENT</text><text class="n" x="232" y="86">Proposal</text><text class="s" x="232" y="100">docs + task DAG</text>
+<rect x="440" y="52" width="180" height="56" rx="6" fill="#047857" stroke="#047857" fill-opacity=".08"/><text class="e" x="452" y="68" style="fill:#047857">HUMAN GATE</text><text class="n" x="452" y="86">Approve proposal</text><text class="s" x="452" y="100">review queue</text>
+<rect x="660" y="52" width="180" height="56" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="672" y="68">AGENT</text><text class="n" x="672" y="86">Execute tasks</text><text class="s" x="672" y="100">PR + CI evidence</text>
+<rect x="880" y="52" width="60" height="56" rx="6" fill="#ECEFF3" stroke="#5B6573"/><text class="n" x="892" y="86">Verify</text>
+</g>
+<g transform="translate(20,236)"><rect width="920" height="32" fill="none" stroke="#DCE1E8"/>
+<rect x="16" y="11" width="14" height="10" fill="#047857" stroke="#047857" fill-opacity=".08"/><text class="s" x="38" y="20">focal: the human approval gate</text>
+<line x1="300" y1="16" x2="330" y2="16" stroke="#5B6573" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#ai-dlc-workflow-ar)"/><text class="s" x="338" y="20">rework loop</text>
+<text class="s" x="480" y="20">Verify is human too: approve, or send back</text></g>
+</svg>

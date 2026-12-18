@@ -1,0 +1,38 @@
+{
+  "name": "develop",
+  "version": "0.1.0",
+  "description": "Foundry Development workflow: claim tasks, report work, manage sessions, and integrate with Claude Code Agent Teams.",
+  "author": "foundry",
+  "keywords": [
+    "foundry",
+    "develop",
+    "task",
+    "developer",
+    "session",
+    "agent-team",
+    "swarm",
+    "mcp"
+  ],
+  "foundry": {
+    "category": "project-management",
+    "mcp_server": "foundry",
+    "files": {
+      "SKILL.md": "SKILL.md"
+    },
+    "requires": {
+      "mcp": ["foundry"]
+    },
+    "triggers": [
+      "claim task",
+      "report work",
+      "submit for verify",
+      "develop",
+      "developer",
+      "session",
+      "sub-agent",
+      "agent team",
+      "swarm",
+      "worker"
+    ]
+  }
+}

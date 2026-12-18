@@ -1,0 +1,7 @@
+# Development override used by `scripts/stack.sh dev`: publish the database and Redis on loopback only,
+# so the API and UI can run on the host with hot reload.
+services:
+  db:
+    ports: ["127.0.0.1:${FOUNDRY_DEV_DB_PORT:-55432}:5432"]
+  redis:
+    ports: ["127.0.0.1:${FOUNDRY_DEV_REDIS_PORT:-56379}:6379"]

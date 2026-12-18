@@ -1,0 +1,1123 @@
+{
+  "scenario": "61-ideas-move",
+  "steps": [
+    {
+      "id": "mk-src",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Move source",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-dst",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Move target",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-TOP",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Top",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-ROOT",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Root",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-KID",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Kid",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-SIB",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Sibling",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:7>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-AG",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Agent moves me",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:8>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "parent-root",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/<uuid:5>/parent"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": "<uuid:3>",
+            "project": {
+              "name": "Move source",
+              "uuid": "<uuid:1>"
+            },
+            "status": "open",
+            "title": "Root",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "parent-kid",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/<uuid:6>/parent"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": "<uuid:5>",
+            "project": {
+              "name": "Move source",
+              "uuid": "<uuid:1>"
+            },
+            "status": "open",
+            "title": "Kid",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "parent-sib",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/<uuid:7>/parent"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": "<uuid:3>",
+            "project": {
+              "name": "Move source",
+              "uuid": "<uuid:1>"
+            },
+            "status": "open",
+            "title": "Sibling",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:7>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "preview",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:5>/move/preview?targetProjectUuid=<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "blockedAssignees": [],
+            "moved": {
+              "activities": 2,
+              "documents": 0,
+              "ideas": 2,
+              "proposals": 0,
+              "tasks": 0
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "preview-missing-target",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:5>/move/preview"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "targetProjectUuid is required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "preview-bad-uuid",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:5>/move/preview?targetProjectUuid=nope"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "targetProjectUuid must be a valid UUID"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "preview-same-project",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:5>/move/preview?targetProjectUuid=<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Idea is already in the target project"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "preview-unknown-target",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:5>/move/preview?targetProjectUuid=00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Target project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "preview-unknown-idea",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/move/preview?targetProjectUuid=<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Idea not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "move-missing-target",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/<uuid:5>/move"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "targetProjectUuid is required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "move-same-project",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/<uuid:5>/move"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Idea is already in the target project"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "move-unknown-target",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/<uuid:5>/move"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Target project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "move-unknown-idea",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/move"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Idea not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "move-bad-json",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/<uuid:5>/move"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid JSON body"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "move",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/<uuid:5>/move"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "moved": {
+              "activities": 2,
+              "documents": 0,
+              "ideas": 2,
+              "proposals": 0,
+              "tasks": 0
+            },
+            "project": {
+              "name": "Move target",
+              "uuid": "<uuid:2>"
+            },
+            "status": "open",
+            "title": "Root",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "move-again",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/<uuid:5>/move"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Idea is already in the target project"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "get-root",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:5>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "children": [
+              {
+                "derivedStatus": "todo",
+                "status": "open",
+                "title": "Kid",
+                "uuid": "<uuid:6>"
+              }
+            ],
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "descendantUuids": [
+              "<uuid:6>"
+            ],
+            "isContainer": false,
+            "parent": null,
+            "parentUuid": null,
+            "project": {
+              "name": "Move target",
+              "uuid": "<uuid:2>"
+            },
+            "reports": [],
+            "status": "open",
+            "title": "Root",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-kid",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:6>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "children": [],
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "descendantUuids": [],
+            "isContainer": false,
+            "parent": {
+              "status": "open",
+              "title": "Root",
+              "uuid": "<uuid:5>"
+            },
+            "parentUuid": "<uuid:5>",
+            "project": {
+              "name": "Move target",
+              "uuid": "<uuid:2>"
+            },
+            "reports": [],
+            "status": "open",
+            "title": "Kid",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-sibling",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:7>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "children": [],
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "descendantUuids": [],
+            "isContainer": false,
+            "parent": {
+              "status": "open",
+              "title": "Top",
+              "uuid": "<uuid:3>"
+            },
+            "parentUuid": "<uuid:3>",
+            "project": {
+              "name": "Move source",
+              "uuid": "<uuid:1>"
+            },
+            "reports": [],
+            "status": "open",
+            "title": "Sibling",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:7>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-dst",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:2>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 0,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": "<uuid:5>",
+              "reportCount": 0,
+              "status": "open",
+              "title": "Kid",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:6>"
+            },
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 1,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": null,
+              "reportCount": 0,
+              "status": "open",
+              "title": "Root",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:5>"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 2
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-src",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 0,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": null,
+              "reportCount": 0,
+              "status": "open",
+              "title": "Agent moves me",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:8>"
+            },
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 0,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": "<uuid:3>",
+              "reportCount": 0,
+              "status": "open",
+              "title": "Sibling",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:7>"
+            },
+            {
+              "assignee": null,
+              "attachments": null,
+              "childCount": 1,
+              "content": null,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "isContainer": false,
+              "parentUuid": null,
+              "reportCount": 0,
+              "status": "open",
+              "title": "Top",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:3>"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 3
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "activity-dst",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:2>/activity"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "action": "moved",
+              "actor": {
+                "avatarSeed": "<uuid:4>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "idea",
+              "targetUuid": "<uuid:5>",
+              "uuid": "<uuid:9>",
+              "value": {
+                "fromProjectName": "Move source",
+                "fromProjectUuid": "<uuid:1>",
+                "moved": {
+                  "activities": 2,
+                  "documents": 0,
+                  "ideas": 2,
+                  "proposals": 0,
+                  "tasks": 0
+                },
+                "toProjectName": "Move target",
+                "toProjectUuid": "<uuid:2>"
+              }
+            },
+            {
+              "action": "reparented",
+              "actor": {
+                "avatarSeed": "<uuid:4>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "idea",
+              "targetUuid": "<uuid:6>",
+              "uuid": "<uuid:10>",
+              "value": {
+                "fromParentUuid": null,
+                "toParentUuid": "<uuid:5>"
+              }
+            },
+            {
+              "action": "reparented",
+              "actor": {
+                "avatarSeed": "<uuid:4>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "idea",
+              "targetUuid": "<uuid:5>",
+              "uuid": "<uuid:11>",
+              "value": {
+                "fromParentUuid": null,
+                "toParentUuid": "<uuid:3>"
+              }
+            },
+            {
+              "action": "created",
+              "actor": {
+                "avatarSeed": "<uuid:4>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "project",
+              "targetUuid": "<uuid:2>",
+              "uuid": "<uuid:12>",
+              "value": {
+                "visibility": "public"
+              }
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 4
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "agent-preview",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:8>/move/preview?targetProjectUuid=<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "blockedAssignees": [],
+            "moved": {
+              "activities": 0,
+              "documents": 0,
+              "ideas": 1,
+              "proposals": 0,
+              "tasks": 0
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "agent-move",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/<uuid:8>/move"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "moved": {
+              "activities": 0,
+              "documents": 0,
+              "ideas": 1,
+              "proposals": 0,
+              "tasks": 0
+            },
+            "project": {
+              "name": "Move target",
+              "uuid": "<uuid:2>"
+            },
+            "status": "open",
+            "title": "Agent moves me",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:8>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon-move",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/ideas/<uuid:8>/move"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "anon-preview",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:8>/move/preview?targetProjectUuid=<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    }
+  ]
+}

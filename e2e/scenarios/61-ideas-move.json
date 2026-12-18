@@ -1,0 +1,335 @@
+{
+ "name": "61-ideas-move",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "mk-src",
+   "method": "POST",
+   "path": "/api/projects",
+   "auth": "session",
+   "json": {
+    "name": "Move source"
+   },
+   "capture": {
+    "SRC": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-dst",
+   "method": "POST",
+   "path": "/api/projects",
+   "auth": "session",
+   "json": {
+    "name": "Move target"
+   },
+   "capture": {
+    "DST": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-TOP",
+   "method": "POST",
+   "path": "/api/projects/{{SRC}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "Top"
+   },
+   "capture": {
+    "TOP": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-ROOT",
+   "method": "POST",
+   "path": "/api/projects/{{SRC}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "Root"
+   },
+   "capture": {
+    "ROOT": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-KID",
+   "method": "POST",
+   "path": "/api/projects/{{SRC}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "Kid"
+   },
+   "capture": {
+    "KID": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-SIB",
+   "method": "POST",
+   "path": "/api/projects/{{SRC}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "Sibling"
+   },
+   "capture": {
+    "SIB": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-AG",
+   "method": "POST",
+   "path": "/api/projects/{{SRC}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "Agent moves me"
+   },
+   "capture": {
+    "AG": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "parent-root",
+   "method": "PATCH",
+   "path": "/api/ideas/{{ROOT}}/parent",
+   "auth": "session",
+   "json": {
+    "parentUuid": "{{TOP}}"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "parent-kid",
+   "method": "PATCH",
+   "path": "/api/ideas/{{KID}}/parent",
+   "auth": "session",
+   "json": {
+    "parentUuid": "{{ROOT}}"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "parent-sib",
+   "method": "PATCH",
+   "path": "/api/ideas/{{SIB}}/parent",
+   "auth": "session",
+   "json": {
+    "parentUuid": "{{TOP}}"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "preview",
+   "method": "GET",
+   "path": "/api/ideas/{{ROOT}}/move/preview",
+   "auth": "session",
+   "query": {
+    "targetProjectUuid": "{{DST}}"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "preview-missing-target",
+   "method": "GET",
+   "path": "/api/ideas/{{ROOT}}/move/preview",
+   "auth": "session",
+   "expect_status": 400
+  },
+  {
+   "id": "preview-bad-uuid",
+   "method": "GET",
+   "path": "/api/ideas/{{ROOT}}/move/preview",
+   "auth": "session",
+   "query": {
+    "targetProjectUuid": "nope"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "preview-same-project",
+   "method": "GET",
+   "path": "/api/ideas/{{ROOT}}/move/preview",
+   "auth": "session",
+   "query": {
+    "targetProjectUuid": "{{SRC}}"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "preview-unknown-target",
+   "method": "GET",
+   "path": "/api/ideas/{{ROOT}}/move/preview",
+   "auth": "session",
+   "query": {
+    "targetProjectUuid": "00000000-0000-4000-8000-0000000000fe"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "preview-unknown-idea",
+   "method": "GET",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/move/preview",
+   "auth": "session",
+   "query": {
+    "targetProjectUuid": "{{DST}}"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "move-missing-target",
+   "method": "PATCH",
+   "path": "/api/ideas/{{ROOT}}/move",
+   "auth": "session",
+   "json": {},
+   "expect_status": 400
+  },
+  {
+   "id": "move-same-project",
+   "method": "PATCH",
+   "path": "/api/ideas/{{ROOT}}/move",
+   "auth": "session",
+   "json": {
+    "targetProjectUuid": "{{SRC}}"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "move-unknown-target",
+   "method": "PATCH",
+   "path": "/api/ideas/{{ROOT}}/move",
+   "auth": "session",
+   "json": {
+    "targetProjectUuid": "00000000-0000-4000-8000-0000000000fe"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "move-unknown-idea",
+   "method": "PATCH",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/move",
+   "auth": "session",
+   "json": {
+    "targetProjectUuid": "{{DST}}"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "move-bad-json",
+   "method": "PATCH",
+   "path": "/api/ideas/{{ROOT}}/move",
+   "auth": "session",
+   "raw_body": "{x",
+   "headers": {
+    "content-type": "application/json"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "move",
+   "method": "PATCH",
+   "path": "/api/ideas/{{ROOT}}/move",
+   "auth": "session",
+   "json": {
+    "targetProjectUuid": "{{DST}}"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "move-again",
+   "method": "PATCH",
+   "path": "/api/ideas/{{ROOT}}/move",
+   "auth": "session",
+   "json": {
+    "targetProjectUuid": "{{DST}}"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "get-root",
+   "method": "GET",
+   "path": "/api/ideas/{{ROOT}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "get-kid",
+   "method": "GET",
+   "path": "/api/ideas/{{KID}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "get-sibling",
+   "method": "GET",
+   "path": "/api/ideas/{{SIB}}",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "list-dst",
+   "method": "GET",
+   "path": "/api/projects/{{DST}}/ideas",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "list-src",
+   "method": "GET",
+   "path": "/api/projects/{{SRC}}/ideas",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "activity-dst",
+   "method": "GET",
+   "path": "/api/projects/{{DST}}/activity",
+   "auth": "session",
+   "expect_status": 200
+  },
+  {
+   "id": "agent-preview",
+   "method": "GET",
+   "path": "/api/ideas/{{AG}}/move/preview",
+   "auth": "api_key",
+   "query": {
+    "targetProjectUuid": "{{DST}}"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "agent-move",
+   "method": "PATCH",
+   "path": "/api/ideas/{{AG}}/move",
+   "auth": "api_key",
+   "json": {
+    "targetProjectUuid": "{{DST}}"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "anon-move",
+   "method": "PATCH",
+   "path": "/api/ideas/{{AG}}/move",
+   "auth": "none",
+   "json": {
+    "targetProjectUuid": "{{DST}}"
+   },
+   "expect_status": 401
+  },
+  {
+   "id": "anon-preview",
+   "method": "GET",
+   "path": "/api/ideas/{{AG}}/move/preview",
+   "auth": "none",
+   "query": {
+    "targetProjectUuid": "{{DST}}"
+   },
+   "expect_status": 401
+  }
+ ]
+}

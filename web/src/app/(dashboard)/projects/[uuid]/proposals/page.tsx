@@ -1,0 +1,68 @@
+// src/app/(dashboard)/projects/[uuid]/proposals/page.tsx
+// Server Component - Proposal Kanban Board
+
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Plus } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { apiCall } from "@/lib/api-client";
+import type { ListProposalsResult } from "@/types/api";
+import { requireProjectPageAccess } from "../access-guard";
+import { ProposalKanban } from "./proposal-kanban";
+
+interface PageProps {
+  params: Promise<{ uuid: string }>;
+}
+
+export default async function ProposalsPage({ params }: PageProps) {
+  const { uuid: projectUuid } = await params;
+  const t = await getTranslations();
+
+  // Access gate: unauthenticated → /login, no project access → 404
+  const { accessLevel } = await requireProjectPageAccess(projectUuid);
+  const canEdit = accessLevel !== "viewer";
+
+  const res = await apiCall<ListProposalsResult["proposals"]>(
+    `/projects/${projectUuid}/proposals/overview`
+  );
+  if (!res.ok) throw new Error(`Failed to load proposals (${res.status}): ${res.message}`);
+  const proposals = res.data;
+
+  const pendingCount = proposals.filter((p) => p.status === "pending").length;
+
+  return (
+    <div className="flex h-full flex-col p-8">
+      {/* Header */}
+      <div className="mb-6 flex items-center justify-between border-b border-border/70 pb-5">
+        <div>
+          <div className="mb-1 font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
+            Proposals
+          </div>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">{t("proposals.pageTitle")}</h1>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            {t("proposals.subtitle")}
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          {pendingCount > 0 && (
+            <Badge className="bg-primary text-white border-transparent px-2.5 py-1 text-xs font-medium">
+              {pendingCount} {t("proposals.pendingReview")}
+            </Badge>
+          )}
+          {canEdit && (
+            <Button asChild className="bg-primary hover:bg-[#B56A42] text-white">
+              <Link href={`/projects/${projectUuid}/proposals/new`}>
+                <Plus className="mr-2 h-4 w-4" />
+                {t("proposals.createProposal")}
+              </Link>
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Kanban Board */}
+      <ProposalKanban projectUuid={projectUuid} proposals={proposals} />
+    </div>
+  );
+}

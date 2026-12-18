@@ -1,0 +1,502 @@
+{
+  "name": "68-agents-keys",
+  "session": "shared",
+  "steps": [
+    {
+      "id": "create-A1",
+      "method": "POST",
+      "path": "/api/agents",
+      "auth": "session",
+      "json": {
+        "name": "  Alpha  ",
+        "persona": "  careful  ",
+        "systemPrompt": "   "
+      },
+      "capture": {
+        "A1": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "create-A2",
+      "method": "POST",
+      "path": "/api/agents",
+      "auth": "session",
+      "json": {
+        "name": "Beta",
+        "roles": [
+          "pm_agent"
+        ],
+        "permissions": [
+          "task:write",
+          "idea:read"
+        ]
+      },
+      "capture": {
+        "A2": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "create-no-name",
+      "method": "POST",
+      "path": "/api/agents",
+      "auth": "session",
+      "json": {},
+      "expect_status": 422
+    },
+    {
+      "id": "create-blank-name",
+      "method": "POST",
+      "path": "/api/agents",
+      "auth": "session",
+      "json": {
+        "name": "  "
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "create-bad-role",
+      "method": "POST",
+      "path": "/api/agents",
+      "auth": "session",
+      "json": {
+        "name": "x",
+        "roles": [
+          "wizard"
+        ]
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "create-bad-perm",
+      "method": "POST",
+      "path": "/api/agents",
+      "auth": "session",
+      "json": {
+        "name": "x",
+        "permissions": [
+          "nope:nope"
+        ]
+      },
+      "expect_status": 400
+    },
+    {
+      "id": "create-by-agent",
+      "method": "POST",
+      "path": "/api/agents",
+      "auth": "api_key",
+      "json": {
+        "name": "x"
+      },
+      "expect_status": 403
+    },
+    {
+      "id": "list-by-agent",
+      "method": "GET",
+      "path": "/api/agents",
+      "auth": "api_key",
+      "expect_status": 403
+    },
+    {
+      "id": "list",
+      "method": "GET",
+      "path": "/api/agents",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "list-page",
+      "method": "GET",
+      "path": "/api/agents",
+      "auth": "session",
+      "query": {
+        "page": "1",
+        "pageSize": "1"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "get-A1",
+      "method": "GET",
+      "path": "/api/agents/{{A1}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "get-unknown",
+      "method": "GET",
+      "path": "/api/agents/00000000-0000-4000-8000-000000000000",
+      "auth": "session",
+      "expect_status": 404
+    },
+    {
+      "id": "get-by-agent",
+      "method": "GET",
+      "path": "/api/agents/{{A1}}",
+      "auth": "api_key",
+      "expect_status": 403
+    },
+    {
+      "id": "patch-empty",
+      "method": "PATCH",
+      "path": "/api/agents/{{A1}}",
+      "auth": "session",
+      "json": {},
+      "expect_status": 200
+    },
+    {
+      "id": "patch-blank-name",
+      "method": "PATCH",
+      "path": "/api/agents/{{A1}}",
+      "auth": "session",
+      "json": {
+        "name": " "
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "patch-empty-roles",
+      "method": "PATCH",
+      "path": "/api/agents/{{A1}}",
+      "auth": "session",
+      "json": {
+        "roles": []
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "patch-bad-role",
+      "method": "PATCH",
+      "path": "/api/agents/{{A1}}",
+      "auth": "session",
+      "json": {
+        "roles": [
+          "wizard"
+        ]
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "patch-bad-perm",
+      "method": "PATCH",
+      "path": "/api/agents/{{A1}}",
+      "auth": "session",
+      "json": {
+        "permissions": [
+          "x:y"
+        ]
+      },
+      "expect_status": 400
+    },
+    {
+      "id": "patch-fields",
+      "method": "PATCH",
+      "path": "/api/agents/{{A1}}",
+      "auth": "session",
+      "json": {
+        "name": " Alpha2 ",
+        "roles": [
+          "developer_agent",
+          "pm_agent"
+        ],
+        "permissions": [
+          "task:read"
+        ],
+        "persona": "",
+        "systemPrompt": " sp "
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "patch-unknown",
+      "method": "PATCH",
+      "path": "/api/agents/00000000-0000-4000-8000-000000000000",
+      "auth": "session",
+      "json": {},
+      "expect_status": 404
+    },
+    {
+      "id": "key-A1",
+      "method": "POST",
+      "path": "/api/api-keys",
+      "auth": "session",
+      "json": {
+        "agentUuid": "{{A1}}",
+        "name": "  ci key  ",
+        "expiresAt": "2030-01-01T00:00:00.000Z"
+      },
+      "capture": {
+        "K1": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "key-A1-b",
+      "method": "POST",
+      "path": "/api/api-keys",
+      "auth": "session",
+      "json": {
+        "agentUuid": "{{A1}}"
+      },
+      "capture": {
+        "K2": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "key-no-agent",
+      "method": "POST",
+      "path": "/api/api-keys",
+      "auth": "session",
+      "json": {},
+      "expect_status": 422
+    },
+    {
+      "id": "key-unknown-agent",
+      "method": "POST",
+      "path": "/api/api-keys",
+      "auth": "session",
+      "json": {
+        "agentUuid": "00000000-0000-4000-8000-000000000000"
+      },
+      "expect_status": 404
+    },
+    {
+      "id": "key-bad-expiry",
+      "method": "POST",
+      "path": "/api/api-keys",
+      "auth": "session",
+      "json": {
+        "agentUuid": "{{A1}}",
+        "expiresAt": "not a date"
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "key-by-agent",
+      "method": "POST",
+      "path": "/api/api-keys",
+      "auth": "api_key",
+      "json": {
+        "agentUuid": "{{A1}}"
+      },
+      "expect_status": 403
+    },
+    {
+      "id": "keys-list",
+      "method": "GET",
+      "path": "/api/api-keys",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "keys-list-agent",
+      "method": "GET",
+      "path": "/api/api-keys",
+      "auth": "api_key",
+      "expect_status": 403
+    },
+    {
+      "id": "get-A1-keys",
+      "method": "GET",
+      "path": "/api/agents/{{A1}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "list-counts",
+      "method": "GET",
+      "path": "/api/agents",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "revoke-K2",
+      "method": "DELETE",
+      "path": "/api/api-keys/{{K2}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "revoke-K2-again",
+      "method": "DELETE",
+      "path": "/api/api-keys/{{K2}}",
+      "auth": "session",
+      "expect_status": 400
+    },
+    {
+      "id": "revoke-unknown",
+      "method": "DELETE",
+      "path": "/api/api-keys/00000000-0000-4000-8000-000000000000",
+      "auth": "session",
+      "expect_status": 404
+    },
+    {
+      "id": "revoke-by-agent",
+      "method": "DELETE",
+      "path": "/api/api-keys/{{K1}}",
+      "auth": "api_key",
+      "expect_status": 403
+    },
+    {
+      "id": "keys-after",
+      "method": "GET",
+      "path": "/api/api-keys",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "mk-project",
+      "method": "POST",
+      "path": "/api/projects",
+      "auth": "session",
+      "json": {
+        "name": "Release"
+      },
+      "capture": {
+        "P": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-task",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "Held by A1"
+      },
+      "capture": {
+        "T": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-task-done",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "Finished"
+      },
+      "capture": {
+        "TD": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "claim-A1",
+      "method": "POST",
+      "path": "/api/tasks/{{T}}/claim",
+      "auth": "session",
+      "json": {
+        "agentUuid": "{{A1}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "claim-A1-done",
+      "method": "POST",
+      "path": "/api/tasks/{{TD}}/claim",
+      "auth": "session",
+      "json": {
+        "agentUuid": "{{A1}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "start-T",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T}}",
+      "auth": "session",
+      "json": {
+        "status": "in_progress"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "start-TD",
+      "method": "PATCH",
+      "path": "/api/tasks/{{TD}}",
+      "auth": "session",
+      "json": {
+        "status": "in_progress"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "verify-TD",
+      "method": "PATCH",
+      "path": "/api/tasks/{{TD}}",
+      "auth": "session",
+      "json": {
+        "status": "to_verify"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "delete-A1",
+      "method": "DELETE",
+      "path": "/api/agents/{{A1}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "get-T-after",
+      "method": "GET",
+      "path": "/api/tasks/{{T}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "get-TD-after",
+      "method": "GET",
+      "path": "/api/tasks/{{TD}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "activity",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/activity",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "get-A1-gone",
+      "method": "GET",
+      "path": "/api/agents/{{A1}}",
+      "auth": "session",
+      "expect_status": 404
+    },
+    {
+      "id": "delete-again",
+      "method": "DELETE",
+      "path": "/api/agents/{{A1}}",
+      "auth": "session",
+      "expect_status": 404
+    },
+    {
+      "id": "delete-by-agent",
+      "method": "DELETE",
+      "path": "/api/agents/{{A2}}",
+      "auth": "api_key",
+      "expect_status": 403
+    },
+    {
+      "id": "delete-A2",
+      "method": "DELETE",
+      "path": "/api/agents/{{A2}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "list-end",
+      "method": "GET",
+      "path": "/api/agents",
+      "auth": "session",
+      "expect_status": 200
+    }
+  ]
+}

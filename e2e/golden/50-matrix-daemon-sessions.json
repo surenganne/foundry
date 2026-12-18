@@ -1,0 +1,566 @@
+{
+  "scenario": "50-matrix-daemon-sessions",
+  "steps": [
+    {
+      "id": "anon:GET /api/daemon-sessions",
+      "request": {
+        "method": "GET",
+        "path": "/api/daemon-sessions"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/daemon-sessions",
+      "request": {
+        "method": "GET",
+        "path": "/api/daemon-sessions"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "sessions": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "user:GET /api/daemon-sessions",
+      "request": {
+        "method": "GET",
+        "path": "/api/daemon-sessions"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "sessions": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:GET /api/daemon-sessions/{sessionUuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/daemon-sessions/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/daemon-sessions/{sessionUuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/daemon-sessions/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Session not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:GET /api/daemon-sessions/{sessionUuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/daemon-sessions/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Session not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:POST /api/daemon-sessions/{sessionUuid}/instruction",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-sessions/00000000-0000-4000-8000-0000000000fe/instruction"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/daemon-sessions/{sessionUuid}/instruction",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-sessions/00000000-0000-4000-8000-0000000000fe/instruction"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "instructionText (string) is required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "user:POST /api/daemon-sessions/{sessionUuid}/instruction",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-sessions/00000000-0000-4000-8000-0000000000fe/instruction"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "instructionText (string) is required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "anon:POST /api/daemon-sessions/{sessionUuid}/repoint",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-sessions/00000000-0000-4000-8000-0000000000fe/repoint"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/daemon-sessions/{sessionUuid}/repoint",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-sessions/00000000-0000-4000-8000-0000000000fe/repoint"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "connectionUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "instructionText": [
+                  "Invalid input: expected string, received undefined"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:POST /api/daemon-sessions/{sessionUuid}/repoint",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-sessions/00000000-0000-4000-8000-0000000000fe/repoint"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "connectionUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "instructionText": [
+                  "Invalid input: expected string, received undefined"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "anon:POST /api/daemon-sessions/ad-hoc",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-sessions/ad-hoc"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/daemon-sessions/ad-hoc",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-sessions/ad-hoc"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "agentUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "connectionUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "instructionText": [
+                  "Invalid input: expected string, received undefined"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:POST /api/daemon-sessions/ad-hoc",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-sessions/ad-hoc"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "agentUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "connectionUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "instructionText": [
+                  "Invalid input: expected string, received undefined"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "anon:POST /api/daemon-sessions/cli",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-sessions/cli"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/daemon-sessions/cli",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-sessions/cli"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "agentType": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "cwd": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "host": [
+                  "Invalid input: expected string, received undefined"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:POST /api/daemon-sessions/cli",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-sessions/cli"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "anon:POST /api/daemon-sessions/cli/{sessionUuid}/heartbeat",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-sessions/cli/00000000-0000-4000-8000-0000000000fe/heartbeat"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/daemon-sessions/cli/{sessionUuid}/heartbeat",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-sessions/cli/00000000-0000-4000-8000-0000000000fe/heartbeat"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "leaseHolder": [
+                  "Invalid input: expected string, received undefined"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:POST /api/daemon-sessions/cli/{sessionUuid}/heartbeat",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-sessions/cli/00000000-0000-4000-8000-0000000000fe/heartbeat"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "anon:POST /api/daemon-sessions/cli/{sessionUuid}/release",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-sessions/cli/00000000-0000-4000-8000-0000000000fe/release"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/daemon-sessions/cli/{sessionUuid}/release",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-sessions/cli/00000000-0000-4000-8000-0000000000fe/release"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "continuable": [
+                  "Invalid input: expected boolean, received undefined"
+                ],
+                "leaseHolder": [
+                  "Invalid input: expected string, received undefined"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:POST /api/daemon-sessions/cli/{sessionUuid}/release",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-sessions/cli/00000000-0000-4000-8000-0000000000fe/release"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    }
+  ]
+}

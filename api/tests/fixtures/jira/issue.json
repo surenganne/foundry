@@ -1,0 +1,63 @@
+{
+  "expand": "renderedFields,names",
+  "id": "10042",
+  "self": "https://acme.atlassian.net/rest/api/3/issue/10042",
+  "key": "FND-7",
+  "fields": {
+    "summary": "Contract task",
+    "updated": "2026-03-01T10:15:30.123+0000",
+    "project": {
+      "self": "https://acme.atlassian.net/rest/api/3/project/10000",
+      "id": "10000",
+      "key": "FND",
+      "name": "Foundry",
+      "projectTypeKey": "software"
+    },
+    "status": {
+      "self": "https://acme.atlassian.net/rest/api/3/status/10000",
+      "id": "10000",
+      "name": "To Do",
+      "statusCategory": {
+        "id": 1,
+        "key": "new",
+        "name": "To Do"
+      }
+    },
+    "description": {
+      "version": 1,
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Body"
+            }
+          ]
+        },
+        {
+          "type": "taskList",
+          "attrs": {
+            "localId": "l1"
+          },
+          "content": [
+            {
+              "type": "taskItem",
+              "attrs": {
+                "localId": "i1",
+                "state": "DONE"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "first"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
