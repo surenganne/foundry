@@ -162,7 +162,7 @@ export function InterruptButton({
           variant="ghost"
           size="sm"
           aria-label={stuck ? t("clearStuckTurnAria") : t("interruptAria")}
-          className="h-7 shrink-0 gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-[#B45309] dark:text-[#E0A34E] hover:bg-[#FEF3C7] dark:hover:bg-[#33270f] hover:text-[#92400E]"
+          className="h-7 shrink-0 gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-warning  hover:bg-warning/20  hover:text-warning"
         >
           <OctagonX className="h-3.5 w-3.5" aria-hidden />
           {t("interrupt")}
@@ -268,7 +268,7 @@ export function ResumeButton({ exec }: { exec: ExecutionView }) {
       disabled={pending}
       aria-label={t("resumeAria")}
       onClick={() => void handleResume()}
-      className="h-7 shrink-0 gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-[#15803D] dark:text-[#4FD07A] hover:bg-[#DCFCE7] dark:hover:bg-[#13291d] hover:text-[#166534]"
+      className="h-7 shrink-0 gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-success  hover:bg-success/20  hover:text-success"
     >
       {pending ? (
         <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden />
@@ -333,7 +333,7 @@ export function ExecutionRow({
   const iconTile = (
     <span
       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-        running ? "bg-primary/[0.08]" : interrupted ? "bg-[#FEF3C7] dark:bg-[#33270f]" : "bg-[#F0EDE8] dark:bg-[#1f1e1c]"
+        running ? "bg-primary/[0.08]" : interrupted ? "bg-warning/12 " : "bg-secondary "
       }`}
       aria-hidden
     >
@@ -342,7 +342,7 @@ export function ExecutionRow({
         // a static icon (same reduced-motion regime as the online pulse dot).
         <Loader2 className="h-4 w-4 text-primary motion-safe:animate-spin" />
       ) : interrupted ? (
-        <PauseCircle className="h-4 w-4 text-[#B45309] dark:text-[#E0A34E]" />
+        <PauseCircle className="h-4 w-4 text-warning " />
       ) : (
         <Clock3 className="h-4 w-4 text-muted-foreground" />
       )}
@@ -360,7 +360,7 @@ export function ExecutionRow({
         ) : (
           <Badge
             variant="secondary"
-            className="shrink-0 border-0 bg-[#F0EDE8] dark:bg-[#1f1e1c] px-1.5 py-0 text-[10px] font-medium text-muted-foreground"
+            className="shrink-0 border-0 bg-secondary  px-1.5 py-0 text-[11px] font-medium text-muted-foreground"
           >
             {entityTypeLabel(exec.entityType)}
           </Badge>
@@ -371,7 +371,7 @@ export function ExecutionRow({
             className={`group inline-flex min-w-0 items-center gap-1.5 ${titleClamp} text-[14px] font-medium text-foreground hover:text-primary`}
           >
             <span className={titleClamp}>{title}</span>
-            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#C8C3BA] group-hover:text-primary" />
+            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-primary" />
           </Link>
         ) : (
           <span
@@ -385,8 +385,8 @@ export function ExecutionRow({
       </div>
       {exec.rootIdeaTitle && (
         <div className="mt-1 flex items-center gap-1.5">
-          <Sparkles className="h-3 w-3 shrink-0 text-[#9A8C7E]" aria-hidden />
-          <span className={`${stacked ? "" : "truncate"} text-[11px] text-[#9A8C7E]`}>
+          <Sparkles className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
+          <span className={`${stacked ? "" : "truncate"} text-[11px] text-muted-foreground`}>
             {t("execSession", { idea: exec.rootIdeaTitle })}
           </span>
         </div>
@@ -402,7 +402,7 @@ export function ExecutionRow({
     <>
       {exec.startedAt && (
         <span
-          className="font-mono text-[12px] font-medium tabular-nums text-[#15803D] dark:text-[#4FD07A]"
+          className="font-mono text-[12px] font-medium tabular-nums text-success "
           title={t("execElapsedLabel")}
         >
           {formatElapsed(exec.startedAt, nowMs)}
@@ -415,7 +415,7 @@ export function ExecutionRow({
     <>
       <Badge
         variant="secondary"
-        className="shrink-0 gap-1 border-0 bg-[#FEF3C7] dark:bg-[#33270f] px-2 py-0.5 text-[10px] font-medium text-[#B45309] dark:text-[#E0A34E]"
+        className="shrink-0 gap-1 border-0 bg-warning/12  px-2 py-0.5 text-[11px] font-medium text-warning "
       >
         <PauseCircle className="h-3 w-3" aria-hidden />
         {interruptedByUser ? t("execInterruptedUser") : t("execInterruptedCrash")}
@@ -485,7 +485,7 @@ export function ExecutionSection({
         </span>
         <Badge
           variant="secondary"
-          className="border-0 bg-[#F0EDE8] dark:bg-[#1f1e1c] px-1.5 py-0 font-mono text-[10px] font-medium text-[#9A8C7E]"
+          className="border-0 bg-secondary  px-1.5 py-0 font-mono text-[11px] font-medium text-muted-foreground"
         >
           {count}
         </Badge>

@@ -81,10 +81,10 @@ describe("activity feed actor rendering", () => {
     expect(screen.getAllByText("common.unknown")).toHaveLength(2);
   });
 
-  it("throws when the feed cannot be loaded", async () => {
+  it("shows a recoverable error with a retry link when the feed cannot be loaded", async () => {
     mocks.apiCall.mockResolvedValue({ ok: false, status: 500, code: "x", message: "boom" });
-    await expect(ActivityPage({ params: Promise.resolve({ uuid: "project" }) })).rejects.toThrow(
-      "Failed to load activity (500)",
-    );
+    render(await ActivityPage({ params: Promise.resolve({ uuid: "project" }) }));
+    expect(screen.getByText("activity.loadError")).toBeTruthy();
+    expect(screen.getByText("activity.retry").closest("a")?.getAttribute("href")).toBe("/projects/project/activity");
   });
 });

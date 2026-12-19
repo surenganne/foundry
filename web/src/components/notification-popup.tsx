@@ -280,7 +280,7 @@ export function NotificationPopup({ onClose }: NotificationPopupProps) {
               badge base `whitespace-nowrap` with `whitespace-normal`. */}
           <Badge
             variant="secondary"
-            className={`mb-1 block h-auto max-w-full whitespace-normal break-words px-1.5 py-0 text-[10px] font-medium ${projectColor.bg} ${projectColor.text} border-0`}
+            className={`mb-1 block h-auto max-w-full whitespace-normal break-words px-1.5 py-0 text-[11px] font-medium ${projectColor.bg} ${projectColor.text} border-0`}
           >
             {notification.projectName}
           </Badge>

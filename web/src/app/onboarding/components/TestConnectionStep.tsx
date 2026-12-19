@@ -126,9 +126,9 @@ export function TestConnectionStep({
                 animate={{ scale: 1 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
               >
-                <CheckCircle2 className="h-16 w-16 text-green-500" />
+                <CheckCircle2 className="h-12 w-12 text-success" aria-hidden />
               </motion.div>
-              <p className="text-center text-sm font-medium text-green-600">
+              <p className="text-center text-sm font-medium text-success" role="status">
                 {t("testConnection.connected")}
               </p>
               <Button onClick={onNext}>{t("next")}</Button>

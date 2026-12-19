@@ -23,6 +23,7 @@ from app.api import (
     daemon,
     daemon_directory,
     daemon_sessions,
+    demo_data,
     documents,
     entities,
     events,
@@ -158,6 +159,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(admin_local_companies.router, prefix="/api")  # before /{uuid} so "local" is never a uuid
     app.include_router(admin_companies.router, prefix="/api")
     app.include_router(workspace_users.router, prefix="/api")
+    app.include_router(demo_data.router, prefix="/api")
     app.include_router(agent_teams.router, prefix="/api")
     app.include_router(agents.router, prefix="/api")
     app.include_router(project_agent_cwds.router, prefix="/api")

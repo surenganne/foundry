@@ -3,8 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Building2, Users, Bot, Plus } from "lucide-react";
 import { clientLogger } from "@/lib/logger-client";
 
@@ -42,122 +40,60 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const statItems = [
+    { label: t("admin.totalCompanies"), hint: t("admin.registeredOrgs"), value: stats?.totalCompanies, icon: Building2 },
+    { label: t("admin.totalUsers"), hint: t("admin.humanUsers"), value: stats?.totalUsers, icon: Users },
+    { label: t("admin.totalAgents"), hint: t("admin.aiAgents"), value: stats?.totalAgents, icon: Bot },
+  ];
+  const actions = [
+    { href: "/admin/companies/new", title: t("admin.addCompany"), desc: t("admin.addCompanyDesc"), icon: Plus },
+    { href: "/admin/companies", title: t("admin.manageCompanies"), desc: t("admin.manageCompaniesDesc"), icon: Building2 },
+  ];
+
   return (
-    <div className="min-h-full bg-background px-8 py-6">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-semibold text-foreground">{t("admin.dashboard")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t("admin.welcome")}
-        </p>
+    <div className="mx-auto min-h-full w-full max-w-6xl bg-background px-8 py-8">
+      <div className="mb-6">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">{t("admin.dashboard")}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t("admin.welcome")}</p>
       </div>
 
-      {/* Stats Cards */}
-      <div className="mb-8 grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {t("admin.totalCompanies")}
-              </CardTitle>
-              <Building2 className="h-4 w-4 text-muted-foreground" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-semibold">
-              {loading ? "..." : stats?.totalCompanies || 0}
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {t("admin.registeredOrgs")}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {t("admin.totalUsers")}
-              </CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-semibold">
-              {loading ? "..." : stats?.totalUsers || 0}
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {t("admin.humanUsers")}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {t("admin.totalAgents")}
-              </CardTitle>
-              <Bot className="h-4 w-4 text-muted-foreground" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-semibold">
-              {loading ? "..." : stats?.totalAgents || 0}
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {t("admin.aiAgents")}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Quick Actions */}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("admin.quickActions")}</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            {t("admin.commonTasks")}
-          </p>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 md:grid-cols-2">
-            <Link href="/admin/companies/new">
-              <Button
-                variant="outline"
-                className="h-auto w-full justify-start gap-4 p-4"
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary">
-                  <Plus className="h-5 w-5" />
-                </div>
-                <div className="text-left">
-                  <div className="font-medium">{t("admin.addCompany")}</div>
-                  <div className="text-sm text-muted-foreground">
-                    {t("admin.addCompanyDesc")}
-                  </div>
-                </div>
-              </Button>
-            </Link>
-
-            <Link href="/admin/companies">
-              <Button
-                variant="outline"
-                className="h-auto w-full justify-start gap-4 p-4"
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary">
-                  <Building2 className="h-5 w-5" />
-                </div>
-                <div className="text-left">
-                  <div className="font-medium">{t("admin.manageCompanies")}</div>
-                  <div className="text-sm text-muted-foreground">
-                    {t("admin.manageCompaniesDesc")}
-                  </div>
-                </div>
-              </Button>
-            </Link>
+      <dl className="mb-8 grid divide-y divide-border rounded-lg border border-border bg-card md:grid-cols-3 md:divide-x md:divide-y-0">
+        {statItems.map(({ label, hint, value, icon: Icon }) => (
+          <div key={label} className="p-4">
+            <dt className="flex items-center justify-between text-sm font-medium text-muted-foreground">
+              {label}
+              <Icon className="h-4 w-4" aria-hidden />
+            </dt>
+            <dd className="mt-1 text-2xl font-semibold tabular-nums text-foreground">
+              {loading ? "…" : value || 0}
+            </dd>
+            <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
           </div>
-        </CardContent>
-      </Card>
+        ))}
+      </dl>
+
+      <section aria-labelledby="admin-quick-actions">
+        <h2 id="admin-quick-actions" className="text-sm font-semibold text-foreground">{t("admin.quickActions")}</h2>
+        <p className="mb-3 text-sm text-muted-foreground">{t("admin.commonTasks")}</p>
+        <ul className="divide-y divide-border rounded-lg border border-border bg-card">
+          {actions.map(({ href, title, desc, icon: Icon }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                className="flex items-center gap-3 px-4 py-3 outline-none transition-colors hover:bg-secondary/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-md bg-secondary text-muted-foreground">
+                  <Icon className="h-4 w-4" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium text-foreground">{title}</span>
+                  <span className="block text-xs text-muted-foreground">{desc}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

@@ -40,10 +40,10 @@ export function TaskExternalLinks({ taskUuid }: { taskUuid: string }) {
           <li key={`${l.connectionUuid}:${l.externalId}`}>
             {href ? (
               <a href={href} target="_blank" rel="noopener noreferrer" aria-label={t("open", { key, provider })}>
-                <Badge variant="outline" className="gap-1 text-[10px]">{content}</Badge>
+                <Badge variant="outline" className="gap-1 text-[11px]">{content}</Badge>
               </a>
             ) : (
-              <Badge variant="outline" className="gap-1 text-[10px]">{content}</Badge>
+              <Badge variant="outline" className="gap-1 text-[11px]">{content}</Badge>
             )}
           </li>
         );

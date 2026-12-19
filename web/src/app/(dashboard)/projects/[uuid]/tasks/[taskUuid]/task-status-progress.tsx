@@ -59,8 +59,8 @@ export function TaskStatusProgress({ taskUuid, currentStatus }: TaskStatusProgre
                     isActive
                       ? "bg-primary text-white"
                       : isComplete
-                      ? "bg-[#5A9E6F] text-white"
-                      : "border-2 border-border text-[#9A9A9A]"
+                      ? "bg-success text-white"
+                      : "border-2 border-border text-muted-foreground"
                   }`}
                 >
                   {isComplete ? (
@@ -87,7 +87,7 @@ export function TaskStatusProgress({ taskUuid, currentStatus }: TaskStatusProgre
               {index < statusOrder.length - 1 && (
                 <div
                   className={`mx-2 h-0.5 flex-1 ${
-                    index < currentIndex ? "bg-[#5A9E6F]" : "bg-border"
+                    index < currentIndex ? "bg-success" : "bg-border"
                   }`}
                 />
               )}

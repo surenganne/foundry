@@ -271,22 +271,22 @@ export function OverviewTimeline({
               <>
                 {/* Progress bar */}
                 <div className="flex items-center gap-2">
-                  <div className="flex-1 h-1.5 rounded-full bg-[#F0EDE8] dark:bg-[#1f1e1c] overflow-hidden flex">
+                  <div className="flex-1 h-1.5 rounded-full bg-secondary overflow-hidden flex">
                     {taskStats.done > 0 && (
                       <div
-                        className="h-full bg-[#00796B]"
+                        className="h-full bg-primary"
                         style={{ width: `${(taskStats.done / taskStats.total) * 100}%` }}
                       />
                     )}
                     {taskStats.inProgress > 0 && (
                       <div
-                        className="h-full bg-[#1976D2]"
+                        className="h-full bg-info"
                         style={{ width: `${(taskStats.inProgress / taskStats.total) * 100}%` }}
                       />
                     )}
                     {taskStats.toVerify > 0 && (
                       <div
-                        className="h-full bg-[#7B1FA2]"
+                        className="h-full bg-review"
                         style={{ width: `${(taskStats.toVerify / taskStats.total) * 100}%` }}
                       />
                     )}
@@ -357,15 +357,15 @@ export function OverviewTimeline({
               {/* Dot */}
               <div className="mt-1">
                 {node.status === "completed" ? (
-                  <div className="h-5 w-5 rounded-full bg-[#E0F2F1] dark:bg-[#12292a] flex items-center justify-center">
-                    <Check className="h-3 w-3 text-[#00796B] dark:text-[#4FD1C0]" />
+                  <div className="h-5 w-5 rounded-full bg-primary/12 flex items-center justify-center">
+                    <Check className="h-3 w-3 text-primary " />
                   </div>
                 ) : node.status === "active" ? (
                   <div className="h-5 w-5 rounded-full bg-primary flex items-center justify-center">
                     <Circle className="h-2 w-2 fill-white text-white" />
                   </div>
                 ) : (
-                  <div className="h-5 w-5 rounded-full border-2 border-dashed border-[#D9D9D9] dark:border-[#3a3a40] flex items-center justify-center">
+                  <div className="h-5 w-5 rounded-full border-2 border-dashed border-border flex items-center justify-center">
                     <Circle className="h-2 w-2 text-muted-foreground" />
                   </div>
                 )}

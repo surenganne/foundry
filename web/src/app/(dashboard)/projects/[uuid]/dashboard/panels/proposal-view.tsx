@@ -141,8 +141,8 @@ export function ProposalView({ idea, projectUuid, onTaskClick, onDocClick, initi
   if (proposals.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F3E5F5] dark:bg-[#281630]">
-          <ClipboardList className="h-5 w-5 text-[#7B1FA2] dark:text-[#C98FE0]" />
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-review/12 ">
+          <ClipboardList className="h-5 w-5 text-review " />
         </div>
         <p className="text-sm text-muted-foreground">{t("panel.noProposals")}</p>
       </div>
@@ -171,12 +171,12 @@ interface MaterializedTask {
 }
 
 const PROPOSAL_STATUS_COLORS: Record<string, string> = {
-  draft: "bg-[#F5F5F5] dark:bg-[#1e1e20] text-muted-foreground",
-  pending: "bg-[#FFF3E0] dark:bg-[#3a2a12] text-[#E65100] dark:text-[#F0A050]",
-  approved: "bg-[#E8F5E9] dark:bg-[#14281a] text-[#5A9E6F] dark:text-[#6FD19A]",
-  rejected: "bg-[#FFEBEE] dark:bg-[#331619] text-[#C4574C] dark:text-[#F0897E]",
-  revised: "bg-[#E3F2FD] dark:bg-[#13253a] text-[#1976D2] dark:text-[#5AA9F0]",
-  closed: "bg-[#F5F5F5] dark:bg-[#1e1e20] text-muted-foreground",
+  draft: "bg-secondary text-muted-foreground",
+  pending: "bg-warning/12 text-warning ",
+  approved: "bg-success/12 text-success ",
+  rejected: "bg-destructive/12 text-destructive ",
+  revised: "bg-info/12 text-info ",
+  closed: "bg-secondary text-muted-foreground",
 };
 
 function ProposalContent({
@@ -312,7 +312,7 @@ function ProposalContent({
                   <ChevronLeft className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                   <Badge
                     variant="outline"
-                    className="shrink-0 text-[10px] font-medium border-border text-muted-foreground bg-secondary px-2 py-0.5 font-mono"
+                    className="shrink-0 text-xs font-medium border-border text-muted-foreground bg-secondary px-2 py-0.5 font-mono"
                   >
                     {tDocs(DOC_TYPE_I18N_KEYS[doc.type] || "typeOther")}
                   </Badge>
@@ -349,7 +349,7 @@ function ProposalContent({
 
           {/* Cards/DAG toggle (only when deps exist) */}
           {dagEdges.length > 0 && (
-            <div className="flex gap-0.5 rounded-lg border border-border bg-[#F7F6F3] dark:bg-[#1e1d1b] p-0.5 mt-3 w-fit">
+            <div className="flex gap-0.5 rounded-lg border border-border bg-secondary p-0.5 mt-3 w-fit">
               <Button
                 variant="ghost"
                 size="sm"
@@ -432,22 +432,22 @@ function ProposalContent({
 
 // Dot color per task status
 const taskDotColor: Record<string, string> = {
-  open: "border-[#D9D9D9] dark:border-[#3a3a40] bg-card",                 // hollow gray — not started
-  assigned: "border-[#1976D2] bg-[#1976D2]",         // blue — assigned
-  in_progress: "border-[#5A9E6F] bg-[#5A9E6F]",     // green — building
-  to_verify: "border-[#7B1FA2] bg-[#7B1FA2]",       // purple — needs verify
-  done: "border-[#00796B] bg-[#00796B]",             // teal — done
-  closed: "border-[#9A9A9A] bg-[#9A9A9A] dark:border-[#6b6862] dark:bg-[#6b6862]",          // gray — closed
+  open: "border-border bg-card", // hollow gray — not started
+  assigned: "border-info bg-info", // blue — assigned
+  in_progress: "border-success bg-success", // green — building
+  to_verify: "border-review bg-review", // purple — needs verify
+  done: "border-primary bg-primary", // teal — done
+  closed: "border-border bg-secondary ", // gray — closed
 };
 
 // Badge style per task status (only shown for notable states)
 const taskBadgeStyle: Record<string, { className: string; key: string } | null> = {
   open: null,
   assigned: null,
-  in_progress: { className: "bg-[#E8F5E9] dark:bg-[#14281a] text-[#5A9E6F] dark:text-[#6FD19A]", key: "inProgress" },
-  to_verify: { className: "bg-[#F3E5F5] dark:bg-[#281630] text-[#7B1FA2] dark:text-[#C98FE0]", key: "toVerify" },
-  done: { className: "bg-[#E0F2F1] dark:bg-[#12292a] text-[#00796B] dark:text-[#4FD1C0]", key: "done" },
-  closed: { className: "bg-[#F5F5F5] dark:bg-[#1e1e20] text-muted-foreground", key: "done" },
+  in_progress: { className: "bg-success/12 text-success ", key: "inProgress" },
+  to_verify: { className: "bg-review/12 text-review ", key: "toVerify" },
+  done: { className: "bg-primary/12 text-primary ", key: "done" },
+  closed: { className: "bg-secondary text-muted-foreground", key: "done" },
 };
 
 /** Task draft row — opens task detail panel when materialized, expands inline for drafts */
@@ -472,7 +472,7 @@ function TaskDraftRow({
 
   const dotClass = taskStatus
     ? taskDotColor[taskStatus] || taskDotColor.open
-    : "border-[#D9D9D9] dark:border-[#3a3a40] bg-card";
+    : "border-border bg-card";
   const badge = taskStatus ? taskBadgeStyle[taskStatus] : null;
 
   const dotEl = (
@@ -486,7 +486,7 @@ function TaskDraftRow({
   );
 
   const badgeEl = badge ? (
-    <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${badge.className}`}>
+    <span className={`shrink-0 rounded px-1.5 py-0.5 text-xs font-medium ${badge.className}`}>
       {tStatus(badge.key)}
     </span>
   ) : null;
@@ -549,7 +549,7 @@ function TaskDraftRow({
                       {ac.description}
                     </p>
                     {ac.required !== false && (
-                      <span className="shrink-0 text-[10px] font-medium text-[#E65100] dark:text-[#F0A050]">
+                      <span className="shrink-0 text-xs font-medium text-warning ">
                         {tAC("required")}
                       </span>
                     )}

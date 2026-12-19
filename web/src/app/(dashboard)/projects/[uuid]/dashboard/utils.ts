@@ -1,6 +1,7 @@
 import type { useTranslations } from "next-intl";
 import type { BadgeHint } from "@/types/api";
 import { formatDateTime } from "@/lib/format-date";
+import { TONE_SOLID, toneForTask } from "@/lib/status-tone";
 
 export type TranslateFn = ReturnType<typeof useTranslations>;
 
@@ -32,21 +33,7 @@ export interface FlatTask {
 
 /** Task status → dot color mapping (shared by overview-timeline and task-list-view) */
 export function getTaskStatusDotColor(status: string): string {
-  switch (status) {
-    case "done":
-      return "bg-[#00796B]";
-    case "in_progress":
-      return "bg-[#1976D2]";
-    case "to_verify":
-      return "bg-[#7B1FA2]";
-    case "open":
-    case "assigned":
-      return "bg-[#E65100]";
-    case "closed":
-      return "bg-[#9A9A9A]";
-    default:
-      return "bg-[#D9D9D9]";
-  }
+  return TONE_SOLID[toneForTask(status)];
 }
 
 // ===== Relative Time Formatting =====
@@ -70,10 +57,10 @@ export function formatRelativeTime(dateString: string, t: TranslateFn): string {
 
 /** Badge colors keyed by derived status */
 export const DERIVED_STATUS_COLORS: Record<string, string> = {
-  todo: "bg-[#FFF3E0] text-[#E65100] dark:bg-[#3a2a12] dark:text-[#F0A050]",
-  in_progress: "bg-[#E3F2FD] text-[#1976D2] dark:bg-[#13253a] dark:text-[#5AA9F0]",
-  human_conduct_required: "bg-[#F3E5F5] text-[#7B1FA2] dark:bg-[#281630] dark:text-[#C98FE0]",
-  done: "bg-[#E0F2F1] text-[#00796B] dark:bg-[#12292a] dark:text-[#4FD1C0]",
+  todo: "bg-warning/12 text-warning ",
+  in_progress: "bg-info/12 text-info ",
+  human_conduct_required: "bg-review/12 text-review ",
+  done: "bg-primary/12 text-primary ",
 };
 
 /** i18n key mapping for derived status labels (under "ideaTracker.status" namespace) */

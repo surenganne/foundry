@@ -47,7 +47,7 @@ export function PresenceIndicator({ entityType, entityUuid, subEntityType, subEn
             <AgentBadge key={entry.agentUuid} entry={entry} />
           ))}
           {entries.length > 3 && (
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium text-white bg-gray-500 whitespace-nowrap">
+            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-medium text-white bg-gray-500 whitespace-nowrap">
               +{entries.length - 3}
             </span>
           )}
@@ -63,7 +63,7 @@ function AgentBadge({ entry }: { entry: PresenceEntry }) {
 
   return (
     <span
-      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium text-white whitespace-nowrap animate-in fade-in duration-300 ease-out sm:text-[11px] sm:px-2"
+      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[11px] font-medium text-white whitespace-nowrap animate-in fade-in duration-300 ease-out sm:text-[11px] sm:px-2"
       style={{ backgroundColor: color }}
     >
       {/* Shared DiceBear <AgentAvatar> seeded by the agent name (replaces the

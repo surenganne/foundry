@@ -268,7 +268,7 @@ export function CreateProjectDialog({
           if (blocksDismissal()) event.preventDefault();
         }}
       >
-        <DialogHeader className="flex flex-row items-center justify-between p-[20px_24px] border-b border-[#E5E2DC] dark:border-[#2a2a2e]">
+        <DialogHeader className="flex flex-row items-center justify-between p-[20px_24px] border-b border-border">
           <div className="flex flex-col gap-1">
             <DialogTitle className="text-lg font-semibold tracking-[-0.3px] text-foreground">
               {t("projectGroups.newProjectTitle")}
@@ -312,7 +312,7 @@ export function CreateProjectDialog({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={t("projectGroups.projectTitlePlaceholder")}
-              className="h-10 rounded-lg border-[#E5E2DC] dark:border-[#2a2a2e]"
+              className="h-10 rounded-lg border-border"
               onKeyDown={(e) => {
                 if (isImeComposing(e)) return;
                 if (e.key === "Enter" && title.trim()) handleSubmit();
@@ -328,7 +328,7 @@ export function CreateProjectDialog({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder={t("projectGroups.projectDescriptionPlaceholder")}
-              className="min-h-[80px] rounded-lg border-[#E5E2DC] dark:border-[#2a2a2e]"
+              className="min-h-[80px] rounded-lg border-border"
             />
           </div>
 
@@ -379,19 +379,19 @@ export function CreateProjectDialog({
           </div>
         </div>
 
-        <div className="flex justify-end gap-3 p-[16px_24px] border-t border-[#E5E2DC] dark:border-[#2a2a2e]">
+        <div className="flex justify-end gap-3 p-[16px_24px] border-t border-border">
           <Button
             variant="outline"
             onClick={() => handleOpenChange(false)}
             disabled={dismissalBlocked}
-            className="rounded-lg border-[#E5E2DC] dark:border-[#2a2a2e] text-[13px]"
+            className="rounded-lg border-border text-[13px]"
           >
             {t("common.cancel")}
           </Button>
           <Button
             onClick={handleSubmit}
             disabled={phase !== "idle" || !title.trim() || !canCreateProject}
-            className="rounded-lg bg-primary hover:bg-[#B56A42] text-white text-[13px] gap-1.5"
+            className="rounded-lg bg-primary hover:bg-primary/90 text-white text-[13px] gap-1.5"
           >
             <AnimatePresence mode="wait">
               {success ? (

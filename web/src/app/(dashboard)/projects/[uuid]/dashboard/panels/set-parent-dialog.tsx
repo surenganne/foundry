@@ -172,7 +172,7 @@ export function SetParentDialog({
                             {idea.title}
                           </span>
                           {isBlocked && (
-                            <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-[#B0654A] dark:text-[#EBA890]">
+                            <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-primary ">
                               <Ban className="h-3 w-3" />
                               {t("cycleBlocked")}
                             </span>
@@ -187,9 +187,9 @@ export function SetParentDialog({
           )}
 
           {/* Cycle-prevention explainer */}
-          <div className="flex items-start gap-2 rounded-md bg-[#FBF0EB] dark:bg-[#221e1b] px-3 py-2.5">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B0654A] dark:text-[#EBA890]" />
-            <p className="text-[12px] leading-relaxed text-[#9A5238] dark:text-[#E9A088]">
+          <div className="flex items-start gap-2 rounded-md bg-secondary/50 px-3 py-2.5">
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary " />
+            <p className="text-[12px] leading-relaxed text-primary ">
               {t("cycleWarning")}
             </p>
           </div>

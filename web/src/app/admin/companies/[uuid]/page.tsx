@@ -171,7 +171,7 @@ export default function CompanyDetailPage({
 
   if (!company) {
     return (
-      <div className="min-h-full bg-background px-8 py-6">
+      <div className="mx-auto min-h-full w-full max-w-3xl bg-background px-8 py-8">
         <div className="mb-6">
           <Link href="/admin/companies">
             <Button variant="ghost" size="sm">
@@ -188,7 +188,7 @@ export default function CompanyDetailPage({
   }
 
   return (
-    <div className="min-h-full bg-background px-8 py-6">
+    <div className="mx-auto min-h-full w-full max-w-3xl bg-background px-8 py-8">
       {/* Back Link */}
       <div className="mb-6">
         <Link href="/admin/companies">
@@ -360,12 +360,12 @@ export default function CompanyDetailPage({
 
         {/* Messages */}
         {error && (
-          <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+          <div role="alert" className="rounded-lg bg-destructive/12 p-3 text-sm text-destructive">
             {error}
           </div>
         )}
         {success && (
-          <div className="rounded-lg bg-green-50 p-3 text-sm text-green-600">
+          <div className="rounded-lg bg-success/12 p-3 text-sm text-success">
             {success}
           </div>
         )}

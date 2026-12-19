@@ -97,13 +97,13 @@ describe("IdeaLineageTree grouping", () => {
     const { container } = render(<IdeaLineageTree ideas={oneTree} />);
     expect(container.querySelectorAll('[data-testid="lineage-tree-group"]').length).toBe(1);
     // In-tree separators (hairlines) are present between the 3 rows.
-    expect(container.querySelectorAll(".bg-\\[\\#F0EEEA\\]").length).toBeGreaterThan(0);
+    expect(container.querySelectorAll(".bg-border").length).toBeGreaterThan(0);
   });
 
   it("renders a single block with no hairline for a lone root", () => {
     const { container } = render(<IdeaLineageTree ideas={[idea({ uuid: "solo" })]} />);
     expect(container.querySelectorAll('[data-testid="lineage-tree-group"]').length).toBe(1);
-    expect(container.querySelectorAll(".bg-\\[\\#F0EEEA\\]").length).toBe(0);
+    expect(container.querySelectorAll(".bg-border").length).toBe(0);
   });
 
   it("renders one block per unrelated top-level root", () => {
@@ -116,6 +116,6 @@ describe("IdeaLineageTree grouping", () => {
     // 3 unrelated roots → 3 separate white blocks.
     expect(container.querySelectorAll('[data-testid="lineage-tree-group"]').length).toBe(3);
     // No in-tree hairlines (each block has a single row).
-    expect(container.querySelectorAll(".bg-\\[\\#F0EEEA\\]").length).toBe(0);
+    expect(container.querySelectorAll(".bg-border").length).toBe(0);
   });
 });

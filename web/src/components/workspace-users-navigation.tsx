@@ -17,8 +17,13 @@ export function canManageWorkspaceUsers(identity: WorkspaceIdentity | null): boo
     identity.company?.localAuthEnabled === true;
 }
 
+// Demo data is for any active member: SSO-only workspaces have no local admin.
+export function canManageDemoData(identity: WorkspaceIdentity | null): boolean {
+  return identity?.user?.authType === "oidc" || canManageWorkspaceUsers(identity);
+}
+
 // Read the current database-backed projection, not navigation hints or JWT roles.
-export function useWorkspaceUsersAccess() {
+export function useWorkspaceUsersAccess(allow: (identity: WorkspaceIdentity | null) => boolean = canManageWorkspaceUsers) {
   const [access, setAccess] = useState<"loading" | "allowed" | "denied" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -32,10 +37,10 @@ export function useWorkspaceUsersAccess() {
       if (!response.ok) throw new Error();
       const result = await response.json();
       if (!result.success) throw new Error();
-      if (!cancelled) setAccess(canManageWorkspaceUsers(result.data) ? "allowed" : "denied");
+      if (!cancelled) setAccess(allow(result.data) ? "allowed" : "denied");
     }).catch(() => { if (!cancelled) setAccess("error"); });
     return () => { cancelled = true; };
-  }, [attempt]);
+  }, [attempt, allow]);
   return { access, retry: () => setAttempt((value) => value + 1) };
 }
 

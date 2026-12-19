@@ -16,6 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { TONE_BADGE } from "@/lib/status-tone";
 import { fadeInUp, staggerContainer, staggerItem } from "@/lib/animation";
 
 interface WelcomeStepProps {
@@ -25,20 +26,19 @@ interface WelcomeStepProps {
 interface PipelineNode {
   icon: LucideIcon;
   key: "idea" | "proposal" | "task" | "execute" | "verify" | "done";
-  num: string;
   actor: "Human + AI" | "AI" | "Human" | "Shipped";
 }
 
 const TOP_ROW: readonly PipelineNode[] = [
-  { icon: Lightbulb, key: "idea", num: "01", actor: "Human + AI" },
-  { icon: FileText, key: "proposal", num: "02", actor: "AI" },
-  { icon: CheckSquare, key: "task", num: "03", actor: "Human" },
+  { icon: Lightbulb, key: "idea", actor: "Human + AI" },
+  { icon: FileText, key: "proposal", actor: "AI" },
+  { icon: CheckSquare, key: "task", actor: "Human" },
 ];
 
 const BOTTOM_ROW: readonly PipelineNode[] = [
-  { icon: Play, key: "execute", num: "04", actor: "AI" },
-  { icon: ShieldCheck, key: "verify", num: "05", actor: "Human" },
-  { icon: PartyPopper, key: "done", num: "06", actor: "Shipped" },
+  { icon: Play, key: "execute", actor: "AI" },
+  { icon: ShieldCheck, key: "verify", actor: "Human" },
+  { icon: PartyPopper, key: "done", actor: "Shipped" },
 ];
 
 const ALL_NODES: readonly PipelineNode[] = [...TOP_ROW, ...BOTTOM_ROW];
@@ -59,7 +59,7 @@ function FlowNodeCard({
       variants={staggerItem}
       className={`group relative flex flex-1 flex-col gap-2.5 rounded-xl border bg-card p-3.5 transition-colors ${
         isShipped
-          ? "border-primary/40 bg-primary/[0.04]"
+          ? "border-primary/40 bg-primary/5"
           : "border-border hover:border-primary/40"
       }`}
     >
@@ -73,17 +73,14 @@ function FlowNodeCard({
         >
           <Icon className="h-4 w-4" />
         </div>
-        <span className="font-mono text-[10px] font-medium text-muted-foreground">
-          {step.num}
-        </span>
       </div>
 
       <div className="flex items-center justify-between gap-1.5">
         <span className="text-sm font-semibold text-foreground">{label}</span>
         <span
-          className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium leading-none ${
+          className={`rounded-full px-1.5 py-0.5 text-xs font-medium leading-none ${
             isHumanGate
-              ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+              ? TONE_BADGE.warning
               : isShipped
                 ? "bg-primary/15 text-primary"
                 : "bg-secondary text-muted-foreground"
@@ -146,7 +143,7 @@ export function WelcomeStep({ onNext }: WelcomeStepProps) {
         <div className="hidden flex-col gap-3 sm:flex">
           {/* Phase 1: Plan & Approve */}
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="text-xs font-medium text-muted-foreground">
               Phase 1 · Plan &amp; Approve
             </span>
           </div>
@@ -164,17 +161,17 @@ export function WelcomeStep({ onNext }: WelcomeStepProps) {
 
           {/* Phase Bridge Connector: Task -> Execute */}
           <div className="flex items-center gap-3 px-2 py-0.5">
-            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-primary/35 to-primary/40" />
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-background px-2.5 py-0.5 font-mono text-[10px] font-medium text-primary">
+            <div className="h-px flex-1 bg-border" />
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-background px-2.5 py-0.5 text-xs font-medium text-primary">
               <CornerDownRight className="h-3 w-3" />
               <span>Approved tasks dispatch to agent</span>
             </div>
-            <div className="h-px flex-1 bg-gradient-to-l from-transparent via-primary/35 to-primary/40" />
+            <div className="h-px flex-1 bg-border" />
           </div>
 
           {/* Phase 2: Build & Verify */}
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="text-xs font-medium text-muted-foreground">
               Phase 2 · Build &amp; Verify
             </span>
           </div>

@@ -45,7 +45,7 @@ export function PillDot({
     return (
       <span
         aria-hidden
-        className="inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-[#D97706] opacity-90"
+        className="inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-warning opacity-90"
       />
     );
   }

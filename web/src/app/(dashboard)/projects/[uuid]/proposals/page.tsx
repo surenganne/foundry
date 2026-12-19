@@ -10,6 +10,7 @@ import { apiCall } from "@/lib/api-client";
 import type { ListProposalsResult } from "@/types/api";
 import { requireProjectPageAccess } from "../access-guard";
 import { ProposalKanban } from "./proposal-kanban";
+import { ProjectPageShell } from "@/components/project-page-shell";
 
 interface PageProps {
   params: Promise<{ uuid: string }>;
@@ -26,43 +27,47 @@ export default async function ProposalsPage({ params }: PageProps) {
   const res = await apiCall<ListProposalsResult["proposals"]>(
     `/projects/${projectUuid}/proposals/overview`
   );
-  if (!res.ok) throw new Error(`Failed to load proposals (${res.status}): ${res.message}`);
+  if (!res.ok) {
+    return (
+      <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 p-8 text-center">
+        <h1 className="text-xl font-semibold text-foreground">{t("proposals.pageTitle")}</h1>
+        <p className="max-w-md text-sm text-muted-foreground">
+          {t("proposals.loadError")}
+        </p>
+        <Button asChild variant="outline">
+          <Link href={`/projects/${projectUuid}/proposals`}>{t("proposals.retry")}</Link>
+        </Button>
+      </div>
+    );
+  }
   const proposals = res.data;
 
   const pendingCount = proposals.filter((p) => p.status === "pending").length;
 
   return (
-    <div className="flex h-full flex-col p-8">
-      {/* Header */}
-      <div className="mb-6 flex items-center justify-between border-b border-border/70 pb-5">
-        <div>
-          <div className="mb-1 font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
-            Proposals
-          </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">{t("proposals.pageTitle")}</h1>
-          <p className="mt-1 text-[13px] text-muted-foreground">
-            {t("proposals.subtitle")}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
+    <ProjectPageShell
+      fillHeight
+      title={<h1>{t("proposals.pageTitle")}</h1>}
+      description={t("proposals.subtitle")}
+      actions={
+        <>
           {pendingCount > 0 && (
-            <Badge className="bg-primary text-white border-transparent px-2.5 py-1 text-xs font-medium">
+            <Badge className="border-transparent bg-warning/12 px-2.5 py-1 text-xs font-medium tabular-nums text-warning">
               {pendingCount} {t("proposals.pendingReview")}
             </Badge>
           )}
           {canEdit && (
-            <Button asChild className="bg-primary hover:bg-[#B56A42] text-white">
+            <Button asChild>
               <Link href={`/projects/${projectUuid}/proposals/new`}>
-                <Plus className="mr-2 h-4 w-4" />
+                <Plus className="mr-2 h-4 w-4" aria-hidden />
                 {t("proposals.createProposal")}
               </Link>
             </Button>
           )}
-        </div>
-      </div>
-
-      {/* Kanban Board */}
+        </>
+      }
+    >
       <ProposalKanban projectUuid={projectUuid} proposals={proposals} />
-    </div>
+    </ProjectPageShell>
   );
 }

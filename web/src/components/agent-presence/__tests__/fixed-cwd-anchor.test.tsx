@@ -36,7 +36,7 @@ describe("FixedCwdAnchor", () => {
     expect(screen.getByText("/workspace/foundry")).toBeTruthy();
     expect(screen.getByText("availability.offline")).toBeTruthy();
     expect(screen.getByRole("link", { name: "manage" }).getAttribute("href")).toBe(
-      "/projects/project-1/dashboard?settings=agent-cwds",
+      "/projects/project-1/settings",
     );
     expect(screen.queryByRole("button")).toBeNull();
   });

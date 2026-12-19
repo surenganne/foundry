@@ -111,7 +111,7 @@ export function DaemonConnectCta({ variant }: { variant: DaemonConnectCtaVariant
         </p>
         <Link
           href={LEARN_MORE_HREF}
-          className="text-[12px] font-medium text-primary hover:text-[#A65F3C] hover:underline"
+          className="text-[12px] font-medium text-primary hover:text-primary hover:underline"
         >
           {t("learnMore")}
         </Link>
@@ -124,7 +124,7 @@ export function DaemonConnectCta({ variant }: { variant: DaemonConnectCtaVariant
   // "installed plugin ≠ resident online" body, command + copy, login note, and
   // the learn-more link.
   return (
-    <div className="flex w-full flex-col gap-3 rounded-xl border border-[#EFEBE4] dark:border-[#2a2a2e] bg-[#FCFBF8] dark:bg-[#1e1d1b] p-5 text-left">
+    <div className="flex w-full flex-col gap-3 rounded-xl border border-border  bg-secondary/50  p-5 text-left">
       <div className="flex items-center gap-2">
         <Terminal className="h-4 w-4 text-primary" aria-hidden />
         <h3 className="text-[14px] font-semibold text-foreground">
@@ -138,7 +138,7 @@ export function DaemonConnectCta({ variant }: { variant: DaemonConnectCtaVariant
       </p>
       <Link
         href={LEARN_MORE_HREF}
-        className="text-[12.5px] font-medium text-primary hover:text-[#A65F3C] hover:underline"
+        className="text-[12.5px] font-medium text-primary hover:text-primary hover:underline"
       >
         {t("learnMore")}
       </Link>

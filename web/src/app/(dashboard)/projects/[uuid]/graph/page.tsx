@@ -25,7 +25,17 @@ export default async function GraphPage({ params }: PageProps) {
   // fallback fills the same flex cell so the static layout above streams
   // with no jump.
   return (
-    <Suspense fallback={<div className="h-full" />}>
+    <Suspense
+      fallback={
+        <div className="flex h-full flex-col gap-4 p-4 md:p-6" aria-hidden>
+          <div className="flex h-9 items-center justify-between gap-3">
+            <div className="h-9 w-48 animate-pulse rounded-lg bg-secondary" />
+            <div className="h-9 w-24 animate-pulse rounded-lg bg-secondary" />
+          </div>
+          <div className="min-h-[16rem] flex-1 animate-pulse rounded-xl bg-secondary/70" />
+        </div>
+      }
+    >
       <ResourceGraph
         projectUuid={projectUuid}
         currentUserUuid={auth.actorUuid}

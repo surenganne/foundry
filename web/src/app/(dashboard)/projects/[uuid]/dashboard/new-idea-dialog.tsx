@@ -244,7 +244,7 @@ export function NewIdeaDialog({
         <Button
           onClick={handleSubmit}
           disabled={isSubmitting || !title.trim()}
-          className="bg-primary hover:bg-[#B56A42] text-white"
+          className="bg-primary hover:bg-primary/90 text-white"
         >
           {isSubmitting ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -398,7 +398,7 @@ export function NewIdeaDialog({
                 collapsible-free — exactly the shared CTA the other daemon
                 empty states show. */}
             {!daemonOnline && (
-              <div className="rounded-xl border border-[#EFEBE4] dark:border-[#2a2a2e] bg-[#FCFBF8] dark:bg-[#1e1d1b] px-3 py-2">
+              <div className="rounded-xl border border-border bg-secondary/50 px-3 py-2">
                 <p className="px-1 pt-1 text-[12px] font-medium text-muted-foreground">
                   {t("newIdea.modeConversationOfflineHint")}
                 </p>

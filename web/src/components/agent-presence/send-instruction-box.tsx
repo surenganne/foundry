@@ -210,7 +210,7 @@ function ComposeField({
       onClick={onSend}
       disabled={sendDisabled}
       aria-label={sendLabel}
-      className="h-8 shrink-0 gap-1.5 rounded-lg bg-primary px-3.5 text-[13px] font-medium text-white hover:bg-[#B56A44] disabled:bg-border disabled:text-[#9A9A9A]"
+      className="h-8 shrink-0 gap-1.5 rounded-lg bg-primary px-3.5 text-[13px] font-medium text-white hover:bg-primary/90 disabled:bg-border disabled:text-muted-foreground"
     >
       {pending ? (
         <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden />
@@ -256,7 +256,7 @@ function ComposeField({
   const offlineReason = disabled ? (
     <span
       data-testid="compose-disabled-reason"
-      className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#B45309] dark:text-[#E0A34E]"
+      className="inline-flex items-center gap-1.5 text-[12px] font-medium text-warning "
     >
       <DisabledReasonIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
       <span className="min-w-0">{disabledReason}</span>
@@ -293,7 +293,7 @@ function ComposeField({
           disabled={disabled || pending}
           placeholder={placeholder}
           rows={3}
-          className="min-h-[76px] resize-none rounded-xl border-border bg-card pb-12 text-[14px] text-foreground placeholder:text-[#9A9A9A] focus-visible:border-primary focus-visible:ring-primary/30"
+          className="min-h-[76px] resize-none rounded-xl border-border bg-card pb-12 text-[14px] text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/30"
         />
         {actionGroup}
       </div>
@@ -497,7 +497,7 @@ export function ConversationReplyBox({
             variant="outline"
             size="sm"
             onClick={() => setContinueOpen(true)}
-            className="h-8 w-fit gap-1.5 rounded-lg border-[#E5D5C6] dark:border-[#33302a] bg-card text-[12px] font-medium text-primary hover:bg-[#FBF4EF] dark:hover:bg-[#26241f] hover:text-[#A65F3C]"
+            className="h-8 w-fit gap-1.5 rounded-lg border-border  bg-card text-[12px] font-medium text-primary hover:bg-accent  hover:text-primary"
           >
             <MessageCirclePlus className="h-3.5 w-3.5" aria-hidden />
             {tc("continueOnlineAction")}
@@ -930,7 +930,7 @@ export function SendInstructionBox({
     (s.originOnline ? "" : " · " + t("originOfflineTag"));
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-[#EFEBE4] dark:border-[#2a2a2e] bg-[#FCFBF8] dark:bg-[#1e1d1b] p-5">
+    <div className="flex flex-col gap-4 rounded-xl border border-border  bg-secondary/50  p-5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Radio className="h-4 w-4 text-primary" aria-hidden />
@@ -981,7 +981,7 @@ export function SendInstructionBox({
             layout={layout}
           />
         ) : (
-          <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#B45309] dark:text-[#E0A34E]">
+          <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-warning ">
             <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden />
             {t("noOnlineConnection")}
           </span>
@@ -993,10 +993,10 @@ export function SendInstructionBox({
           <div className="flex items-center justify-end">
             <Badge
               variant="secondary"
-              className={`shrink-0 gap-1 border-0 px-2 py-0.5 text-[10px] font-medium ${
+              className={`shrink-0 gap-1 border-0 px-2 py-0.5 text-[11px] font-medium ${
                 selectedSession.originOnline
-                  ? "bg-[#DCFCE7] dark:bg-[#13291d] text-[#15803D] dark:text-[#4FD07A]"
-                  : "bg-[#F0EDE8] dark:bg-[#1f1e1c] text-[#9A8C7E]"
+                  ? "bg-success/12  text-success "
+                  : "bg-secondary  text-muted-foreground"
               }`}
             >
               {selectedSession.originOnline

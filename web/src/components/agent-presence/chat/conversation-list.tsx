@@ -78,7 +78,7 @@ function SessionStatusIndicator({
     );
   }
   if (status === "interrupted") {
-    return <PauseCircle aria-hidden className="h-3.5 w-3.5 text-[#B45309] dark:text-[#E0A34E]" />;
+    return <PauseCircle aria-hidden className="h-3.5 w-3.5 text-warning " />;
   }
   if (status === "error") {
     return <TriangleAlert aria-hidden className="h-3.5 w-3.5 text-destructive" />;
@@ -141,7 +141,7 @@ function Row({
             {row.ideaAnchored && (
               <Badge
                 variant="secondary"
-                className="shrink-0 gap-1 border-0 bg-[#F3ECFB] dark:bg-[#221a30] px-1.5 py-0 text-[10px] font-medium text-[#7C5BC0] dark:text-[#B79AF0]"
+                className="shrink-0 gap-1 border-0 bg-review/12  px-1.5 py-0 text-[11px] font-medium text-review "
               >
                 <Sparkles className="h-2.5 w-2.5" aria-hidden />
                 {t("badgeIdea")}
@@ -154,18 +154,18 @@ function Row({
           <span className="mt-0.5 flex items-center gap-1.5">
             {statusLabel && (
               <span
-                className={`text-[10px] font-semibold uppercase tracking-wide ${
+                className={`text-[11px] font-semibold uppercase tracking-wide ${
                   row.inTerminal || row.status === "running"
                     ? "text-primary"
                     : row.status === "error"
                       ? "text-destructive"
-                      : "text-[#B45309] dark:text-[#E0A34E]"
+                      : "text-warning "
                 }`}
               >
                 {statusLabel}
               </span>
             )}
-            <span className="truncate font-mono text-[10px] text-muted-foreground">
+            <span className="truncate font-mono text-[11px] text-muted-foreground">
               {formatRelative(row.session.lastTurnAt, nowMs)}
             </span>
           </span>

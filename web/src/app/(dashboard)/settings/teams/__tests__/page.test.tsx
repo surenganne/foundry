@@ -105,7 +105,7 @@ describe("personal team settings", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Loading your teams");
     expect(await screen.findByRole("heading", { name: "No teams yet" })).toBeInTheDocument();
     expect(screen.getByText(/Private to you/)).toHaveTextContent("do not grant permissions or project access");
-    expect(screen.getByRole("link", { name: "Back to Settings" })).toHaveAttribute("href", "/settings");
+    expect(screen.getByRole("heading", { name: "Agent teams" })).toBeInTheDocument();
     expect(authFetch).toHaveBeenCalledWith("/api/agent-teams", { cache: "no-store" });
   });
 

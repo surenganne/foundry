@@ -1,4 +1,27 @@
 {
+  "authShell": {
+    "headline": "Where AI agents build, and humans steer.",
+    "subline": "One workspace for ideas, technical proposals, task DAGs, and permission-gated coding agents.",
+    "pipeline": {
+      "frame": {
+        "title": "Frame & propose",
+        "detail": "Turn rough ideas into clear specs and atomic task plans."
+      },
+      "build": {
+        "title": "Build in parallel",
+        "detail": "Dispatch scoped tasks to Claude, Cursor, Codex, Devin & more."
+      },
+      "verify": {
+        "title": "Verify & ship",
+        "detail": "Review diffs, run evidence gates, and merge with confidence."
+      }
+    },
+    "capabilities": {
+      "mcp": "MCP native",
+      "keys": "Scoped agent keys",
+      "teams": "Multi-agent teams"
+    }
+  },
   "projectTeam": {
     "tab": "Team",
     "handoffAction": "Hand off…",
@@ -110,6 +133,7 @@
     "actions": "Actions",
     "close": "Close",
     "genericError": "An error occurred. Please try again.",
+    "retry": "Retry",
     "unknown": "Unknown",
     "system": "System",
     "confirmDelete": "Are you sure you want to delete?"
@@ -158,6 +182,8 @@
     "subtitle": "Chronological log of agent actions, reviews, and state changes",
     "noActivity": "No activity yet",
     "noActivityDesc": "Activity will appear here as you and your agents work on this project.",
+    "loadError": "Could not load activity. Try again.",
+    "retry": "Retry",
     "loadingActivity": "Loading activity..."
   },
   "comments": {
@@ -218,6 +244,9 @@
     "today": "Today",
     "yesterday": "Yesterday"
   },
+  "projectNav": {
+    "ariaLabel": "Project sections"
+  },
   "nav": {
     "projects": "Projects",
     "review": "Review",
@@ -269,6 +298,8 @@
   },
   "admin": {
     "title": "Super Admin",
+    "controlSubtitle": "Foundry control",
+    "loadFailed": "Could not load companies. Check your connection and try again.",
     "dashboard": "Dashboard",
     "welcome": "Welcome to Foundry Super Admin",
     "email": "Email",
@@ -405,6 +436,10 @@
   },
   "projectSettings": {
     "title": "Project settings",
+    "subtitle": "Manage {name}: details, access, team and integrations.",
+    "nav": {
+      "ariaLabel": "Project settings sections"
+    },
     "basicInfo": "Basic information",
     "projectName": "Project name",
     "description": "Description",
@@ -451,7 +486,7 @@
   },
   "projects": {
     "title": "Projects",
-    "subtitle": "Your active workspaces, specifications, and delivery pipelines",
+    "subtitle": "Pick up where you left off — clear blockers, see live agents, then organize.",
     "newProject": "New Project",
     "noProjects": "No projects yet",
     "noProjectsDesc": "Start your first workspace to turn ideas into specs, tasks, and verified code.",
@@ -515,6 +550,43 @@
       "dragDrop": "Drag & drop files here, or click to browse",
       "fileTypes": "Markdown (.md) documents",
       "createProject": "Create Project"
+    },
+    "searchPlaceholder": "Find a project…",
+    "noSearchResults": "No projects match",
+    "noSearchResultsHint": "Try another name, or clear the search.",
+    "viewMode": "Project layout",
+    "modeHome": "Home",
+    "modeOrganize": "Organize",
+    "modeLabel": "Projects surface",
+    "organizeSubtitle": "Search, group, and rearrange every workspace.",
+    "nameColumn": "Project",
+    "loadError": "Projects could not be loaded.",
+    "loadRetry": "Retry",
+    "home": {
+      "continueTitle": "Continue",
+      "continueDesc": "Pinned and recently opened projects — resume without hunting.",
+      "continueEmpty": "No recent projects yet. Open one, or browse the full list.",
+      "browseAll": "Browse all projects",
+      "pickUp": "Pick up",
+      "pinned": "Pinned",
+      "ungrouped": "Ungrouped",
+      "ideas": "ideas",
+      "tasks": "tasks",
+      "proposals": "proposals",
+      "attentionTitle": "Needs you",
+      "attentionDesc": "Proposals and tasks waiting on a human decision.",
+      "attentionEmpty": "Nothing waiting on you right now.",
+      "openReview": "Open review queue",
+      "typeProposal": "Proposal",
+      "typeTask": "Task",
+      "agentsTitle": "Live agents",
+      "agentsDesc": "Daemons currently online and ready to collaborate.",
+      "agentsEmpty": "No agents online right now.",
+      "agentsUnavailable": "Agent presence is unavailable on this page.",
+      "agentFallback": "Agent",
+      "organizeTitle": "Organize",
+      "organizeDesc": "Groups, drag-and-drop, and the full project catalog.",
+      "organizeCta": "Open organize"
     }
   },
   "ideas": {
@@ -591,6 +663,7 @@
     "subtitle": "Track execution from scoped task to human-verified delivery",
     "newTask": "New Task",
     "agentHours": "Agent Hours total",
+    "emptyColumnHint": "Drag a task here, or clear filters if the board looks empty.",
     "noTasks": "No tasks in this column",
     "loadingTasks": "Loading tasks...",
     "taskNotFound": "Task not found",
@@ -667,7 +740,9 @@
       "label": "Idea: {title}",
       "fallbackTitle": "Linked idea",
       "clear": "Clear idea filter"
-    }
+    },
+    "loadError": "Could not load tasks. Try again.",
+    "retry": "Retry"
   },
   "proposals": {
     "pageTitle": "Proposals",
@@ -782,7 +857,9 @@
     "viewMode": "View",
     "taskDraftSaved": "Task draft saved",
     "deleteProposal": "Delete Proposal",
-    "deleteProposalDesc": "Are you sure you want to delete this proposal? This action cannot be undone."
+    "deleteProposalDesc": "Are you sure you want to delete this proposal? This action cannot be undone.",
+    "loadError": "Could not load proposals. Try again.",
+    "retry": "Retry"
   },
   "proposalValidation": {
     "title": "Submission Checklist",
@@ -851,7 +928,14 @@
     "deleteDocumentDescription": "This will permanently delete \"{title}\". This action cannot be undone.",
     "deleteSuccess": "Document deleted.",
     "deleteFailed": "Failed to delete document.",
-    "deleteFailedNotFound": "This document no longer exists."
+    "deleteFailedNotFound": "This document no longer exists.",
+    "loadError": "Could not load documents. Try again.",
+    "retry": "Retry",
+    "colTitle": "Title",
+    "colType": "Type",
+    "colVersion": "Ver.",
+    "colAuthor": "Author",
+    "colUpdated": "Updated"
   },
   "references": {
     "citationLoading": "Loading evidence…",
@@ -1046,7 +1130,7 @@
       "attribution": "Personas by <author>Draftbit</author> / <source>DiceBear</source> — <license>CC BY 4.0</license>"
     },
     "title": "Settings",
-    "subtitle": "Configure your profile, scoped agent keys, and starter teams",
+    "subtitle": "Manage your identity, agents, and workspace connections.",
     "breadcrumb": "Foundry / Settings",
     "language": "Language",
     "languageDesc": "Select your preferred language",
@@ -1054,6 +1138,8 @@
     "agentsDesc": "Issue scoped fnd_ keys so your coding agents and IDEs can connect to Foundry with least-privilege access.",
     "createApiKey": "Create API Key",
     "noApiKeys": "No agent keys issued yet. Create a key to connect your first CLI or IDE.",
+    "columnAgent": "Agent",
+    "columnKey": "Key",
     "roles": "Roles:",
     "developerAgent": "Developer Agent",
     "developerAgentDesc": "Claim tasks, implement code, and submit work with verification evidence",
@@ -1091,7 +1177,25 @@
     "openSetupGuide": "Open Setup Guide",
     "effectivePermissions": "Effective permissions",
     "noEffectivePermissions": "No permissions granted",
-    "customRole": "Custom"
+    "customRole": "Custom",
+    "nav": {
+      "ariaLabel": "Settings sections",
+      "account": "Account",
+      "agents": "Agents",
+      "notifications": "Notifications",
+      "teams": "Teams",
+      "integrations": "Integrations",
+      "hint": "Agent API keys start with fnd_ and carry scoped permissions."
+    },
+    "section": {
+      "accountTitle": "Account",
+      "accountDesc": "Your display identity in this workspace.",
+      "agentsTitle": "Agents",
+      "agentsDesc": "Create API keys, tune permissions, and manage live sessions.",
+      "notificationsTitle": "Notifications",
+      "notificationsDesc": "Choose which workspace events reach you.",
+      "setupGuide": "Open the setup guide"
+    }
   },
   "login": {
     "title": "Foundry",
@@ -1709,7 +1813,7 @@
   },
   "ideaTracker": {
     "overview": "Overview",
-    "overviewSubtitle": "Track ideas, proposals, and tasks at a glance",
+    "overviewSubtitle": "Ideas home — browse, elaborate, and follow work that starts here",
     "tabs": {
       "ideas": "Ideas",
       "lineage": "Lineage",
@@ -1898,6 +2002,12 @@
         "activity": "Activity",
         "comments": "Comments"
       }
+    },
+    "rail": {
+      "ariaLabel": "Overview views",
+      "ideasDesc": "Browse and open ideas by status.",
+      "lineageDesc": "See how ideas derive from each other.",
+      "statsDesc": "Counts, pipeline, and recent project activity."
     }
   },
   "search": {
@@ -2318,7 +2428,7 @@
     }
   },
   "quickAccess": {
-    "title": "Recent Projects",
+    "title": "Recent projects",
     "pin": "Pin",
     "unpin": "Unpin",
     "pinProject": "Pin {name}",
@@ -2482,6 +2592,49 @@
       "closed": "Group discovery becomes restricted to explicit members and project-only visitors.",
       "unchanged": "Group discovery is unchanged."
     }
+  },
+  "demoData": {
+    "title": "Demo data",
+    "description": "Fill this workspace with fictional sample projects, ideas, proposals, tasks and documents to see how every screen looks with data. Your own data is never touched.",
+    "status": "Status",
+    "on": "On",
+    "off": "Off",
+    "statusOnHint": "Sample content is present in this workspace.",
+    "statusOffHint": "No sample content is present.",
+    "loading": "Loading demo data status…",
+    "deniedTitle": "Demo data is unavailable",
+    "deniedDescription": "Only an active Workspace Admin can turn demo data on or off.",
+    "loadFailed": "Could not load the demo data status.",
+    "actionFailed": "That did not work. Nothing was changed. Please try again.",
+    "retry": "Retry",
+    "contentsTitle": "What is included",
+    "contentsHint": "All content is fictional. Demo agents have no API keys.",
+    "counts": {
+      "projectGroups": "Project groups",
+      "projects": "Projects",
+      "ideas": "Ideas",
+      "proposals": "Proposals",
+      "documents": "Documents",
+      "tasks": "Tasks",
+      "comments": "Comments",
+      "activities": "Activity events",
+      "references": "References",
+      "notifications": "Notifications",
+      "agents": "Demo agents (Claude Code, Cursor, Kiro)",
+      "agentConnections": "Agent connections",
+      "pullRequests": "Pull requests",
+      "mentions": "Mentions"
+    },
+    "enable": "Turn on demo data",
+    "enabling": "Turning on…",
+    "enabled": "Demo data is on.",
+    "disable": "Turn off demo data",
+    "disabling": "Turning off…",
+    "disabled": "Demo data was removed.",
+    "confirmTitle": "Turn off demo data?",
+    "confirmDescription": "This permanently deletes only the sample content listed below. Everything you created yourself stays.",
+    "confirmCancel": "Cancel",
+    "confirmAction": "Delete demo data"
   },
   "workspaceUsers": {
     "title": "Workspace users",
@@ -2759,6 +2912,10 @@
   "review": {
     "title": "Review queue",
     "subtitle": "Everything waiting for a human decision, oldest first.",
+    "titleColumn": "Title",
+    "projectColumn": "Project",
+    "waitingColumn": "Waiting",
+    "stateColumn": "State",
     "proposals": "Proposals to approve",
     "tasks": "Tasks to verify",
     "emptyProposals": "No proposals waiting.",

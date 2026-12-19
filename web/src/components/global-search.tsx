@@ -55,12 +55,12 @@ type SearchScope = "global" | "group" | "project";
 const FILTER_TYPES: EntityTypeFilter[] = ["all", "task", "idea", "proposal", "document", "project"];
 
 const BADGE_COLORS: Record<string, string> = {
-  task: "bg-[#EBF5FF] dark:bg-[#132638] text-[#2563EB] dark:text-[#6AA0F5] border-[#2563EB]/20",
-  idea: "bg-[#FEF9C3] dark:bg-[#332e0f] text-[#A16207] dark:text-[#E0B44E] border-[#A16207]/20",
-  proposal: "bg-[#FFF7ED] dark:bg-[#33270f] text-primary border-primary/20",
-  document: "bg-[#F3E8FF] dark:bg-[#261636] text-[#7C3AED] dark:text-[#B79AF0] border-[#7C3AED]/20",
-  project: "bg-[#ECFDF5] dark:bg-[#122a20] text-[#059669] dark:text-[#4FD1A0] border-[#059669]/20",
-  project_group: "bg-[#F0FDFA] dark:bg-[#122a29] text-[#0D9488] dark:text-[#4FD1C0] border-[#0D9488]/20",
+  task: "bg-info/12  text-info  border-info/20",
+  idea: "bg-warning/12  text-warning  border-warning/20",
+  proposal: "bg-warning/12  text-primary border-primary/20",
+  document: "bg-review/12  text-review  border-review/20",
+  project: "bg-success/12  text-success  border-success/20",
+  project_group: "bg-primary/12  text-primary  border-primary/20",
 };
 
 const FILTER_KEYS: Record<EntityTypeFilter, string> = {
@@ -259,7 +259,7 @@ export function GlobalSearch({ currentProjectUuid, currentProjectName, currentGr
       >
         <Search className="h-4 w-4 shrink-0" />
         <span className="hidden md:inline truncate text-sm">{t("placeholder")}</span>
-        <kbd className="ml-auto pointer-events-none hidden md:flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium">
+        <kbd className="ml-auto pointer-events-none hidden md:flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[11px] font-medium">
           <CommandIcon className="h-3 w-3" />
           <span>K</span>
         </kbd>
@@ -368,17 +368,17 @@ export function GlobalSearch({ currentProjectUuid, currentProjectName, currentGr
                         <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
                           <Badge
                             variant="outline"
-                            className={cn("text-[10px] px-1.5 py-0 shrink-0", BADGE_COLORS[result.entityType] || "bg-muted text-muted-foreground")}
+                            className={cn("text-[11px] px-1.5 py-0 shrink-0", BADGE_COLORS[result.entityType] || "bg-muted text-muted-foreground")}
                           >
                             {t(`entityType.${result.entityType}`)}
                           </Badge>
                           {result.status && (
-                            <Badge variant="secondary" className="text-[10px] px-1.5 py-0 shrink-0">
+                            <Badge variant="secondary" className="text-[11px] px-1.5 py-0 shrink-0">
                               {result.status}
                             </Badge>
                           )}
                           {result.projectName && (
-                            <span className="text-[10px] text-muted-foreground line-clamp-1 ml-auto">
+                            <span className="text-[11px] text-muted-foreground line-clamp-1 ml-auto">
                               {result.projectName}
                             </span>
                           )}
@@ -389,7 +389,7 @@ export function GlobalSearch({ currentProjectUuid, currentProjectName, currentGr
                             {result.snippet}
                           </div>
                         )}
-                        <div className="text-[10px] text-muted-foreground mt-1">
+                        <div className="text-[11px] text-muted-foreground mt-1">
                           {formatRelativeTime(result.updatedAt)}
                         </div>
                       </button>
@@ -401,7 +401,7 @@ export function GlobalSearch({ currentProjectUuid, currentProjectName, currentGr
           </ScrollArea>
 
           {/* Footer — desktop only */}
-          <div className="hidden sm:flex items-center justify-between border-t px-4 py-2 text-[10px] text-muted-foreground">
+          <div className="hidden sm:flex items-center justify-between border-t px-4 py-2 text-[11px] text-muted-foreground">
             <div className="flex items-center gap-3">
               <span className="flex items-center gap-1">
                 <kbd className="rounded border px-1 py-0.5 font-mono">&#8593;</kbd>

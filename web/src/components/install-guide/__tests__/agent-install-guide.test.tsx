@@ -51,14 +51,11 @@ const TAB_NAMES = [
   "Kiro",
   "OpenCode",
   "DeepSeek Harness",
-  "Hermes",
-  "Pi",
-  "OpenClaw",
   "Other Agents",
 ];
 
 describe("AgentInstallGuide dsh onboarding", () => {
-  it("renders ten ordered, non-shrinking tabs in a horizontally scrollable row", () => {
+  it("renders eleven ordered, non-shrinking tabs in a horizontally scrollable row", () => {
     const { container } = render(<AgentInstallGuide apiKey={null} />);
     const tabList = container.querySelector<HTMLElement>('[data-slot="tabs-list"]');
 
@@ -143,31 +140,11 @@ describe("AgentInstallGuide dsh onboarding", () => {
     expect(screen.queryByText(/npx foundry agents add/)).toBeNull();
   });
 
-  it("renders the Pi tab with an unpinned CLI install and `foundry agents add --agents pi`", async () => {
-    const user = userEvent.setup();
-    render(<AgentInstallGuide apiKey="fnd_live_test_key" />);
-
-    await user.click(screen.getByRole("tab", { name: "Pi" }));
-
-    // The command appears in both the code block and the step-2 tip; assert it renders.
-    expect(
-      screen.getAllByText(/foundry\.mjs agents add --agents pi/).length,
-    ).toBeGreaterThan(0);
-    // The code block installs the latest CLI (0.17.2+ ships --agents pi) — NOT pinned
-    // to @0.17.0. The mocked CodeBlock collapses the newline to a space, so the whole
-    // command reads on one line (unique to the <pre>, since the tip has no "npm install").
-    expect(
-      screen.getByText(
-        /git clone https:\/\/github\.com\/surenganne\/foundry && cd foundry node cli\/foundry\.mjs agents add --agents pi/,
-      ),
-    ).toBeTruthy();
-    expect(
-      screen.queryByText(/foundry@0\.17\.0/),
-    ).toBeNull();
-    // Pi is a wakeable/multi-agent backend, so it also shows the optional profile step.
-    expect(
-      screen.getByText("Step 3 (optional): Set the default agent for the Foundry CLI"),
-    ).toBeTruthy();
+  it("hides the OpenClaw, Pi and Hermes tabs from the onboarding list", () => {
+    render(<AgentInstallGuide apiKey={null} />);
+    for (const name of ["OpenClaw", "Pi", "Hermes"]) {
+      expect(screen.queryByRole("tab", { name })).toBeNull();
+    }
   });
 
   it("uses the unpinned `npm install -g foundry` + `foundry agents add` (never npx) on every agent init tab", async () => {
@@ -209,50 +186,6 @@ describe("AgentInstallGuide dsh onboarding", () => {
       expect(screen.getByText(PROFILE_TITLE)).toBeTruthy();
       expect(screen.getByText(/export FOUNDRY_AGENT_PROFILE="<agent-uuid>"/)).toBeTruthy();
     }
-  });
-
-  it("renders the Hermes tab: install Hermes, foundry agents add --agents hermes, then configure and start the gateway", async () => {
-    const user = userEvent.setup();
-    const { container } = render(<AgentInstallGuide apiKey="fnd_live_test_key" />);
-
-    await user.click(screen.getByRole("tab", { name: "Hermes" }));
-
-    expect(screen.getByText("Step 1: Install Hermes Agent")).toBeTruthy();
-    expect(screen.getByText("Step 2: Run foundry agents add")).toBeTruthy();
-    expect(screen.getByText("Step 3: Start the gateway")).toBeTruthy();
-
-    const link = screen.getByRole("link", { name: "Hermes installation guide" });
-    expect(link.getAttribute("href")).toBe(
-      "https://hermes-agent.nousresearch.com/docs/getting-started/installation",
-    );
-    expect(link.getAttribute("rel")).toContain("noopener");
-    expect(screen.getByText("hermes --version")).toBeTruthy();
-
-    expect(screen.getByText(/export FOUNDRY_API_KEY="fnd_live_test_key"/)).toBeTruthy();
-    expect(
-      screen.getByText(/git clone https:\/\/github\.com\/surenganne\/foundry ~\/foundry cd \/path\/to\/your\/repo node ~\/foundry\/cli\/foundry\.mjs agents add --agents hermes/),
-    ).toBeTruthy();
-
-    // Step 3 = the hermesFollowUpChecklist in cli/init/install-methods.mjs.
-    const gateway = Array.from(container.querySelectorAll("pre")).find((pre) =>
-      pre.textContent?.includes("hermes gateway install"),
-    );
-    expect(gateway).toBeTruthy();
-    const script = gateway!.textContent ?? "";
-    // foundry agents add writes terminal.cwd + approval routing, so only the gateway commands remain.
-    expect(script).toBe("hermes gateway install\nhermes gateway start");
-    // foundry agents add writes ~/.hermes/.env itself, so the gateway script neither
-    // echoes the key nor edits the dotenv by hand.
-    expect(script).not.toContain("fnd_live_test_key");
-    expect(script).not.toContain("~/.hermes/.env");
-    expect(screen.getByText(/writes FOUNDRY_URL and FOUNDRY_API_KEY into ~\/\.hermes\/\.env \(mode 0600\)/)).toBeTruthy();
-
-    expect(screen.getByText(/--ref accepts only a full 40-character SHA/)).toBeTruthy();
-    expect(screen.getByText(/approvals\.mode manual, so every flagged command reaches you/)).toBeTruthy();
-    // Hermes is scheduled through its own gateway, not the Foundry CLI daemon profile.
-    expect(
-      screen.queryByText("Step 3 (optional): Set the default agent for the Foundry CLI"),
-    ).toBeNull();
   });
 
   it("renders the TRAE CLI tab: env, foundry agents add --agents trae, hook trust, and the daemon command", async () => {

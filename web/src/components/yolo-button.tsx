@@ -82,7 +82,7 @@ const ERROR_CODE_I18N_KEY: Record<YoloRequestedErrorCode, string> = {
 // Shared purple styling for the Yolo button — used by the offline (disabled),
 // online (dialog trigger), and confirm-dialog copies so the three never drift.
 const YOLO_BUTTON_CLASS =
-  "bg-[#7F5AF0] hover:bg-[#6D48DE] dark:bg-[#6E56C8] dark:hover:bg-[#7C63D8] text-white";
+  "bg-review hover:bg-review/90   text-white";
 
 export function YoloButton({
   ideaUuid,
@@ -151,7 +151,7 @@ export function YoloButton({
   // matching the optimistic-display contract.
   if (!renderAction && (!preconditionsMet || started)) {
     return started ? (
-      <span className="text-[11px] text-[#00796B] dark:text-[#4FD1C0]">{t("startedHint")}</span>
+      <span className="text-[11px] text-primary ">{t("startedHint")}</span>
     ) : null;
   }
 

@@ -77,6 +77,11 @@
     --accent-foreground: 161 85% 20%; /* #085E42 */
     --destructive: 0 72% 51%; /* #DC2626 */
     --destructive-foreground: 0 0% 100%;
+    /* Semantic status hues — AA on their own /12 tint. Use via bg-<tone>/12 text-<tone>. */
+    --success: 148 62% 27%;
+    --warning: 26 92% 33%;
+    --info: 211 82% 40%;
+    --review: 243 52% 46%;
     --border: 214 18% 88%; /* #DCE1E8 */
     --input: 214 18% 88%; /* #DCE1E8 */
     --ring: 161 94% 25%; /* #047857 */
@@ -121,6 +126,11 @@
     --accent-foreground: 156 72% 76%; /* #86EBC6 */
     --destructive: 2 68% 54%;
     --destructive-foreground: 0 0% 98%;
+    /* Semantic status hues — lifted for obsidian surfaces. Use via bg-<tone>/12 text-<tone>. */
+    --success: 148 55% 62%;
+    --warning: 32 90% 62%;
+    --info: 208 86% 66%;
+    --review: 243 80% 78%;
     --border: 210 12% 20%; /* #2D343B */
     --input: 210 12% 20%;
     --ring: 160 84% 39%;
@@ -282,6 +292,10 @@ span[style*="--sdm-tbg"] {
   --color-accent-foreground: hsl(var(--accent-foreground));
   --color-destructive: hsl(var(--destructive));
   --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-success: hsl(var(--success));
+  --color-warning: hsl(var(--warning));
+  --color-info: hsl(var(--info));
+  --color-review: hsl(var(--review));
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));

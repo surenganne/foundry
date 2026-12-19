@@ -7,13 +7,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
 }));
-vi.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams("settings=agent-cwds"),
-}));
 const refresh = vi.fn();
+const replace = vi.fn();
 vi.mock("@/hooks/use-progress-router", () => ({
-  useRouter: () => ({ refresh }),
+  useRouter: () => ({ refresh, replace, push: vi.fn() }),
 }));
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 const updateProjectAction = vi.fn();
 vi.mock("../../actions", () => ({
   updateProjectAction: (...args: unknown[]) => updateProjectAction(...args),
@@ -36,11 +35,12 @@ vi.mock("@/components/project-agent-cwd-settings", () => ({
   }),
 }));
 
-vi.mock("../project-access-tab", () => ({
+vi.mock("../../dashboard/project-access-tab", () => ({
   ProjectAccessTab: () => <div data-testid="access-tab" />,
 }));
 
-import { ProjectSettingsModal } from "../project-settings-modal";
+import { GeneralPane } from "../general-pane";
+import { ProjectSettingsProvider } from "../project-settings-context";
 
 function stubProject(visibility: "public" | "private", accessLevel: "viewer" | "editor" | "admin") {
   vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => new Response(JSON.stringify({
@@ -49,19 +49,22 @@ function stubProject(visibility: "public" | "private", accessLevel: "viewer" | "
   }))));
 }
 
-function renderModal() {
-  return render(
-    <ProjectSettingsModal
-      projectUuid="project-1"
-      projectName="Project One"
-      projectDescription={null}
-    />,
+function Pane() {
+  return (
+    <ProjectSettingsProvider projectUuid="project-1">
+      <GeneralPane projectUuid="project-1" projectName="Project One" projectDescription={null} />
+    </ProjectSettingsProvider>
   );
 }
 
-describe("ProjectSettingsModal", () => {
+function renderModal() {
+  return render(<Pane />);
+}
+
+describe("Project settings General pane", () => {
   beforeEach(() => {
     refresh.mockReset();
+    replace.mockReset();
     updateProjectAction.mockReset();
     updateProjectAction.mockResolvedValue({ success: true });
     stubProject("public", "editor");
@@ -75,8 +78,6 @@ describe("ProjectSettingsModal", () => {
   it("fetches the caller's access and keeps settings editable on a public project", async () => {
     renderModal();
     await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/projects/project-1"));
-    expect(screen.getByRole("tab", { name: "projectAccess.tabs.general" })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "projectAccess.tabs.access" })).toBeInTheDocument();
     expect(screen.getByDisplayValue("Project One")).toBeEnabled();
     expect(screen.getByRole("button", { name: "projectSettings.saveChanges" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "common.delete" })).toBeEnabled();
@@ -110,11 +111,7 @@ describe("ProjectSettingsModal", () => {
   it("places Save Changes after cwd settings and announces a successful cwd save", async () => {
     const dispatchEvent = vi.spyOn(window, "dispatchEvent");
     render(
-      <ProjectSettingsModal
-        projectUuid="project-1"
-        projectName="Project One"
-        projectDescription={null}
-      />,
+      <Pane />,
     );
 
     const cwdSettings = screen.getByTestId("cwd-settings");
@@ -137,7 +134,7 @@ describe("ProjectSettingsModal", () => {
   it("keeps settings disabled (without the admin-only hint) while access is still loading", async () => {
     let release!: (r: Response) => void;
     vi.mocked(fetch).mockImplementationOnce(() => new Promise<Response>((r) => (release = r)));
-    render(<ProjectSettingsModal projectUuid="project-1" projectName="Project One" projectDescription={null} />);
+    render(<Pane />);
     const save = screen.getByRole("button", { name: "projectSettings.saveChanges" }) as HTMLButtonElement;
     expect(save.disabled).toBe(true);
     expect(screen.queryByTestId("settings-locked-hint")).toBeNull();
@@ -147,7 +144,7 @@ describe("ProjectSettingsModal", () => {
 
   it("fails closed when the access request fails (controls disabled, error shown)", async () => {
     vi.mocked(fetch).mockImplementationOnce(async () => new Response(JSON.stringify({ success: false }), { status: 500 }));
-    render(<ProjectSettingsModal projectUuid="project-1" projectName="Project One" projectDescription={null} />);
+    render(<Pane />);
     await screen.findByTestId("settings-access-failed");
     const save = screen.getByRole("button", { name: "projectSettings.saveChanges" }) as HTMLButtonElement;
     expect(save.disabled).toBe(true);

@@ -81,8 +81,8 @@ interface TaskDraft {
 
 // Priority color mapping (Industrial Humanist palette)
 const priorityColors: Record<string, { bg: string; text: string }> = {
-  high: { bg: "bg-[#FFEBEE] dark:bg-[#331619]", text: "text-[#C4574C] dark:text-[#F0897E]" },
-  medium: { bg: "bg-[#FFF3E0] dark:bg-[#3a2a12]", text: "text-[#E65100] dark:text-[#F0A050]" },
+  high: { bg: "bg-destructive/12 ", text: "text-destructive " },
+  medium: { bg: "bg-warning/12 ", text: "text-warning " },
   low: { bg: "bg-secondary", text: "text-muted-foreground" },
 };
 
@@ -97,11 +97,11 @@ const docTypeKeys: Record<string, string> = {
 
 // Document type icon and color configuration (subtitles use i18n keys)
 const docTypeConfig: Record<string, { icon: typeof FileText; bg: string; fg: string; subtitleKey: string }> = {
-  prd: { icon: FileText, bg: "bg-[#FFF3E0] dark:bg-[#3a2a12]", fg: "text-[#E07A5F] dark:text-[#F0A088]", subtitleKey: "proposals.docSubtitlePrd" },
-  tech_design: { icon: Code, bg: "bg-[#E8F0FE] dark:bg-[#152438]", fg: "text-[#4285F4] dark:text-[#7AB0F8]", subtitleKey: "proposals.docSubtitleTechDesign" },
-  adr: { icon: BookOpen, bg: "bg-[#E8F5E9] dark:bg-[#14281a]", fg: "text-[#4CAF50] dark:text-[#6FD18A]", subtitleKey: "proposals.docSubtitleAdr" },
-  spec: { icon: FileCheck, bg: "bg-[#F3E8FD] dark:bg-[#261636]", fg: "text-[#7C3AED] dark:text-[#B79AF0]", subtitleKey: "proposals.docSubtitleSpec" },
-  guide: { icon: BookMarked, bg: "bg-[#FFF8E1] dark:bg-[#33270f]", fg: "text-[#F9A825]", subtitleKey: "proposals.docSubtitleGuide" },
+  prd: { icon: FileText, bg: "bg-warning/12 ", fg: "text-primary ", subtitleKey: "proposals.docSubtitlePrd" },
+  tech_design: { icon: Code, bg: "bg-info/12 ", fg: "text-info ", subtitleKey: "proposals.docSubtitleTechDesign" },
+  adr: { icon: BookOpen, bg: "bg-success/12 ", fg: "text-success ", subtitleKey: "proposals.docSubtitleAdr" },
+  spec: { icon: FileCheck, bg: "bg-review/12 ", fg: "text-review ", subtitleKey: "proposals.docSubtitleSpec" },
+  guide: { icon: BookMarked, bg: "bg-warning/12 ", fg: "text-warning", subtitleKey: "proposals.docSubtitleGuide" },
 };
 
 // ===== DAG View Components =====
@@ -120,11 +120,11 @@ function TaskDraftNode({ data }: NodeProps<Node<TaskDraftNodeData>>) {
   const prio = priorityColors[data.priority || "medium"] || priorityColors.medium;
 
   return (
-    <div className="rounded-lg border-2 border-[#E5E2DC] dark:border-[#2a2a2e] bg-card px-4 py-3 shadow-sm min-w-[200px] max-w-[260px] cursor-pointer hover:border-primary transition-colors">
+    <div className="rounded-lg border-2 border-border bg-card px-4 py-3 shadow-sm min-w-[200px] max-w-[260px] cursor-pointer hover:border-primary transition-colors">
       <Handle type="target" position={Position.Top} className="!bg-primary !w-2 !h-2" />
       <div className="flex items-center gap-2 mb-1.5">
         {data.priority && (
-          <Badge className={`text-[10px] border-0 ${prio.bg} ${prio.text}`}>
+          <Badge className={`text-xs border-0 ${prio.bg} ${prio.text}`}>
             {t(`priority.${data.priority}`)}
           </Badge>
         )}
@@ -141,8 +141,8 @@ const dagNodeTypes = { taskDraftNode: TaskDraftNode };
 
 const defaultEdgeStyle = {
   animated: true,
-  style: { stroke: "#047857", strokeWidth: 2 },
-  markerEnd: { type: "arrowclosed" as const, color: "#047857" },
+  style: { stroke: "hsl(var(--primary))", strokeWidth: 2 },
+  markerEnd: { type: "arrowclosed" as const, color: "hsl(var(--primary))" },
 };
 
 function getLayoutedElements(
@@ -499,7 +499,7 @@ export function ProposalEditor({
   return (
     <>
       {/* Document Drafts Section */}
-      <Card className="border-[#E5E2DC] dark:border-[#2a2a2e] shadow-none rounded-2xl gap-0 py-0 overflow-hidden">
+      <Card className="border-border shadow-none rounded-2xl gap-0 py-0 overflow-hidden">
         <CardHeader className="flex-row items-center justify-between border-b border-secondary px-6 py-4">
           <div className="flex items-center gap-2.5">
             <FileText className="h-[18px] w-[18px] text-primary" />
@@ -515,7 +515,7 @@ export function ProposalEditor({
               variant="ghost"
               size="sm"
               onClick={openAddDocDialog}
-              className="h-7 gap-1 text-xs font-medium text-primary hover:bg-[#FFFBF8] dark:hover:bg-[#1e1d1b] hover:text-primary"
+              className="h-7 gap-1 text-xs font-medium text-primary hover:bg-accent  hover:text-primary"
             >
               <Plus className="h-3.5 w-3.5" />
               {t("proposals.addDocumentDraft")}
@@ -580,7 +580,7 @@ export function ProposalEditor({
                               size="sm"
                               onClick={() => handleDeleteDoc(doc)}
                               disabled={isPending}
-                              className="h-6 text-[11px] text-[#C4574C] dark:text-[#F0897E] hover:bg-[#FFEBEE] dark:hover:bg-[#331619] hover:text-[#C4574C]"
+                              className="h-6 text-[11px] text-destructive  hover:bg-destructive/20  hover:text-destructive"
                             >
                               {t("proposals.deleteDraft")}
                             </Button>
@@ -604,7 +604,7 @@ export function ProposalEditor({
           ) : (
             <div className="flex flex-col items-center gap-2 px-6 py-8">
               <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-secondary">
-                <FileText className="h-[18px] w-[18px] text-[#D0CCC4]" />
+                <FileText className="h-[18px] w-[18px] text-muted-foreground" />
               </div>
               <p className="text-[13px] text-muted-foreground">{t("proposals.emptyContainer")}</p>
             </div>
@@ -613,7 +613,7 @@ export function ProposalEditor({
       </Card>
 
       {/* Task Drafts Section */}
-      <Card className="border-[#E5E2DC] dark:border-[#2a2a2e] shadow-none rounded-2xl gap-0 py-0 overflow-hidden">
+      <Card className="border-border shadow-none rounded-2xl gap-0 py-0 overflow-hidden">
         <CardHeader className="flex-row items-center justify-between border-b border-secondary px-6 py-4">
           <div className="flex items-center gap-2.5">
             <ListTodo className="h-[18px] w-[18px] text-primary" />
@@ -658,7 +658,7 @@ export function ProposalEditor({
                   setSelectedTaskDraftUuid(null);
                   setShowCreateTaskPanel(true);
                 }}
-                className="h-7 gap-1 text-xs font-medium text-primary hover:bg-[#FFFBF8] dark:hover:bg-[#1e1d1b] hover:text-primary"
+                className="h-7 gap-1 text-xs font-medium text-primary hover:bg-accent  hover:text-primary"
               >
                 <Plus className="h-3.5 w-3.5" />
                 {t("proposals.addTaskDraft")}
@@ -687,18 +687,18 @@ export function ProposalEditor({
                         deletingIds.has(task.uuid) ? "opacity-0" : ""
                       } ${isSelected
                           ? "border-primary shadow-sm border"
-                          : "border-[#E5E2DC] dark:border-[#2a2a2e] hover:border-primary/50 border"
+                          : "border-border hover:border-primary/50 border"
                       }`}
                     >
                       {/* Top row: priority + story points */}
                       <div className="flex items-center justify-between">
                         {task.priority && (
-                          <Badge className={`text-[10px] font-semibold border-0 ${prio.bg} ${prio.text}`}>
+                          <Badge className={`text-xs font-semibold border-0 ${prio.bg} ${prio.text}`}>
                             {t(`priority.${task.priority}`)}
                           </Badge>
                         )}
                         {task.storyPoints != null && task.storyPoints > 0 && (
-                          <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground font-mono">
+                          <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground font-mono">
                             <Zap className="h-3 w-3 text-muted-foreground" />
                             {task.storyPoints} SP
                           </span>
@@ -716,13 +716,13 @@ export function ProposalEditor({
                       {/* Footer: AC count + dependencies */}
                       <div className="flex items-center gap-3 pt-0.5">
                         {acCount > 0 && (
-                          <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                            <ClipboardCheck className="h-3 w-3 text-[#4CAF50] dark:text-[#6FD18A]" />
+                          <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                            <ClipboardCheck className="h-3 w-3 text-success " />
                             {t("proposals.acCount", { count: acCount })}
                           </span>
                         )}
                         {depCount > 0 && (
-                          <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                          <span className="flex items-center gap-1 text-xs text-muted-foreground">
                             <GitBranch className="h-3 w-3" />
                             {t("proposals.depCount", { count: depCount })}
                           </span>
@@ -737,9 +737,9 @@ export function ProposalEditor({
               /* DAG View */
               <div className="h-[400px] relative">
                 {dagError && (
-                  <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10 rounded-lg bg-red-50 dark:bg-[#331619] border border-red-200 dark:border-[#5a2a2e] px-4 py-2 text-xs text-red-700 dark:text-[#F08078] shadow-sm">
+                  <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10 rounded-lg bg-destructive/12 border border-destructive/40 px-4 py-2 text-xs text-destructive">
                     {dagError}
-                    <button className="ml-2 font-medium hover:text-red-900 dark:hover:text-[#F0A0A0]" onClick={() => setDagError(null)}>x</button>
+                    <button type="button" aria-label={t("common.close")} className="ml-2 font-medium hover:underline focus-visible:ring-2 focus-visible:ring-ring" onClick={() => setDagError(null)}>x</button>
                   </div>
                 )}
                 <ReactFlow
@@ -760,7 +760,7 @@ export function ProposalEditor({
                   zoomOnPinch={true}
                   panOnDrag={true}
                 >
-                  <Background color={isDark ? "#2D343B" : "#DCE1E8"} gap={20} />
+                  <Background color="hsl(var(--border))" gap={20} />
                   <Controls
                     className="[&>button]:border-border [&>button]:bg-card [&>button]:text-foreground [&>button:hover]:bg-background"
                   />
@@ -770,7 +770,7 @@ export function ProposalEditor({
           ) : (
             <div className="flex flex-col items-center gap-2 px-6 py-8">
               <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-secondary">
-                <ListTodo className="h-[18px] w-[18px] text-[#D0CCC4]" />
+                <ListTodo className="h-[18px] w-[18px] text-muted-foreground" />
               </div>
               <p className="text-[13px] text-muted-foreground">{t("proposals.emptyContainer")}</p>
             </div>
@@ -792,7 +792,7 @@ export function ProposalEditor({
                 {t("proposals.documentType")}
               </Label>
               <Select value={docType} onValueChange={setDocType}>
-                <SelectTrigger className="border-[#E5E2DC] dark:border-[#2a2a2e]">
+                <SelectTrigger className="border-border">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -812,7 +812,7 @@ export function ProposalEditor({
                 value={docTitle}
                 onChange={(e) => setDocTitle(e.target.value)}
                 placeholder={t("proposals.titlePlaceholder")}
-                className="border-[#E5E2DC] dark:border-[#2a2a2e]"
+                className="border-border"
               />
             </div>
             <div>
@@ -822,27 +822,26 @@ export function ProposalEditor({
               <Textarea
                 value={docContent}
                 onChange={(e) => setDocContent(e.target.value)}
-                className="h-64 resize-none border-[#E5E2DC] dark:border-[#2a2a2e] font-mono"
+                className="h-64 resize-none border-border font-mono"
                 placeholder="# Document Title&#10;&#10;Write your content in Markdown..."
               />
             </div>
             {error && (
-              <div className="rounded-lg bg-[#FFEBEE] dark:bg-[#331619] p-3 text-sm text-[#C4574C] dark:text-[#F0897E]">{error}</div>
+              <div className="rounded-lg bg-destructive/12  p-3 text-sm text-destructive ">{error}</div>
             )}
             <div className="flex justify-end gap-3">
               <Button
                 variant="outline"
                 onClick={() => setShowDocDialog(false)}
                 disabled={isPending}
-                className="border-[#E5E2DC] dark:border-[#2a2a2e]"
+                className="border-border"
               >
                 {t("common.cancel")}
               </Button>
               <Button
                 onClick={handleSaveDoc}
                 disabled={isPending}
-                className="bg-primary text-white hover:bg-[#B56A42]"
-              >
+                >
                 {isPending ? t("common.saving") : t("common.save")}
               </Button>
             </div>

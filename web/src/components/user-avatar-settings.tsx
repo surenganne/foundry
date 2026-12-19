@@ -7,7 +7,6 @@ import { useAuth } from "@/contexts/auth-context";
 import { authFetch } from "@/lib/auth-client";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 const savedAvatarSchema = z.object({
   success: z.literal(true),
@@ -76,12 +75,12 @@ function AvatarEditor({ auth }: { auth: ReturnType<typeof useAuth> }) {
   }
 
   return (
-    <Card className="mb-8" aria-busy={auth.loading || saving}>
-      <CardHeader>
-        <CardTitle>{translate("title")}</CardTitle>
-        <CardDescription>{translate("description")}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <section className="space-y-4" aria-busy={auth.loading || saving}>
+      <div>
+        <h3 className="text-sm font-medium text-foreground">{translate("title")}</h3>
+        <p className="mt-1 text-sm text-muted-foreground">{translate("description")}</p>
+      </div>
+      <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-4">
           <UserAvatar
             userUuid={auth.user?.uuid}
@@ -106,7 +105,7 @@ function AvatarEditor({ auth }: { auth: ReturnType<typeof useAuth> }) {
             license: (text) => <a className="underline underline-offset-2" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">{text}</a>,
           })}
         </p>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }

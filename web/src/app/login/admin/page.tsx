@@ -64,7 +64,7 @@ function AdminLoginForm() {
   };
 
   return (
-    <FoundryAuthShell eyebrow="SUPER ADMIN ACCESS">
+    <FoundryAuthShell>
       <Card className="w-full max-w-[420px] border-border/80 shadow-sm">
         <CardContent className="p-10">
           {/* Logo Section */}

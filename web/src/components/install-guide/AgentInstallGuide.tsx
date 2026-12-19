@@ -67,15 +67,6 @@ export function AgentInstallGuide({ apiKey }: AgentInstallGuideProps) {
             <TabsTrigger value="dsh" className="shrink-0">
               {t("install.tabs.dsh")}
             </TabsTrigger>
-            <TabsTrigger value="hermes" className="shrink-0">
-              {t("install.tabs.hermes")}
-            </TabsTrigger>
-            <TabsTrigger value="pi" className="shrink-0">
-              {t("install.tabs.pi")}
-            </TabsTrigger>
-            <TabsTrigger value="openclaw" className="shrink-0">
-              {t("install.tabs.openClaw")}
-            </TabsTrigger>
             <TabsTrigger value="other" className="shrink-0">
               {t("install.tabs.other")}
             </TabsTrigger>
@@ -335,36 +326,6 @@ export function AgentInstallGuide({ apiKey }: AgentInstallGuideProps) {
             {profileStep}
           </TabsContent>
 
-          {/* Pi Tab */}
-          <TabsContent value="pi" className="mt-4 space-y-4">
-            <div>
-              <h3 className="mb-2 text-sm font-medium text-foreground">
-                {t("install.pi.step1Title")}
-              </h3>
-              <CodeBlock
-                language="bash"
-                code={`export FOUNDRY_URL="${origin}"\nexport FOUNDRY_API_KEY="${displayKey}"`}
-              />
-              <p className="mt-2 text-xs text-muted-foreground">
-                {t("install.pi.step1Tip")}
-              </p>
-            </div>
-
-            <div>
-              <h3 className="mb-2 text-sm font-medium text-foreground">
-                {t("install.pi.step2Title")}
-              </h3>
-              <CodeBlock
-                language="bash"
-                code={`git clone https://github.com/surenganne/foundry && cd foundry\nnode cli/foundry.mjs agents add --agents pi`}
-              />
-              <p className="mt-2 text-xs text-muted-foreground">
-                {t("install.pi.step2Tip")}
-              </p>
-            </div>
-
-            {profileStep}
-          </TabsContent>
 
           {/* dsh Tab */}
           <TabsContent value="dsh" className="mt-4 space-y-4">
@@ -484,118 +445,7 @@ export function AgentInstallGuide({ apiKey }: AgentInstallGuideProps) {
             </Collapsible>
           </TabsContent>
 
-          {/* OpenClaw Tab */}
-          <TabsContent value="openclaw" className="mt-4 space-y-4">
-            <div>
-              <h3 className="mb-2 text-sm font-medium text-foreground">
-                {t("install.openClaw.step1Title")}
-              </h3>
-              <CodeBlock
-                language="bash"
-                code="openclaw plugins install @foundry/openclaw-plugin"
-              />
-            </div>
 
-            <div>
-              <h3 className="mb-2 text-sm font-medium text-foreground">
-                {t("install.openClaw.step2Title")}
-              </h3>
-              <CodeBlock
-                language="json"
-                code={`{
-  "hooks": { "enabled": true, "token": "<your-token>" },
-  "plugins": {
-    "enabled": true,
-    "entries": {
-      "foundry-openclaw-plugin": {
-        "enabled": true,
-        "config": {
-          "foundryUrl": "${origin}",
-          "apiKey": "${displayKey}",
-          "autoStart": true
-        }
-      }
-    }
-  }
-}`}
-              />
-            </div>
-
-            <div>
-              <h3 className="mb-2 text-sm font-medium text-foreground">
-                {t("install.openClaw.step3Title")}
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                {t("install.openClaw.step3Desc")}
-              </p>
-            </div>
-
-            {/* Troubleshooting collapsible */}
-            <Collapsible>
-              <CollapsibleTrigger className="flex w-full items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-                <ChevronDown className="size-4 transition-transform duration-200 [[data-state=open]>&]:rotate-180" />
-                {t("install.openClaw.troubleshootingTitle")}
-              </CollapsibleTrigger>
-              <CollapsibleContent>
-                <div className="mt-2 rounded-md border border-amber-500/20 bg-amber-500/5 p-3">
-                  <p className="text-sm font-medium text-amber-600 dark:text-amber-400">
-                    {t("install.openClaw.troubleshootingError")}
-                  </p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {t("install.openClaw.troubleshootingFix")}
-                  </p>
-                </div>
-              </CollapsibleContent>
-            </Collapsible>
-          </TabsContent>
-
-          {/* Hermes Tab */}
-          <TabsContent value="hermes" className="mt-4 space-y-4">
-            <div>
-              <h3 className="mb-2 text-sm font-medium text-foreground">
-                {t("install.hermes.step1Title")}
-              </h3>
-              <p className="mb-2 text-sm text-muted-foreground">
-                {t("install.hermes.step1Desc")}{" "}
-                <a
-                  href="https://hermes-agent.nousresearch.com/docs/getting-started/installation"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary underline-offset-4 hover:underline"
-                >
-                  {t("install.hermes.step1Link")}
-                </a>
-              </p>
-              <CodeBlock language="bash" code="hermes --version" />
-            </div>
-
-            <div>
-              <h3 className="mb-2 text-sm font-medium text-foreground">
-                {t("install.hermes.step2Title")}
-              </h3>
-              <CodeBlock
-                language="bash"
-                code={`export FOUNDRY_URL="${origin}"\nexport FOUNDRY_API_KEY="${displayKey}"\ngit clone https://github.com/surenganne/foundry ~/foundry\ncd /path/to/your/repo\nnode ~/foundry/cli/foundry.mjs agents add --agents hermes`}
-              />
-              <p className="mt-2 text-xs text-muted-foreground">
-                {t("install.hermes.step2Tip")}
-              </p>
-            </div>
-
-            <div>
-              <h3 className="mb-2 text-sm font-medium text-foreground">
-                {t("install.hermes.step3Title")}
-              </h3>
-              <CodeBlock
-                language="bash"
-                code={`hermes gateway install
-hermes gateway start`}
-              />
-              <p className="mt-2 text-xs text-muted-foreground">
-                {t("install.hermes.step3Tip")}
-              </p>
-            </div>
-          </TabsContent>
 
           {/* Other Agents Tab */}
           <TabsContent value="other" className="mt-4 space-y-4">

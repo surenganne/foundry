@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
   }),
 }));
 
-vi.mock("next/navigation", () => ({ notFound: mocks.notFound, redirect: mocks.redirect }));
+vi.mock("next/navigation", () => ({ notFound: mocks.notFound, redirect: mocks.redirect, usePathname: () => "/projects/p/dashboard" }));
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 vi.mock("@/lib/api-client", () => ({ apiCall: mocks.apiCall }));
 
@@ -72,10 +72,12 @@ describe("projects/[uuid] layout", () => {
     await expect(renderLayout()).rejects.toThrow("NEXT_NOT_FOUND");
   });
 
-  it.each(["editor", "admin"])("renders children unchanged for level %s", async (level) => {
+  it.each(["editor", "admin"])("renders the project header and children without a banner for level %s", async (level) => {
     stub({ project: ok({ ...PROJECT, accessLevel: level }) });
     const html = await renderLayout();
-    expect(html).toBe("<p>child-content</p>");
+    expect(html).toContain("<p>child-content</p>");
+    expect(html).toContain("projectNav.ariaLabel");
+    expect(html).not.toContain("project-read-only-banner");
     expect(mocks.notFound).not.toHaveBeenCalled();
   });
 

@@ -246,7 +246,7 @@ export function AssignTaskModal({
           <Button
             onClick={handleSubmit}
             disabled={isLoading || !canSubmit}
-            className="bg-primary hover:bg-[#B56A42] text-white"
+            className="bg-primary hover:bg-primary/90 text-white"
           >
             {isLoading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -275,16 +275,16 @@ export function AssignTaskModal({
 
           {/* Current Assignee (if assigned) */}
           {isAssigned && (
-            <div className="rounded-lg bg-[#E3F2FD] dark:bg-[#13253a] p-3">
-              <p className="text-xs text-[#1976D2] dark:text-[#5AA9F0]">
+            <div className="rounded-lg bg-info/12  p-3">
+              <p className="text-xs text-info ">
                 {t("common.currentAssignee")}: <span className="font-medium">{task.assignee?.name}</span>
               </p>
             </div>
           )}
 
           {error && (
-            <div className="rounded-lg bg-[#FEE2E2] dark:bg-[#331619] p-3">
-              <p className="text-xs text-[#D32F2F] dark:text-[#F08078]">{error}</p>
+            <div className="rounded-lg bg-destructive/12  p-3">
+              <p className="text-xs text-destructive ">{error}</p>
             </div>
           )}
 
@@ -294,7 +294,7 @@ export function AssignTaskModal({
 
           {isLoadingData ? (
             <div className="flex items-center justify-center py-8">
-              <Loader2 className="h-6 w-6 animate-spin text-[#9A9A9A]" />
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : (
             <RadioGroup
@@ -306,7 +306,7 @@ export function AssignTaskModal({
               <div
                 className={`rounded-[10px] p-4 transition-colors cursor-pointer ${
                   selectedOption === "self"
-                    ? "bg-[#FDF8F6] dark:bg-[#201d1b] border-2 border-primary"
+                    ? "bg-secondary/50  border-2 border-primary"
                     : "bg-card border border-border hover:border-primary/50"
                 }`}
                 onClick={() => setSelectedOption("self")}
@@ -326,7 +326,7 @@ export function AssignTaskModal({
               <div
                 className={`rounded-[10px] p-4 transition-colors ${
                   selectedOption === "agent"
-                    ? "bg-[#FDF8F6] dark:bg-[#201d1b] border-2 border-primary"
+                    ? "bg-secondary/50  border-2 border-primary"
                     : "bg-card border border-border"
                 }`}
               >
@@ -360,11 +360,11 @@ export function AssignTaskModal({
                         plainly with no pin (a plain notification, no wake). */}
                     {selectedAgentUuid && (
                       <div className="space-y-2">
-                        <span className="text-[11px] font-medium uppercase tracking-wide text-[#9A9A9A]">
+                        <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                           {t("assignInstance.workingDirectory")}
                         </span>
                         {isLoadingInstances ? (
-                          <div className="flex items-center gap-2 py-2 text-xs text-[#9A9A9A]">
+                          <div className="flex items-center gap-2 py-2 text-xs text-muted-foreground">
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
                             {t("assignInstance.loadingInstances")}
                           </div>
@@ -385,7 +385,7 @@ export function AssignTaskModal({
                           />
                         )}
                         {resolvedTarget?.source !== "project_fixed" && (
-                          <div className="flex items-start gap-1.5 text-[11px] leading-relaxed text-[#9A8C7E]">
+                          <div className="flex items-start gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
                             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
                             <span>{t("assignInstance.pinNote")}</span>
                           </div>
@@ -400,7 +400,7 @@ export function AssignTaskModal({
               <div
                 className={`rounded-[10px] p-4 transition-colors ${
                   selectedOption === "user"
-                    ? "bg-[#FDF8F6] dark:bg-[#201d1b] border-2 border-primary"
+                    ? "bg-secondary/50  border-2 border-primary"
                     : "bg-card border border-border"
                 }`}
               >
@@ -434,7 +434,7 @@ export function AssignTaskModal({
                             </SelectItem>
                           ))
                         ) : (
-                          <div className="px-3 py-2 text-xs text-[#9A9A9A]">
+                          <div className="px-3 py-2 text-xs text-muted-foreground">
                             {t("tasks.noUsersAvailable")}
                           </div>
                         )}
@@ -449,7 +449,7 @@ export function AssignTaskModal({
                 <div
                   className={`rounded-[10px] p-4 transition-colors cursor-pointer ${
                     selectedOption === "release"
-                      ? "bg-[#FDF8F6] dark:bg-[#201d1b] border-2 border-primary"
+                      ? "bg-secondary/50  border-2 border-primary"
                       : "bg-card border border-border hover:border-primary/50"
                   }`}
                   onClick={() => setSelectedOption("release")}

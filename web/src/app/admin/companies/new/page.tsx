@@ -92,7 +92,7 @@ export default function NewCompanyPage() {
 
   if (bootstrap) {
     return (
-      <div className="min-h-full bg-background px-8 py-6">
+      <div className="mx-auto min-h-full w-full max-w-3xl bg-background px-8 py-8">
         <Card>
           <CardHeader>
             <CardTitle>{t("admin.localBootstrap.created", { name: bootstrap.company.name })}</CardTitle>
@@ -124,7 +124,7 @@ export default function NewCompanyPage() {
   }
 
   return (
-    <div className="min-h-full bg-background px-8 py-6">
+    <div className="mx-auto min-h-full w-full max-w-3xl bg-background px-8 py-8">
       {/* Back Link */}
       <div className="mb-6">
         <Link href="/admin/companies">

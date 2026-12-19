@@ -106,7 +106,7 @@ function DetailField({
 }) {
   return (
     <div>
-      <div className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+      <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
         {label}
       </div>
       <div
@@ -161,13 +161,13 @@ function InstanceIdentity({
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-1.5">
       <span
-        className={`inline-flex max-w-full items-center gap-1.5 rounded-md bg-[#F1ECE3] dark:bg-[#201e1a] px-2 py-0.5 ${
+        className={`inline-flex max-w-full items-center gap-1.5 rounded-md bg-secondary  px-2 py-0.5 ${
           cwdFmt.isUnknown ? "italic text-muted-foreground" : "text-muted-foreground"
         }`}
         title={`${th("cwdAriaLabel")}: ${cwdTitle}`}
         aria-label={`${th("cwdAriaLabel")}: ${cwdTitle}`}
       >
-        <Folder className="h-3 w-3 shrink-0 text-[#9A8C7E]" aria-hidden />
+        <Folder className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
         <span className="truncate font-mono text-[11px] font-medium">
           {cwdLabel}
         </span>
@@ -457,7 +457,7 @@ export function TranscriptView({
             {sessionEnded && (
               <Badge
                 variant="secondary"
-                className="border-0 bg-[#F0EDE8] dark:bg-[#1f1e1c] px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
+                className="border-0 bg-secondary  px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
               >
                 {t("statusEnded")}
               </Badge>
@@ -470,7 +470,7 @@ export function TranscriptView({
                 variant="secondary"
                 data-testid="running-in-terminal"
                 title={terminalTitle || undefined}
-                className="gap-1 border-0 bg-[#FBF0E8] dark:bg-[#2a211b] px-2 py-0.5 text-[11px] font-medium text-primary"
+                className="gap-1 border-0 bg-secondary/50  px-2 py-0.5 text-[11px] font-medium text-primary"
               >
                 <SquareTerminal className="h-3 w-3" aria-hidden />
                 {t("runningInTerminal")}
@@ -537,7 +537,7 @@ export function TranscriptView({
           </div>
           {displayConnection && (
             <CollapsibleContent>
-              <div className="mt-3 flex flex-col gap-3 rounded-xl border border-[#EFEBE4] dark:border-[#2a2a2e] bg-[#FCFBF8] dark:bg-[#1e1d1b] p-4">
+              <div className="mt-3 flex flex-col gap-3 rounded-xl border border-border  bg-secondary/50  p-4">
                 <IdentityBlock connection={displayConnection} size="sm" />
                 <div className="grid grid-cols-2 gap-3">
                   {originOnline && (
@@ -562,17 +562,17 @@ export function TranscriptView({
           )}
         </Collapsible>
       </div>
-      <div className="h-px w-full bg-[#EFEBE4] dark:bg-[#201e1b]" />
+      <div className="h-px w-full bg-secondary " />
 
       {/* Body */}
       {error ? (
         // Distinct error card — never a silent empty (no-silent-error contract).
         <div className="flex flex-1 items-center justify-center p-8">
-          <Card className="items-center gap-3 rounded-2xl border-[#E7D9C9] dark:border-[#33302a] bg-[#FFF9F3] dark:bg-[#2a2113] p-8 text-center shadow-none">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#D9770615]">
-              <WifiOff className="h-6 w-6 text-[#B45309] dark:text-[#E0A34E]" />
+          <Card className="items-center gap-3 rounded-2xl border-border  bg-secondary/50  p-8 text-center shadow-none">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-warning/10">
+              <WifiOff className="h-6 w-6 text-warning " />
             </div>
-            <h4 className="text-base font-semibold text-[#92400E] dark:text-[#E0A34E]">
+            <h4 className="text-base font-semibold text-warning ">
               {t("loadErrorTitle")}
             </h4>
             <p className="max-w-md text-[13px] leading-relaxed text-muted-foreground">
@@ -622,7 +622,7 @@ export function TranscriptView({
                   size="sm"
                   onClick={onLoadEarlier}
                   disabled={loadingEarlier}
-                  className="h-8 gap-1.5 rounded-lg text-[12px] font-medium text-primary hover:bg-[#FBF4EF] dark:hover:bg-[#26241f] hover:text-primary"
+                  className="h-8 gap-1.5 rounded-lg text-[12px] font-medium text-primary hover:bg-accent  hover:text-primary"
                 >
                   {loadingEarlier ? (
                     <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden />

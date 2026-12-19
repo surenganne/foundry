@@ -7,19 +7,11 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
-  ArrowLeft,
-  ChevronDown,
-  LayoutDashboard,
-  FileText,
-  Tags,
-  CheckSquare,
-  Activity,
   FolderKanban,
   ClipboardCheck,
   Settings,
   LogOut,
   Menu,
-  Network,
 } from "lucide-react";
 import { authFetch, logout as authLogout, clearUserManager } from "@/lib/auth-client";
 import { PixelCanvasWidget } from "@/components/pixel-canvas-widget";
@@ -45,8 +37,7 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { GlobalSearch } from "@/components/global-search";
 import { PageTransition } from "@/components/page-transition";
 import { Toaster } from "@/components/ui/sonner";
-import { motion, AnimatePresence } from "framer-motion";
-import { dropdownVariants } from "@/lib/animation";
+import { motion } from "framer-motion";
 import { clientLogger } from "@/lib/logger-client";
 
 interface User {
@@ -114,9 +105,7 @@ export default function DashboardLayout({
   const t = useTranslations();
   const [user, setUser] = useState<User | null>(null);
   const [currentProject, setCurrentProject] = useState<CurrentProject | null>(null);
-  const [siblingProjects, setSiblingProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
-  const [projectMenuOpen, setProjectMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -168,11 +157,10 @@ export default function DashboardLayout({
 
   useEffect(() => { checkSession(); }, []);
 
-  // Fetch current project + sibling projects when URL changes
+  // Fetch current project (for the search scope) when URL changes
   useEffect(() => {
     if (!currentProjectUuid || isGlobalPage) {
       setCurrentProject(null);
-      setSiblingProjects([]);
       return;
     }
 
@@ -190,22 +178,6 @@ export default function DashboardLayout({
           groupUuid: data.data.groupUuid ?? null,
         };
         setCurrentProject(proj);
-
-        // Fetch sibling projects from the same group
-        if (proj.groupUuid) {
-          const groupRes = await authFetch(`/api/project-groups/${proj.groupUuid}`);
-          if (!groupRes.ok || cancelled) return;
-          const groupData = await groupRes.json();
-          if (groupData.success && !cancelled) {
-            setSiblingProjects(
-              (groupData.data.projects || []).filter(
-                (p: Project) => p.uuid !== currentProjectUuid
-              )
-            );
-          }
-        } else {
-          setSiblingProjects([]);
-        }
       } catch (error) {
         clientLogger.error("Failed to fetch current project:", error);
       }
@@ -262,11 +234,6 @@ export default function DashboardLayout({
     setLoading(false);
   };
 
-  const selectProject = (project: Project) => {
-    setProjectMenuOpen(false);
-    router.push(`/projects/${project.uuid}/dashboard`);
-  };
-
   const handleLogout = async () => {
     try {
       await authLogout();
@@ -283,18 +250,6 @@ export default function DashboardLayout({
       </div>
     );
   }
-
-  // Project navigation items - build URLs using UUIDs
-  const getProjectNavItems = (projectUuid: string) => [
-    { href: `/projects/${projectUuid}/dashboard`, label: t("nav.overview"), icon: LayoutDashboard },
-    // Ideas list page removed — idea browsing lives in the Dashboard (Overview).
-    // The /ideas RESTful URLs are 308-redirected to the Dashboard in middleware.
-    { href: `/projects/${projectUuid}/documents`, label: t("nav.documents"), icon: FileText },
-    { href: `/projects/${projectUuid}/proposals`, label: t("nav.proposals"), icon: Tags },
-    { href: `/projects/${projectUuid}/tasks`, label: t("nav.tasks"), icon: CheckSquare },
-    { href: `/projects/${projectUuid}/graph`, label: t("nav.graph"), icon: Network },
-    { href: `/projects/${projectUuid}/activity`, label: t("nav.activity"), icon: Activity },
-  ];
 
   // Global navigation items.
   // Note: the former /agent-connections page + its RadioTower nav item were
@@ -316,7 +271,8 @@ export default function DashboardLayout({
     }
     // For /projects list page
     if (href === "/projects") {
-      return pathname === "/projects";
+      // Stays lit inside a project or group — the sidebar is workspace-level.
+      return pathname === "/projects" || pathname.startsWith("/projects/") || pathname.startsWith("/project-groups");
     }
     return pathname === href || pathname.startsWith(href + "/");
   };
@@ -328,34 +284,23 @@ export default function DashboardLayout({
     const navIconSize = mobile ? "h-5 w-5" : "h-4 w-4";
     const navGap = mobile ? "gap-1.5" : "gap-1";
     const navItemPy = mobile ? "h-10" : "";
-    const smallTextSize = mobile ? "text-[13px]" : "text-[11px]";
     const profileNameSize = mobile ? "text-[15px]" : "text-[13px]";
     const profileEmailSize = mobile ? "text-[12px]" : "text-[11px]";
 
     return (
     <>
-      {/* Subtle Forged Emerald ambient glow matching Onboarding */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -left-20 -top-20 h-48 w-48 rounded-full bg-emerald-500/15 blur-3xl"
-      />
-      <div className="relative z-10 flex flex-col gap-6 p-5">
+      <div className="relative z-10 flex flex-col gap-4 p-4">
         {/* Logo + Notification Bell */}
         <div className="flex items-center justify-between">
-          <Link href="/projects" className="group flex items-center gap-2.5">
+          <Link href="/projects" className="group flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <img
               src="/foundry-icon.png"
               alt="Foundry"
-              className="h-8 w-8 rounded-lg ring-1 ring-white/15 transition-transform group-hover:scale-105"
+              className="h-7 w-7 rounded-lg ring-1 ring-white/15"
             />
-            <div className="leading-tight">
-              <span className="block text-[15px] font-semibold tracking-tight text-white">
-                {t("common.appName")}
-              </span>
-              <span className="block font-mono text-[10px] font-medium uppercase tracking-wider text-emerald-400/85">
-                AI-DLC
-              </span>
-            </div>
+            <span className="text-[15px] font-semibold tracking-tight text-white">
+              {t("common.appName")}
+            </span>
           </Link>
           <div className="hidden md:block">
             <NotificationBell />
@@ -372,137 +317,39 @@ export default function DashboardLayout({
           />
         )}
 
-        {/* Navigation */}
+        {/* Workspace navigation only — project sections live in the project bar. */}
         <nav className={`flex flex-col ${navGap}`}>
-          {isProjectContext && currentProjectUuid ? (
-            <>
-              {/* Back to Projects */}
-              <Link href="/projects">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className={`w-full justify-start gap-2.5 text-muted-foreground hover:text-foreground ${navTextSize} ${navItemPy}`}
-                >
-                  <ArrowLeft className={mobile ? "h-4 w-4" : "h-3 w-3"} />
-                  {t("nav.backToProjects")}
-                </Button>
-              </Link>
-
-              {/* Current Project Selector */}
-              {currentProject && (
-                <div className="relative mt-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => siblingProjects.length > 0 && setProjectMenuOpen(!projectMenuOpen)}
-                    className={`w-full justify-between px-3 py-1.5 ${siblingProjects.length === 0 ? "cursor-default" : ""}`}
-                  >
-                    <span className={`truncate font-semibold uppercase tracking-wider text-foreground ${smallTextSize}`}>
-                      {currentProject.name}
-                    </span>
-                    {siblingProjects.length > 0 && (
-                      <ChevronDown
-                        className={`h-3 w-3 text-muted-foreground transition-transform ${projectMenuOpen ? "rotate-180" : ""}`}
-                      />
-                    )}
-                  </Button>
-                  <AnimatePresence>
-                    {projectMenuOpen && siblingProjects.length > 0 && (
-                      <motion.div
-                        variants={dropdownVariants}
-                        initial="initial"
-                        animate="animate"
-                        exit="exit"
-                        className="absolute left-0 right-0 top-full z-10 mt-1 origin-top rounded-lg border border-border bg-card py-1 shadow-lg"
-                      >
-                        {siblingProjects.map((project) => (
-                          <Button
-                            key={project.uuid}
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => selectProject(project)}
-                            className={`w-full justify-start px-3 py-2 ${navTextSize} [&>*]:truncate text-muted-foreground`}
-                          >
-                            <span className="truncate">{project.name}</span>
-                          </Button>
-                        ))}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              )}
-
-              {/* Project Navigation Items */}
-              <div className={`mt-2 flex flex-col ${navGap}`}>
-                {getProjectNavItems(currentProjectUuid).map((item) => {
-                  const isActive = isNavActive(item.href);
-                  const Icon = item.icon;
-                  return (
-                    <Link key={item.href} href={item.href}>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className={`relative w-full justify-start gap-2.5 ${navTextSize} ${navItemPy} ${
-                          isActive
-                            ? "font-medium text-foreground"
-                            : "text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        {isActive && (
-                          <motion.div
-                            layoutId="nav-active"
-                            className="absolute inset-0 rounded-lg border border-emerald-500/25 bg-emerald-500/12"
-                            transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                          />
-                        )}
-                        <span className="relative flex items-center gap-2.5">
-                          <Icon
-                            className={`${navIconSize} ${isActive ? "text-primary" : ""}`}
-                          />
-                          {item.label}
-                        </span>
-                      </Button>
-                    </Link>
-                  );
-                })}
-              </div>
-            </>
-          ) : (
-            <>
-              {/* Global Navigation Items */}
-              <div className={`flex flex-col ${navGap}`}>
-                {globalNavItems.map((item) => {
-                  const isActive = isNavActive(item.href);
-                  const Icon = item.icon;
-                  return (
-                    <Link key={item.href} href={item.href}>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className={`relative w-full justify-start gap-2.5 ${navTextSize} ${navItemPy} ${
-                          isActive
-                            ? "font-medium text-foreground"
-                            : "text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        {isActive && (
-                          <motion.div
-                            layoutId="nav-active"
-                            className="absolute inset-0 rounded-lg border border-emerald-500/25 bg-emerald-500/12"
-                            transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                          />
-                        )}
-                        <span className="relative flex items-center gap-2.5">
-                          <Icon className={`${navIconSize} ${isActive ? "text-primary" : ""}`} />
-                          {item.label}
-                        </span>
-                      </Button>
-                    </Link>
-                  );
-                })}
-              </div>
-            </>
-          )}
+          {globalNavItems.map((item) => {
+            const isActive = isNavActive(item.href);
+            const Icon = item.icon;
+            return (
+              <Button
+                key={item.href}
+                asChild
+                variant="ghost"
+                size="sm"
+                className={`relative w-full justify-start gap-2.5 ${navTextSize} ${navItemPy} ${
+                  isActive
+                    ? "font-medium text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Link href={item.href} aria-current={isActive ? "page" : undefined}>
+                  {isActive && (
+                    <motion.div
+                      layoutId="nav-active"
+                      className="absolute inset-0 rounded-lg border border-primary/25 bg-primary/12"
+                      transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                    />
+                  )}
+                  <span className="relative flex items-center gap-2.5">
+                    <Icon className={`${navIconSize} ${isActive ? "text-primary" : ""}`} />
+                    {item.label}
+                  </span>
+                </Link>
+              </Button>
+            );
+          })}
         </nav>
       </div>
 
@@ -541,7 +388,7 @@ export default function DashboardLayout({
             {isNavActive("/settings") && (
               <motion.div
                 layoutId="nav-active"
-                className="absolute inset-0 rounded-lg border border-emerald-500/25 bg-emerald-500/12"
+                className="absolute inset-0 rounded-lg border border-primary/25 bg-primary/12"
                 transition={{ type: "spring", stiffness: 500, damping: 30 }}
               />
             )}
@@ -633,7 +480,7 @@ export default function DashboardLayout({
     <DaemonPresenceEntry />
     <div className="flex min-h-screen bg-background">
       {/* Mobile Header - visible below md */}
-      <header className="dark fixed top-0 left-0 right-0 z-30 border-b border-white/10 bg-[#0F1215] text-foreground md:hidden">
+      <header className="dark fixed top-0 left-0 right-0 z-30 border-b border-white/10 bg-background text-foreground md:hidden">
         <div className="flex h-14 items-center justify-between px-4">
           <button onClick={() => setMobileMenuOpen(true)} aria-label={t("nav.openMenu")}>
             <Menu className="h-5 w-5 text-muted-foreground" />
@@ -656,7 +503,7 @@ export default function DashboardLayout({
 
       {/* Mobile Drawer */}
       <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-        <SheetContent side="left" className="dark w-[280px] border-r border-white/10 bg-[#0F1215] p-0 text-foreground">
+        <SheetContent side="left" className="dark w-[280px] border-r border-white/10 bg-background p-0 text-foreground">
           <div className="flex h-full flex-col justify-between overflow-y-auto">
             <SidebarContent mobile />
           </div>
@@ -664,7 +511,7 @@ export default function DashboardLayout({
       </Sheet>
 
       {/* Desktop Sidebar - hidden below md */}
-      <aside className="dark relative hidden md:sticky md:top-0 md:flex h-screen w-[248px] flex-shrink-0 flex-col justify-between overflow-x-hidden overflow-y-auto border-r border-white/10 bg-[#0F1215] text-foreground">
+      <aside className="dark relative hidden md:sticky md:top-0 md:flex h-screen w-56 flex-shrink-0 flex-col justify-between overflow-x-hidden overflow-y-auto border-r border-white/10 bg-background text-foreground">
         <SidebarContent />
       </aside>
 
@@ -672,7 +519,7 @@ export default function DashboardLayout({
       {/* SSE: project pages get project-scoped events, /projects and /project-groups get company-wide, /settings gets none */}
       {isProjectContext && currentProjectUuid ? (
         <RealtimeProvider projectUuid={currentProjectUuid}>
-          <main className="flex-1 flex flex-col overflow-auto pt-14 md:pt-0"><div className={`mx-auto w-full flex-1 flex flex-col ${isFullWidthPage ? "" : "max-w-[1200px]"}`}><PageTransition>{children}</PageTransition></div></main>
+          <main className="flex-1 flex flex-col overflow-auto pt-14 md:pt-0"><div className={`mx-auto w-full flex-1 flex flex-col ${isProjectContext || isFullWidthPage ? "" : "max-w-[1200px]"}`}><PageTransition>{children}</PageTransition></div></main>
           <PixelCanvasWidget
             projectUuid={currentProjectUuid}
             projectName={currentProject?.name || ""}
@@ -680,10 +527,10 @@ export default function DashboardLayout({
         </RealtimeProvider>
       ) : pathname === "/projects" || pathname.startsWith("/project-groups") ? (
         <RealtimeProvider>
-          <main className="flex-1 flex flex-col overflow-auto pt-14 md:pt-0"><div className={`mx-auto w-full flex-1 flex flex-col ${isFullWidthPage ? "" : "max-w-[1200px]"}`}><PageTransition>{children}</PageTransition></div></main>
+          <main className="flex-1 flex flex-col overflow-auto pt-14 md:pt-0"><div className={`mx-auto w-full flex-1 flex flex-col ${isProjectContext || isFullWidthPage ? "" : "max-w-[1200px]"}`}><PageTransition>{children}</PageTransition></div></main>
         </RealtimeProvider>
       ) : (
-        <main className="flex-1 flex flex-col overflow-auto pt-14 md:pt-0"><div className={`mx-auto w-full flex-1 flex flex-col ${isFullWidthPage ? "" : "max-w-[1200px]"}`}><PageTransition>{children}</PageTransition></div></main>
+        <main className="flex-1 flex flex-col overflow-auto pt-14 md:pt-0"><div className={`mx-auto w-full flex-1 flex flex-col ${isProjectContext || isFullWidthPage ? "" : "max-w-[1200px]"}`}><PageTransition>{children}</PageTransition></div></main>
       )}
     </div>
     </PixelActivityProvider>

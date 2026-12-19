@@ -19,7 +19,7 @@ export function ConversationExecutionControl({
   if (execution.interruptedReason !== "crash") return null;
   return (
     <>
-      <span className="text-[11px] font-medium text-[#B45309] dark:text-[#E0A34E]">
+      <span className="text-[11px] font-medium text-warning ">
         {t("execCrashExited")}
       </span>
       <ResumeButton exec={execution} />

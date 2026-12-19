@@ -9,7 +9,6 @@ describe("audited project avatar slots", () => {
   it.each([
     ["dashboard/panels/assignee-section.tsx", "assignee"],
     ["dashboard/panels/task-list-view.tsx", "task.assignee"],
-    ["ideas/idea-detail-panel.tsx", "idea.assignee"],
     ["tasks/task-detail-panel.tsx", "task.assignee"],
     ["tasks/kanban-board.tsx", "task.assignee"],
     ["ideas/assign-idea-modal.tsx", "user"],
@@ -25,7 +24,7 @@ describe("audited project avatar slots", () => {
   });
 
   it("retains semantic actions, creator categories, project initials, and text-only member/assignee rows", () => {
-    expect(source("ideas/idea-detail-panel.tsx")).toContain('<User className="h-4 w-4" />');
+    expect(source("dashboard/panels/assignee-section.tsx")).toContain("UserIdentityAvatar");
     expect(source("tasks/task-detail-panel.tsx")).toContain('<User className="mr-2 h-4 w-4" />');
     expect(source("proposals/[proposalUuid]/page.tsx")).toContain('<><User className="h-3 w-3 text-muted-foreground" />{t("common.user")}</>');
     expect(source("../page.tsx")).toContain("getProjectInitials(project.name)");

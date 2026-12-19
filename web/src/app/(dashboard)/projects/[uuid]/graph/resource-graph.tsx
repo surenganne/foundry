@@ -33,12 +33,12 @@
 // Edge direction mirrors the aggregation contract — `from` → source,
 // `to` → target — so the arrowhead lands on the downstream entity in every
 // kind:
-//   lineage : parentIdea -> childIdea     (violet  #7C4DFF)
-//   derive  : source     -> derivative    (neutral #CFC6B6)
-//   depends : dependsOn  -> dependent     (amber   #E8833A)
+//   lineage : parentIdea -> childIdea     (review tone)
+//   derive  : source     -> derivative    (neutral tone)
+//   depends : dependsOn  -> dependent     (warning tone)
 
+import { TONE_SOLID } from "@/lib/status-tone";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { CSSProperties } from "react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import {
@@ -86,6 +86,7 @@ import { TaskDetailPanel } from "@/app/(dashboard)/projects/[uuid]/tasks/task-de
 import { DocumentPanel } from "@/app/(dashboard)/projects/[uuid]/dashboard/panels/document-panel";
 import { getTaskAction } from "@/app/(dashboard)/projects/[uuid]/dashboard/panels/actions";
 import type { ForceNode, ForceLink } from "./mindmap-canvas";
+import { ProjectPageShell } from "@/components/project-page-shell";
 
 // The mind-map canvas paints to a DOM <canvas> and uses ResizeObserver at
 // mount, so it must be client-only. Dynamic import with ssr:false keeps it out
@@ -103,20 +104,13 @@ const ForceGraphCanvas = dynamic(
   },
 );
 
-// Per-type filter swatch (just a small color dot). The rich type colors
-// live inside the node painter; this is purely for the filter UI. The `dark`
-// hue mirrors the canvas painter's `TYPE_COLOR_DARK` (lifted for the charcoal
-// surface) so the legend dot matches the card chip in both themes. Applied via
-// a CSS custom property + a `.dark`-scoped rule (inline styles carry no `dark:`
-// — same pattern as `.project-icon`); see the `.graph-swatch` rule in globals.css.
-const FILTER_SWATCH: Record<
-  NodeType,
-  { color: string; darkColor: string; Icon: typeof Lightbulb }
-> = {
-  idea: { color: "#7C4DFF", darkColor: "#9B82FF", Icon: Lightbulb },
-  proposal: { color: "#2563EB", darkColor: "#5A8DEF", Icon: ClipboardList },
-  task: { color: "#E8833A", darkColor: "#F0964E", Icon: CheckSquare },
-  document: { color: "#00897B", darkColor: "#1CA695", Icon: FileText },
+// Per-type filter swatch (small dot). Tones match the canvas painter's TYPE_TONE
+// so the legend dot equals the card chip in both themes.
+const FILTER_SWATCH: Record<NodeType, { dot: string; Icon: typeof Lightbulb }> = {
+  idea: { dot: TONE_SOLID.review, Icon: Lightbulb },
+  proposal: { dot: TONE_SOLID.info, Icon: ClipboardList },
+  task: { dot: TONE_SOLID.warning, Icon: CheckSquare },
+  document: { dot: TONE_SOLID.accent, Icon: FileText },
 };
 
 // --- Component -------------------------------------------------------------
@@ -972,112 +966,47 @@ export function ResourceGraph({ projectUuid, currentUserUuid }: ResourceGraphPro
 
   if (error) {
     return (
-      <div className="p-4 md:p-8">
-        <Header t={t} />
-        <Card className="border-border p-6 text-sm text-[#B71C1C] dark:text-[#F08078]">{error}</Card>
+      <ProjectPageShell
+        title={<h1>{t("graph.title")}</h1>}
+        description={t("graph.subtitle")}
+      >
+        <div className="rounded-lg border border-destructive/40 bg-card p-4 text-sm text-destructive" role="alert">
+          {error}
+        </div>
         {panels}
-      </div>
+      </ProjectPageShell>
     );
   }
 
   if (!graph) {
     return (
-      <div className="p-4 md:p-8">
-        <Header t={t} />
-        <Card className="flex items-center justify-center border-border p-12 text-sm text-muted-foreground">
+      <ProjectPageShell
+        title={<h1>{t("graph.title")}</h1>}
+        description={t("graph.subtitle")}
+      >
+        <div className="flex items-center justify-center rounded-lg border border-dashed border-border bg-card px-6 py-10 text-sm text-muted-foreground">
           {t("graph.loading")}
-        </Card>
+        </div>
         {panels}
-      </div>
+      </ProjectPageShell>
     );
   }
 
-  return (
-    <div className="flex h-full min-h-0 flex-col p-4 md:p-8">
-      <Header t={t} />
-
-      <div className="relative flex-1 min-h-[600px] overflow-hidden rounded-[10px] border border-border bg-background">
-        {isEmpty && (
-          // Either the project has no entities at all, OR all four type-toggles
-          // are off. Either way, the user sees the same explanation; the
-          // canvas mind-map renderer + filter panel remain mounted below so
-          // toggling a type back on immediately restores the view.
-          <AnimatedEmptyState>
-            <Card className="m-12 flex flex-col items-center justify-center border-border p-8 text-center">
-              <h3 className="mb-2 text-base font-medium text-foreground">
-                {t("graph.emptyTitle")}
-              </h3>
-              <p className="max-w-sm text-sm text-muted-foreground">{t("graph.emptyDesc")}</p>
-            </Card>
-          </AnimatedEmptyState>
-        )}
-
-        {/* Renderer. Hidden (but the container stays) when empty so the filter
-            overlay still toggles types back on. The Canvas-2D mind-map renders
-            on EVERY viewport now — the mobile vertical outline was abandoned, so
-            phones use the same touch-zoomable canvas (with the one-time
-            fit-to-view framing the whole tree on first load). */}
-        {!isEmpty && (
-          <ForceGraphCanvas
-            nodes={forceNodes}
-            links={forceLinks}
-            selectedId={selectedNodeId}
-            onNodeClick={handleNodeClick}
-            matchIds={matchIds}
-            currentMatchId={currentMatchId}
-            centerNodeId={centerNodeId}
-          />
-        )}
-
-        {/* Control panel — single top-right overlay combining node search, the
-            type filter, and the expand-all/collapse-all action. Now that the
-            canvas renders on mobile too, this fixed card would overlay the graph
-            on a narrow viewport, so there it collapses to a single icon button
-            (D5, q6=a) and expands on tap. Desktop always shows the full card. */}
-        <div className="absolute right-3 top-3 z-10">
-          {isMobile && !panelOpen ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              onClick={() => setPanelOpen(true)}
-              aria-label={t("graph.controls.open")}
-              data-testid="graph-controls-toggle"
-              className="bg-card/95 shadow-sm backdrop-blur"
-            >
-              <SlidersHorizontal className="h-4 w-4" />
-            </Button>
-          ) : (
-          <Card className="w-[208px] border-border bg-card/95 p-2.5 shadow-sm backdrop-blur">
-            {/* Collapse control — mobile only; desktop keeps the panel pinned. */}
-            {isMobile && (
-              <div className="mb-1.5 flex justify-end">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  onClick={() => setPanelOpen(false)}
-                  aria-label={t("graph.controls.close")}
-                  data-testid="graph-controls-collapse"
-                  className="text-muted-foreground"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-            )}
+  const controls = (
+    <>
             {/* Node search (Tech Design D8). Hidden when empty — nothing to
                 search. Sits above the type filter on the same control card. */}
             {!isEmpty && (
-              <div className="mb-2" data-testid="graph-search">
+              <div className={isMobile ? "mb-2" : "flex items-center gap-2"} data-testid="graph-search">
                 {/* Search input + expand-all share one row: the input takes the
                     remaining width and the expand-all / collapse-all toggle sits
                     at its right. The action carries only an icon (no inline
                     label) — a hover tooltip explains it, so the row stays short
                     and we drop the separate "Show" heading entirely. */}
-                <div className="flex items-center gap-1.5">
+                <div className={isMobile ? "flex items-center gap-1.5" : "flex w-72 items-center gap-1.5"}>
                   <div className="relative flex-1">
                     <Search
-                      className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9A9A9A]"
+                      className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
                       aria-hidden="true"
                     />
                     <Input
@@ -1139,7 +1068,7 @@ export function ResourceGraph({ projectUuid, currentUserUuid }: ResourceGraphPro
                 {/* Count + prev/next + no-matches hint — only while searching. */}
                 {isSearching && (
                   <div
-                    className="mt-1.5 flex items-center justify-between gap-2"
+                    className={isMobile ? "mt-1.5 flex items-center justify-between gap-2" : "flex items-center gap-2"}
                     data-testid="graph-search-nav"
                   >
                     {totalMatches > 0 ? (
@@ -1154,7 +1083,7 @@ export function ResourceGraph({ projectUuid, currentUserUuid }: ResourceGraphPro
                       </span>
                     ) : (
                       <span
-                        className="text-[11px] text-[#B07B00] dark:text-[#E0A050]"
+                        className="text-[11px] text-warning"
                         data-testid="graph-search-no-matches"
                       >
                         {t("graph.search.noMatches")}
@@ -1194,7 +1123,7 @@ export function ResourceGraph({ projectUuid, currentUserUuid }: ResourceGraphPro
                 explanatory "Show" heading row was dropped: the color swatches +
                 labels are self-evident, and the expand-all action moved up onto
                 the search row, so no heading is needed here. */}
-            <div className="grid grid-cols-2 gap-x-2 gap-y-1.5">
+            <div className={isMobile ? "grid grid-cols-2 gap-x-2 gap-y-1.5" : "flex flex-wrap items-center gap-x-4 gap-y-1.5"}>
               {(["idea", "proposal", "task", "document"] as NodeType[]).map((type) => {
                 const swatch = FILTER_SWATCH[type];
                 const id = `graph-filter-${type}`;
@@ -1206,13 +1135,8 @@ export function ResourceGraph({ projectUuid, currentUserUuid }: ResourceGraphPro
                       onCheckedChange={() => toggleType(type)}
                     />
                     <span
-                      className="graph-swatch h-2 w-2 shrink-0 rounded-full"
-                      style={
-                        {
-                          "--swatch": swatch.color,
-                          "--swatch-dark": swatch.darkColor,
-                        } as CSSProperties
-                      }
+                      className={`h-2 w-2 shrink-0 rounded-full ${swatch.dot}`}
+                      aria-hidden="true"
                     />
                     <Label htmlFor={id} className="cursor-pointer text-xs text-foreground">
                       {t(`graph.filters.${type}` as const)}
@@ -1221,24 +1145,102 @@ export function ResourceGraph({ projectUuid, currentUserUuid }: ResourceGraphPro
                 );
               })}
             </div>
+    </>
+  );
+
+  return (
+    <ProjectPageShell
+      fillHeight
+      title={<h1>{t("graph.title")}</h1>}
+      description={t("graph.subtitle")}
+      contentClassName="min-h-0"
+    >
+      {!isMobile && (
+        <div className="mb-2 flex flex-wrap items-center gap-x-6 gap-y-2" data-testid="graph-toolbar">
+          {controls}
+        </div>
+      )}
+      <div className="relative min-h-[420px] flex-1 overflow-hidden rounded-lg border border-border bg-background">
+        {isEmpty && (
+          // Either the project has no entities at all, OR all four type-toggles
+          // are off. Either way, the user sees the same explanation; the
+          // canvas mind-map renderer + filter panel remain mounted below so
+          // toggling a type back on immediately restores the view.
+          <AnimatedEmptyState>
+            <div className="m-8 flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center">
+              <h3 className="mb-2 text-base font-medium text-foreground">
+                {t("graph.emptyTitle")}
+              </h3>
+              <p className="max-w-sm text-sm text-muted-foreground">{t("graph.emptyDesc")}</p>
+            </div>
+          </AnimatedEmptyState>
+        )}
+
+        {/* Renderer. Hidden (but the container stays) when empty so the filter
+            overlay still toggles types back on. The Canvas-2D mind-map renders
+            on EVERY viewport now — the mobile vertical outline was abandoned, so
+            phones use the same touch-zoomable canvas (with the one-time
+            fit-to-view framing the whole tree on first load). */}
+        {!isEmpty && (
+          <ForceGraphCanvas
+            nodes={forceNodes}
+            links={forceLinks}
+            selectedId={selectedNodeId}
+            onNodeClick={handleNodeClick}
+            matchIds={matchIds}
+            currentMatchId={currentMatchId}
+            centerNodeId={centerNodeId}
+          />
+        )}
+
+        {/* Control panel — single top-right overlay combining node search, the
+            type filter, and the expand-all/collapse-all action. Now that the
+            canvas renders on mobile too, this fixed card would overlay the graph
+            on a narrow viewport, so there it collapses to a single icon button
+            (D5, q6=a) and expands on tap. Desktop always shows the full card. */}
+        {isMobile && (
+        <div className="absolute right-3 top-3 z-10">
+          {!panelOpen ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => setPanelOpen(true)}
+              aria-label={t("graph.controls.open")}
+              data-testid="graph-controls-toggle"
+              className="bg-card/95 shadow-sm backdrop-blur"
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+            </Button>
+          ) : (
+          <Card className="w-[208px] border-border bg-card/95 p-2.5 shadow-sm backdrop-blur">
+            {/* Collapse control — mobile only; desktop keeps the panel pinned. */}
+            {isMobile && (
+              <div className="mb-1.5 flex justify-end">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={() => setPanelOpen(false)}
+                  aria-label={t("graph.controls.close")}
+                  data-testid="graph-controls-collapse"
+                  className="text-muted-foreground"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            )}
+            {controls}
           </Card>
           )}
         </div>
+        )}
       </div>
       {panels}
-    </div>
+    </ProjectPageShell>
   );
 }
 
 // --- Helpers ---------------------------------------------------------------
 
-function Header({ t }: { t: ReturnType<typeof useTranslations> }) {
-  return (
-    <div className="mb-6 flex items-center justify-between">
-      <div>
-        <h1 className="text-2xl font-semibold text-foreground">{t("graph.title")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t("graph.subtitle")}</p>
-      </div>
-    </div>
-  );
-}
+

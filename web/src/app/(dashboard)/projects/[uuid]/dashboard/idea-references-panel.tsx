@@ -53,7 +53,7 @@ export function IdeaReferencesContent({
             >
               <div className="mb-1 flex items-center gap-2">
                 <Badge
-                  className={`gap-1 border-0 text-[10px] font-medium ${
+                  className={`gap-1 border-0 text-xs font-medium ${
                     cfg?.badgeClass ?? "bg-secondary text-muted-foreground"
                   }`}
                 >

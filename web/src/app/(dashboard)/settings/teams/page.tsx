@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Plus, Users, LockKeyhole, Ellipsis, Info, Sparkles, Loader2, ChevronDown } from "lucide-react";
+import { Plus, Users, LockKeyhole, Ellipsis, Info, Sparkles, Loader2, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { TapTooltip, TeamRoleRow } from "@/components/agent-team";
 import { AGENT_TEAM_PRESETS } from "@/lib/agent-team-presets";
@@ -266,14 +266,16 @@ export default function TeamsSettingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-8">
-      <Link href="/settings" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" aria-hidden="true" />{t("backToSettings")}</Link>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div><h1 className="text-2xl font-semibold text-foreground">{t("title")}</h1><p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p></div>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">{t("title")}</h2>
+          <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
+        </div>
         <Button size="sm" onClick={() => setEditor({ team: null })}><Plus className="size-4" aria-hidden="true" />{t("create")}</Button>
       </div>
       <p className="flex items-center gap-2 text-xs text-muted-foreground"><LockKeyhole className="size-3.5 shrink-0" aria-hidden="true" />{t("privacy")}</p>
-      {loading ? <p role="status" className="py-8 text-center text-muted-foreground">{t("loading")}</p> : error != null ? <div role="alert" className="space-y-3 rounded-lg border border-destructive/40 p-4"><p className="text-sm text-destructive">{errorMessage(error)}</p><Button variant="outline" onClick={() => void loadTeams()}>{t("retry")}</Button></div> : teams.length === 0 ? <div className="rounded-lg border border-dashed border-border p-10 text-center"><Users aria-hidden="true" className="mx-auto mb-3 size-8 text-muted-foreground" /><h2 className="font-semibold text-foreground">{t("emptyTitle")}</h2><p className="mt-2 text-sm text-muted-foreground">{t("emptyDescription")}</p></div> : <div className="grid gap-4">
+      {loading ? <p role="status" className="py-8 text-center text-muted-foreground">{t("loading")}</p> : error != null ? <div role="alert" className="space-y-3 rounded-lg border border-destructive/40 p-4"><p className="text-sm text-destructive">{errorMessage(error)}</p><Button variant="outline" onClick={() => void loadTeams()}>{t("retry")}</Button></div> : teams.length === 0 ? <div className="rounded-lg border border-dashed border-border p-6 text-center"><Users aria-hidden="true" className="mx-auto mb-2 size-6 text-muted-foreground" /><h2 className="font-semibold text-foreground">{t("emptyTitle")}</h2><p className="mt-2 text-sm text-muted-foreground">{t("emptyDescription")}</p></div> : <div className="grid gap-3 2xl:grid-cols-2">
         {teams.map((team) => <Card key={team.uuid} className="min-w-0">
           <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 flex-1"><CardTitle className="break-words">{team.name}</CardTitle>{team.description && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted-foreground">{team.description}</p>}</div>
@@ -305,7 +307,7 @@ export default function TeamsSettingsPage() {
         </Card>)}
       </div>}
       {/* Starter teams */}
-      <section className="space-y-4 pt-2" aria-labelledby="starter-team-templates-heading">
+      <section className="space-y-3 pt-2" aria-labelledby="starter-team-templates-heading">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Sparkles className="size-4 text-primary" aria-hidden="true" />
@@ -313,7 +315,7 @@ export default function TeamsSettingsPage() {
           </div>
           <p className="text-sm text-muted-foreground">{t("starter.intro")}</p>
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {AGENT_TEAM_PRESETS.map((preset) => {
             const isDeploying = deployingPresetId === preset.id;
             const copy = `starter.presets.${preset.id}`;
@@ -325,7 +327,7 @@ export default function TeamsSettingsPage() {
                 <CardHeader className="space-y-2 pb-3">
                   <div className="flex items-start justify-between gap-2">
                     <CardTitle className="text-base">{preset.name}</CardTitle>
-                    <Badge variant={preset.recommended ? "default" : "secondary"} className="shrink-0 text-[11px]">
+                    <Badge variant={preset.recommended ? "default" : "secondary"} className="shrink-0 text-xs">
                       {t(`${copy}.badge`)}
                     </Badge>
                   </div>
@@ -335,7 +337,7 @@ export default function TeamsSettingsPage() {
                 <CardContent className="space-y-3 pt-0">
                   <div className="flex flex-wrap gap-1.5">
                     {preset.members.map((m, idx) => (
-                      <Badge key={`${m.role}-${idx}`} variant="outline" className="text-[11px] font-normal">
+                      <Badge key={`${m.role}-${idx}`} variant="outline" className="text-xs font-normal">
                         <span className="mr-1 font-medium text-foreground">{t(`roles.${m.role}.name`)}:</span>
                         {m.agentName}
                       </Badge>
@@ -357,10 +359,10 @@ export default function TeamsSettingsPage() {
                         {preset.members.map((m, idx) => {
                           const canChange = m.permissions.some((permission) => !permission.endsWith(":read"));
                           return (
-                            <li key={`${m.role}-${idx}`} className="space-y-1 p-2.5 text-[11px] leading-relaxed">
+                            <li key={`${m.role}-${idx}`} className="space-y-1 p-2.5 text-xs leading-relaxed">
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <span className="font-medium text-foreground">{m.agentName}</span>
-                                <Badge variant="outline" className="text-[10px] font-normal">
+                                <Badge variant="outline" className="text-xs font-normal">
                                   {canChange ? t("starter.canChange") : t("starter.readOnly")}
                                 </Badge>
                               </div>
@@ -372,7 +374,7 @@ export default function TeamsSettingsPage() {
                       </ul>
                     )}
                   </div>
-                  <div className="space-y-1 rounded-lg bg-muted/50 p-2.5 text-[11px] leading-relaxed text-muted-foreground">
+                  <div className="space-y-1 rounded-lg bg-muted/50 p-2.5 text-xs leading-relaxed text-muted-foreground">
                     <p><span className="font-medium text-foreground">{t("starter.bestFor")}:</span> {t(`${copy}.bestFor`)}</p>
                     <p><span className="font-medium text-foreground">{t("starter.tradeOff")}:</span> {t(`${copy}.tradeOff`)}</p>
                     <p>{t("starter.inspiredBy", { sources: t(`${copy}.inspiredBy`) })}</p>

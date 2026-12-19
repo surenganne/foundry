@@ -489,7 +489,7 @@ export function DirectoryBrowser({
                 <HardDrive className="mr-2 size-4 shrink-0" />
                 <span className="min-w-0">
                   <span className="block text-xs font-medium">{t("configuredCwd")}</span>
-                  <span className="block truncate font-mono text-[10px] opacity-75">
+                  <span className="block truncate font-mono text-[11px] opacity-75">
                     {instance.cwd}
                   </span>
                 </span>

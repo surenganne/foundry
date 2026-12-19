@@ -575,7 +575,7 @@ function UnifiedCommentsContent({
     <div className="flex flex-col gap-0">
       {/* Input at top (hidden for read-only Viewers) */}
       {canComment ? (
-      <div className={`flex items-center ${gap} pb-3 border-b border-[#F0EDE8] dark:border-[#26241f]`}>
+      <div className={`flex items-center ${gap} pb-3 border-b border-border `}>
         <UserIdentityAvatar userUuid={currentUserUuid} size={compact ? 24 : 28} decorative />
         <div className="flex-1 min-w-0">
           <MentionEditor
@@ -595,7 +595,7 @@ function UnifiedCommentsContent({
         </div>
         <Button
           size="sm"
-          className="shrink-0 gap-1 bg-[#E07A5F] text-white hover:bg-[#D06A4F]"
+          className="shrink-0 gap-1 bg-primary text-white hover:bg-primary/90"
           disabled={!comment.trim() || isSubmitting}
           onClick={handleSubmit}
         >
@@ -609,7 +609,7 @@ function UnifiedCommentsContent({
       ) : (
         <p
           data-testid="comments-read-only"
-          className="pb-3 text-xs text-muted-foreground border-b border-[#F0EDE8] dark:border-[#26241f]"
+          className="pb-3 text-xs text-muted-foreground border-b border-border "
         >
           {t("projectAccess.commentsReadOnly")}
         </p>
@@ -902,7 +902,7 @@ function CommentItem({
   const agentBgColor = agentColor ? `${agentColor}18` : undefined;
 
   return (
-    <div className={`flex ${gap} py-3 border-b border-[#F0EDE8] dark:border-[#26241f] last:border-b-0`}>
+    <div className={`flex ${gap} py-3 border-b border-border  last:border-b-0`}>
       {isAgent ? (
         <AgentAvatar
           name={c.author.name}
@@ -916,7 +916,7 @@ function CommentItem({
         {/* Meta line */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-            <span className={`${compact ? "text-xs" : "text-[13px]"} font-semibold text-[#1A1A1A] dark:text-[#CFCFCF]`}>
+            <span className={`${compact ? "text-xs" : "text-[13px]"} font-semibold text-foreground `}>
               {c.author.name}
             </span>
             <span
@@ -926,7 +926,7 @@ function CommentItem({
                   : undefined
               }
               className={`inline-flex items-center rounded px-1.5 py-px text-[9px] font-medium ${
-                isAgent ? "" : "bg-[#F0EDE8] dark:bg-[#1f1e1c] text-muted-foreground"
+                isAgent ? "" : "bg-secondary  text-muted-foreground"
               }`}
             >
               {isAgent ? t("comments.roleAgent") : t("comments.roleHuman")}
@@ -966,7 +966,7 @@ function CommentItem({
         )}
 
         {/* Content */}
-        <div className={`mt-1 ${compact ? "text-xs" : "text-[13px]"} leading-relaxed text-[#3D3D3D] dark:text-[#d8d2ca] max-w-none [&_h1]:text-sm [&_h1]:font-semibold [&_h1]:mt-2 [&_h1]:mb-1 [&_h2]:text-[13px] [&_h2]:font-semibold [&_h2]:mt-2 [&_h2]:mb-1 [&_h3]:text-[13px] [&_h3]:font-semibold [&_h3]:mt-1.5 [&_h3]:mb-0.5 [&_p]:my-1 [&_ul]:my-1 [&_ol]:my-1 [&_li]:my-0.5 [&_code]:bg-secondary [&_code]:text-foreground [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_a]:text-primary [&_pre]:bg-secondary [&_pre]:text-foreground`}>
+        <div className={`mt-1 ${compact ? "text-xs" : "text-[13px]"} leading-relaxed text-foreground  max-w-none [&_h1]:text-sm [&_h1]:font-semibold [&_h1]:mt-2 [&_h1]:mb-1 [&_h2]:text-[13px] [&_h2]:font-semibold [&_h2]:mt-2 [&_h2]:mb-1 [&_h3]:text-[13px] [&_h3]:font-semibold [&_h3]:mt-1.5 [&_h3]:mb-0.5 [&_p]:my-1 [&_ul]:my-1 [&_ol]:my-1 [&_li]:my-0.5 [&_code]:bg-secondary [&_code]:text-foreground [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_a]:text-primary [&_pre]:bg-secondary [&_pre]:text-foreground`}>
           {shouldCollapse && !expanded ? (
             <>
               <ContentWithMentions renderMention={renderCommentMention}>
@@ -976,7 +976,7 @@ function CommentItem({
                 variant="link"
                 size="sm"
                 onClick={() => setExpanded(true)}
-                className="h-auto p-0 text-[#E07A5F] dark:text-[#F0A088] text-xs font-medium mt-1"
+                className="h-auto p-0 text-primary  text-xs font-medium mt-1"
               >
                 {t("comments.showMore")}
               </Button>
@@ -991,7 +991,7 @@ function CommentItem({
                   variant="link"
                   size="sm"
                   onClick={() => setExpanded(false)}
-                  className="h-auto p-0 text-[#E07A5F] dark:text-[#F0A088] text-xs font-medium mt-1"
+                  className="h-auto p-0 text-primary  text-xs font-medium mt-1"
                 >
                   {t("comments.showLess")}
                 </Button>

@@ -1,12 +1,14 @@
 // src/app/(dashboard)/projects/[uuid]/tasks/tasks-page-content.tsx
 // Server Component — shared by both /tasks and /tasks/[taskUuid] pages
 
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { Clock } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { apiCall } from "@/lib/api-client";
 import type { ListTasksResult } from "@/types/api";
 import { requireProjectPageAccess, requireEntityInProject } from "../access-guard";
 import { TaskViewToggle } from "./task-view-toggle";
+import { ProjectPageShell } from "@/components/project-page-shell";
 
 interface TasksPageContentProps {
   projectUuid: string;
@@ -28,35 +30,44 @@ export async function TasksPageContent({
 
   // Get all Tasks
   const res = await apiCall<ListTasksResult["tasks"]>(`/projects/${projectUuid}/tasks/overview`);
-  if (!res.ok) throw new Error(`Failed to load tasks (${res.status}): ${res.message}`);
+  if (!res.ok) {
+    return (
+      <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 p-8 text-center">
+        <h1 className="text-xl font-semibold text-foreground">{t("tasks.title")}</h1>
+        <p className="max-w-md text-sm text-muted-foreground">
+          {t("tasks.loadError")}
+        </p>
+        <Button asChild variant="outline">
+          <Link href={`/projects/${projectUuid}/tasks`}>{t("tasks.retry")}</Link>
+        </Button>
+      </div>
+    );
+  }
   const tasks = res.data;
 
   const totalHours = tasks.reduce((sum, task) => sum + (task.storyPoints || 0), 0);
 
   return (
-    <div className="flex h-full flex-col p-4 md:p-8">
-      {/* Header */}
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-foreground">{t("tasks.title")}</h1>
-          <div className="mt-1 flex items-center gap-4">
-            <p className="text-sm text-muted-foreground">
-              {t("tasks.subtitle")}
-            </p>
-            {totalHours > 0 && (
-              <div className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1">
-                <Clock className="h-3.5 w-3.5 text-primary" />
-                <span className="text-xs font-medium text-muted-foreground">
-                  <span className="text-foreground">{totalHours.toFixed(1)}</span> {t("tasks.agentHours")}
-                </span>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Task Views: Kanban / DAG */}
-      <TaskViewToggle projectUuid={projectUuid} initialTasks={tasks} currentUserUuid={auth.actorUuid} initialSelectedTaskUuid={initialSelectedTaskUuid} />
-    </div>
+    <ProjectPageShell
+      fillHeight
+      title={<h1>{t("tasks.title")}</h1>}
+      description={
+        <>
+          {t("tasks.subtitle")}
+          {totalHours > 0 && (
+            <span className="ml-2 tabular-nums text-foreground">
+              {totalHours.toFixed(1)} {t("tasks.agentHours")}
+            </span>
+          )}
+        </>
+      }
+    >
+      <TaskViewToggle
+        projectUuid={projectUuid}
+        initialTasks={tasks}
+        currentUserUuid={auth.actorUuid}
+        initialSelectedTaskUuid={initialSelectedTaskUuid}
+      />
+    </ProjectPageShell>
   );
 }

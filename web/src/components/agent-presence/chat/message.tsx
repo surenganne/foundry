@@ -71,7 +71,7 @@ export function Message({
           {roleLabel}
         </span>
         {clock && (
-          <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+          <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
             {clock}
           </span>
         )}

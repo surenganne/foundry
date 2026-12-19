@@ -100,11 +100,11 @@ export function TaskPullRequests({ taskUuid, canEdit }: { taskUuid: string; canE
                 <span className="font-medium text-foreground">{name}</span>
               )}
               <span className="min-w-0 flex-1 truncate text-muted-foreground" title={pr.title}>{pr.title}</span>
-              <Badge variant={pr.merged ? "secondary" : "outline"} className="text-[10px]">{stateLabel(pr)}</Badge>
-              {pr.draft && !pr.merged && <Badge variant="outline" className="text-[10px]">{t("state.draft")}</Badge>}
-              <Badge variant={CHECKS_VARIANT[pr.checks] ?? "outline"} className="text-[10px]">{t(`checks.${pr.checks}`)}</Badge>
+              <Badge variant={pr.merged ? "secondary" : "outline"} className="text-[11px]">{stateLabel(pr)}</Badge>
+              {pr.draft && !pr.merged && <Badge variant="outline" className="text-[11px]">{t("state.draft")}</Badge>}
+              <Badge variant={CHECKS_VARIANT[pr.checks] ?? "outline"} className="text-[11px]">{t(`checks.${pr.checks}`)}</Badge>
               {pr.reviews !== "none" && (
-                <Badge variant={REVIEWS_VARIANT[pr.reviews] ?? "outline"} className="text-[10px]">{t(`reviews.${pr.reviews}`)}</Badge>
+                <Badge variant={REVIEWS_VARIANT[pr.reviews] ?? "outline"} className="text-[11px]">{t(`reviews.${pr.reviews}`)}</Badge>
               )}
               {canEdit && (
                 <Button

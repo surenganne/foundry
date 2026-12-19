@@ -6,13 +6,11 @@ import { useRouter } from "@/hooks/use-progress-router";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
+import { TONE_SOLID } from "@/lib/status-tone";
 import { Button } from "@/components/ui/button";
-import {
-  Folder,
-  Settings,
-  ChevronRight,
-  Plus,
-} from "lucide-react";
+import { ArrowLeft, Folder, Settings, Plus } from "lucide-react";
+import { ProjectPageShell } from "@/components/project-page-shell";
+import { projectEntityHref } from "@/lib/project-entity-href";
 import { authFetch } from "@/lib/auth-client";
 import { ManageProjectGroupDialog } from "@/components/manage-project-group-dialog";
 import { CreateProjectDialog } from "@/components/create-project-dialog";
@@ -64,12 +62,8 @@ interface GroupDashboardData {
 }
 
 // ── Helpers ────────────────────────────────────────────────────
-const activityDotColors: Record<string, string> = {
-  task: "#5A9E6F",
-  idea: "#047857",
-  proposal: "#1976D2",
-  document: "#9A9A9A",
-};
+// Shared column template so the header row and project rows align.
+const PROJECT_COLS = "grid-cols-[minmax(0,1fr)_3.5rem_9rem] sm:grid-cols-[minmax(0,1fr)_4rem_10rem]";
 
 function formatRelativeTime(dateStr: string, t: ReturnType<typeof useTranslations>): string {
   const now = Date.now();
@@ -132,168 +126,156 @@ export default function ProjectGroupDashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <span className="text-[13px] text-[#9A9A9A]">{t("common.loading")}</span>
+      <div className="mx-auto w-full max-w-[1680px] px-4 py-4 md:px-6 lg:px-8" aria-busy="true">
+        <span role="status" className="sr-only">{t("common.loading")}</span>
+        <div className="mb-4 h-8 w-56 animate-pulse rounded-md bg-secondary" aria-hidden />
+        <div className="flex flex-col gap-6 lg:flex-row" aria-hidden>
+          <div className="h-64 flex-1 animate-pulse rounded-lg bg-secondary" />
+          <div className="h-64 animate-pulse rounded-lg bg-secondary lg:w-[380px]" />
+        </div>
       </div>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <span className="text-[13px] text-[#9A9A9A]">{error || t("common.genericError")}</span>
+      <div role="alert" className="flex h-full flex-col items-center justify-center gap-3">
+        <span className="text-sm text-muted-foreground">{error || t("common.genericError")}</span>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setLoading(true);
+            void fetchDashboard();
+          }}
+        >
+          {t("common.retry")}
+        </Button>
       </div>
     );
   }
 
   const { group, stats, projects, recentActivity } = data;
 
-  const statCards = [
-    {
-      label: t("groupDashboard.statProjects"),
-      value: stats.projectCount,
-      valueColor: "text-foreground",
-    },
-    {
-      label: t("groupDashboard.statTotalTasks"),
-      value: stats.totalTasks,
-      valueColor: "text-primary",
-    },
-    {
-      label: t("groupDashboard.statCompletionRate"),
-      value: `${stats.completionRate}%`,
-      valueColor: "text-[#5A9E6F] dark:text-[#6FD19A]",
-    },
-    {
-      label: t("groupDashboard.statOpenIdeas"),
-      value: stats.openIdeas,
-      valueColor: "text-foreground",
-    },
-    {
-      label: t("groupDashboard.statActiveProposals"),
-      value: stats.activeProposals,
-      valueColor: "text-primary",
-    },
+  const figures = [
+    { label: t("groupDashboard.statProjects"), value: stats.projectCount },
+    { label: t("groupDashboard.statTotalTasks"), value: stats.totalTasks },
+    { label: t("groupDashboard.statCompletionRate"), value: `${stats.completionRate}%` },
+    { label: t("groupDashboard.statOpenIdeas"), value: stats.openIdeas },
+    { label: t("groupDashboard.statActiveProposals"), value: stats.activeProposals },
   ];
 
   return (
-    <div className="flex h-full min-w-0 flex-col gap-6 bg-background p-4 md:p-6 lg:p-8">
-      {/* Breadcrumb */}
-      <div className="flex items-center justify-between">
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[12px]">
-          <Link href="/projects" className="text-primary hover:underline">
+    <ProjectPageShell
+      contentClassName="flex flex-col gap-4"
+      title={
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <Link
+            href="/projects"
+            className="flex w-fit items-center gap-1 rounded-sm text-xs font-normal text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
             {t("nav.projects")}
           </Link>
-          <span className="text-[#9A9A9A]">/</span>
-          <span className="min-w-0 [overflow-wrap:anywhere] text-[#9A9A9A]">{group.name}</span>
+          <h1 className="flex flex-wrap items-center gap-2">
+            <span className="min-w-0 [overflow-wrap:anywhere]">{group.name}</span>
+            <ProjectLockIndicator kind="group" visibility={group.visibility} showLabel />
+          </h1>
         </div>
-      </div>
-
-      {/* Title Section */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary">
-            <Folder className="h-[22px] w-[22px] text-white" />
+      }
+      description={t("groupDashboard.subtitle", { count: stats.projectCount })}
+      actions={
+        (group.canManage || group.explicitRole) && (
+          <Button variant="outline" size="sm" onClick={() => setShowManage(true)} className="gap-2">
+            <Settings className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+            {t(group.canManage ? "projectGroups.manageGroup" : "projectGroups.viewMembers")}
+          </Button>
+        )
+      }
+    >
+      {/* Quiet summary strip */}
+      <dl className="flex flex-wrap gap-x-6 gap-y-1 rounded-lg border border-border bg-card px-4 py-2">
+        {figures.map((f) => (
+          <div key={f.label} className="flex items-baseline gap-2">
+            <dd className="text-base font-semibold tabular-nums text-foreground">{f.value}</dd>
+            <dt className="text-xs text-muted-foreground">{f.label}</dt>
           </div>
-          <div className="min-w-0">
-            <h1 className="flex flex-wrap items-center gap-2 text-[24px] font-semibold tracking-tight text-foreground">
-              <span className="min-w-0 [overflow-wrap:anywhere]">{group.name}</span>
-              <ProjectLockIndicator kind="group" visibility={group.visibility} showLabel />
-            </h1>
-            <p className="text-[13px] text-muted-foreground">
-              {t("groupDashboard.subtitle", { count: stats.projectCount })}
-            </p>
-          </div>
-        </div>
-        {(group.canManage || group.explicitRole) && <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setShowManage(true)}
-          className="gap-2 rounded-lg border-[#E5E2DC] dark:border-[#2a2a2e] bg-card text-[13px] font-medium text-foreground hover:border-primary hover:bg-card"
-        >
-          <Settings className="h-3.5 w-3.5 text-muted-foreground" />
-          {t(group.canManage ? "projectGroups.manageGroup" : "projectGroups.viewMembers")}
-        </Button>}
-      </div>
-
-      {/* Stats Overview Row */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        {statCards.map((stat) => (
-          <Card
-            key={stat.label}
-            className="rounded-2xl border-[#E5E2DC] dark:border-[#2a2a2e] bg-card !gap-1 p-4 !py-4 shadow-none"
-          >
-            <p className="text-[12px] font-normal text-[#9A9A9A]">{stat.label}</p>
-            <p
-              className={`mt-1.5 text-[32px] font-semibold leading-none tracking-tight ${stat.valueColor}`}
-            >
-              {stat.value}
-            </p>
-          </Card>
         ))}
-      </div>
+      </dl>
 
       {/* Content Columns */}
-      <div className="flex min-h-0 flex-1 flex-col gap-6 lg:flex-row">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row lg:items-start">
         {/* Left: Projects in this group */}
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[14px] font-semibold text-foreground">
+            <h2 className="text-sm font-semibold text-foreground">
               {t("groupDashboard.projectsInGroup")}
             </h2>
             {group.canCreateProject && <Button
               size="sm"
               onClick={() => setShowCreateProject(true)}
-              className="gap-1.5 rounded-lg bg-primary text-[12px] font-medium text-white hover:bg-[#B56A42]"
+              className="gap-1.5"
             >
               <Plus className="h-3.5 w-3.5" />
               {t("groupDashboard.newProject")}
             </Button>}
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className={projects.length > 0 ? "flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-card" : "flex flex-col"}>
             {projects.length > 0 ? (
-              projects.map((project) => {
-                const initials = getProjectInitials(project.name);
-                const iconColor = getProjectIconColor(project.name);
-                return (
-                  <Link
-                    key={project.uuid}
-                    href={`/projects/${project.uuid}/dashboard`}
-                  >
-                    <div className="flex cursor-pointer items-center justify-between rounded-xl border border-[#E5E2DC] dark:border-[#2a2a2e] bg-card py-3 px-4 transition-all hover:border-primary hover:shadow-sm">
-                      <div className="flex min-w-0 items-center gap-3">
+              <>
+                <div className={`grid ${PROJECT_COLS} items-center gap-3 bg-secondary/40 px-4 py-1.5 text-xs text-muted-foreground`}>
+                  <span>{t("projects.nameColumn")}</span>
+                  <span className="text-right">{t("projects.tasks")}</span>
+                  <span>{t("projects.taskProgress")}</span>
+                </div>
+                {projects.map((project) => {
+                  const initials = getProjectInitials(project.name);
+                  const iconColor = getProjectIconColor(project.name);
+                  const pct = Math.min(100, Math.max(0, project.completionRate));
+                  return (
+                    <Link
+                      key={project.uuid}
+                      href={`/projects/${project.uuid}/dashboard`}
+                      className={`grid ${PROJECT_COLS} items-center gap-3 px-4 py-2 transition-colors hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring`}
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
                         <div
-                          className="project-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold"
+                          className="project-icon flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-bold"
                           style={projectIconStyle(iconColor)}
                         >
                           {initials}
                         </div>
-                        <div className="min-w-0">
-                          <p className="flex min-w-0 items-center gap-1.5 text-[13px] font-semibold text-foreground">
-                            <span className="min-w-0 [overflow-wrap:anywhere]">{project.name}</span>
-                            <ProjectLockIndicator visibility={project.visibility} />
-                          </p>
-                          <p className="text-[11px] text-[#9A9A9A]">
-                            {t("groupDashboard.projectStats", {
-                              tasks: project.taskCount,
-                              completion: project.completionRate,
-                            })}
-                          </p>
-                        </div>
+                        <p className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-foreground">
+                          <span className="min-w-0 [overflow-wrap:anywhere]">{project.name}</span>
+                          <ProjectLockIndicator visibility={project.visibility} />
+                        </p>
                       </div>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-[#9A9A9A]" />
-                    </div>
-                  </Link>
-                );
-              })
+                      <span className="text-right text-sm tabular-nums text-muted-foreground">
+                        {project.taskCount}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary" aria-hidden>
+                          <div
+                            className={`h-full ${TONE_SOLID[project.completionRate >= 100 ? "accent" : "success"]}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <span className="w-9 text-right text-xs tabular-nums text-muted-foreground">
+                          {project.completionRate}%
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </>
             ) : (
-              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#E5E2DC] dark:border-[#2a2a2e] bg-background px-8 py-12">
-                <Folder className="mb-3 h-8 w-8 text-[#D0CCC4]" />
-                <p className="text-[13px] font-medium text-[#9A9A9A]">
+              <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-background px-8 py-8">
+                <Folder className="mb-2 h-6 w-6 text-muted-foreground/50" aria-hidden />
+                <p className="text-sm font-medium text-muted-foreground">
                   {t("groupDashboard.noProjects")}
                 </p>
-                <p className="mt-1 text-[11px] text-[#C0BDB7]">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {t("groupDashboard.noProjectsHint")}
                 </p>
               </div>
@@ -302,36 +284,40 @@ export default function ProjectGroupDashboardPage() {
         </div>
 
         {/* Right: Recent Activity */}
-        <div className="flex w-full flex-col gap-4 lg:w-[420px] lg:shrink-0">
-          <h2 className="text-[14px] font-semibold text-foreground">
+        <div className="flex w-full flex-col gap-2 lg:w-[380px] lg:shrink-0 2xl:w-[440px]">
+          <h2 className="text-sm font-semibold text-foreground">
             {t("dashboard.recentActivity")}
           </h2>
 
-          <Card className="flex flex-col overflow-hidden rounded-2xl border-[#E5E2DC] dark:border-[#2a2a2e] bg-card !gap-0 !py-0 shadow-none">
+          <Card className="flex flex-col overflow-hidden rounded-lg border-border bg-card !gap-0 !py-0 shadow-none">
             {recentActivity.length > 0 ? (
-              recentActivity.slice(0, 5).map((activity, i) => {
-                const dotColor =
-                  activityDotColors[activity.targetType] ?? "#9A9A9A";
+              recentActivity.slice(0, 8).map((activity, i) => {
+                const href = projectEntityHref(activity.projectUuid, activity.targetType, activity.targetUuid);
+                const label = (
+                  <GroupActivityLabel targetType={activity.targetType} action={activity.action} />
+                );
                 return (
                   <div
                     key={activity.uuid}
-                    className={`flex items-start gap-3 px-4 py-3.5 ${
-                      i < Math.min(recentActivity.length, 5) - 1
-                        ? "border-b border-[#E5E2DC] dark:border-[#2a2a2e]"
+                    className={`flex items-start gap-3 px-4 py-2.5 ${
+                      i < Math.min(recentActivity.length, 8) - 1
+                        ? "border-b border-border"
                         : ""
                     }`}
                   >
-                    <div
-                      className="mt-1.5 h-2 w-2 shrink-0 rounded"
-                      style={{ backgroundColor: dotColor }}
-                    />
                     <div className="min-w-0 flex-1">
-                      <p className="text-[12px] leading-[1.4] text-foreground">
-                        <GroupActivityLabel targetType={activity.targetType} action={activity.action} />
+                      <p className="text-xs leading-[1.4] text-foreground">
+                        {href ? (
+                          <Link href={href} className="hover:underline focus-visible:underline">
+                            {label}
+                          </Link>
+                        ) : (
+                          label
+                        )}
                       </p>
-                      <p className="mt-1 [overflow-wrap:anywhere] text-[11px] text-[#9A9A9A]">
-                        {activity.projectName} &middot;{" "}
-                        {formatRelativeTime(activity.createdAt, t)}
+                      <p className="mt-0.5 flex flex-wrap gap-x-3 [overflow-wrap:anywhere] text-xs text-muted-foreground">
+                        <span>{activity.projectName}</span>
+                        <span>{formatRelativeTime(activity.createdAt, t)}</span>
                       </p>
                     </div>
                   </div>
@@ -339,7 +325,7 @@ export default function ProjectGroupDashboardPage() {
               })
             ) : (
               <div className="flex items-center justify-center p-8">
-                <p className="text-[13px] text-[#9A9A9A]">
+                <p className="text-[13px] text-muted-foreground">
                   {t("dashboard.noRecentActivity")}
                 </p>
               </div>
@@ -372,6 +358,6 @@ export default function ProjectGroupDashboardPage() {
           fetchDashboard();
         }}
       />
-    </div>
+    </ProjectPageShell>
   );
 }

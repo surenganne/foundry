@@ -58,3 +58,13 @@ export function writeExpandedGroups(keys: Set<string>): void {
     // Best-effort: swallow storage exceptions.
   }
 }
+
+/** True once the user has expanded or collapsed any group in this browser. */
+export function hasStoredExpandedGroups(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) !== null;
+  } catch {
+    return true;
+  }
+}

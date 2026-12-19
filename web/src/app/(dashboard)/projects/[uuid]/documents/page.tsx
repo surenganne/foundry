@@ -4,8 +4,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { FilePlus } from "lucide-react";
 import { apiCall } from "@/lib/api-client";
 import type { ListDocumentsResult } from "@/types/api";
@@ -14,6 +12,7 @@ import { CreateDocumentDialog } from "./create-document-dialog";
 import { AnimatedEmptyState } from "@/components/animated-empty-state";
 import { DocumentGrid } from "./document-grid";
 import { docTypeConfig } from "./doc-type-config";
+import { ProjectPageShell, ProjectSectionLink } from "@/components/project-page-shell";
 
 interface PageProps {
   params: Promise<{ uuid: string }>;
@@ -32,7 +31,18 @@ export default async function DocumentsPage({ params, searchParams }: PageProps)
   const res = await apiCall<ListDocumentsResult["documents"]>(
     `/projects/${projectUuid}/documents/overview`
   );
-  if (!res.ok) throw new Error(`Failed to load documents (${res.status}): ${res.message}`);
+  if (!res.ok) {
+    return (
+      <ProjectPageShell title={<h1>{t("documents.title")}</h1>}>
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/12 px-4 py-3 text-sm text-destructive">
+          <p>{t("documents.loadError")}</p>
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/projects/${projectUuid}/documents`}>{t("documents.retry")}</Link>
+          </Button>
+        </div>
+      </ProjectPageShell>
+    );
+  }
   const allDocuments = res.data;
 
   // Calculate count per type
@@ -47,52 +57,49 @@ export default async function DocumentsPage({ params, searchParams }: PageProps)
     : allDocuments.filter((doc) => doc.type === filter);
 
   return (
-    <div className="p-4 md:p-8">
-      {/* Header */}
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <div className="mb-1 font-mono text-[11px] font-medium uppercase tracking-widest text-primary">Knowledge Base</div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">{t("documents.title")}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t("documents.subtitle")}</p>
-        </div>
-        <CreateDocumentDialog projectUuid={projectUuid} />
-      </div>
-
-      {/* Filter Tabs */}
-      <div className="mb-6 flex gap-2 overflow-x-auto border-b border-border pb-4">
-        <Link href={`/projects/${projectUuid}/documents`}>
-          <Button variant={filter === "all" ? "default" : "ghost"} size="sm">
-            {t("documents.all")} ({allDocuments.length})
-          </Button>
-        </Link>
+    <ProjectPageShell
+      title={<h1>{t("documents.title")}</h1>}
+      description={t("documents.subtitle")}
+      actions={<CreateDocumentDialog projectUuid={projectUuid} />}
+    >
+      <nav aria-label={t("documents.title")} className="mb-3 flex gap-1 overflow-x-auto">
+        <ProjectSectionLink
+          href={`/projects/${projectUuid}/documents`}
+          active={filter === "all"}
+          className="px-2.5 py-1"
+        >
+          {t("documents.all")} ({allDocuments.length})
+        </ProjectSectionLink>
         {Object.entries(docTypeConfig).map(([type, config]) => {
           const count = typeCounts[type] || 0;
           if (count === 0) return null;
           return (
-            <Link key={type} href={`/projects/${projectUuid}/documents?type=${type}`}>
-              <Button variant={filter === type ? "default" : "ghost"} size="sm">
-                {t(config.labelKey)} ({count})
-              </Button>
-            </Link>
+            <ProjectSectionLink
+              key={type}
+              href={`/projects/${projectUuid}/documents?type=${type}`}
+              active={filter === type}
+              className="px-2.5 py-1"
+            >
+              {t(config.labelKey)} ({count})
+            </ProjectSectionLink>
           );
         })}
-      </div>
+      </nav>
 
-      {/* Documents Grid */}
       {filteredDocuments.length === 0 ? (
         <AnimatedEmptyState>
-          <Card className="flex flex-col items-center justify-center p-12 text-center border-border">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#E8F5E9] dark:bg-[#14281a]">
-              <FilePlus className="h-8 w-8 text-[#5A9E6F] dark:text-[#6FD19A]" />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-dashed border-border bg-card px-4 py-4">
+            <FilePlus className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+            <div className="min-w-0 flex-1">
+              <h2 className="text-sm font-medium text-foreground">{t("documents.noDocuments")}</h2>
+              <p className="text-sm text-muted-foreground">{t("documents.noDocumentsDesc")}</p>
             </div>
-            <h3 className="mb-2 text-lg font-medium text-foreground">{t("documents.noDocuments")}</h3>
-            <p className="mb-6 max-w-sm text-sm text-muted-foreground">{t("documents.noDocumentsDesc")}</p>
             <CreateDocumentDialog projectUuid={projectUuid} />
-          </Card>
+          </div>
         </AnimatedEmptyState>
       ) : (
         <DocumentGrid documents={filteredDocuments} projectUuid={projectUuid} />
       )}
-    </div>
+    </ProjectPageShell>
   );
 }

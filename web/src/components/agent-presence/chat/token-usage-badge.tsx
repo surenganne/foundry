@@ -58,7 +58,7 @@ export function UsageBadge({
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-secondary px-1.5 py-0 text-[10px] font-medium tabular-nums text-muted-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-secondary px-1.5 py-0 text-[11px] font-medium tabular-nums text-muted-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring"
           aria-label={ariaLabel}
         >
           <Coins className="h-2.5 w-2.5" aria-hidden />
