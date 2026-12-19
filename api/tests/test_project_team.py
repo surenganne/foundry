@@ -129,7 +129,9 @@ async def _handoff(sf: SF) -> None:
         assert preview["candidates"][0]["derivedStatus"] == "todo"
         token = preview["confirmationToken"]
 
-        tampered = await c.post(url, json={"leadAgentUuid": lead, "confirmationToken": token[:-1] + "0"})
+        tampered = await c.post(
+            url, json={"leadAgentUuid": lead, "confirmationToken": token[:-1] + ("1" if token[-1] == "0" else "0")}
+        )  # always differs from the real token
         assert tampered.status_code == 409
         done = await c.post(url, json={"leadAgentUuid": lead, "confirmationToken": token})
         assert done.json()["data"]["changedCount"] == 1
