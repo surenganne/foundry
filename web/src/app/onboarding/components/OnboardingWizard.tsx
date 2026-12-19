@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AgentAvatar } from "@/components/ui/agent-avatar";
 import { AnimatePresence } from "framer-motion";
+import { TONE_BADGE, TONE_SOLID } from "@/lib/status-tone";
 import { StepIndicator } from "./StepIndicator";
 import { WelcomeStep } from "./WelcomeStep";
 import { CreateAgentStep } from "./CreateAgentStep";
@@ -68,101 +69,49 @@ export function OnboardingWizard() {
 
   return (
     <div className="flex min-h-screen w-full flex-col lg:flex-row">
-      {/* Left Obsidian Brand & Progress Rail */}
-      <aside className="relative flex w-full shrink-0 flex-col justify-between overflow-hidden border-b border-white/10 bg-[#0F1215] px-6 py-5 text-slate-100 lg:w-80 lg:border-b-0 lg:border-r lg:px-7 lg:py-8">
-        {/* Subtle Forged Emerald ambient glow */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-emerald-500/15 blur-3xl"
-        />
-
-        <div className="relative z-10 flex flex-col gap-6 lg:gap-9">
-          {/* Brand header */}
+      {/* Step rail */}
+      <aside className="flex w-full shrink-0 flex-col justify-between border-b border-border bg-card px-6 py-5 lg:w-72 lg:border-b-0 lg:border-r lg:px-6 lg:py-8">
+        <div className="flex flex-col gap-6 lg:gap-8">
           <div className="flex items-center justify-between lg:block">
             <div className="flex items-center gap-3">
-              <img
-                src="/foundry-icon.png"
-                alt="Foundry"
-                className="h-9 w-9 rounded-lg ring-1 ring-white/15"
-              />
+              <img src="/foundry-icon.png" alt="" className="h-9 w-9 rounded-lg" />
               <div>
-                <div className="text-base font-semibold tracking-tight text-white">
-                  Foundry
-                </div>
-                <div className="text-[11px] font-medium text-emerald-400/90">
-                  AI-DLC Workspace Setup
-                </div>
+                <div className="text-base font-semibold tracking-tight text-foreground">Foundry</div>
+                <div className="text-xs text-muted-foreground">AI-DLC Workspace Setup</div>
               </div>
             </div>
 
-            {/* Mobile skip button */}
             {!isCompletionStep && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleSkip}
-                className="text-xs text-slate-400 hover:bg-white/5 hover:text-white lg:hidden"
-              >
+              <Button variant="ghost" size="sm" onClick={handleSkip} className="text-xs text-muted-foreground lg:hidden">
                 {t("skip")}
               </Button>
             )}
           </div>
 
-          {/* Mobile compact progress bar */}
           <div className="lg:hidden">
-            <StepIndicator
-              currentStep={currentStep}
-              totalSteps={TOTAL_STEPS}
-              orientation="horizontal"
-            />
+            <StepIndicator currentStep={currentStep} totalSteps={TOTAL_STEPS} orientation="horizontal" />
           </div>
 
-          {/* Desktop vertical timeline */}
           <div className="hidden lg:block">
-            <StepIndicator
-              currentStep={currentStep}
-              totalSteps={TOTAL_STEPS}
-              orientation="vertical"
-            />
+            <StepIndicator currentStep={currentStep} totalSteps={TOTAL_STEPS} orientation="vertical" />
           </div>
 
-          {/* Live agent identity card once created */}
           {createdAgent && (
-            <div className="hidden rounded-xl border border-white/10 bg-white/[0.04] p-3.5 lg:block">
+            <div className="hidden rounded-lg border border-border bg-background p-3 lg:block">
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                  Active Agent
-                </span>
-                <span
-                  className={`inline-flex items-center gap-1 text-[10px] font-medium ${
-                    connectionVerified ? "text-emerald-400" : "text-amber-300"
-                  }`}
-                >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      connectionVerified ? "bg-emerald-400" : "bg-amber-300"
-                    }`}
-                  />
+                <span className="text-xs font-medium text-muted-foreground">Active agent</span>
+                <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ${connectionVerified ? TONE_BADGE.success : TONE_BADGE.warning}`}>
+                  <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${connectionVerified ? TONE_SOLID.success : TONE_SOLID.warning}`} />
                   {connectionVerified ? "Connected" : "Configuring"}
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
-                <AgentAvatar
-                  name={createdAgent.name}
-                  size={34}
-                  className="rounded-lg"
-                />
+                <AgentAvatar name={createdAgent.name} size={34} className="rounded-lg" />
                 <div className="min-w-0">
-                  <div className="truncate text-sm font-medium text-white">
-                    {createdAgent.name}
-                  </div>
+                  <div className="truncate text-sm font-medium text-foreground">{createdAgent.name}</div>
                   <div className="mt-1 flex flex-wrap gap-1">
                     {createdAgent.roles.slice(0, 2).map((role) => (
-                      <Badge
-                        key={role}
-                        variant="secondary"
-                        className="border-0 bg-white/10 px-1.5 py-0 text-[10px] text-slate-200"
-                      >
+                      <Badge key={role} variant="secondary" className="px-1.5 py-0 text-xs">
                         {role}
                       </Badge>
                     ))}
@@ -173,41 +122,31 @@ export function OnboardingWizard() {
           )}
         </div>
 
-        {/* Desktop footer */}
-        <div className="relative z-10 hidden flex-col gap-3 border-t border-white/10 pt-5 lg:flex">
-          <p className="text-xs leading-relaxed text-slate-400">
+        <div className="hidden flex-col gap-3 border-t border-border pt-5 lg:flex">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             Connect Claude Code, Cursor, Devin, Antigravity, Qoder, or any MCP-compatible IDE.
           </p>
           {!isCompletionStep && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleSkip}
-              className="w-fit px-0 text-xs text-slate-400 hover:bg-transparent hover:text-emerald-400"
-            >
+            <Button variant="ghost" size="sm" onClick={handleSkip} className="w-fit px-0 text-xs text-muted-foreground hover:bg-transparent hover:text-foreground">
               {t("skip")}
             </Button>
           )}
         </div>
       </aside>
 
-      {/* Right Main Workspace Stage */}
       <main className="relative flex flex-1 flex-col bg-background">
-        {/* Top subtle progress header */}
-        <div className="flex items-center justify-between border-b border-border/60 px-6 py-3.5 sm:px-10">
-          <span className="font-mono text-xs text-muted-foreground">
-            STEP 0{currentStep + 1} / 0{TOTAL_STEPS}
+        <div className="flex items-center justify-between border-b border-border px-6 py-3.5 sm:px-10">
+          <span className="text-xs text-muted-foreground">
+            Step {currentStep + 1} of {TOTAL_STEPS}
           </span>
-          <div className="flex items-center gap-3">
-            <div className="hidden h-1.5 w-32 overflow-hidden rounded-full bg-secondary sm:block">
-              <div
-                className="h-full rounded-full bg-primary transition-all duration-300"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-            <span className="font-mono text-xs font-medium text-foreground">
-              {progressPct}%
-            </span>
+          <div
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progressPct}
+            className="hidden h-1.5 w-32 overflow-hidden rounded-full bg-secondary sm:block"
+          >
+            <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${progressPct}%` }} />
           </div>
         </div>
 

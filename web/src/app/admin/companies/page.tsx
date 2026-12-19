@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { CompanyListItem } from "@/types/admin";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -15,7 +15,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Plus, Pencil, Trash2, Info, Copy, Check } from "lucide-react";
+import { Plus, Pencil, Trash2, Info, Copy, Check, Building2 } from "lucide-react";
+import { TONE_BADGE, TONE_TEXT } from "@/lib/status-tone";
 import { clientLogger } from "@/lib/logger-client";
 
 export default function CompaniesPage() {
@@ -24,6 +25,7 @@ export default function CompaniesPage() {
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   // Get callback URL based on current origin
   const getCallbackUrl = () => {
@@ -36,6 +38,7 @@ export default function CompaniesPage() {
   }, []);
 
   const fetchCompanies = async () => {
+    setLoadError(false);
     try {
       const response = await fetch("/api/admin/companies?pageSize=50");
       const data = await response.json();
@@ -43,9 +46,12 @@ export default function CompaniesPage() {
       if (data.success) {
         setCompanies(data.data);
         setTotal(data.meta?.total || 0);
+      } else {
+        setLoadError(true);
       }
     } catch (error) {
       clientLogger.error("Failed to fetch companies:", error);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -96,7 +102,7 @@ export default function CompaniesPage() {
   };
 
   return (
-    <div className="min-h-full bg-background px-8 py-6">
+    <div className="mx-auto min-h-full w-full max-w-6xl bg-background px-8 py-8">
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <div>
@@ -117,8 +123,8 @@ export default function CompaniesPage() {
       <Card className="mb-6">
         <CardContent className="pt-6">
           <div className="flex items-start gap-3">
-            <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-blue-50">
-              <Info className="h-4 w-4 text-blue-600" />
+            <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${TONE_BADGE.info}`}>
+              <Info className="h-4 w-4" aria-hidden />
             </div>
             <div className="flex-1">
               <CardTitle className="text-sm font-medium">
@@ -128,7 +134,7 @@ export default function CompaniesPage() {
                 {t("admin.oidcRedirectUriDesc")}
               </p>
               <div className="mt-2 flex items-center gap-2">
-                <code className="flex-1 rounded-lg border bg-secondary px-3 py-2 text-xs">
+                <code className="flex-1 truncate rounded-lg border border-border bg-secondary px-3 py-2 font-mono text-xs">
                   {typeof window !== "undefined"
                     ? getCallbackUrl()
                     : "/login/callback"}
@@ -140,7 +146,7 @@ export default function CompaniesPage() {
                 >
                   {copied ? (
                     <>
-                      <Check className="mr-1.5 h-3.5 w-3.5 text-green-600" />
+                      <Check className={`mr-1.5 h-3.5 w-3.5 ${TONE_TEXT.success}`} aria-hidden />
                       {t("common.copied")}
                     </>
                   ) : (
@@ -176,18 +182,30 @@ export default function CompaniesPage() {
                   <span className="text-muted-foreground">{t("common.loading")}</span>
                 </TableCell>
               </TableRow>
+            ) : loadError ? (
+              <TableRow>
+                <TableCell colSpan={6} className="py-10 text-center">
+                  <div role="alert" className="flex flex-col items-center gap-3">
+                    <span className={`text-sm ${TONE_TEXT.danger}`}>{t("admin.loadFailed")}</span>
+                    <Button variant="outline" size="sm" onClick={() => { setLoading(true); fetchCompanies(); }}>
+                      {t("common.retry")}
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
             ) : companies.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="py-8 text-center">
-                  <span className="text-muted-foreground">
-                    {t("admin.noCompanies")}{" "}
-                    <Link
-                      href="/admin/companies/new"
-                      className="text-foreground underline hover:no-underline"
-                    >
-                      {t("admin.addFirstCompany")}
+                <TableCell colSpan={6} className="p-6">
+                  <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border py-10 text-center">
+                    <Building2 className="h-5 w-5 text-muted-foreground" aria-hidden />
+                    <p className="text-sm text-muted-foreground">{t("admin.noCompanies")}</p>
+                    <Link href="/admin/companies/new">
+                      <Button size="sm">
+                        <Plus className="mr-2 h-4 w-4" />
+                        {t("admin.addFirstCompany")}
+                      </Button>
                     </Link>
-                  </span>
+                  </div>
                 </TableCell>
               </TableRow>
             ) : (
@@ -223,7 +241,7 @@ export default function CompaniesPage() {
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
                       <Link href={`/admin/companies/${company.uuid}`}>
-                        <Button variant="ghost" size="icon">
+                        <Button variant="ghost" size="icon" aria-label={`${t("common.edit")} ${company.name}`}>
                           <Pencil className="h-4 w-4" />
                         </Button>
                       </Link>
@@ -231,6 +249,7 @@ export default function CompaniesPage() {
                         variant="ghost"
                         size="icon"
                         className="text-destructive hover:text-destructive"
+                        aria-label={`${t("common.delete")} ${company.name}`}
                         onClick={() => handleDelete(company.uuid, company.name)}
                       >
                         <Trash2 className="h-4 w-4" />

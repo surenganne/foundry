@@ -2,7 +2,10 @@
 // Server Component - Create New Proposal
 
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { ProjectPageShell } from "@/components/project-page-shell";
 import { requireProjectPageAccess } from "../../access-guard";
 import { apiCall } from "@/lib/api-client";
 import type { ListIdeasResult } from "@/types/api";
@@ -27,24 +30,28 @@ export default async function NewProposalPage({ params, searchParams }: PageProp
   const res = await apiCall<ListIdeasResult["ideas"]>(
     `/projects/${projectUuid}/ideas/assigned-to-me`
   );
-  if (!res.ok) throw new Error(`Failed to load ideas (${res.status}): ${res.message}`);
-  const ideas = res.data;
-
+  if (!res.ok) {
+    return (
+      <ProjectPageShell title={<h1>{t("proposals.createProposal")}</h1>}>
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/12 px-4 py-3 text-sm text-destructive">
+          <p>{t("common.genericError")}</p>
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/projects/${projectUuid}/proposals/new`}>{t("common.retry")}</Link>
+          </Button>
+        </div>
+      </ProjectPageShell>
+    );
+  }
   // All ideas with resolved elaboration are available (ideas can be reused across proposals)
-  const availableIdeas = ideas;
+  const availableIdeas = res.data;
 
   return (
-    <div className="p-8">
-      <div>
-        <h1 className="mb-6 text-2xl font-semibold text-foreground">
-          {t("proposals.createProposal")}
-        </h1>
-        <CreateProposalForm
-          projectUuid={projectUuid}
-          availableIdeas={availableIdeas}
-          preselectedIdeaUuid={ideaUuid}
-        />
-      </div>
-    </div>
+    <ProjectPageShell title={<h1>{t("proposals.createProposal")}</h1>}>
+      <CreateProposalForm
+        projectUuid={projectUuid}
+        availableIdeas={availableIdeas}
+        preselectedIdeaUuid={ideaUuid}
+      />
+    </ProjectPageShell>
   );
 }

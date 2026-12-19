@@ -86,7 +86,7 @@ export function ActivityTimeline({ ideaUuid }: ActivityTimelineProps) {
           activities.map((activity, idx) => (
             <div key={activity.uuid} className="flex items-stretch gap-2.5">
               <div className="flex flex-col items-center w-2 shrink-0">
-                <div className="mt-1.5 h-2 w-2 shrink-0 rounded-full border-[1.5px] border-[#D9D9D9] dark:border-[#3a3a40] bg-card" />
+                <div className="mt-1.5 h-2 w-2 shrink-0 rounded-full border-[1.5px] border-border bg-card" />
                 {idx < activities.length - 1 && (
                   <div className="flex-1 w-px bg-border mt-1" />
                 )}

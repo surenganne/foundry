@@ -10,7 +10,17 @@ vi.mock("@/contexts/realtime-context", () => ({
   useRealtimeEntityTypeEvent: () => {},
 }));
 vi.mock("@/contexts/project-quick-access-context", () => ({
-  useProjectQuickAccess: () => ({ isPinned: () => false, pin: vi.fn(), unpin: vi.fn() }),
+  useProjectQuickAccess: () => ({
+    pinned: [],
+    recent: [],
+    loaded: true,
+    isPinned: () => false,
+    pin: vi.fn(),
+    unpin: vi.fn(),
+  }),
+}));
+vi.mock("@/components/projects-home", () => ({
+  ProjectsHome: () => null,
 }));
 vi.mock("@/components/create-project-dialog", () => ({ CreateProjectDialog: () => null }));
 vi.mock("@/components/create-project-group-dialog", () => ({ CreateProjectGroupDialog: () => null }));
@@ -43,8 +53,21 @@ function mockFetch(projects: unknown[]) {
 }
 
 beforeEach(() => {
+  const store = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      store.set(k, v);
+    },
+    removeItem: (k: string) => {
+      store.delete(k);
+    },
+    clear: () => store.clear(),
+  });
   // Expand the Ungrouped section so its rows render.
   localStorage.setItem("foundry_projects_expanded_groups", JSON.stringify(["__ungrouped__"]));
+  // Lock badges live on Organize cards, not the Home resume surface.
+  localStorage.setItem("foundry_projects_surface_mode", "organize");
 });
 
 describe.each(["list", "grid"])("ProjectsPage private badge (%s view)", (viewMode) => {

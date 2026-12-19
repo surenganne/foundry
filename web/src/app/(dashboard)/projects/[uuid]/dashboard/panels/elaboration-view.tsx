@@ -86,8 +86,8 @@ export function ElaborationView({
       ) : idea.status === "open" ? (
         /* Open idea — prompt to assign */
         <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF3E0] dark:bg-[#3a2a12]">
-            <Bot className="h-5 w-5 text-[#E65100] dark:text-[#F0A050]" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-warning/12 ">
+            <Bot className="h-5 w-5 text-warning " />
           </div>
           <div>
             <p className="text-sm font-medium text-foreground">
@@ -101,8 +101,8 @@ export function ElaborationView({
       ) : (
         /* Elaborating but no rounds yet — agent working */
         <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E3F2FD] dark:bg-[#13253a]">
-            <Bot className="h-5 w-5 text-[#1976D2] dark:text-[#5AA9F0]" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-info/12 ">
+            <Bot className="h-5 w-5 text-info " />
           </div>
           <div>
             <p className="text-sm font-medium text-foreground">

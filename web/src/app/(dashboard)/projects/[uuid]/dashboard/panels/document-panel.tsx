@@ -82,7 +82,7 @@ export function DocumentPanel({ title, type, content, mode = "overlay", onClose,
             <div className="mt-1.5">
               <Badge
                 variant="outline"
-                className="text-[10px] font-medium border-border text-muted-foreground bg-secondary px-2 py-0.5 font-mono"
+                className="text-xs font-medium border-border text-muted-foreground bg-secondary px-2 py-0.5 font-mono"
               >
                 {tDocs(DOC_TYPE_I18N_KEYS[type] || "typeOther")}
               </Badge>

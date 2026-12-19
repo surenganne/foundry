@@ -25,25 +25,25 @@ export const referenceTypeConfig: Record<
 > = {
   docs: {
     labelKey: "references.typeDocs",
-    badgeClass: "bg-blue-50 text-blue-700 dark:bg-[#13253a] dark:text-[#5AA9F0]",
+    badgeClass: "bg-blue-50 text-blue-700  ",
     icon: BookText,
   },
   repo: {
     labelKey: "references.typeRepo",
     badgeClass:
-      "bg-green-50 text-green-700 dark:bg-[#14281a] dark:text-[#6FD19A]",
+      "bg-green-50 text-green-700  ",
     icon: Github,
   },
   issue_pr: {
     labelKey: "references.typeIssuePr",
     badgeClass:
-      "bg-purple-50 text-purple-700 dark:bg-[#281630] dark:text-[#C98FE0]",
+      "bg-purple-50 text-purple-700  ",
     icon: GitPullRequest,
   },
   paper_blog: {
     labelKey: "references.typePaperBlog",
     badgeClass:
-      "bg-amber-50 text-amber-700 dark:bg-[#332a12] dark:text-[#E0B44E]",
+      "bg-amber-50 text-amber-700  ",
     icon: Newspaper,
   },
 };

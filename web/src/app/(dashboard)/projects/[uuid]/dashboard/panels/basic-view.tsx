@@ -78,7 +78,7 @@ export function BasicView({ idea, projectUuid, currentUserUuid, onRefresh }: Bas
           <Separator className="my-5 bg-secondary" />
           <div>
             <Button
-              className="bg-primary hover:bg-[#B56A42] text-white w-full"
+              className="bg-primary hover:bg-primary/90 text-white w-full"
               onClick={() => setShowAssignModal(true)}
             >
               <UserPlus className="mr-2 h-4 w-4" />

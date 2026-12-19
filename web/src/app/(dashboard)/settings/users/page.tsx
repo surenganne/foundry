@@ -18,7 +18,10 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TONE_BADGE, type StatusTone } from "@/lib/status-tone";
 import type { CredentialLink, LocalUserDto, LocalUserMutationResult } from "@/types/local-user";
+
+const USER_STATUS_TONE: Record<string, StatusTone> = { active: "success", invited: "info", disabled: "warning", deleted: "danger" };
 
 type Action = "edit" | "grant" | "revoke" | "disable" | "enable" | "reset" | "reinvite" | "remove";
 type UserDialog = { action: Action; user: LocalUserDto } | { action: "invite" };
@@ -154,21 +157,21 @@ export default function WorkspaceUsersPage() {
 
   if (access === "loading") return <div className="p-6 text-muted-foreground" role="status">{t("loading")}</div>;
   if (access === "denied" || denied) return (
-    <div className="space-y-4 p-6"><h1 className="text-2xl font-semibold">{t("deniedTitle")}</h1><p role="alert" className="text-muted-foreground">{t("deniedDescription")}</p><Button asChild variant="outline"><Link href="/settings">{t("backToSettings")}</Link></Button>{credentialDialog}</div>
+    <div className="space-y-4 p-6"><h1 className="text-lg font-semibold">{t("deniedTitle")}</h1><p role="alert" className="text-muted-foreground">{t("deniedDescription")}</p><Button asChild variant="outline"><Link href="/settings">{t("backToSettings")}</Link></Button>{credentialDialog}</div>
   );
   if (access === "error") return <div className="space-y-4 p-6"><p role="alert">{t("errors.accessFailed")}</p><Button onClick={retryAccess}>{t("retry")}</Button></div>;
 
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const editing = dialog?.action === "invite" || dialog?.action === "edit";
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4"><div><h1 className="text-2xl font-semibold text-foreground">{t("title")}</h1><p className="mt-1 text-sm text-muted-foreground">{t("description")}</p></div><Button onClick={() => openDialog({ action: "invite" })}>{t("actions.invite")}</Button></div>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><div><h2 className="text-lg font-semibold tracking-tight text-foreground">{t("title")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("description")}</p></div><Button size="sm" onClick={() => openDialog({ action: "invite" })}>{t("actions.invite")}</Button></div>
       {notice && <p role="status" className="text-sm text-foreground">{notice}</p>}
       {listError && <div className="flex items-center gap-3"><p role="alert" className="text-destructive">{listError}</p><Button variant="outline" onClick={() => void loadUsers()}>{t("retry")}</Button></div>}
-      <Card><CardContent className="pt-6">
+      <Card className="gap-0 overflow-hidden py-0 shadow-none"><CardContent className="p-0">
         <Table aria-label={t("title")}><TableHeader><TableRow><TableHead>{t("fields.username")}</TableHead><TableHead>{t("fields.name")}</TableHead><TableHead>{t("fields.email")}</TableHead><TableHead>{t("fields.role")}</TableHead><TableHead>{t("fields.status")}</TableHead><TableHead>{t("fields.actions")}</TableHead></TableRow></TableHeader>
           <TableBody>{loading ? <TableRow><TableCell colSpan={6} role="status">{t("loading")}</TableCell></TableRow> : users.length === 0 ? <TableRow><TableCell colSpan={6}>{t("empty")}</TableCell></TableRow> : users.map((user) => (
-            <TableRow key={user.uuid}><TableCell className="font-medium">{user.username}</TableCell><TableCell>{user.name ?? t("noName")}</TableCell><TableCell>{user.email}</TableCell><TableCell>{t(user.workspaceAdmin ? "roles.admin" : "roles.member")}</TableCell><TableCell><Badge variant="secondary">{t(`statuses.${user.status}`)}</Badge></TableCell><TableCell>
+            <TableRow key={user.uuid}><TableCell className="font-medium">{user.username}</TableCell><TableCell>{user.name ?? t("noName")}</TableCell><TableCell>{user.email}</TableCell><TableCell>{t(user.workspaceAdmin ? "roles.admin" : "roles.member")}</TableCell><TableCell><Badge variant="secondary" className={`border-0 ${TONE_BADGE[USER_STATUS_TONE[user.status] ?? "neutral"]}`}>{t(`statuses.${user.status}`)}</Badge></TableCell><TableCell>
               {user.status !== "deleted" && <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={t("actionsFor", { username: user.username })}><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end">
                 <DropdownMenuItem onSelect={() => openDialog({ action: "edit", user })}>{t("actions.edit")}</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => openDialog({ action: user.workspaceAdmin ? "revoke" : "grant", user })}>{t(user.workspaceAdmin ? "actions.revoke" : "actions.grant")}</DropdownMenuItem>
@@ -180,9 +183,9 @@ export default function WorkspaceUsersPage() {
               </DropdownMenuContent></DropdownMenu>}
             </TableCell></TableRow>
           ))}</TableBody></Table>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border px-4 py-2">
           <div className="flex items-center gap-2"><Label htmlFor="users-page-size">{t("pageSize")}</Label><Select value={String(pageSize)} onValueChange={(value) => { setPage(1); setPageSize(Number(value)); }}><SelectTrigger id="users-page-size" className="w-20"><SelectValue /></SelectTrigger><SelectContent>{[10, 20, 50, 100].map((size) => <SelectItem value={String(size)} key={size}>{size}</SelectItem>)}</SelectContent></Select></div>
-          <div className="flex items-center gap-3"><span className="text-sm text-muted-foreground">{t("pagination", { page, pages, total })}</span><Button variant="outline" disabled={loading || page <= 1} onClick={() => setPage((value) => value - 1)}>{t("previous")}</Button><Button variant="outline" disabled={loading || page >= pages} onClick={() => setPage((value) => value + 1)}>{t("next")}</Button></div>
+          <div className="flex items-center gap-3"><span className="text-sm text-muted-foreground">{t("pagination", { page, pages, total })}</span><Button variant="outline" size="sm" disabled={loading || page <= 1} onClick={() => setPage((value) => value - 1)}>{t("previous")}</Button><Button variant="outline" size="sm" disabled={loading || page >= pages} onClick={() => setPage((value) => value + 1)}>{t("next")}</Button></div>
         </div>
       </CardContent></Card>
       <Dialog open={!!dialog} onOpenChange={(open) => { if (!open && !submitting.current) setDialog(null); }}><DialogContent onEscapeKeyDown={(event) => { if (busy) event.preventDefault(); }} onPointerDownOutside={(event) => { if (busy) event.preventDefault(); }}>

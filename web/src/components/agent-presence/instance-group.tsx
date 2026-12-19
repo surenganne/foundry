@@ -323,12 +323,12 @@ export function PathChip({
   return (
     <span
       title={title}
-      className="inline-flex min-w-0 items-center gap-1.5 rounded-md bg-[#F0EDE8] dark:bg-[#1f1e1c] px-2 py-1"
+      className="inline-flex min-w-0 items-center gap-1.5 rounded-md bg-secondary  px-2 py-1"
     >
-      <Icon className="h-3.5 w-3.5 shrink-0 text-[#9A8E7E]" aria-hidden />
+      <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
       <span
         className={`min-w-0 truncate font-mono text-[12px] font-semibold ${
-          formatted.isUnknown ? "text-muted-foreground" : "text-[#3A3631]"
+          formatted.isUnknown ? "text-muted-foreground" : "text-foreground"
         }`}
       >
         {label}
@@ -388,7 +388,7 @@ export function InstanceRow({
           <div className="flex min-w-0 items-center gap-1.5 pl-0.5">
             {showHost && <HostSuffix host={connection.host} />}
             {showHost && activity && (
-              <span aria-hidden className="shrink-0 text-[11px] text-[#C9C2B6]">
+              <span aria-hidden className="shrink-0 text-[11px] text-muted-foreground">
                 ·
               </span>
             )}
@@ -456,7 +456,7 @@ export function AgentGroupHeader({
   const inner = (
     <>
       <ChevronDown
-        className={`h-4 w-4 shrink-0 text-[#B7AE9F] transition-transform ${
+        className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${
           interactive && expanded ? "rotate-180" : ""
         }`}
         aria-hidden
@@ -498,7 +498,7 @@ export function AgentGroupHeader({
           ? td("collapseAgent", { agent: agentName })
           : td("expandAgent", { agent: agentName })
       }
-      className="flex h-auto w-full items-center justify-start gap-2.5 rounded-lg px-1.5 py-1 hover:bg-[#FBF4EF] dark:hover:bg-[#26241f]"
+      className="flex h-auto w-full items-center justify-start gap-2.5 rounded-lg px-1.5 py-1 hover:bg-accent "
     >
       {inner}
     </Button>

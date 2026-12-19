@@ -11,6 +11,7 @@ import {
   type DropResult,
 } from "@hello-pangea/dnd";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -18,13 +19,11 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import {
+import { Search,
   Plus,
-  FolderOpen,
   ChevronDown,
   ChevronRight,
   ArrowRight,
-  Folder,
   List,
   Grid2X2,
   SquareCheckBig,
@@ -34,7 +33,6 @@ import {
   Check as CheckIcon,
   Bot,
   Layers,
-  Sparkles,
   Pin,
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
@@ -44,7 +42,11 @@ import { CreateProjectDialog } from "@/components/create-project-dialog";
 import { getProjectInitials, getProjectIconColor, projectIconStyle } from "@/lib/project-colors";
 import { useProjectQuickAccess } from "@/contexts/project-quick-access-context";
 import { ProjectLockIndicator } from "@/components/project-lock-indicator";
-import { readExpandedGroups, writeExpandedGroups } from "./group-expansion-preference";
+import { ProjectsHome } from "@/components/projects-home";
+import { TONE_BADGE, TONE_TEXT, toneColor, type StatusTone } from "@/lib/status-tone";
+import { hasStoredExpandedGroups, readExpandedGroups, writeExpandedGroups } from "./group-expansion-preference";
+
+type SurfaceMode = "home" | "organize";
 
 // Types
 interface ProjectData {
@@ -76,32 +78,10 @@ interface ProjectGroupData {
   canCreateProject?: boolean;
 }
 
-// Progress colors. `bar` is the (theme-invariant) saturated indicator fill.
-// `text` / `textDark` are the percentage-label colors: the light-mode values are
-// deep tints (dark text) that would be near-invisible on the dark surface, so a
-// lighter same-hue `textDark` is applied under `.dark` via the `.progress-pct`
-// CSS-variable rule (inline styles can't carry a `dark:` variant).
-function getProgressColor(percent: number): {
-  bar: string;
-  text: string;
-  textDark: string;
-} {
-  if (percent >= 100) return { bar: "#1D9E75", text: "#0F6E56", textDark: "#4FD1A0" };
-  if (percent >= 60) return { bar: "#5DCAA5", text: "#0F6E56", textDark: "#6FD1A8" };
-  if (percent >= 30) return { bar: "#FAC775", text: "#854F0B", textDark: "#E0B44E" };
-  return { bar: "#F09595", text: "#A32D2D", textDark: "#F0897E" };
-}
-
-// Inline style exposing both percentage-label colors as CSS vars; `.progress-pct`
-// picks light by default and dark under `.dark`.
-function progressTextStyle(c: {
-  text: string;
-  textDark: string;
-}): React.CSSProperties {
-  return {
-    ["--pct-text" as string]: c.text,
-    ["--pct-text-dark" as string]: c.textDark,
-  };
+// Progress tone by completion; bar is a theme-aware CSS color, text a tone class.
+function getProgressColor(percent: number): { bar: string; text: string } {
+  const tone: StatusTone = percent >= 60 ? "success" : percent >= 30 ? "warning" : "danger";
+  return { bar: toneColor(tone), text: TONE_TEXT[tone] };
 }
 
 function useRelativeDate() {
@@ -128,17 +108,17 @@ type ViewMode = "list" | "grid";
 function ProjectStats({ counts, compact = false }: { counts: ProjectData["counts"]; compact?: boolean }) {
   const t = useTranslations();
   return (
-    <span className={`flex items-center gap-2 text-muted-foreground ${compact ? "text-[10px]" : "text-[11px]"}`}>
+    <span className="flex items-center gap-2 text-xs text-muted-foreground">
       <span className="inline-flex items-center gap-1">
-        <SquareCheckBig className={`text-[#BDBDBD] ${compact ? "h-[11px] w-[11px]" : "h-3 w-3"}`} />
+        <SquareCheckBig className={`text-muted-foreground ${compact ? "h-[11px] w-[11px]" : "h-3 w-3"}`} />
         {counts.tasks}{!compact && ` ${t("projects.tasks")}`}
       </span>
       <span className="inline-flex items-center gap-1">
-        <Lightbulb className={`text-[#BDBDBD] ${compact ? "h-[11px] w-[11px]" : "h-3 w-3"}`} />
+        <Lightbulb className={`text-muted-foreground ${compact ? "h-[11px] w-[11px]" : "h-3 w-3"}`} />
         {counts.ideas}{!compact && ` ${t("projects.ideas")}`}
       </span>
       <span className="inline-flex items-center gap-1">
-        <FileText className={`text-[#BDBDBD] ${compact ? "h-[11px] w-[11px]" : "h-3 w-3"}`} />
+        <FileText className={`text-muted-foreground ${compact ? "h-[11px] w-[11px]" : "h-3 w-3"}`} />
         {counts.documents}{!compact && ` ${t("projects.docs")}`}
       </span>
     </span>
@@ -198,11 +178,11 @@ function ProjectGridCard({ project }: { project: ProjectData }) {
   const isComplete = progress === 100 && !isEmpty;
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:bg-secondary">
+    <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-card p-3 transition-colors hover:bg-secondary">
       {/* Header */}
       <div className="flex items-start gap-2.5">
         <div
-          className="project-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold"
+          className="project-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold"
           style={projectIconStyle(iconColor)}
         >
           {initials}
@@ -215,12 +195,12 @@ function ProjectGridCard({ project }: { project: ProjectData }) {
             <div className="mt-1 flex flex-wrap items-center gap-1.5">
               <ProjectLockIndicator visibility={project.visibility} showLabel />
               {isEmpty && (
-                <Badge variant="outline" className="shrink-0 border-0 bg-[#FEF3C7] dark:bg-[#33270f] px-1.5 py-0 text-[10px] font-medium text-[#92400E] dark:text-[#E0A34E]">
+                <Badge variant="outline" className="shrink-0 border-border bg-secondary px-1.5 py-0 text-xs font-medium text-muted-foreground">
                   {t("projects.empty")}
                 </Badge>
               )}
               {isComplete && (
-                <Badge variant="outline" className="shrink-0 border-0 bg-[#D1FAE5] dark:bg-[#12291f] px-1.5 py-0 text-[10px] font-medium text-[#065F46] dark:text-[#4FD1A0]">
+                <Badge variant="outline" className="shrink-0 border-primary/20 bg-primary/10 px-1.5 py-0 text-xs font-medium text-primary">
                   {t("projects.complete")}
                 </Badge>
               )}
@@ -239,11 +219,11 @@ function ProjectGridCard({ project }: { project: ProjectData }) {
       <div className="flex flex-col gap-1.5">
         <Progress
           value={progress}
-          className="h-1.5 w-full bg-[#F0EDE8] dark:bg-[#1f1e1c]"
+          className="h-1.5 w-full bg-secondary"
           style={{ '--progress-indicator': progressColor.bar } as React.CSSProperties}
         />
         <div className="flex justify-between">
-          <span className="progress-pct text-[11px] font-semibold" style={progressTextStyle(progressColor)}>
+          <span className={`${progressColor.text} text-[11px] font-semibold`}>
             {progress}%
           </span>
           <span className="text-[11px] text-muted-foreground">
@@ -251,6 +231,27 @@ function ProjectGridCard({ project }: { project: ProjectData }) {
           </span>
         </div>
       </div>
+    </div>
+  );
+}
+
+// One shared column template so the header row and every project row align.
+const LIST_COLS =
+  "md:grid-cols-[minmax(0,1fr)_3.5rem_3.5rem_3.5rem_10rem_5.5rem_1.75rem]";
+
+function ProjectListHeader() {
+  const t = useTranslations();
+  return (
+    <div
+      className={`hidden border-b border-border/70 px-4 py-1.5 text-xs text-muted-foreground md:grid ${LIST_COLS} md:gap-3`}
+    >
+      <span>{t("projects.nameColumn")}</span>
+      <span className="text-right">{t("projects.tasks")}</span>
+      <span className="text-right">{t("projects.ideas")}</span>
+      <span className="text-right">{t("projects.docs")}</span>
+      <span>{t("projects.taskProgress")}</span>
+      <span className="text-right">{t("projects.updated")}</span>
+      <span aria-hidden />
     </div>
   );
 }
@@ -266,93 +267,246 @@ function ProjectListRow({ project, showDivider = true }: { project: ProjectData;
   const progressColor = getProgressColor(progress);
   const isEmpty = project.counts.tasks === 0;
   const isComplete = progress === 100 && !isEmpty;
+  const cell = "hidden text-right text-sm tabular-nums text-muted-foreground md:block";
 
   return (
     <div
-      className="flex w-full flex-col gap-1.5 px-4 py-2.5 md:flex-row md:items-center md:gap-4 md:px-6 md:py-2"
-      style={showDivider ? { borderBottom: '1px solid #0000000a' } : undefined}
+      className={`flex w-full flex-col gap-1.5 px-4 py-2.5 md:grid ${LIST_COLS} md:items-center md:gap-3 md:py-1.5 ${
+        showDivider ? "border-b border-border/70" : ""
+      }`}
     >
-      {/* Line 1: Icon + Name + Badge */}
-      <div className="flex items-center gap-2.5 md:min-w-0 md:flex-1 md:gap-4">
+      <div className="flex min-w-0 items-center gap-2.5">
         <div
-          className="project-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold md:h-9 md:w-9 md:rounded-[10px] md:text-[11px]"
+          className="project-icon flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-bold"
           style={projectIconStyle(iconColor)}
         >
           {initials}
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-2">
-            <span className="min-w-0 truncate text-[13px] font-semibold text-foreground">
-              {project.name}
-            </span>
-            {(project.visibility === "private" || isEmpty || isComplete) && (
-              <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                <ProjectLockIndicator visibility={project.visibility} showLabel />
-                {isEmpty && (
-                  <Badge variant="outline" className="shrink-0 border-0 bg-[#FEF3C7] dark:bg-[#33270f] px-1.5 py-0 text-[10px] font-medium text-[#92400E] dark:text-[#E0A34E]">
-                    {t("projects.empty")}
-                  </Badge>
-                )}
-                {isComplete && (
-                  <Badge variant="outline" className="shrink-0 border-0 bg-[#D1FAE5] dark:bg-[#12291f] px-1.5 py-0 text-[10px] font-medium text-[#065F46] dark:text-[#4FD1A0]">
-                    {t("projects.complete")}
-                  </Badge>
-                )}
-              </div>
-            )}
-          </div>
-          {/* Desktop: stats below name */}
-          <div className="hidden md:block">
-            <ProjectStats counts={project.counts} />
-          </div>
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <span className="min-w-0 truncate text-sm font-semibold text-foreground">
+            {project.name}
+          </span>
+          {(project.visibility === "private" || isEmpty || isComplete) && (
+            <div className="flex shrink-0 items-center gap-1.5">
+              <ProjectLockIndicator visibility={project.visibility} showLabel />
+              {isEmpty && (
+                <Badge variant="outline" className={`shrink-0 border-0 px-1.5 py-0 text-xs font-medium ${TONE_BADGE.warning}`}>
+                  {t("projects.empty")}
+                </Badge>
+              )}
+              {isComplete && (
+                <Badge variant="outline" className={`shrink-0 border-0 px-1.5 py-0 text-xs font-medium ${TONE_BADGE.success}`}>
+                  {t("projects.complete")}
+                </Badge>
+              )}
+            </div>
+          )}
         </div>
-        <div className="-mr-1 shrink-0">
+        <div className="shrink-0 md:hidden">
           <ProjectPinToggle project={project} />
         </div>
       </div>
 
-      {/* Line 2 (mobile): compact stats + time + percentage */}
-      <div className="flex items-center justify-between md:hidden">
-        <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-          <ProjectStats counts={project.counts} compact />
-          <span>&middot;</span>
-          <span>{formatRelative(project.updatedAt)}</span>
-        </span>
-        <span className="progress-pct text-[10px] font-semibold" style={progressTextStyle(progressColor)}>
+      <span className={cell}>{project.counts.tasks}</span>
+      <span className={cell}>{project.counts.ideas}</span>
+      <span className={cell}>{project.counts.documents}</span>
+
+      <div className="hidden items-center gap-2 md:flex">
+        <Progress
+          value={progress}
+          className="h-1.5 flex-1 bg-secondary"
+          style={{ '--progress-indicator': progressColor.bar } as React.CSSProperties}
+        />
+        <span className={`${progressColor.text} w-9 text-right text-xs font-semibold tabular-nums`}>
           {progress}%
         </span>
       </div>
+      <span className="hidden text-right text-xs text-muted-foreground md:block">
+        {formatRelative(project.updatedAt)}
+      </span>
+      <div className="hidden md:block">
+        <ProjectPinToggle project={project} />
+      </div>
 
-      {/* Line 3 (mobile): full-width progress bar only */}
+      {/* Mobile: compact stats, time and percentage, then the bar */}
+      <div className="flex items-center justify-between md:hidden">
+        <span className="flex items-center gap-3 text-xs text-muted-foreground">
+          <ProjectStats counts={project.counts} compact />
+          <span>{formatRelative(project.updatedAt)}</span>
+        </span>
+        <span className={`${progressColor.text} text-xs font-semibold`}>
+          {progress}%
+        </span>
+      </div>
       <div className="md:hidden">
         <Progress
           value={progress}
-          className="h-1 w-full bg-[#F0EDE8] dark:bg-[#1f1e1c]"
+          className="h-1 w-full bg-secondary"
           style={{ '--progress-indicator': progressColor.bar } as React.CSSProperties}
         />
       </div>
-
-      {/* Desktop: Progress bar + percentage */}
-      <div className="hidden w-[200px] shrink-0 items-center gap-2 md:flex">
-        <Progress
-          value={progress}
-          className="h-1.5 flex-1 bg-[#F0EDE8] dark:bg-[#1f1e1c]"
-          style={{ '--progress-indicator': progressColor.bar } as React.CSSProperties}
-        />
-        <span className="progress-pct w-9 text-right text-[11px] font-semibold" style={progressTextStyle(progressColor)}>
-          {progress}%
-        </span>
-      </div>
-
-      {/* Desktop: Updated time */}
-      <span className="hidden w-[80px] shrink-0 text-right text-[11px] text-muted-foreground md:block">
-        {formatRelative(project.updatedAt)}
-      </span>
     </div>
   );
 }
 
 const UNGROUPED_DROPPABLE_ID = "__ungrouped__";
+
+// One bay: a droppable shelf header (name, count, actions) over dense project
+// rows (list) or compact tiles (grid). Shared by real groups and Ungrouped.
+function Bay({
+  droppableId,
+  title,
+  muted = false,
+  lockVisibility,
+  showLock = false,
+  meta,
+  groupHref,
+  canCreate,
+  onNewProject,
+  open,
+  onOpenChange,
+  projects,
+  viewMode,
+  hideWhenEmpty = false,
+}: {
+  droppableId: string;
+  title: string;
+  muted?: boolean;
+  lockVisibility?: "public" | "private";
+  showLock?: boolean;
+  meta?: React.ReactNode;
+  groupHref?: string;
+  canCreate: boolean;
+  onNewProject: () => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  projects: ProjectData[];
+  viewMode: ViewMode;
+  hideWhenEmpty?: boolean;
+}) {
+  const t = useTranslations();
+
+  return (
+    <Droppable droppableId={droppableId}>
+      {(provided, snapshot) => {
+        if (hideWhenEmpty && projects.length === 0 && !snapshot.isDraggingOver) {
+          return (
+            <div ref={provided.innerRef} {...provided.droppableProps} className="hidden">
+              {provided.placeholder}
+            </div>
+          );
+        }
+        return (
+          <div ref={provided.innerRef} {...provided.droppableProps}>
+            <Collapsible open={open} onOpenChange={onOpenChange}>
+              <Card
+                className={`overflow-hidden rounded-lg border-border gap-0 py-0 shadow-none transition-colors ${
+                  snapshot.isDraggingOver ? "border-primary bg-primary/[0.04]" : ""
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-border/80 bg-secondary/40 px-3 py-1.5 md:px-4">
+                  <CollapsibleTrigger className="flex min-h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    {open ? (
+                      <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                    ) : (
+                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                    )}
+                    <h2
+                      className={`truncate text-sm font-semibold ${
+                        muted ? "text-muted-foreground" : "text-foreground"
+                      }`}
+                    >
+                      {title}
+                    </h2>
+                    {showLock && <ProjectLockIndicator kind="group" visibility={lockVisibility} />}
+                    <Badge
+                      variant="secondary"
+                      className="shrink-0 border-0 bg-secondary text-xs font-medium tabular-nums text-muted-foreground"
+                    >
+                      {projects.length}
+                    </Badge>
+                    {meta}
+                  </CollapsibleTrigger>
+                  <div className="flex shrink-0 items-center gap-1">
+                    {groupHref && (
+                      <Button variant="ghost" size="sm" className="text-xs text-primary hover:text-primary/90" asChild>
+                        <Link href={groupHref} aria-label={t("projectGroups.viewDashboard")}>
+                          <span className="hidden md:inline">{t("projectGroups.viewDashboard")}</span>
+                          <ArrowRight className="h-3 w-3" aria-hidden />
+                        </Link>
+                      </Button>
+                    )}
+                    {canCreate && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="border-border text-xs"
+                        onClick={onNewProject}
+                        aria-label={t("projects.newProject")}
+                      >
+                        <Plus className="h-3 w-3" aria-hidden />
+                        <span className="hidden md:inline">{t("projects.newProject")}</span>
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
+                <CollapsibleContent>
+                  {projects.length === 0 && !snapshot.isDraggingOver ? (
+                    <p className="px-4 py-3 text-sm text-muted-foreground">
+                      {t("projectGroups.noProjectsInGroup")}
+                    </p>
+                  ) : (
+                    <>
+                      {viewMode === "list" && projects.length > 0 && <ProjectListHeader />}
+                      <div className={viewMode === "grid" ? "grid gap-3 p-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" : ""}>
+                        {projects.map((project, index) => (
+                          <Draggable key={project.uuid} draggableId={project.uuid} index={index}>
+                            {(provided, snapshot) => (
+                              <div
+                                ref={provided.innerRef}
+                                {...provided.draggableProps}
+                                {...provided.dragHandleProps}
+                              >
+                                <Link
+                                  href={`/projects/${project.uuid}/dashboard`}
+                                  draggable={false}
+                                  className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                                  onClick={(e) => {
+                                    if (snapshot.isDragging) e.preventDefault();
+                                  }}
+                                >
+                                  {viewMode === "grid" ? (
+                                    <div className={snapshot.isDragging ? "rotate-1 opacity-90 shadow-md" : ""}>
+                                      <ProjectGridCard project={project} />
+                                    </div>
+                                  ) : (
+                                    <div
+                                      className={`transition-colors hover:bg-secondary ${
+                                        snapshot.isDragging ? "rotate-1 opacity-90 shadow-md rounded-lg bg-card" : ""
+                                      }`}
+                                    >
+                                      <ProjectListRow project={project} showDivider={index < projects.length - 1} />
+                                    </div>
+                                  )}
+                                </Link>
+                              </div>
+                            )}
+                          </Draggable>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  {provided.placeholder}
+                </CollapsibleContent>
+              </Card>
+            </Collapsible>
+          </div>
+        );
+      }}
+    </Droppable>
+  );
+}
 
 function GroupSection({
   group,
@@ -378,285 +532,50 @@ function GroupSection({
       : 0;
 
   return (
-    <Droppable droppableId={group.uuid}>
-      {(provided, snapshot) => (
-        <div ref={provided.innerRef} {...provided.droppableProps}>
-          <Collapsible open={open} onOpenChange={onOpenChange}>
-            <Card
-              className={`overflow-hidden rounded-2xl border-border gap-0 py-0 shadow-none transition-colors hover:border-primary/40 ${
-                snapshot.isDraggingOver
-                  ? "border-primary bg-primary/[0.03]"
-                  : ""
-              }`}
-            >
-              {/* Group Header */}
-              <div className="flex items-center justify-between gap-2 px-4 py-2.5 md:px-6 md:py-3">
-                <CollapsibleTrigger className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left md:gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/[0.08] md:h-9 md:w-9">
-                    <Folder className="h-4 w-4 text-primary" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex min-w-0 flex-wrap items-center gap-1.5 md:gap-2">
-                      <h2 className="truncate text-sm font-semibold text-foreground md:text-base">
-                        {group.name}
-                      </h2>
-                      <ProjectLockIndicator kind="group" visibility={group.visibility} />
-                      <Badge
-                        variant="secondary"
-                        className="shrink-0 border-0 bg-[#F0EDE8] dark:bg-[#1f1e1c] text-[10px] font-medium text-muted-foreground md:text-[11px]"
-                      >
-                        {projects.length}
-                      </Badge>
-                    </div>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px] text-muted-foreground md:text-[11px]">
-                      <span>
-                        {stats.totalTasks} {t("projects.tasks")} &middot;{" "}
-                        {completionRate}% {t("projectGroups.complete")}
-                      </span>
-                      <span className="hidden md:inline">
-                        {stats.openIdeas} {t("projectGroups.openIdeas")}
-                      </span>
-                    </div>
-                  </div>
-                </CollapsibleTrigger>
-                <div className="flex items-center gap-1 md:gap-2">
-                  {group.canCreateProject && <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className="order-1 shrink-0 text-muted-foreground hover:text-muted-foreground md:hidden"
-                    onClick={onNewProject}
-                    aria-label={t("projects.newProject")}
-                  >
-                    <Plus className="h-4 w-4" />
-                  </Button>}
-                  <Link href={`/project-groups/${group.uuid}`} className="order-3 shrink-0 md:order-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-xs text-primary hover:text-[#B56A42]"
-                      aria-label={t("projectGroups.viewDashboard")}
-                    >
-                      <span className="hidden md:inline">{t("projectGroups.viewDashboard")}</span>
-                      <ArrowRight className="h-3 w-3 md:ml-1" />
-                    </Button>
-                  </Link>
-                  {group.canCreateProject && <Button
-                    variant="outline"
-                    size="sm"
-                    className="order-3 hidden border-border text-xs md:order-2 md:flex"
-                    onClick={onNewProject}
-                  >
-                    <Plus className="mr-1 h-3 w-3" />
-                    {t("projects.newProject")}
-                  </Button>}
-                  <CollapsibleTrigger className="order-2 flex shrink-0 cursor-pointer items-center md:order-1">
-                    {open ? (
-                      <ChevronDown className="h-3.5 w-3.5 text-muted-foreground md:h-4 md:w-4" />
-                    ) : (
-                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground md:h-4 md:w-4" />
-                    )}
-                  </CollapsibleTrigger>
-                </div>
-              </div>
-
-              {/* Projects Content */}
-              <CollapsibleContent>
-                <div className="border-t border-[#0000000a] py-0">
-                  {projects.length === 0 && !snapshot.isDraggingOver ? (
-                    <p className="py-4 text-center text-sm text-muted-foreground">
-                      {t("projectGroups.noProjectsInGroup")}
-                    </p>
-                  ) : (
-                    <div className={viewMode === "grid" ? "md:grid md:grid-cols-2 md:gap-4 md:p-5 lg:grid-cols-3" : ""}>
-                      {projects.map((project, index) => (
-                        <Draggable
-                          key={project.uuid}
-                          draggableId={project.uuid}
-                          index={index}
-                        >
-                          {(provided, snapshot) => (
-                            <div
-                              ref={provided.innerRef}
-                              {...provided.draggableProps}
-                              {...provided.dragHandleProps}
-                            >
-                              <Link
-                                href={`/projects/${project.uuid}/dashboard`}
-                                draggable={false}
-                                onClick={(e) => {
-                                  if (snapshot.isDragging) e.preventDefault();
-                                }}
-                              >
-                                {viewMode === "grid" ? (
-                                  <>
-                                    {/* Mobile: always list */}
-                                    <div className={`md:hidden transition-colors hover:bg-secondary ${snapshot.isDragging ? "rotate-1 opacity-90 shadow-md rounded-lg bg-card" : ""}`}>
-                                      <ProjectListRow project={project} showDivider={index < projects.length - 1} />
-                                    </div>
-                                    {/* Desktop: grid card */}
-                                    <div className={`hidden md:block ${snapshot.isDragging ? "rotate-1 opacity-90 shadow-md" : ""}`}>
-                                      <ProjectGridCard project={project} />
-                                    </div>
-                                  </>
-                                ) : (
-                                  <div
-                                    className={`transition-colors hover:bg-secondary ${
-                                      snapshot.isDragging
-                                        ? "rotate-1 opacity-90 shadow-md rounded-lg bg-card"
-                                        : ""
-                                    }`}
-                                  >
-                                    <ProjectListRow project={project} showDivider={index < projects.length - 1} />
-                                  </div>
-                                )}
-                              </Link>
-                            </div>
-                          )}
-                        </Draggable>
-                      ))}
-                    </div>
-                  )}
-                  {provided.placeholder}
-                </div>
-              </CollapsibleContent>
-            </Card>
-          </Collapsible>
-        </div>
-      )}
-    </Droppable>
+    <Bay
+      droppableId={group.uuid}
+      title={group.name}
+      showLock
+      lockVisibility={group.visibility}
+      meta={
+        <span className="ml-1 hidden items-center gap-3 text-xs font-normal tabular-nums text-muted-foreground md:flex">
+          <span>
+            {stats.totalTasks} {t("projects.tasks")}
+          </span>
+          <span>
+            {completionRate}% {t("projectGroups.complete")}
+          </span>
+          <span>
+            {stats.openIdeas} {t("projectGroups.openIdeas")}
+          </span>
+        </span>
+      }
+      groupHref={`/project-groups/${group.uuid}`}
+      canCreate={group.canCreateProject === true}
+      onNewProject={onNewProject}
+      open={open}
+      onOpenChange={onOpenChange}
+      projects={projects}
+      viewMode={viewMode}
+    />
   );
 }
 
 function UngroupedSection({ projects, onNewProject, viewMode, open, onOpenChange }: { projects: ProjectData[]; onNewProject: () => void; viewMode: ViewMode; open: boolean; onOpenChange: (open: boolean) => void }) {
   const t = useTranslations();
-
   return (
-    <Droppable droppableId={UNGROUPED_DROPPABLE_ID}>
-      {(provided, snapshot) => {
-        if (projects.length === 0 && !snapshot.isDraggingOver) {
-          return (
-            <div ref={provided.innerRef} {...provided.droppableProps} className="hidden">
-              {provided.placeholder}
-            </div>
-          );
-        }
-
-        return (
-          <div ref={provided.innerRef} {...provided.droppableProps}>
-            <Collapsible open={open} onOpenChange={onOpenChange}>
-              <Card
-                className={`overflow-hidden rounded-2xl border-border gap-0 py-0 shadow-none transition-colors hover:border-primary/40 ${
-                  snapshot.isDraggingOver
-                    ? "border-primary bg-primary/[0.03]"
-                    : ""
-                }`}
-              >
-                {/* Header */}
-                <div className="flex items-center justify-between px-4 py-2.5 md:px-6 md:py-3">
-                  <CollapsibleTrigger className="flex flex-1 cursor-pointer items-center gap-2.5 text-left md:gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F0EDE8] dark:bg-[#1f1e1c] md:h-9 md:w-9">
-                      <FolderOpen className="h-4 w-4 text-muted-foreground" />
-                    </div>
-                    <div className="flex items-center gap-1.5 md:gap-2">
-                      <h2 className="text-sm font-semibold text-muted-foreground md:text-base">
-                        {t("projectGroups.ungrouped")}
-                      </h2>
-                      <Badge
-                        variant="secondary"
-                        className="shrink-0 border-0 bg-[#F0EDE8] dark:bg-[#1f1e1c] text-[10px] font-medium text-muted-foreground md:text-[11px]"
-                      >
-                        {projects.length}
-                      </Badge>
-                    </div>
-                  </CollapsibleTrigger>
-                  <div className="flex shrink-0 items-center gap-1 md:gap-2">
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      className="order-1 shrink-0 text-muted-foreground hover:text-muted-foreground md:hidden"
-                      onClick={onNewProject}
-                      aria-label={t("projects.newProject")}
-                    >
-                      <Plus className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="order-3 hidden shrink-0 border-border text-xs md:order-2 md:flex"
-                      onClick={onNewProject}
-                    >
-                      <Plus className="mr-1 h-3 w-3" />
-                      {t("projects.newProject")}
-                    </Button>
-                    <CollapsibleTrigger className="order-2 flex shrink-0 cursor-pointer items-center md:order-1">
-                      {open ? (
-                        <ChevronDown className="h-3.5 w-3.5 text-muted-foreground md:h-4 md:w-4" />
-                      ) : (
-                        <ChevronRight className="h-3.5 w-3.5 text-muted-foreground md:h-4 md:w-4" />
-                      )}
-                    </CollapsibleTrigger>
-                  </div>
-                </div>
-
-                {/* Projects */}
-                <CollapsibleContent>
-                  <div className="border-t border-[#0000000a] py-0">
-                    {projects.length === 0 ? (
-                      <p className="py-4 text-center text-sm text-muted-foreground">
-                        {t("projectGroups.noProjectsInGroup")}
-                      </p>
-                    ) : (
-                      <div className={viewMode === "grid" ? "md:grid md:grid-cols-2 md:gap-4 md:p-5 lg:grid-cols-3" : ""}>
-                        {projects.map((project, index) => (
-                          <Draggable
-                            key={project.uuid}
-                            draggableId={project.uuid}
-                            index={index}
-                          >
-                            {(provided, snapshot) => (
-                              <div
-                                ref={provided.innerRef}
-                                {...provided.draggableProps}
-                                {...provided.dragHandleProps}
-                              >
-                                <Link
-                                  href={`/projects/${project.uuid}/dashboard`}
-                                  draggable={false}
-                                  onClick={(e) => {
-                                    if (snapshot.isDragging) e.preventDefault();
-                                  }}
-                                >
-                                  {viewMode === "grid" ? (
-                                    <div className={snapshot.isDragging ? "rotate-1 opacity-90 shadow-md" : ""}>
-                                      <ProjectGridCard project={project} />
-                                    </div>
-                                  ) : (
-                                    <div
-                                      className={`transition-colors hover:bg-secondary ${
-                                        snapshot.isDragging
-                                          ? "rotate-1 opacity-90 shadow-md rounded-lg bg-card"
-                                          : ""
-                                      }`}
-                                    >
-                                      <ProjectListRow project={project} showDivider={index < projects.length - 1} />
-                                    </div>
-                                  )}
-                                </Link>
-                              </div>
-                            )}
-                          </Draggable>
-                        ))}
-                      </div>
-                    )}
-                    {provided.placeholder}
-                  </div>
-                </CollapsibleContent>
-              </Card>
-            </Collapsible>
-          </div>
-        );
-      }}
-    </Droppable>
+    <Bay
+      droppableId={UNGROUPED_DROPPABLE_ID}
+      title={t("projectGroups.ungrouped")}
+      muted
+      canCreate
+      onNewProject={onNewProject}
+      open={open}
+      onOpenChange={onOpenChange}
+      projects={projects}
+      viewMode={viewMode}
+      hideWhenEmpty
+    />
   );
 }
 
@@ -673,7 +592,9 @@ export default function ProjectsPage() {
   const [projects, setProjects] = useState<ProjectData[]>([]);
   const [groups, setGroups] = useState<ProjectGroupData[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [pendingMove, setPendingMove] = useState<PendingMove | null>(null);
+  const [projectQuery, setProjectQuery] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("foundry_projects_view_mode");
@@ -685,19 +606,38 @@ export default function ProjectsPage() {
     localStorage.setItem("foundry_projects_view_mode", viewMode);
   }, [viewMode]);
 
+  const [surfaceMode, setSurfaceMode] = useState<SurfaceMode>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("foundry_projects_surface_mode");
+      if (saved === "home" || saved === "organize") return saved;
+    }
+    return "organize";
+  });
+  useEffect(() => {
+    localStorage.setItem("foundry_projects_surface_mode", surfaceMode);
+  }, [surfaceMode]);
+
   // Which group cards are expanded, remembered across visits. Seed empty (so
   // server and first client render agree) and hydrate from localStorage after
   // mount — no flash, since the group cards only render once fetchData resolves.
   // A key absent from the set is collapsed, so first visits / new groups start
   // collapsed (elaboration Q2). Real groups key on group.uuid; the Ungrouped
   // section keys on UNGROUPED_DROPPABLE_ID.
+  // Exception: until the user first toggles a group, every group is open so a
+  // first visit shows the projects instead of a column of closed headers.
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
+  const [openByDefault, setOpenByDefault] = useState(false);
   useEffect(() => {
     setExpandedGroups(readExpandedGroups());
+    setOpenByDefault(!hasStoredExpandedGroups());
   }, []);
   const toggleGroup = useCallback((key: string, open: boolean) => {
     setExpandedGroups((prev) => {
       const next = new Set(prev);
+      if (openByDefault) {
+        next.add(UNGROUPED_DROPPABLE_ID);
+        for (const g of groups) next.add(g.uuid);
+      }
       if (open) next.add(key);
       else next.delete(key);
       // Persist inside the callback (not a blanket effect) so the transient
@@ -705,7 +645,8 @@ export default function ProjectsPage() {
       writeExpandedGroups(next);
       return next;
     });
-  }, []);
+    setOpenByDefault(false);
+  }, [openByDefault, groups]);
 
   const [showCreateGroup, setShowCreateGroup] = useState(false);
   const [createProjectTarget, setCreateProjectTarget] = useState<{ groupUuid: string | null; groupName: string } | null>(null);
@@ -726,8 +667,9 @@ export default function ProjectsPage() {
       if (groupsJson.success) {
         setGroups(groupsJson.data.groups || []);
       }
+      setLoadFailed(!projectsJson.success || !groupsJson.success);
     } catch {
-      // silently fail
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -761,10 +703,15 @@ export default function ProjectsPage() {
   });
 
   // Group projects by groupUuid
-  const projectsByGroup = new Map<string, ProjectData[]>();
+  const normalizedQuery = projectQuery.trim().toLowerCase();
+  const visibleProjects = normalizedQuery
+    ? projects.filter((project) => project.name.toLowerCase().includes(normalizedQuery))
+    : projects;
+
+    const projectsByGroup = new Map<string, ProjectData[]>();
   const ungroupedProjects: ProjectData[] = [];
 
-  for (const project of projects) {
+  for (const project of visibleProjects) {
     if (project.groupUuid) {
       const existing = projectsByGroup.get(project.groupUuid) || [];
       existing.push(project);
@@ -838,217 +785,256 @@ export default function ProjectsPage() {
 
   if (loading) {
     return (
-      <div className="bg-background p-4 md:px-8 md:py-6">
-          <p className="text-sm text-muted-foreground">
-            {t("projects.loadingProjects")}
-          </p>
+      <div
+        className="mx-auto w-full max-w-[1680px] px-4 py-4 md:px-6 lg:px-8"
+        aria-busy="true"
+      >
+        <p role="status" className="sr-only">
+          {t("projects.loadingProjects")}
+        </p>
+        <div className="mb-4 h-8 w-48 animate-pulse rounded-md bg-secondary" aria-hidden />
+        <div className="space-y-3" aria-hidden>
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-32 animate-pulse rounded-lg bg-secondary" />
+          ))}
+        </div>
       </div>
     );
   }
 
+  const organize = surfaceMode === "organize" && !(projects.length === 0 && groups.length === 0);
+  const segment = (active: boolean) =>
+    `h-8 px-2.5 text-xs ${active ? "bg-secondary font-medium text-foreground" : "text-muted-foreground"}`;
+
   return (
     <>
       <DragDropContext onDragEnd={handleDragEnd}>
-        <div className="bg-background p-4 md:px-8 md:py-6">
-          {/* Header */}
-          <div className="mb-6 border-b border-border/70 pb-5">
-            <div className="mb-1 font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
-              Workspace
-            </div>
-            <div className="flex items-center justify-between gap-4">
-              <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+        <div className="mx-auto w-full max-w-[1680px] bg-background px-4 py-4 md:px-6 lg:px-8">
+          {/* One header row: title, search, view toggle, mode, New group */}
+          <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="flex min-w-0 items-baseline gap-3">
+              <h1 className="text-xl font-semibold tracking-tight text-foreground">
                 {t("projects.title")}
               </h1>
-              <div className="flex items-center gap-3">
-                {/* View toggle — desktop only, mobile always uses list */}
-                <div className="hidden overflow-hidden rounded-lg border border-border md:flex">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setViewMode("list")}
-                    className={`flex items-center gap-1.5 rounded-none px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                      viewMode === "list"
-                        ? "bg-secondary text-primary"
-                        : "text-muted-foreground hover:text-muted-foreground"
-                    }`}
+              <p className="hidden truncate text-sm text-muted-foreground 2xl:block">
+                {surfaceMode === "home"
+                  ? t("projects.subtitle")
+                  : t("projects.organizeSubtitle")}
+              </p>
+            </div>
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              {organize && (
+                <>
+                  <div className="relative w-full min-w-[12rem] sm:w-64 xl:w-80">
+                    <Search
+                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                      aria-hidden
+                    />
+                    <Input
+                      value={projectQuery}
+                      onChange={(e) => setProjectQuery(e.target.value)}
+                      placeholder={t("projects.searchPlaceholder")}
+                      aria-label={t("projects.searchPlaceholder")}
+                      className="h-9 pl-9"
+                    />
+                  </div>
+                  <div
+                    className="hidden items-center rounded-lg border border-border bg-card p-0.5 md:inline-flex"
+                    role="group"
+                    aria-label={t("projects.viewMode")}
                   >
-                    <List className="h-3.5 w-3.5" />
-                    {t("projects.listView")}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setViewMode("grid")}
-                    className={`flex items-center gap-1.5 rounded-none px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                      viewMode === "grid"
-                        ? "bg-secondary text-primary"
-                        : "text-muted-foreground hover:text-muted-foreground"
-                    }`}
-                  >
-                    <Grid2X2 className="h-3.5 w-3.5" />
-                    {t("projects.gridView")}
-                  </Button>
-                </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setViewMode("list")}
+                      aria-pressed={viewMode === "list"}
+                      className={`${segment(viewMode === "list")} gap-1.5`}
+                    >
+                      <List className="h-3.5 w-3.5" aria-hidden />
+                      {t("projects.listView")}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setViewMode("grid")}
+                      aria-pressed={viewMode === "grid"}
+                      className={`${segment(viewMode === "grid")} gap-1.5`}
+                    >
+                      <Grid2X2 className="h-3.5 w-3.5" aria-hidden />
+                      {t("projects.gridView")}
+                    </Button>
+                  </div>
+                </>
+              )}
+              <div
+                className="inline-flex items-center rounded-lg border border-border bg-card p-0.5"
+                role="group"
+                aria-label={t("projects.modeLabel")}
+              >
                 <Button
-                  className="hidden rounded-xl bg-primary px-5 text-white hover:bg-[#B56A42] md:flex"
-                  onClick={() => setShowCreateGroup(true)}
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSurfaceMode("organize")}
+                  aria-pressed={surfaceMode === "organize"}
+                  className={segment(surfaceMode === "organize")}
                 >
-                  <Plus className="mr-2 h-4 w-4" />
-                  {t("projectGroups.newProjectGroup")}
+                  {t("projects.modeOrganize")}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSurfaceMode("home")}
+                  aria-pressed={surfaceMode === "home"}
+                  className={segment(surfaceMode === "home")}
+                >
+                  {t("projects.modeHome")}
                 </Button>
               </div>
+              <Button size="sm" variant="outline" onClick={() => setShowCreateGroup(true)}>
+                <Plus className="h-4 w-4" aria-hidden />
+                <span className="hidden sm:inline">{t("projectGroups.newProjectGroup")}</span>
+                <span className="sr-only sm:hidden">{t("projectGroups.newProjectGroup")}</span>
+              </Button>
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("projects.subtitle")}
-            </p>
           </div>
 
-          {projects.length === 0 && groups.length === 0 ? (
-            <div className="space-y-5">
-              {/* Welcome banner */}
-              <Card className="border-primary/[0.19] bg-primary/[0.04] p-6 md:p-8">
-                <div className="flex items-start gap-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/[0.13]">
-                    <Sparkles className="h-5 w-5 text-primary" />
-                  </div>
-                  <div>
-                    <h2 className="text-lg font-semibold text-foreground">
-                      {t("projects.onboarding.welcomeTitle")}
-                    </h2>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {t("projects.onboarding.welcomeDesc")}
-                    </p>
-                  </div>
+          {loadFailed && projects.length === 0 && groups.length === 0 ? (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center gap-3 rounded-lg border border-destructive/30 bg-card px-4 py-3 text-sm text-destructive"
+            >
+              {t("projects.loadError")}
+              <Button variant="outline" size="sm" onClick={() => void fetchData()}>
+                {t("projects.loadRetry")}
+              </Button>
+            </div>
+          ) : projects.length === 0 && groups.length === 0 ? (
+            <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+              <Card className="gap-4 border-border p-5">
+                <div>
+                  <h2 className="text-base font-semibold text-foreground">
+                    {t("projects.onboarding.welcomeTitle")}
+                  </h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {t("projects.onboarding.welcomeDesc")}
+                  </p>
                 </div>
-              </Card>
-
-              {/* Concepts: Project Group vs Project */}
-              <div className="grid gap-4 md:grid-cols-2">
-                <Card className="border-border p-5">
-                  <div className="flex items-center gap-2.5 mb-2">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/[0.08]">
-                      <Layers className="h-4 w-4 text-primary" />
-                    </div>
-                    <h3 className="text-sm font-semibold text-foreground">
-                      {t("projects.onboarding.whatIsGroupTitle")}
-                    </h3>
-                  </div>
-                  <p className="text-[13px] leading-relaxed text-muted-foreground">
-                    {t("projects.onboarding.whatIsGroupDesc")}
-                  </p>
-                </Card>
-                <Card className="border-border p-5">
-                  <div className="flex items-center gap-2.5 mb-2">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/[0.08]">
-                      <FolderOpen className="h-4 w-4 text-primary" />
-                    </div>
-                    <h3 className="text-sm font-semibold text-foreground">
-                      {t("projects.onboarding.whatIsProjectTitle")}
-                    </h3>
-                  </div>
-                  <p className="text-[13px] leading-relaxed text-muted-foreground">
-                    {t("projects.onboarding.whatIsProjectDesc")}
-                  </p>
-                </Card>
-              </div>
-
-              {/* Step-by-step guide */}
-              <Card className="border-border p-6 md:p-8">
-                <div className="space-y-6">
-                  {/* Step 1 */}
-                  <div className="flex gap-4">
-                    <div className="flex flex-col items-center">
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
-                        1
-                      </div>
-                      <div className="mt-2 h-full w-px bg-[#E5E2DC] dark:bg-[#26241f]" />
-                    </div>
-                    <div className="flex-1 pb-6">
+                <ol className="space-y-4">
+                  <li className="flex gap-3">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                      1
+                    </span>
+                    <div className="min-w-0 flex-1">
                       <h3 className="text-sm font-semibold text-foreground">
                         {t("projects.onboarding.step1Title")}
                       </h3>
-                      <p className="mt-1 text-[13px] text-muted-foreground">
+                      <p className="mt-0.5 text-sm text-muted-foreground">
                         {t("projects.onboarding.step1Desc")}
                       </p>
-                      <Button
-                        className="mt-3 rounded-xl bg-primary text-white hover:bg-[#B56A42]"
-                        onClick={() => setShowCreateGroup(true)}
-                      >
-                        <Layers className="mr-2 h-4 w-4" />
+                      <Button className="mt-2" size="sm" onClick={() => setShowCreateGroup(true)}>
+                        <Layers className="h-4 w-4" aria-hidden />
                         {t("projects.onboarding.createGroupBtn")}
                       </Button>
                     </div>
-                  </div>
-
-                  {/* Step 2 */}
-                  <div className="flex gap-4">
-                    <div className="flex flex-col items-center">
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E5E2DC] dark:bg-[#26241f] text-xs font-bold text-muted-foreground">
-                        2
-                      </div>
-                    </div>
-                    <div className="flex-1">
+                  </li>
+                  <li className="flex gap-3">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-muted-foreground">
+                      2
+                    </span>
+                    <div className="min-w-0 flex-1">
                       <h3 className="text-sm font-semibold text-muted-foreground">
                         {t("projects.onboarding.step2Title")}
                       </h3>
-                      <p className="mt-1 text-[13px] text-muted-foreground">
+                      <p className="mt-0.5 text-sm text-muted-foreground">
                         {t("projects.onboarding.step2Desc")}
                       </p>
                     </div>
-                  </div>
-                </div>
+                  </li>
+                </ol>
               </Card>
 
-              {/* Admin agent tip */}
-              {hasAdminAgent && (
-                <Card className="border-border bg-secondary p-5 md:p-6">
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/[0.08]">
-                      <Bot className="h-4 w-4 text-primary" />
+              <div className="space-y-4">
+                <Card className="gap-3 border-border p-5">
+                  <dl className="space-y-3 text-sm">
+                    <div>
+                      <dt className="font-semibold text-foreground">
+                        {t("projects.onboarding.whatIsGroupTitle")}
+                      </dt>
+                      <dd className="mt-0.5 text-muted-foreground">
+                        {t("projects.onboarding.whatIsGroupDesc")}
+                      </dd>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-sm font-semibold text-foreground">
-                        {t("projects.onboarding.agentTipTitle")}
-                      </h3>
-                      <p className="mt-1 text-[13px] text-muted-foreground">
-                        {t("projects.onboarding.agentTipDesc")}
-                      </p>
-                      <div className="mt-3 relative">
-                        <pre className="rounded-lg bg-card border border-border p-3 pr-10 text-xs text-foreground whitespace-pre-wrap break-words">
-                          {t("projects.onboarding.agentPromptDefault")}
-                        </pre>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="absolute right-2 top-2 h-7 w-7 text-muted-foreground hover:text-primary"
-                          onClick={() => {
-                            navigator.clipboard.writeText(t("projects.onboarding.agentPromptDefault"));
-                            setPromptCopied(true);
-                            setTimeout(() => setPromptCopied(false), 2000);
-                          }}
-                        >
-                          {promptCopied ? (
-                            <CheckIcon className="h-3.5 w-3.5 text-green-600" />
-                          ) : (
-                            <Copy className="h-3.5 w-3.5" />
-                          )}
-                        </Button>
-                      </div>
-                      {promptCopied && (
-                        <p className="mt-1.5 text-xs text-green-600">
-                          {t("projects.onboarding.copiedPrompt")}
-                        </p>
-                      )}
+                    <div>
+                      <dt className="font-semibold text-foreground">
+                        {t("projects.onboarding.whatIsProjectTitle")}
+                      </dt>
+                      <dd className="mt-0.5 text-muted-foreground">
+                        {t("projects.onboarding.whatIsProjectDesc")}
+                      </dd>
                     </div>
-                  </div>
+                  </dl>
                 </Card>
-              )}
+
+                {hasAdminAgent && (
+                  <Card className="gap-2 border-border bg-secondary p-5">
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                      <Bot className="h-4 w-4 text-primary" aria-hidden />
+                      {t("projects.onboarding.agentTipTitle")}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      {t("projects.onboarding.agentTipDesc")}
+                    </p>
+                    <div className="relative">
+                      <pre className="whitespace-pre-wrap break-words rounded-md border border-border bg-card p-3 pr-10 text-xs text-foreground">
+                        {t("projects.onboarding.agentPromptDefault")}
+                      </pre>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute right-2 top-2 h-7 w-7 text-muted-foreground hover:text-primary"
+                        aria-label={t("projects.onboarding.copiedPrompt")}
+                        onClick={() => {
+                          navigator.clipboard.writeText(t("projects.onboarding.agentPromptDefault"));
+                          setPromptCopied(true);
+                          setTimeout(() => setPromptCopied(false), 2000);
+                        }}
+                      >
+                        {promptCopied ? (
+                          <CheckIcon className={`h-3.5 w-3.5 ${TONE_TEXT.success}`} />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                      </Button>
+                    </div>
+                    {promptCopied && (
+                      <p role="status" className={`text-xs ${TONE_TEXT.success}`}>
+                        {t("projects.onboarding.copiedPrompt")}
+                      </p>
+                    )}
+                  </Card>
+                )}
+              </div>
             </div>
+          ) : surfaceMode === "home" ? (
+            <ProjectsHome
+              projects={projects}
+              onOrganize={() => setSurfaceMode("organize")}
+            />
           ) : (
-            <div className="space-y-4">
-              {/* Groups */}
+            <div className="space-y-3">
+              {normalizedQuery && visibleProjects.length === 0 && (
+                <div className="rounded-lg border border-dashed border-border bg-card px-6 py-8 text-center">
+                  <p className="text-sm font-medium text-foreground">{t("projects.noSearchResults")}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{t("projects.noSearchResultsHint")}</p>
+                </div>
+              )}
               {groups.map((group) => {
                 const groupProjects = projectsByGroup.get(group.uuid) || [];
+                if (normalizedQuery && groupProjects.length === 0) return null;
                 const stats = getGroupStats(groupProjects);
                 return (
                   <GroupSection
@@ -1056,7 +1042,7 @@ export default function ProjectsPage() {
                     group={group}
                     projects={groupProjects}
                     stats={stats}
-                    open={expandedGroups.has(group.uuid)}
+                    open={openByDefault || expandedGroups.has(group.uuid)}
                     onOpenChange={(o) => toggleGroup(group.uuid, o)}
                     viewMode={viewMode}
                     onNewProject={() => setCreateProjectTarget({ groupUuid: group.uuid, groupName: group.name })}
@@ -1064,23 +1050,15 @@ export default function ProjectsPage() {
                 );
               })}
 
-              {/* Ungrouped */}
-              <UngroupedSection
-                projects={ungroupedProjects}
-                viewMode={viewMode}
-                open={expandedGroups.has(UNGROUPED_DROPPABLE_ID)}
-                onOpenChange={(o) => toggleGroup(UNGROUPED_DROPPABLE_ID, o)}
-                onNewProject={() => setCreateProjectTarget({ groupUuid: null, groupName: t("projectGroups.ungrouped") })}
-              />
-
-              {/* Mobile: full-width New Project Group button */}
-              <Button
-                className="w-full rounded-xl bg-primary text-white hover:bg-[#B56A42] md:hidden"
-                onClick={() => setShowCreateGroup(true)}
-              >
-                <Plus className="mr-2 h-4 w-4" />
-                {t("projectGroups.newProjectGroup")}
-              </Button>
+              {(!normalizedQuery || ungroupedProjects.length > 0) && (
+                <UngroupedSection
+                  projects={ungroupedProjects}
+                  viewMode={viewMode}
+                  open={openByDefault || expandedGroups.has(UNGROUPED_DROPPABLE_ID)}
+                  onOpenChange={(o) => toggleGroup(UNGROUPED_DROPPABLE_ID, o)}
+                  onNewProject={() => setCreateProjectTarget({ groupUuid: null, groupName: t("projectGroups.ungrouped") })}
+                />
+              )}
             </div>
           )}
         </div>

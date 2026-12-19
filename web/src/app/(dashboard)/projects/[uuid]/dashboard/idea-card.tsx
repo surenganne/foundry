@@ -58,19 +58,17 @@ const badgeHintI18n: Record<string, string> = {
   closed: "closed",
 };
 
-// Badge colors per hint. Status hues carry semantic meaning (no design token
-// exists for them), so each keeps its light hex and gains a lighter `dark:`
-// variant for legibility on the dark surface. Greys route to muted-foreground.
+// Badge text per hint, via semantic status tokens.
 const badgeHintColor: Record<string, string> = {
-  open: "text-muted-foreground",                          // Gray — not started
-  researching: "text-[#7F77DD] dark:text-[#A99FF0]",      // Purple — AI working
-  answer_questions: "text-[#C47A20] dark:text-[#E0A050]", // Orange — human action
-  planning: "text-[#7F77DD] dark:text-[#A99FF0]",         // Purple — AI working
-  review_proposal: "text-[#C47A20] dark:text-[#E0A050]",  // Orange — human action
-  building: "text-[#7F77DD] dark:text-[#A99FF0]",         // Purple — AI working
-  verify_work: "text-[#C47A20] dark:text-[#E0A050]",      // Orange — human action
-  done: "text-[#1D9E75] dark:text-[#4FD1A0]",             // Green — complete
-  closed: "text-muted-foreground",                        // Gray — closed
+  open: "text-muted-foreground", // Gray — not started
+  researching: "text-review", // Review — AI working
+  answer_questions: "text-warning ", // Orange — human action
+  planning: "text-review", // Review — AI working
+  review_proposal: "text-warning ", // Orange — human action
+  building: "text-review", // Review — AI working
+  verify_work: "text-warning ", // Orange — human action
+  done: "text-success ", // Green — complete
+  closed: "text-muted-foreground", // Gray — closed
 };
 
 export function IdeaCard({ idea, onClick, depth = 0, showConnector = false }: IdeaRowProps) {
@@ -114,8 +112,8 @@ export function IdeaCard({ idea, onClick, depth = 0, showConnector = false }: Id
   return (
     <Collapsible open={refsOpen} onOpenChange={handleRefsOpenChange}>
       <div
-        className={`flex items-center justify-between px-3.5 py-3 transition-colors ${
-          onClick ? "cursor-pointer hover:bg-background" : ""
+        className={`flex min-h-10 items-center justify-between px-3 py-1.5 transition-colors ${
+          onClick ? "cursor-pointer hover:bg-secondary/50" : ""
         }`}
         onClick={onClick ? () => onClick(idea.uuid) : undefined}
         style={depth > 0 ? { paddingLeft: `${14 + depth * 22}px` } : undefined}
@@ -127,13 +125,13 @@ export function IdeaCard({ idea, onClick, depth = 0, showConnector = false }: Id
             <CornerDownRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
           )}
           <span
-            className={`shrink-0 text-[11px] font-semibold tracking-wide ${
-              isTheme ? "text-primary" : "font-normal tracking-normal text-muted-foreground"
+            className={`shrink-0 text-xs ${
+              isTheme ? "font-medium text-primary" : "text-muted-foreground"
             }`}
           >
             {isTheme ? t("lineage.typeTheme") : t("lineage.typeIdea")}
           </span>
-          <span className={`truncate text-[13px] text-foreground ${isTheme ? "font-medium" : ""}`}>
+          <span className={`truncate text-sm text-foreground ${isTheme ? "font-medium" : ""}`}>
             {idea.title}
           </span>
           {badgeKey && (
@@ -189,7 +187,7 @@ export function IdeaCard({ idea, onClick, depth = 0, showConnector = false }: Id
         </div>
 
         {/* Right: Date */}
-        <span className="shrink-0 pl-4 text-[12px] text-muted-foreground">
+        <span className="shrink-0 pl-4 text-xs tabular-nums text-muted-foreground">
           {formatShortDate(idea.createdAt)}
         </span>
       </div>

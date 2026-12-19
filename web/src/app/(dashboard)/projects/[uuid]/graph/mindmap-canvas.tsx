@@ -36,6 +36,7 @@
 // `ForceNode`/`ForceLink` type names are preserved from the force era so no
 // other import breaks (Tech Design D5).
 
+import { resolveToneColor, resolveTokenColor, type StatusTone } from "@/lib/status-tone";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Plus, Minus, Maximize } from "lucide-react";
@@ -111,25 +112,14 @@ interface MindMapCanvasProps {
 
 // --- Visual tokens (design.pen "Foundry - Project Graph View") ---------------
 
-const TYPE_COLOR: Record<NodeType, string> = {
-  idea: "#7C4DFF",
-  proposal: "#2563EB",
-  task: "#E8833A",
-  document: "#00897B",
-};
-
-// Dark-mode type hues. The four brand colors are painted as a SATURATED CHIP
-// FILL (with a white icon on top) AND as the eyebrow type-label text + selection
-// ring, all from the same `color`. On the charcoal surface the light hues read
-// heavy/muddy — especially the document teal `#00897B` (~27% L, nearly a dark
-// hole) and the proposal blue — so each is lifted in lightness while keeping its
-// hue. Resolved live at paint time via `.dark` on <html> (same convention as
-// resolveSurface / resolveStatusPill; the MutationObserver repaints on flip).
-const TYPE_COLOR_DARK: Record<NodeType, string> = {
-  idea: "#9B82FF", // violet, lifted
-  proposal: "#5A8DEF", // blue, lifted off the muddy #2563EB
-  task: "#F0964E", // amber, slightly lifted
-  document: "#1CA695", // teal, substantially lifted off the near-black #00897B
+// Entity-type hues come from the shared semantic tokens (theme-aware, resolved
+// per paint via resolveToneColor): idea=review, proposal=info, task=warning,
+// document=accent.
+const TYPE_TONE: Record<NodeType, StatusTone> = {
+  idea: "review",
+  proposal: "info",
+  task: "warning",
+  document: "accent",
 };
 
 // Lucide icon geometry per type, matching the lucide-react components the rest
@@ -170,10 +160,10 @@ const TYPE_ICON_PATHS: Record<NodeType, string[]> = {
   ],
 };
 
-const EDGE_COLOR: Record<EdgeKind, string> = {
-  derive: "#CFC6B6",
-  lineage: "#7C4DFF",
-  depends: "#E8833A",
+const EDGE_TONE: Record<EdgeKind, StatusTone> = {
+  derive: "neutral",
+  lineage: "review",
+  depends: "warning",
 };
 
 // The single dim alpha shared by the hover lineage-focus AND the search
@@ -182,10 +172,8 @@ const EDGE_COLOR: Record<EdgeKind, string> = {
 const DIM_ALPHA = 0.18;
 
 // Current-match ring color (Tech Design D5). Deliberately NOT any of the four
-// type colors (violet/blue/amber/teal) and NOT the selection ring (which uses
-// the node's own type color) — a saturated pink reads as the search cursor and
-// can't be confused with either.
-const CURRENT_MATCH_RING_COLOR = "#EC4899";
+// type colors and NOT the selection ring (which uses the node's own type
+// color) — the danger tone reads as the search cursor.
 const EMPTY_ACTIVE_SESSIONS: ActiveSessionsByIdea = new Map();
 
 interface GraphActiveIndicatorAnchor {
@@ -386,7 +374,7 @@ const TWEEN_MS = 300; // coordinate tween + fade duration (Tech Design D2)
 // SURFACE colors (page bg, card fill/border/divider, title text) are resolved
 // per-frame from the `.dark` class on <html> — the same convention the rest of
 // the app uses (see useDarkClass in markdown-content.tsx). Node/edge CATEGORY
-// colors (TYPE_COLOR / EDGE_COLOR) are theme-invariant brand hues and stay as-is.
+// colors resolve from the semantic tokens at paint time too.
 interface SurfacePalette {
   bg: string;
   cardFill: string;
@@ -394,29 +382,14 @@ interface SurfacePalette {
   divider: string;
   title: string;
 }
-const SURFACE_LIGHT: SurfacePalette = {
-  bg: "#F8FAFB",
-  cardFill: "#FFFFFF",
-  cardBorder: "#DCE1E8",
-  divider: "#ECEFF3",
-  title: "#151A23",
-};
-const SURFACE_DARK: SurfacePalette = {
-  // Obsidian palette matching globals.css `.dark`.
-  bg: "#0F1215", // --background (210 14% 7%)
-  cardFill: "#171C20", // --card (210 13% 11%) — elevated forged slate
-  cardBorder: "#2D343B", // --border (210 12% 20%) — slate hairline
-  divider: "#23292F", // --secondary (210 12% 16%)
-  title: "#ECF0F3", // --foreground (210 20% 94%) — crisp off-white
-};
 function resolveSurface(): SurfacePalette {
-  if (
-    typeof document !== "undefined" &&
-    document.documentElement.classList.contains("dark")
-  ) {
-    return SURFACE_DARK;
-  }
-  return SURFACE_LIGHT;
+  return {
+    bg: resolveTokenColor("--background"),
+    cardFill: resolveTokenColor("--card"),
+    cardBorder: resolveTokenColor("--border"),
+    divider: resolveTokenColor("--secondary"),
+    title: resolveTokenColor("--foreground"),
+  };
 }
 
 // Hover-tooltip anchor geometry (screen pixels). The tooltip is anchored beside
@@ -497,15 +470,11 @@ export function MindMapCanvas({
         node.type,
         node.status,
       );
-      // Canvas 2D can't honor `dark:` classes, so pick the dark hex pair when
-      // <html> carries `.dark` — resolved live at paint time, the same way
-      // resolveSurface() reads the class (the MutationObserver repaints on flip).
-      const dark =
-        typeof document !== "undefined" &&
-        document.documentElement.classList.contains("dark");
+      // Resolved live at paint time from the tone's token (the MutationObserver
+      // repaints on a theme flip).
       return {
-        bg: dark ? visual.darkBg : visual.bg,
-        fg: dark ? visual.darkFg : visual.fg,
+        bg: resolveToneColor(visual.tone, 0.14),
+        fg: resolveToneColor(visual.tone),
         label: t(visual.labelKey),
       };
     },
@@ -1504,7 +1473,7 @@ function paintNode(
   const isDark =
     typeof document !== "undefined" &&
     document.documentElement.classList.contains("dark");
-  const color = (isDark ? TYPE_COLOR_DARK : TYPE_COLOR)[type];
+  const color = resolveToneColor(TYPE_TONE[type]);
 
   // Per-node opacity composes hover/selection lineage focus with the search
   // match set, in priority order (Tech Design D4 / Q3=a): a live lineage dims by
@@ -1575,7 +1544,7 @@ function paintNode(
     ctx.fillStyle = ringColor;
     roundRect(ctx, pillX, pillY, labelW, pillH, 5);
     ctx.fill();
-    ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = "white";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.fillText(label, pillX + padX, pillY + pillH / 2 + 0.5);
@@ -1611,7 +1580,7 @@ function paintNode(
   if (isCurrentMatch) {
     ctx.save();
     ctx.globalAlpha = opacity; // ignore focus dim; keep only enter/exit fade
-    ctx.strokeStyle = CURRENT_MATCH_RING_COLOR;
+    ctx.strokeStyle = resolveToneColor("danger");
     ctx.lineWidth = 2.5;
     roundRect(ctx, left - 3, top - 3, CARD_W + 6, CARD_H + 6, CARD_R + 2);
     ctx.stroke();
@@ -1628,15 +1597,15 @@ function paintNode(
     const markerY = center.y;
     const markerR = activeSessionCount > 1 ? 10 : 7;
     ctx.save();
-    ctx.fillStyle = isDark ? "#34D399" : "#059669";
-    ctx.shadowColor = isDark ? "#34D399" : "#10B981";
+    ctx.fillStyle = resolveToneColor("success");
+    ctx.shadowColor = resolveToneColor("success");
     ctx.shadowBlur = 8;
     ctx.beginPath();
     ctx.arc(markerX, markerY, markerR, 0, Math.PI * 2);
     ctx.fill();
     if (activeSessionCount > 1) {
       ctx.shadowBlur = 0;
-      ctx.fillStyle = "#FFFFFF";
+      ctx.fillStyle = "white";
       ctx.font = "700 9px ui-sans-serif, system-ui";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -1816,7 +1785,7 @@ function paintLinks(ctx: CanvasRenderingContext2D, opts: PaintLinksOpts) {
     // descendant edge). A spine edge into a dimmed sibling/cousin branch has
     // only one endpoint in the lineage and stays dimmed.
     const inFocus = !focusId || isOnLineage(focusLineage, l);
-    const base = EDGE_COLOR[l.kind];
+    const base = resolveToneColor(EDGE_TONE[l.kind]);
     ctx.save();
     ctx.strokeStyle = inFocus ? base : hexWithAlpha(base, 0.35);
     ctx.lineWidth =
@@ -1846,7 +1815,7 @@ function paintLinks(ctx: CanvasRenderingContext2D, opts: PaintLinksOpts) {
         l.target === focusId ||
         (focusLineage != null &&
           (focusLineage.has(l.source) || focusLineage.has(l.target))));
-    const base = EDGE_COLOR[l.kind] ?? "#E8833A";
+    const base = resolveToneColor(EDGE_TONE[l.kind] ?? "warning");
     ctx.save();
     ctx.setLineDash([6, 5]);
     ctx.lineWidth = emphasized ? 2 : 1.2;
@@ -1901,7 +1870,7 @@ function paintLucideIcon(
   chipX: number,
   chipY: number,
   chip: number,
-  stroke = "#FFFFFF",
+  stroke = "white",
 ) {
   const inset = chip * 0.22; // padding inside the chip
   const drawn = chip - inset * 2; // glyph box edge
@@ -1998,11 +1967,9 @@ function truncate(
   return text.slice(0, lo) + "…";
 }
 
-function hexWithAlpha(hex: string, alpha: number): string {
-  const a = Math.round(alpha * 255)
-    .toString(16)
-    .padStart(2, "0");
-  return `${hex}${a}`;
+function hexWithAlpha(color: string, alpha: number): string {
+  // `color` is an `hsl(h s% l%)` string from resolveToneColor.
+  return color.replace(/\)$/, ` / ${alpha})`);
 }
 
 // True when any visible node currently has active presence (drives the steady

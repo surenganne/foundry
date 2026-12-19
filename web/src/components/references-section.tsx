@@ -217,7 +217,7 @@ export function ReferencesSection({
                   <div className="min-w-0 flex-1">
                     <div className="mb-1 flex items-center gap-2">
                       <Badge
-                        className={`gap-1 border-0 text-[10px] font-medium ${
+                        className={`gap-1 border-0 text-[11px] font-medium ${
                           cfg?.badgeClass ??
                           "bg-secondary text-muted-foreground"
                         }`}

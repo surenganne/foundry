@@ -14,6 +14,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { PresenceIndicator } from "@/components/ui/presence-indicator";
 import { motion } from "framer-motion";
 import { fetchProposalsAction } from "./actions";
+import { useCanEditProject } from "@/contexts/project-access-context";
 
 interface Proposal {
   uuid: string;
@@ -51,10 +52,10 @@ const columnConfigs = [
 
 // Status badge colors — same palette as task kanban
 const statusColors: Record<string, string> = {
-  draft: "bg-[#F5F5F5] dark:bg-[#1e1e20] text-muted-foreground",
-  pending: "bg-[#FFF3E0] dark:bg-[#3a2a12] text-[#E65100] dark:text-[#F0A050]",
-  approved: "bg-[#E8F5E9] dark:bg-[#14281a] text-[#2E7D32] dark:text-[#5FD07E]",
-  closed: "bg-[#F5F5F5] dark:bg-[#1e1e20] text-[#9A9A9A]",
+  draft: "bg-secondary  text-muted-foreground",
+  pending: "bg-warning/12  text-warning ",
+  approved: "bg-success/12  text-success ",
+  closed: "bg-secondary  text-muted-foreground",
 };
 
 const statusI18nKeys: Record<string, string> = {
@@ -100,9 +101,9 @@ function ProposalCard({
       className="block"
     >
       <PresenceIndicator entityType="proposal" entityUuid={proposal.uuid}>
-      <Card className="cursor-pointer border-border bg-card p-4 transition-all hover:border-primary hover:shadow-sm">
+      <Card className="cursor-pointer border-border bg-card p-3 transition-colors hover:border-primary">
         {/* Row 1: Status badge + Type tag */}
-        <div className="mb-2 flex items-start justify-between">
+        <div className="mb-1.5 flex items-start justify-between">
           <Badge
             className={
               statusColors[proposal.status] || statusColors.draft
@@ -113,26 +114,26 @@ function ProposalCard({
             )}
           </Badge>
           {typeTagKey && (
-            <span className="rounded bg-[#FFF3E0] dark:bg-[#3a2a12] px-2 py-0.5 text-xs font-medium text-[#E65100] dark:text-[#F0A050]">
+            <span className="rounded bg-warning/12  px-2 py-0.5 text-xs font-medium text-warning ">
               {t(typeTagKey)}
             </span>
           )}
         </div>
 
         {/* Title */}
-        <h4 className="mb-1 font-medium text-foreground">
+        <h4 className="mb-1 text-sm font-medium leading-snug text-foreground">
           {proposal.title}
         </h4>
 
         {/* Description */}
         {proposal.description && (
-          <div className="prose prose-sm max-w-none mb-2 line-clamp-2 text-sm text-muted-foreground">
+          <div className="prose prose-sm max-w-none mb-1.5 line-clamp-1 text-xs text-muted-foreground">
             <MarkdownContent>{proposal.description}</MarkdownContent>
           </div>
         )}
 
         {/* Bottom row: Creator */}
-        <div className="flex items-center justify-between text-xs text-[#9A9A9A]">
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
           {proposal.createdBy && (
             <span className="flex items-center gap-1">
               {proposal.createdByType === "agent" ? (
@@ -151,6 +152,7 @@ function ProposalCard({
 }
 
 export function ProposalKanban({ projectUuid, proposals: initialProposals }: ProposalKanbanProps) {
+    const canEdit = useCanEditProject();
   const t = useTranslations();
   const isMobile = useIsMobile();
   const [activeFilter, setActiveFilter] = useState("all");
@@ -197,15 +199,15 @@ export function ProposalKanban({ projectUuid, proposals: initialProposals }: Pro
                 onClick={() => setActiveFilter(tab.id)}
                 className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
                   isActive
-                    ? "bg-primary text-white"
-                    : "bg-secondary text-muted-foreground hover:bg-[#EDE9E1] dark:hover:bg-[#2a2a2e]"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-secondary text-muted-foreground hover:bg-accent "
                 }`}
               >
                 {t(tab.labelKey)}
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-xs ${
                     isActive
-                      ? "bg-card/20 text-white"
+                      ? "bg-card/20 text-primary-foreground"
                       : "bg-card text-muted-foreground"
                   }`}
                 >
@@ -223,9 +225,14 @@ export function ProposalKanban({ projectUuid, proposals: initialProposals }: Pro
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.2, ease: [0, 0, 0.2, 1] }}
-              className="flex h-24 items-center justify-center rounded-lg border-2 border-dashed border-border text-sm text-[#9A9A9A]"
+              className="flex h-28 flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border px-4 text-center text-sm text-muted-foreground"
             >
-              {t("proposals.noProposals")}
+              <span>{t("proposals.noProposals")}</span>
+              {canEdit ? (
+                <Link href={`/projects/${projectUuid}/proposals/new`} className="text-xs font-medium text-primary hover:underline">
+                  {t("proposals.createProposal")}
+                </Link>
+              ) : null}
             </motion.div>
           ) : (
             filteredProposals.map((proposal) => (
@@ -244,22 +251,22 @@ export function ProposalKanban({ projectUuid, proposals: initialProposals }: Pro
 
   // Desktop: horizontal kanban columns
   return (
-    <div className="flex flex-1 gap-4 overflow-x-auto pb-4">
+    <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto">
       {columnConfigs.map((column) => {
         const columnProposals = getProposalsForColumn(column.statuses);
 
         return (
           <div
             key={column.id}
-            className="flex w-[300px] flex-shrink-0 flex-col rounded-xl bg-secondary p-4"
+            className="flex min-h-0 min-w-[260px] flex-1 basis-0 flex-col rounded-lg bg-secondary p-2"
           >
             {/* Column Header — same as task kanban */}
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-1 flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
-                <h3 className="font-medium text-foreground">
+                <h3 className="text-sm font-medium text-foreground">
                   {t(column.labelKey)}
                 </h3>
-                <span className="rounded-full bg-card px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                <span className="rounded-full bg-card px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
                   {columnProposals.length}
                 </span>
               </div>
@@ -267,15 +274,20 @@ export function ProposalKanban({ projectUuid, proposals: initialProposals }: Pro
 
             {/* Cards */}
             {/* pt-3: leave room for PresenceIndicator badge above first card */}
-            <div className="flex-1 space-y-4 overflow-y-auto pt-3">
+            <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pt-2">
               {columnProposals.length === 0 ? (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.98 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.2, ease: [0, 0, 0.2, 1] }}
-                  className="flex h-24 items-center justify-center rounded-lg border-2 border-dashed border-border text-sm text-[#9A9A9A]"
+                  className="flex h-28 flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border px-3 text-center text-sm text-muted-foreground"
                 >
-                  {t("proposals.noProposals")}
+                  <span>{t("proposals.noProposals")}</span>
+                  {canEdit ? (
+                    <Link href={`/projects/${projectUuid}/proposals/new`} className="text-xs font-medium text-primary hover:underline">
+                      {t("proposals.createProposal")}
+                    </Link>
+                  ) : null}
                 </motion.div>
               ) : (
                 columnProposals.map((proposal) => (

@@ -130,7 +130,7 @@ export function TaskListView({ tasks, projectUuid, proposalUuids, ideaUuid = nul
   return (
     <div className="space-y-3">
       {/* Summary bar */}
-      <div className="flex items-center gap-3 rounded-lg bg-[#FAFAF7] dark:bg-[#1e1e1c] px-3 py-2">
+      <div className="flex items-center gap-3 rounded-lg bg-secondary/50 px-3 py-2">
         <span className="text-[12px] text-muted-foreground">
           {t("panel.taskList.summary", { done: stats.done, total: stats.total })}
         </span>
@@ -198,7 +198,7 @@ export function TaskListView({ tasks, projectUuid, proposalUuids, ideaUuid = nul
 
                         {/* AC progress pill */}
                         {ac && ac.total > 0 && (
-                          <span className="inline-flex items-center gap-0.5 shrink-0 rounded-full bg-[#F0EDE8] dark:bg-[#1f1e1c] px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                          <span className="inline-flex items-center gap-0.5 shrink-0 rounded-full bg-secondary px-1.5 py-0.5 text-xs text-muted-foreground">
                             <Check className="h-2.5 w-2.5" />
                             {ac.requiredPassed}/{ac.required}
                           </span>
@@ -206,7 +206,7 @@ export function TaskListView({ tasks, projectUuid, proposalUuids, ideaUuid = nul
 
                         {/* Assignee */}
                         {task.assignee && (
-                          <span className="shrink-0 inline-flex items-center gap-1 text-[10px] text-muted-foreground max-w-[72px] truncate" title={task.assignee.name}>
+                          <span className="shrink-0 inline-flex items-center gap-1 text-xs text-muted-foreground max-w-[72px] truncate" title={task.assignee.name}>
                             {isAgentAssignee(task.assignee) ? (
                               <AgentAvatar name={task.assignee.name} size={14} className="shrink-0 rounded-full" />
                             ) : (
@@ -218,7 +218,7 @@ export function TaskListView({ tasks, projectUuid, proposalUuids, ideaUuid = nul
 
                         {/* Worker count */}
                         {workers > 0 && (
-                          <span className="inline-flex items-center justify-center h-4 min-w-[16px] rounded-full bg-[#E8F5E9] dark:bg-[#14281a] text-[#2E7D32] dark:text-[#5FD07E] text-[9px] font-semibold shrink-0" title={t("panel.taskList.workersActive", { count: workers })}>
+                          <span className="inline-flex items-center justify-center h-4 min-w-[16px] rounded-full bg-success/12 text-success text-[9px] font-semibold shrink-0" title={t("panel.taskList.workersActive", { count: workers })}>
                             {workers}
                           </span>
                         )}

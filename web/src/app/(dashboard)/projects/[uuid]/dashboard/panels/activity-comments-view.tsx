@@ -37,7 +37,7 @@ export function ActivityCommentsView({
         >
           {t("panel.activityTab.comments")}
           {commentCount > 0 && (
-            <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-secondary text-muted-foreground text-[10px] font-semibold leading-none">
+            <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-secondary text-muted-foreground text-xs font-semibold leading-none">
               {commentCount}
             </span>
           )}

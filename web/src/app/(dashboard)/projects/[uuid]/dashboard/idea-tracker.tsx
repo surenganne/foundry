@@ -108,7 +108,7 @@ export function IdeaTracker({ projectUuid, projectName, currentUserUuid, initial
   const basePath = `/projects/${projectUuid}/dashboard`;
   const { selectedId: selectedIdeaUuid, openPanel, closePanel } = usePanelUrl(basePath, initialSelectedIdeaUuid);
 
-  // One segmented control, three peer options. Beige-fill style, unified across
+  // One segmented control, three peer options. Primary-fill active state, unified across
   // all three (no second control, no layout jump when switching to Stats).
   const viewOptions: { id: DashboardView; label: string; icon: typeof List }[] = [
     { id: "ideas", label: t("tabs.ideas"), icon: List },
@@ -116,58 +116,67 @@ export function IdeaTracker({ projectUuid, projectName, currentUserUuid, initial
     { id: "stats", label: t("tabs.stats"), icon: BarChart3 },
   ];
 
-  return (
-    <div className="flex h-full flex-col">
-      {/* Header: single 3-way view switch + New Idea button */}
-      <div className="mb-4 flex items-center justify-between">
-        <div className="inline-flex items-center gap-0.5 rounded-lg bg-[#EFEBE3] dark:bg-[#201e1a] p-0.5">
-          {viewOptions.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => selectView(id)}
-              aria-pressed={view === id}
-              className={`flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-[12px] transition-colors ${
-                view === id
-                  ? "bg-card font-medium text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {label}
-            </button>
-          ))}
-        </div>
 
-        {/* New Idea lives in the header for non-stats views. When the project is
-            empty the list renders its own centered CTA (with a New Idea button),
-            so the header button is suppressed to avoid two. The switch itself
-            always stays mounted and reachable, even at zero ideas. */}
+  return (
+    <>
+    <div className="flex h-full min-h-0 flex-col">
+      {/* Overview work modes — full-width toolbar, not a Settings-style left rail */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <div
+            className="inline-flex items-center gap-0.5 rounded-lg border border-border bg-card p-0.5"
+            role="group"
+            aria-label={t("rail.ariaLabel")}
+          >
+            {viewOptions.map(({ id, label, icon: Icon }) => {
+              const active = view === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => selectView(id)}
+                  aria-pressed={active}
+                  className={`flex h-8 items-center gap-1.5 rounded-md px-3 text-sm transition-colors ${
+                    active
+                      ? "bg-secondary font-medium text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden />
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
         {canEdit && view !== "stats" && !isEmpty && (
           <Button
             ref={headerNewIdeaTrigger}
             onClick={openNewIdea}
             size="sm"
-            className="gap-1.5 rounded-md bg-primary px-3.5 py-2 text-white hover:bg-[#B56A42]"
+            className="gap-1.5"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4" aria-hidden />
             {t("actions.newIdea")}
           </Button>
         )}
       </div>
 
-      {view === "stats" ? (
-        <IdeaTrackerStats projectUuid={projectUuid} initialData={initialStatsData} />
-      ) : (
-        <IdeaTrackerList
-          projectUuid={projectUuid}
-          initialData={initialTrackerData}
-          viewMode={view === "lineage" ? "tree" : "flat"}
-          onIdeaClick={openPanel}
-          onNewIdea={canEdit ? openNewIdea : undefined}
-          onEmptyChange={setIsEmpty}
-        />
-      )}
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {view === "stats" ? (
+          <IdeaTrackerStats projectUuid={projectUuid} initialData={initialStatsData} />
+        ) : (
+          <IdeaTrackerList
+            projectUuid={projectUuid}
+            initialData={initialTrackerData}
+            viewMode={view === "lineage" ? "tree" : "flat"}
+            onIdeaClick={openPanel}
+            onNewIdea={canEdit ? openNewIdea : undefined}
+            onEmptyChange={setIsEmpty}
+          />
+        )}
+      </div>
+    </div>
 
       <NewIdeaDialog
         open={showNewIdeaDialog}
@@ -187,6 +196,6 @@ export function IdeaTracker({ projectUuid, projectName, currentUserUuid, initial
           onNavigate={openPanel}
         />
       )}
-    </div>
+    </>
   );
 }

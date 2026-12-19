@@ -61,7 +61,7 @@ export function BlockedAssigneesWarning({ blockedAssignees }: { blockedAssignees
     <div
       role="alert"
       data-testid="move-blocked-assignees"
-      className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[13px] text-amber-900 dark:border-[#5a4718] dark:bg-[#332a12] dark:text-[#E0B44E]"
+      className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[13px] text-amber-900 "
     >
       <div className="flex items-start gap-2">
         <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -84,7 +84,7 @@ export function BlockedAssigneesWarning({ blockedAssignees }: { blockedAssignees
                       <li key={`${e.type}:${e.uuid}`} className="flex min-w-0 items-center gap-1.5 text-[12px]">
                         <Badge
                           variant="outline"
-                          className="shrink-0 border-amber-300 px-1.5 py-0 text-[10px] text-amber-900 dark:border-[#5a4718] dark:text-[#E0B44E]"
+                          className="shrink-0 border-amber-300 px-1.5 py-0 text-xs text-amber-900 "
                         >
                           {e.type === "idea" ? t("moveDialog.blockedEntityIdea") : t("moveDialog.blockedEntityTask")}
                         </Badge>
@@ -440,7 +440,7 @@ export function MoveIdeaDialog({
             {tCommon("cancel")}
           </Button>
           <Button
-            className="bg-primary hover:bg-[#B56A42] text-white"
+            className="bg-primary hover:bg-primary/90 text-white"
             onClick={handleMove}
             disabled={
               !selectedProjectUuid ||

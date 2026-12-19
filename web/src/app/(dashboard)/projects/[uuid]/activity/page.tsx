@@ -2,13 +2,16 @@
 // Server Component - UUID obtained from URL
 
 import { getTranslations } from "next-intl/server";
-import { Card } from "@/components/ui/card";
 import { Monitor, Settings } from "lucide-react";
 import { UserIdentityAvatar as UserAvatar } from "@/components/user-identity-avatar";
 import { FormattedDateTime } from "@/components/formatted-date-time";
 import { apiCall } from "@/lib/api-client";
 import { requireProjectPageAccess } from "../access-guard";
 import { AnimatedEmptyState } from "@/components/animated-empty-state";
+import Link from "next/link";
+import { projectEntityHref } from "@/lib/project-entity-href";
+import { Button } from "@/components/ui/button";
+import { ProjectPageShell } from "@/components/project-page-shell";
 
 interface FeedRow {
   uuid: string;
@@ -38,20 +41,20 @@ interface ActivityWithActor {
 }
 
 const actionConfig: Record<string, { i18nKey: string; color: string }> = {
-  created: { i18nKey: "activity.actionCreated", color: "text-[#5A9E6F] dark:text-[#6FD19A]" },
-  updated: { i18nKey: "activity.actionUpdated", color: "text-[#1976D2] dark:text-[#5AA9F0]" },
-  approved: { i18nKey: "activity.actionApproved", color: "text-[#5A9E6F] dark:text-[#6FD19A]" },
-  rejected: { i18nKey: "activity.actionRejected", color: "text-[#D32F2F] dark:text-[#F08078]" },
-  claimed: { i18nKey: "activity.actionClaimed", color: "text-[#7B1FA2] dark:text-[#C98FE0]" },
-  completed: { i18nKey: "activity.actionCompleted", color: "text-[#00796B] dark:text-[#4FD1C0]" },
+  created: { i18nKey: "activity.actionCreated", color: "text-success " },
+  updated: { i18nKey: "activity.actionUpdated", color: "text-info " },
+  approved: { i18nKey: "activity.actionApproved", color: "text-success " },
+  rejected: { i18nKey: "activity.actionRejected", color: "text-destructive " },
+  claimed: { i18nKey: "activity.actionClaimed", color: "text-review " },
+  completed: { i18nKey: "activity.actionCompleted", color: "text-primary " },
 };
 
 const entityTypeConfig: Record<string, { i18nKey: string; color: string }> = {
-  idea: { i18nKey: "activity.entityIdea", color: "bg-[#FFF3E0] dark:bg-[#3a2a12] text-[#E65100] dark:text-[#F0A050]" },
-  proposal: { i18nKey: "activity.entityProposal", color: "bg-[#F3E5F5] dark:bg-[#281630] text-[#7B1FA2] dark:text-[#C98FE0]" },
-  task: { i18nKey: "activity.entityTask", color: "bg-[#E3F2FD] dark:bg-[#13253a] text-[#1976D2] dark:text-[#5AA9F0]" },
-  document: { i18nKey: "activity.entityDocument", color: "bg-[#E8F5E9] dark:bg-[#14281a] text-[#5A9E6F] dark:text-[#6FD19A]" },
-  project: { i18nKey: "activity.entityProject", color: "bg-[#FFF3E0] dark:bg-[#3a2a12] text-[#E65100] dark:text-[#F0A050]" },
+  idea: { i18nKey: "activity.entityIdea", color: "bg-warning/12 text-warning " },
+  proposal: { i18nKey: "activity.entityProposal", color: "bg-review/12 text-review " },
+  task: { i18nKey: "activity.entityTask", color: "bg-info/12 text-info " },
+  document: { i18nKey: "activity.entityDocument", color: "bg-success/12 text-success " },
+  project: { i18nKey: "activity.entityProject", color: "bg-warning/12 text-warning " },
 };
 
 function formatRelativeOrNull(date: Date, t: Awaited<ReturnType<typeof getTranslations>>): string | null {
@@ -109,7 +112,18 @@ export default async function ActivityPage({ params }: PageProps) {
 
   // Latest activities with actor names already resolved by the API
   const res = await apiCall<FeedRow[]>(`/projects/${projectUuid}/activity/feed`);
-  if (!res.ok) throw new Error(`Failed to load activity (${res.status}): ${res.message}`);
+  if (!res.ok) {
+    return (
+      <ProjectPageShell title={<h1>{t("activity.title")}</h1>}>
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/12 px-4 py-3 text-sm text-destructive">
+          <p>{t("activity.loadError")}</p>
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/projects/${projectUuid}/activity`}>{t("activity.retry")}</Link>
+          </Button>
+        </div>
+      </ProjectPageShell>
+    );
+  }
 
   const activities: ActivityWithActor[] = res.data.map((activity) => {
     const known = ["user", "agent", "super_admin"].includes(activity.actorType);
@@ -131,72 +145,80 @@ export default async function ActivityPage({ params }: PageProps) {
   const groupedActivities = groupByDate(activities, t);
 
   return (
-    <div className="p-4 md:p-8">
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold text-foreground">{t("activity.title")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t("activity.subtitle")}</p>
-      </div>
-
-      {/* Activity Feed */}
+    <ProjectPageShell
+      title={<h1>{t("activity.title")}</h1>}
+      description={t("activity.subtitle")}
+    >
       {activities.length === 0 ? (
         <AnimatedEmptyState>
-          <Card className="flex flex-col items-center justify-center p-12 text-center border-border">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-secondary">
-              <Monitor className="h-8 w-8 text-muted-foreground" />
+          <div className="flex items-center gap-3 rounded-lg border border-dashed border-border bg-card px-4 py-4">
+            <Monitor className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+            <div className="min-w-0">
+              <h2 className="text-sm font-medium text-foreground">{t("activity.noActivity")}</h2>
+              <p className="text-sm text-muted-foreground">{t("activity.noActivityDesc")}</p>
             </div>
-            <h3 className="mb-2 text-lg font-medium text-foreground">{t("activity.noActivity")}</h3>
-            <p className="max-w-sm text-sm text-muted-foreground">{t("activity.noActivityDesc")}</p>
-          </Card>
+          </div>
         </AnimatedEmptyState>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-5">
           {Object.entries(groupedActivities).map(([dateLabel, items]) => (
-            <div key={dateLabel}>
-              <h3 className="mb-4 text-sm font-medium text-muted-foreground">{dateLabel}</h3>
-              <div className="space-y-3">
-                {items.map((activity, index) => {
+            <section key={dateLabel} aria-label={dateLabel}>
+              <h2 className="mb-1.5 text-xs font-medium text-muted-foreground">{dateLabel}</h2>
+              <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+                {items.map((activity) => {
                   const actionConf = actionConfig[activity.action] || actionConfig.updated;
                   const entityConf = entityTypeConfig[activity.targetType] || entityTypeConfig.project;
+                  const href = projectEntityHref(projectUuid, activity.targetType, activity.targetUuid);
+                  const rowClass = "flex min-h-10 items-center gap-3 px-3 py-1.5 text-sm";
+                  const title =
+                    activity.value && typeof activity.value === "object" && "title" in (activity.value as object)
+                      ? String((activity.value as { title: string }).title)
+                      : null;
+                  const inner = (
+                    <>
+                      <span
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full ${activity.isAgent ? "bg-primary/10" : "bg-secondary"}`}
+                      >
+                        {activity.isAgent ? (
+                          <Monitor className="h-3.5 w-3.5 text-primary" aria-hidden />
+                        ) : activity.actorType === "user" && activity.actorUuid ? (
+                          <UserAvatar userUuid={activity.actorUuid} name={activity.actorName} avatarSeed={activity.avatarSeed} size={24} decorative />
+                        ) : (
+                          <Settings className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+                        )}
+                      </span>
+                      <span className="max-w-40 shrink-0 truncate font-medium text-foreground">{activity.actorName}</span>
+                      <span className={`shrink-0 ${actionConf.color}`}>{t(actionConf.i18nKey)}</span>
+                      <span className={`shrink-0 rounded px-1.5 py-0.5 text-xs font-medium ${entityConf.color}`}>
+                        {t(entityConf.i18nKey)}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-muted-foreground">{title}</span>
+                      <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-muted-foreground">
+                        {formatRelativeOrNull(activity.createdAt, t) ?? <FormattedDateTime date={activity.createdAt} />}
+                      </span>
+                    </>
+                  );
 
                   return (
-                    <Card key={activity.uuid} className="flex items-start gap-4 border-border p-4" style={{ animation: `fade-in-up 0.2s ease-out ${index * 0.04}s both` }}>
-                      <div className={`mt-0.5 flex h-8 w-8 items-center justify-center rounded-full ${activity.isAgent ? "bg-[#E3F2FD] dark:bg-[#13253a]" : "bg-secondary"}`}>
-                        {activity.isAgent ? (
-                          <Monitor className="h-4 w-4 text-[#1976D2] dark:text-[#5AA9F0]" />
-                        ) : activity.actorType === "user" && activity.actorUuid ? (
-                          <UserAvatar userUuid={activity.actorUuid} name={activity.actorName} avatarSeed={activity.avatarSeed} size={32} decorative />
-                        ) : (
-                          <Settings className="h-4 w-4 text-muted-foreground" aria-hidden />
-                        )}
-                      </div>
-
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 text-sm">
-                          <span className="font-medium text-foreground">{activity.actorName}</span>
-                          <span className={actionConf.color}>{t(actionConf.i18nKey)}</span>
-                          <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${entityConf.color}`}>
-                            {t(entityConf.i18nKey)}
-                          </span>
-                        </div>
-                        {activity.value && typeof activity.value === "object" && "title" in (activity.value as object) ? (
-                          <p className="mt-1 text-sm text-muted-foreground truncate">
-                            {String((activity.value as { title: string }).title)}
-                          </p>
-                        ) : null}
-                      </div>
-
-                      <div className="text-xs text-[#9A9A9A] whitespace-nowrap">
-                        {formatRelativeOrNull(activity.createdAt, t) ?? <FormattedDateTime date={activity.createdAt} />}
-                      </div>
-                    </Card>
+                    <li key={activity.uuid}>
+                      {href ? (
+                        <Link
+                          href={href}
+                          className={`${rowClass} transition-colors hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring`}
+                        >
+                          {inner}
+                        </Link>
+                      ) : (
+                        <div className={rowClass}>{inner}</div>
+                      )}
+                    </li>
                   );
                 })}
-              </div>
-            </div>
+              </ul>
+            </section>
           ))}
         </div>
       )}
-    </div>
+    </ProjectPageShell>
   );
 }

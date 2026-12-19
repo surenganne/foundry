@@ -1129,12 +1129,12 @@ export function DaemonChat() {
           internal scroll. */}
       {mobileDetailOpen && (
         <div className="flex h-full min-h-0 flex-col lg:hidden">
-          <div className="flex shrink-0 items-center gap-1 border-b border-[#EFEBE4] dark:border-[#2a2a2e] bg-background px-3 py-2.5">
+          <div className="flex shrink-0 items-center gap-1 border-b border-border  bg-background px-3 py-2.5">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setMobileDetailOpen(false)}
-              className="h-9 gap-1 px-2 text-[15px] font-normal text-primary hover:bg-[#FBF4EF] dark:hover:bg-[#26241f] hover:text-primary"
+              className="h-9 gap-1 px-2 text-[15px] font-normal text-primary hover:bg-accent  hover:text-primary"
             >
               <ChevronLeft className="h-5 w-5" />
               {t("mobileBack")}
@@ -1165,11 +1165,11 @@ export function DaemonChat() {
             the header + two-pane layout stay mounted and don't jump. The error / no-agents
             cards keep priority over the normal body. */}
         {showListError ? (
-          <Card className="items-center gap-3 rounded-2xl border-[#E7D9C9] dark:border-[#33302a] bg-[#FFF9F3] dark:bg-[#2a2113] p-8 text-center shadow-none md:p-12">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#D9770615]">
-              <WifiOff className="h-6 w-6 text-[#B45309] dark:text-[#E0A34E]" />
+          <Card className="items-center gap-3 rounded-2xl border-border  bg-secondary/50  p-8 text-center shadow-none md:p-12">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-warning/10">
+              <WifiOff className="h-6 w-6 text-warning " />
             </div>
-            <h3 className="text-base font-semibold text-[#92400E] dark:text-[#E0A34E]">
+            <h3 className="text-base font-semibold text-warning ">
               {t("loadErrorTitle")}
             </h3>
             <p className="max-w-md text-[13px] leading-relaxed text-muted-foreground">

@@ -146,11 +146,11 @@ export function DagView({ projectUuid, onTaskSelect, refreshKey }: DagViewProps)
   }
 
   return (
-    <div className="flex-1 rounded-xl border border-border bg-[#FAFAF8] dark:bg-[#1e1e1c] relative">
+    <div className="flex-1 rounded-xl border border-border bg-secondary/50  relative">
       {error && (
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10 rounded-lg bg-red-50 dark:bg-[#331619] border border-red-200 dark:border-[#5a2a2e] px-4 py-2 text-xs text-red-700 dark:text-[#F08078] shadow-sm">
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10 rounded-lg bg-red-50  border border-red-200  px-4 py-2 text-xs text-red-700  shadow-sm">
           {error}
-          <Button variant="ghost" size="icon" className="ml-2 h-5 w-5 font-medium hover:text-red-900 dark:hover:text-[#F0A0A0]" onClick={() => setError(null)}><X className="h-3 w-3" /></Button>
+          <Button variant="ghost" size="icon" className="ml-2 h-5 w-5 font-medium hover:text-red-900 " onClick={() => setError(null)}><X className="h-3 w-3" /></Button>
         </div>
       )}
       <ReactFlow
@@ -174,7 +174,7 @@ export function DagView({ projectUuid, onTaskSelect, refreshKey }: DagViewProps)
         zoomOnPinch={true}
         panOnDrag={true}
       >
-        <Background color={isDark ? "#2D343B" : "#DCE1E8"} gap={20} />
+        <Background color="hsl(var(--border))" gap={20} />
         <Controls
           className="[&>button]:border-border [&>button]:bg-card [&>button]:text-foreground [&>button:hover]:bg-background"
         />

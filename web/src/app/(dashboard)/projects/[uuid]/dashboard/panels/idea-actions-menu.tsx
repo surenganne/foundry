@@ -19,10 +19,10 @@ type ActionTone = "default" | "research" | "verify" | "develop" | "yolo" | "dest
 
 const toneClasses: Record<ActionTone, string> = {
   default: "",
-  research: "text-[#9A6700] focus:text-[#7A5100] focus:bg-[#FFF4CE] dark:text-[#F2C45D] dark:focus:text-[#F7D990] dark:focus:bg-[#3B2D12]",
-  verify: "text-[#1976D2] focus:text-[#155FA0] focus:bg-[#E3F2FD] dark:text-[#64B5F6] dark:focus:text-[#90CAF9] dark:focus:bg-[#102A43]",
-  develop: "text-[#2E7D32] focus:text-[#256628] focus:bg-[#E8F5E9] dark:text-[#72D572] dark:focus:text-[#9AE69A] dark:focus:bg-[#17351D]",
-  yolo: "text-[#6A4FB6] focus:text-[#584098] focus:bg-[#F1ECFA] dark:text-[#B39DDB] dark:focus:text-[#D1C4E9] dark:focus:bg-[#2A2040]",
+  research: "text-warning focus:text-warning focus:bg-warning/20 ",
+  verify: "text-info focus:text-info focus:bg-info/20 ",
+  develop: "text-success focus:text-success focus:bg-success/20 ",
+  yolo: "text-review focus:text-review focus:bg-review/20 ",
   destructive: "text-destructive focus:text-destructive focus:bg-destructive/10",
 };
 

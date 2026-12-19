@@ -207,7 +207,7 @@ export function SidebarProjectQuickAccess({
           size="sm"
           onClick={toggleExpanded}
           aria-expanded={isExpanded}
-          className={`w-full justify-start gap-2 px-2 font-medium uppercase tracking-wider text-muted-foreground hover:text-foreground ${headerTextSize}`}
+          className={`w-full justify-start gap-2 px-2 font-medium text-muted-foreground hover:text-foreground ${headerTextSize}`}
         >
           {isExpanded ? (
             <ChevronDown className="h-3.5 w-3.5 shrink-0" />
@@ -218,7 +218,7 @@ export function SidebarProjectQuickAccess({
         </Button>
       ) : (
         <div
-          className={`px-2 pb-1 font-medium uppercase tracking-wider text-muted-foreground ${headerTextSize}`}
+          className={`px-2 pb-1 font-medium text-muted-foreground ${headerTextSize}`}
         >
           {t("quickAccess.title")}
         </div>

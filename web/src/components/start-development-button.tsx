@@ -131,7 +131,7 @@ export function StartDevelopmentButton({
   // visible-but-disabled with a hint, matching the optimistic-display contract.
   if (!renderAction && (!preconditionsMet || started)) {
     return started ? (
-      <span className="text-[11px] text-[#00796B] dark:text-[#4FD1C0]">{t("startedHint")}</span>
+      <span className="text-[11px] text-primary ">{t("startedHint")}</span>
     ) : null;
   }
 
@@ -178,7 +178,7 @@ export function StartDevelopmentButton({
 
   const button = (
     <Button
-      className="bg-primary hover:bg-[#B56A42] text-white"
+      className="bg-primary hover:bg-primary/90 text-white"
       onClick={handleClick}
       disabled={!enabled || isStarting || isResolving}
     >

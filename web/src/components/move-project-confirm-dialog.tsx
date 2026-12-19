@@ -89,19 +89,19 @@ export function MoveProjectConfirmDialog({
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         </div>
 
-        <div className="flex justify-end gap-3 p-[16px_24px] border-t border-[#E5E2DC] dark:border-[#2a2a2e]">
+        <div className="flex justify-end gap-3 p-[16px_24px] border-t border-border">
           <Button
             variant="outline"
             disabled={isPending}
             onClick={() => onOpenChange(false)}
-            className="rounded-lg border-[#E5E2DC] dark:border-[#2a2a2e] text-[13px]"
+            className="rounded-lg border-border text-[13px]"
           >
             {t("common.cancel")}
           </Button>
           <Button
             onClick={handleConfirm}
             disabled={isPending || !preview}
-            className="rounded-lg bg-primary hover:bg-[#B56A42] text-white text-[13px] gap-1.5"
+            className="rounded-lg bg-primary hover:bg-primary/90 text-white text-[13px] gap-1.5"
           >
             {isPending ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />

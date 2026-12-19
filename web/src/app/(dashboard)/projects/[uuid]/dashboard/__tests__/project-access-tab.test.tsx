@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// Access tab of the project settings modal: visibility switch with confirmation,
+// Access tab of the project settings page: visibility switch with confirmation,
 // member table (role change / remove), add-member picker, last-admin error, and
 // the read-only view for non-admins. Translations resolve against the real
 // en.json so missing keys surface as raw key paths.

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Lightbulb, ArrowUpRight } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { IdeaDetailPanel } from "../../ideas/idea-detail-panel";
+import { IdeaDetailPanel } from "../../dashboard/panels/idea-detail-panel";
 
 interface SourceIdea {
   uuid: string;
@@ -41,8 +41,8 @@ export function SourceIdeasCard({
 
   return (
     <>
-      <Card className="border-[#E5E2DC] dark:border-[#2a2a2e] shadow-none rounded-2xl gap-0 py-0 overflow-hidden">
-        <CardHeader className="border-b border-secondary px-5 py-4">
+      <Card className="border-border shadow-none rounded-lg gap-0 py-0 overflow-hidden">
+        <CardHeader className="border-b border-secondary px-4 py-3">
           <div className="flex items-center gap-2">
             <Lightbulb className="h-4 w-4 text-primary" />
             <CardTitle className="text-[13px] font-semibold text-foreground">
@@ -50,18 +50,19 @@ export function SourceIdeasCard({
             </CardTitle>
           </div>
         </CardHeader>
-        <CardContent className="space-y-2 px-5 py-3">
+        <CardContent className="space-y-2 px-4 py-3">
           {ideas.map((idea) => (
             <button
+              type="button"
               key={idea.uuid}
               onClick={() => setSelectedIdea(idea)}
-              className="flex w-full items-center gap-2 rounded-lg bg-secondary px-3 py-2 text-left transition-colors hover:bg-[#EDE9E3] dark:hover:bg-[#2a2a2e]"
+              className="flex w-full items-center gap-2 rounded-lg border border-transparent bg-secondary px-3 py-2 text-left transition-colors hover:border-border hover:bg-secondary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Lightbulb className="h-3.5 w-3.5 shrink-0 text-primary" />
               <span className="flex-1 truncate text-xs font-medium text-primary">
                 {idea.title}
               </span>
-              <ArrowUpRight className="h-3 w-3 shrink-0 text-[#9A9A9A]" />
+              <ArrowUpRight className="h-3 w-3 shrink-0 text-muted-foreground" />
             </button>
           ))}
         </CardContent>
@@ -69,10 +70,9 @@ export function SourceIdeasCard({
 
       {selectedIdea && (
         <IdeaDetailPanel
-          idea={selectedIdea}
+          ideaUuid={selectedIdea.uuid}
           projectUuid={projectUuid}
           currentUserUuid={currentUserUuid}
-          isUsedInProposal={true}
           onClose={() => setSelectedIdea(null)}
         />
       )}

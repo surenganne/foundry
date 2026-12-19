@@ -48,7 +48,7 @@ export function AssigneeInstanceLine({
         title={cwdTitle}
         className={cn(
           "inline-flex min-w-0 items-center gap-1 rounded border border-border bg-background px-1.5 py-0.5",
-          "font-mono text-[10px]",
+          "font-mono text-[11px]",
           formattedCwd.isUnknown ? "italic text-muted-foreground" : "text-muted-foreground",
         )}
       >
@@ -58,7 +58,7 @@ export function AssigneeInstanceLine({
       {showHost && (
         <span
           title={hostTitle}
-          className="shrink-0 truncate font-mono text-[10px] text-muted-foreground"
+          className="shrink-0 truncate font-mono text-[11px] text-muted-foreground"
         >
           {hostLabel}
         </span>

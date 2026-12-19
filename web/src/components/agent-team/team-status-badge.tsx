@@ -6,7 +6,7 @@ export type TeamRoleStatus = "inherited" | "overridden" | "snapshot";
 export function TeamStatusBadge({ status, label }: { status: TeamRoleStatus; label: string }) {
   return (
     <Badge variant={status === "inherited" ? "secondary" : "outline"} className={cn(
-      "text-[10px] font-normal",
+      "text-[11px] font-normal",
       status === "overridden" && "border-primary/40 text-primary",
       status === "snapshot" && "text-muted-foreground",
     )}>

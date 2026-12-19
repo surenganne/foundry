@@ -814,12 +814,12 @@ function IdeaDetailPanelContent({
                 >
                   {tTracker(`panel.tabs.${tab}`)}
                   {tab === "tasks" && activeTaskCount > 0 && (
-                    <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#E3F2FD] dark:bg-[#13253a] text-[#1976D2] dark:text-[#5AA9F0] text-[10px] font-semibold leading-none">
+                    <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-info/12 text-info text-xs font-semibold leading-none">
                       {activeTaskCount}
                     </span>
                   )}
                   {tab === "activity" && commentCount > 0 && (
-                    <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-secondary text-muted-foreground text-[10px] font-semibold leading-none">
+                    <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-secondary text-muted-foreground text-xs font-semibold leading-none">
                       {commentCount}
                     </span>
                   )}
@@ -899,7 +899,7 @@ function IdeaDetailPanelContent({
                       {/* Container toggle — freely reversible. A container idea
                           groups derived children, may elaborate, but cannot
                           create a proposal (its proposal CTAs are hidden). */}
-                      <div className="mb-5 flex items-start justify-between gap-3 rounded-lg border border-[#EFEBE3] dark:border-[#2a2a2e] bg-background px-3.5 py-3">
+                      <div className="mb-5 flex items-start justify-between gap-3 rounded-lg border border-border bg-background px-3.5 py-3">
                         <div className="min-w-0 space-y-0.5">
                           <Label
                             htmlFor="container-toggle"
@@ -979,10 +979,10 @@ function IdeaDetailPanelContent({
                                 );
                               })()}
                             </div>
-                            <div className="overflow-hidden rounded-lg border border-[#EFEBE3] dark:border-[#2a2a2e]">
+                            <div className="overflow-hidden rounded-lg border border-border ">
                               {idea.children.map((child, idx) => (
                                 <div key={child.uuid}>
-                                  {idx > 0 && <div className="h-px bg-[#F0EEEA] dark:bg-[#1f1e1c]" />}
+                                  {idx > 0 && <div className="h-px bg-secondary " />}
                                   <button
                                     type="button"
                                     onClick={() => onNavigate?.(child.uuid)}
@@ -992,7 +992,7 @@ function IdeaDetailPanelContent({
                                       <CornerDownRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                                       <span className="truncate text-[12px] text-foreground">{child.title}</span>
                                     </span>
-                                    <Badge className={`shrink-0 border-0 text-[10px] ${derivedStatusColors[child.derivedStatus] || derivedStatusColors.todo}`}>
+                                    <Badge className={`shrink-0 border-0 text-xs ${derivedStatusColors[child.derivedStatus] || derivedStatusColors.todo}`}>
                                       {tStatus(derivedStatusI18nKeys[child.derivedStatus] || "todo")}
                                     </Badge>
                                   </button>

@@ -60,7 +60,7 @@ export function NewConversationPane({
             : t("newConversationNoAgent")}
         </p>
       </div>
-      <div className="h-px w-full bg-[#EFEBE4] dark:bg-[#201e1b]" />
+      <div className="h-px w-full bg-secondary " />
 
       {/* Body — the live composer, or a localized "start the daemon" reason. */}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 py-5">
@@ -73,11 +73,11 @@ export function NewConversationPane({
             onStarted={onStarted}
           />
         ) : (
-          <div className="flex flex-1 flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-[#E7D9C9] dark:border-[#33302a] bg-[#FFF9F3] dark:bg-[#2a2113] p-8 text-center">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#D9770615]">
-              <WifiOff className="h-5 w-5 text-[#B45309] dark:text-[#E0A34E]" aria-hidden />
+          <div className="flex flex-1 flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-border  bg-secondary/50  p-8 text-center">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-warning/10">
+              <WifiOff className="h-5 w-5 text-warning " aria-hidden />
             </div>
-            <p className="text-[13px] font-medium text-[#92400E] dark:text-[#E0A34E]">
+            <p className="text-[13px] font-medium text-warning ">
               {t("newConversationNoOnlineTitle")}
             </p>
             <p className="max-w-[300px] text-[12px] leading-relaxed text-muted-foreground">

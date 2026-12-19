@@ -67,7 +67,7 @@ export function IdentityBlock({
           <PathChip cwd={connection.cwd} />
           <Badge
             variant="secondary"
-            className="shrink-0 border-0 bg-[#F0EDE8] dark:bg-[#1f1e1c] px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
+            className="shrink-0 border-0 bg-secondary  px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
           >
             {clientTypeLabel(connection.clientType)}
           </Badge>

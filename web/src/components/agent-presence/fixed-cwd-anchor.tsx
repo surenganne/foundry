@@ -33,7 +33,7 @@ export function FixedCwdAnchor({ target }: FixedCwdAnchorProps) {
         <dd className="text-foreground">{t(`availability.${target.availability}`)}</dd>
       </dl>
       <Link
-        href={`/projects/${params.uuid}/dashboard?settings=agent-cwds`}
+        href={`/projects/${params.uuid}/settings`}
         className="inline-flex items-center gap-1.5 text-[11px] font-medium text-primary hover:underline"
       >
         <Settings className="h-3.5 w-3.5" aria-hidden />

@@ -163,7 +163,7 @@ function ExecutionPane({
   );
 
   return (
-    <div className="flex h-full min-h-[180px] flex-col gap-4 rounded-xl border border-[#EFEBE4] dark:border-[#2a2a2e] bg-[#FCFBF8] dark:bg-[#1e1d1b] p-5">
+    <div className="flex h-full min-h-[180px] flex-col gap-4 rounded-xl border border-border  bg-secondary/50  p-5">
       <div className="flex items-center gap-2">
         <ListChecks className="h-4 w-4 text-primary" aria-hidden />
         <span className="text-[14px] font-semibold text-foreground">
@@ -187,7 +187,7 @@ function ExecutionPane({
           </div>
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 py-8 text-center">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F0EDE8] dark:bg-[#1f1e1c]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary ">
               <Clock3 className="h-5 w-5 text-muted-foreground" aria-hidden />
             </div>
             <p className="text-[13px] font-medium text-muted-foreground">
@@ -260,7 +260,7 @@ function RailRow({
       aria-current={selected ? "true" : undefined}
       className={`relative h-auto w-full justify-start gap-0 rounded-none px-0 py-0 text-left transition-colors ${
         selected
-          ? "bg-[#FBF4EF] dark:bg-[#221e1b] hover:bg-[#FBF4EF] dark:hover:bg-[#26241f]"
+          ? "bg-secondary/50  hover:bg-accent "
           : "bg-card hover:bg-background"
       }`}
     >
@@ -295,18 +295,18 @@ function RailRow({
           <span className="mt-0.5 flex min-w-0 items-center gap-1.5">
             <Badge
               variant="secondary"
-              className="shrink-0 border-0 bg-[#F0EDE8] dark:bg-[#1f1e1c] px-1.5 py-0 text-[10px] font-medium text-muted-foreground"
+              className="shrink-0 border-0 bg-secondary  px-1.5 py-0 text-[11px] font-medium text-muted-foreground"
             >
               {clientTypeLabel(connection.clientType)}
             </Badge>
-            <span className="truncate font-mono text-[10px] text-muted-foreground">
+            <span className="truncate font-mono text-[11px] text-muted-foreground">
               · {host}
             </span>
           </span>
         </span>
         <span
           className={`shrink-0 text-[11px] font-medium tabular-nums ${
-            online ? "text-[#15803D] dark:text-[#4FD07A]" : "text-muted-foreground"
+            online ? "text-success " : "text-muted-foreground"
           }`}
         >
           {formatRelative(connection.lastSeenAt, nowMs)}
@@ -336,14 +336,14 @@ function MobileCard({
       onClick={onSelect}
       className="block h-auto w-full rounded-2xl p-0 text-left hover:bg-transparent"
     >
-      <Card className="w-full gap-3.5 rounded-2xl border-border bg-card p-4 shadow-none transition-colors hover:bg-[#FBF4EF] dark:hover:bg-[#26241f]/40">
+      <Card className="w-full gap-3.5 rounded-2xl border-border bg-card p-4 shadow-none transition-colors hover:bg-accent ">
         <div className="flex items-center justify-between gap-3">
           <IdentityBlock connection={connection} size="md" />
           <div className="shrink-0">
             <StatusBadge online={online} />
           </div>
         </div>
-        <div className="h-px w-full bg-[#F2EEE7] dark:bg-[#201e1a]" />
+        <div className="h-px w-full bg-secondary " />
         <div className="grid grid-cols-2 gap-3">
           {/* Uptime tile is conditional — offline cards omit it entirely so the
               footer becomes a single Last-active tile, never a placeholder dash. */}
@@ -414,7 +414,7 @@ function DetailContent({
             <StatusBadge online={online} />
           </div>
         </div>
-        <div className="h-px w-full bg-[#EFEBE4] dark:bg-[#201e1b]" />
+        <div className="h-px w-full bg-secondary " />
         <div className="flex flex-1 flex-col gap-6 p-6">
           <div className="grid grid-cols-2 gap-4">
             {/* Uptime is online-only. The slot stays empty for offline
@@ -669,12 +669,12 @@ export function AgentConnectionsView() {
           ========================================================== */}
       {mobileDetailOpen && selected && (
         <div className="lg:hidden">
-          <div className="sticky top-0 z-10 flex items-center gap-1 border-b border-[#EFEBE4] dark:border-[#2a2a2e] bg-background px-3 py-2.5">
+          <div className="sticky top-0 z-10 flex items-center gap-1 border-b border-border  bg-background px-3 py-2.5">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setMobileDetailOpen(false)}
-              className="h-9 gap-1 px-2 text-[15px] font-normal text-primary hover:bg-[#FBF4EF] dark:hover:bg-[#26241f] hover:text-primary"
+              className="h-9 gap-1 px-2 text-[15px] font-normal text-primary hover:bg-accent  hover:text-primary"
             >
               <ChevronLeft className="h-5 w-5" />
               {t("mobileBack")}
@@ -737,11 +737,11 @@ export function AgentConnectionsView() {
         ) : showError ? (
           // A failed fetch with no cached list — render a DISTINCT error card,
           // never the "no connections" empty state (no silent error).
-          <Card className="items-center gap-3 rounded-2xl border-[#E7D9C9] dark:border-[#33302a] bg-[#FFF9F3] dark:bg-[#2a2113] p-8 text-center shadow-none md:p-12">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#D9770615]">
-              <WifiOff className="h-6 w-6 text-[#B45309] dark:text-[#E0A34E]" />
+          <Card className="items-center gap-3 rounded-2xl border-border  bg-secondary/50  p-8 text-center shadow-none md:p-12">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-warning/10">
+              <WifiOff className="h-6 w-6 text-warning " />
             </div>
-            <h3 className="text-base font-semibold text-[#92400E] dark:text-[#E0A34E]">
+            <h3 className="text-base font-semibold text-warning ">
               {t("loadErrorTitle")}
             </h3>
             <p className="max-w-md text-[13px] leading-relaxed text-muted-foreground">
@@ -793,7 +793,7 @@ export function AgentConnectionsView() {
                     {visibleConnections.length}
                   </span>
                 </div>
-                <div className="h-px w-full bg-[#EFEBE4] dark:bg-[#201e1b]" />
+                <div className="h-px w-full bg-secondary " />
                 <div className="flex flex-col">
                   {visibleConnections.map((connection, idx) => (
                     <div key={connection.uuid}>
@@ -804,7 +804,7 @@ export function AgentConnectionsView() {
                         nowMs={nowMs}
                       />
                       {idx < visibleConnections.length - 1 && (
-                        <div className="h-px w-full bg-[#F2EEE7] dark:bg-[#201e1a]" />
+                        <div className="h-px w-full bg-secondary " />
                       )}
                     </div>
                   ))}

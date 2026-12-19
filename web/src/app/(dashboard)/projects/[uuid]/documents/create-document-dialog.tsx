@@ -112,7 +112,7 @@ export function CreateDocumentDialog({ projectUuid, trigger }: CreateDocumentDia
     >
       <DialogTrigger asChild>
         {trigger || (
-          <Button className="bg-primary hover:bg-[#B56A42] text-white">
+          <Button>
             <Plus className="mr-2 h-4 w-4" />
             {t("documents.newDocument")}
           </Button>
@@ -167,7 +167,7 @@ export function CreateDocumentDialog({ projectUuid, trigger }: CreateDocumentDia
               {t("documents.uploadMarkdown")}
             </Label>
             <div
-              className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-border p-4 transition-colors hover:border-primary hover:bg-[#FFFBF8] dark:hover:bg-[#1e1d1b]"
+              className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-border p-4 transition-colors hover:border-primary hover:bg-accent "
               onClick={() => fileInputRef.current?.click()}
             >
               {fileName ? (
@@ -175,17 +175,17 @@ export function CreateDocumentDialog({ projectUuid, trigger }: CreateDocumentDia
                   <FileText className="h-5 w-5 text-primary" />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-foreground truncate">{fileName}</p>
-                    <p className="text-xs text-[#9A9A9A]">
+                    <p className="text-xs text-muted-foreground">
                       {fileContent.length.toLocaleString()} {t("documents.characters")}
                     </p>
                   </div>
                 </>
               ) : (
                 <>
-                  <Upload className="h-5 w-5 text-[#9A9A9A]" />
+                  <Upload className="h-5 w-5 text-muted-foreground" />
                   <div>
                     <p className="text-sm text-muted-foreground">{t("documents.clickToUpload")}</p>
-                    <p className="text-xs text-[#9A9A9A]">.md, .txt, .markdown</p>
+                    <p className="text-xs text-muted-foreground">.md, .txt, .markdown</p>
                   </div>
                 </>
               )}
@@ -205,14 +205,12 @@ export function CreateDocumentDialog({ projectUuid, trigger }: CreateDocumentDia
             variant="outline"
             onClick={() => setOpen(false)}
             disabled={isSaving}
-            className="border-border"
           >
             {t("common.cancel")}
           </Button>
           <Button
             onClick={handleSubmit}
             disabled={isSaving || !title.trim()}
-            className="bg-primary hover:bg-[#B56A42] text-white"
           >
             {isSaving ? (
               <>

@@ -10,7 +10,6 @@ import { isImeComposing } from "@/lib/ime";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 const savedNameSchema = z.object({
   success: z.literal(true),
@@ -63,12 +62,12 @@ function NameEditor({ auth }: { auth: ReturnType<typeof useAuth> }) {
   }
 
   return (
-    <Card className="mb-8" aria-busy={auth.loading || saving}>
-      <CardHeader>
-        <CardTitle>{translate("title")}</CardTitle>
-        <CardDescription>{translate("description")}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <section className="space-y-4" aria-busy={auth.loading || saving}>
+      <div>
+        <h3 className="text-sm font-medium text-foreground">{translate("title")}</h3>
+        <p className="mt-1 text-sm text-muted-foreground">{translate("description")}</p>
+      </div>
+      <div className="space-y-4">
         <div className="max-w-md space-y-2">
           <Label htmlFor={inputId}>{translate("label")}</Label>
           <Input
@@ -98,7 +97,7 @@ function NameEditor({ auth }: { auth: ReturnType<typeof useAuth> }) {
         <p role="status" aria-live="polite" className={feedback === "failed" ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>
           {auth.loading ? translate("loading") : feedback ? translate(feedback) : draft !== null ? translate("unsaved") : null}
         </p>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }

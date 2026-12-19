@@ -201,12 +201,10 @@ describe("Tracker Actions — real Radix interactions", { timeout: 20_000 }, () 
     const user = userEvent.setup();
     render(<Harness />);
     await open(user);
-    expect(screen.getByRole("menuitem", { name: "Verify Elaborate" }).className).toContain("text-[#1976D2]");
-    expect(screen.getByRole("menuitem", { name: "Verify Elaborate" }).className).toContain("dark:text-[#64B5F6]");
-    expect(screen.getByRole("menuitem", { name: "Start Development" }).className).toContain("text-[#2E7D32]");
-    expect(screen.getByRole("menuitem", { name: "Start Development" }).className).toContain("dark:text-[#72D572]");
-    expect(screen.getByRole("menuitem", { name: "Yolo" }).className).toContain("text-[#6A4FB6]");
-    expect(screen.getByRole("menuitem", { name: "Yolo" }).className).toContain("dark:text-[#B39DDB]");
+    // Semantic tone tokens adapt per theme — no hex / dark: pairs.
+    expect(screen.getByRole("menuitem", { name: "Verify Elaborate" }).className).toContain("text-info");
+    expect(screen.getByRole("menuitem", { name: "Start Development" }).className).toContain("text-success");
+    expect(screen.getByRole("menuitem", { name: "Yolo" }).className).toContain("text-review");
   });
 
   it("groups all actions with separated destructive Delete and no nested buttons", async () => {

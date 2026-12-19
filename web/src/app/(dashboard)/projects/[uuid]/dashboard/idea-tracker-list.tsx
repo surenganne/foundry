@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle, Lightbulb, Plus } from "lucide-react";
+import { AlertCircle, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRealtimeEntityTypeEvent } from "@/contexts/realtime-context";
@@ -99,12 +99,12 @@ export function IdeaTrackerList({
   // Loading skeleton
   if (isLoading) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-3" aria-hidden>
         {[1, 2, 3].map((i) => (
-          <div key={i} className="space-y-2">
-            <Skeleton className="h-5 w-32" />
-            <Skeleton className="h-12 w-full rounded-lg" />
-            <Skeleton className="h-12 w-full rounded-lg" />
+          <div key={i} className="space-y-1 rounded-lg border border-border bg-card p-2">
+            <Skeleton className="h-6 w-32" />
+            <Skeleton className="h-9 w-full" />
+            <Skeleton className="h-9 w-full" />
           </div>
         ))}
       </div>
@@ -114,9 +114,9 @@ export function IdeaTrackerList({
   // Error state
   if (error && Object.keys(groups).length === 0) {
     return (
-      <div className="flex flex-col items-center gap-4 py-16">
-        <AlertCircle className="h-10 w-10 text-[#E65100] dark:text-[#F0A050]" />
-        <p className="text-[13px] text-muted-foreground">{error}</p>
+      <div className="flex flex-col items-center gap-3 py-12">
+        <AlertCircle className="h-6 w-6 text-warning" aria-hidden />
+        <p className="text-sm text-muted-foreground">{error}</p>
         <Button
           variant="outline"
           size="sm"
@@ -136,23 +136,16 @@ export function IdeaTrackerList({
   // Empty state — centered CTA, no status groups
   if (totalIdeas === 0) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary">
-          <Lightbulb className="h-5 w-5 text-muted-foreground" />
-        </div>
-        <p className="text-[13px] font-medium text-muted-foreground">
+      <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-card px-6 py-12">
+        <p className="text-sm font-medium text-foreground">
           {t("empty.noIdeas")}
         </p>
-        <p className="max-w-[260px] text-center text-[12px] leading-relaxed text-muted-foreground">
+        <p className="max-w-[280px] text-center text-sm leading-relaxed text-muted-foreground">
           {t("empty.getStarted")}
         </p>
         {onNewIdea && (
-          <Button
-            onClick={onNewIdea}
-            size="sm"
-            className="mt-2 gap-1.5 rounded-md bg-primary px-4 py-2 text-white hover:bg-[#B56A42]"
-          >
-            <Plus className="h-4 w-4" />
+          <Button onClick={onNewIdea} size="sm" className="mt-2 gap-1.5">
+            <Plus className="h-4 w-4" aria-hidden />
             {t("actions.newIdea")}
           </Button>
         )}
@@ -161,10 +154,10 @@ export function IdeaTrackerList({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Error banner (non-blocking) */}
       {error && Object.keys(groups).length > 0 && (
-        <div className="rounded-lg bg-destructive/10 px-3 py-2 text-[12px] text-destructive">
+        <div className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">
           {error}
         </div>
       )}
@@ -174,7 +167,7 @@ export function IdeaTrackerList({
         <IdeaLineageTree ideas={allIdeas} onIdeaClick={onIdeaClick} />
       ) : (
         /* Status groups — only show groups with ideas */
-        <div className="space-y-4">
+        <div className="space-y-2">
           {STATUS_ORDER.map((status) => {
             const ideas = groups[status] || [];
             if (ideas.length === 0) return null;

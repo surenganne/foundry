@@ -14,7 +14,7 @@ function Progress({
     <ProgressPrimitive.Root
       data-slot="progress"
       className={cn(
-        "bg-[#E5E2DC] dark:bg-[#26241f] relative h-1.5 w-full overflow-hidden rounded-full",
+        "bg-secondary relative h-1.5 w-full overflow-hidden rounded-full",
         className
       )}
       {...props}
@@ -24,7 +24,7 @@ function Progress({
         className="h-full w-full flex-1 rounded-full transition-all duration-500 ease-out"
         style={{
           transform: `translateX(-${100 - (value || 0)}%)`,
-          backgroundColor: 'var(--progress-indicator, #047857)',
+          backgroundColor: 'var(--progress-indicator, hsl(var(--primary)))',
         }}
       />
     </ProgressPrimitive.Root>

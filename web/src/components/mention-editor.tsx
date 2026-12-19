@@ -497,7 +497,7 @@ export function createSuggestionPopupRenderer(
     const loader = document.createElement("div");
     loader.className = "flex items-center justify-center py-3 px-4";
     loader.innerHTML =
-      '<div class="h-4 w-4 animate-spin rounded-full border-2 border-[#9A9A9A] border-t-transparent"></div>';
+      '<div class="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-transparent"></div>';
     container.appendChild(loader);
     return;
   }
@@ -602,7 +602,7 @@ export function createSuggestionPopupRenderer(
       if (item.type === "agent" && item.online) {
         const dot = document.createElement("span");
         dot.className =
-          "absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#22C55E] ring-2 ring-white";
+          "absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-success ring-2 ring-white";
         dot.title = labels.online;
         avatarWrap.appendChild(dot);
       }
@@ -617,7 +617,7 @@ export function createSuggestionPopupRenderer(
 
       if (item.email) {
         const emailEl = document.createElement("div");
-        emailEl.className = "truncate text-[10px] text-muted-foreground";
+        emailEl.className = "truncate text-[11px] text-muted-foreground";
         emailEl.textContent = item.email;
         info.appendChild(emailEl);
       }
@@ -632,10 +632,10 @@ export function createSuggestionPopupRenderer(
         const statusEl = document.createElement("div");
         if (count > 0) {
           statusEl.className =
-            "mt-0.5 truncate text-[10px] font-medium text-[#15803D] dark:text-[#4FD07A]";
+            "mt-0.5 truncate text-[11px] font-medium text-success ";
           statusEl.textContent = `▶ ${labels.activeCount(count)}`;
         } else {
-          statusEl.className = "mt-0.5 truncate text-[10px] text-muted-foreground";
+          statusEl.className = "mt-0.5 truncate text-[11px] text-muted-foreground";
           statusEl.textContent = labels.idle;
         }
         info.appendChild(statusEl);
@@ -1287,13 +1287,13 @@ export const MentionEditor = forwardRef<MentionEditorRef, MentionEditorProps>(
         <style>{`
           .tiptap p.is-editor-empty:first-child::before {
             content: attr(data-placeholder);
-            color: #9A9A9A;
+            color: hsl(var(--muted-foreground));
             float: left;
             height: 0;
             pointer-events: none;
           }
           .tiptap .mention {
-            color: #2563eb;
+            color: hsl(var(--info));
             font-weight: 500;
           }
         `}</style>

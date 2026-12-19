@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { FileText } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -17,56 +16,69 @@ interface DocumentGridProps {
     type: string;
     version: number;
     updatedAt: string | Date;
+    createdBy?: { name: string } | null;
   }>;
   projectUuid: string;
 }
 
+// Shared column template so header and rows align; author hides below md.
+const COLS =
+  "grid items-center gap-3 grid-cols-[minmax(0,1fr)_5.5rem_2.5rem_2.25rem] md:grid-cols-[minmax(0,1fr)_6rem_3rem_10rem_9.5rem_2.25rem]";
+
+/** Dense scan rows (title, type, version, author, updated) instead of a card grid. */
 export function DocumentGrid({ documents, projectUuid }: DocumentGridProps) {
   const t = useTranslations();
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {documents.map((doc) => {
-        const typeConf = docTypeConfig[doc.type];
-        const Icon = typeConf?.icon || FileText;
-        return (
-          <PresenceIndicator key={doc.uuid} entityType="document" entityUuid={doc.uuid}>
-            <Card className="group relative flex flex-col border-border transition-all hover:border-primary hover:shadow-md">
-              <Link
-                href={`/projects/${projectUuid}/documents/${doc.uuid}`}
-                className="flex flex-1 flex-col p-5 pb-0"
-              >
-                <div className="mb-3 flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary">
-                    <Icon className="h-5 w-5 text-muted-foreground" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-medium text-foreground leading-snug group-hover:text-primary line-clamp-2">
-                      {doc.title}
-                    </h3>
-                    <div className="mt-1 flex items-center gap-2 text-xs text-[#9A9A9A]">
-                      <span>v{doc.version}</span>
-                      <span>·</span>
-                      <span>{t("documents.updated", { date: formatDateTime(doc.updatedAt) })}</span>
-                    </div>
+    <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <div
+        className={`${COLS} sticky top-0 z-10 border-b border-border bg-secondary px-3 py-2 text-xs font-medium text-muted-foreground`}
+      >
+        <span>{t("documents.colTitle")}</span>
+        <span>{t("documents.colType")}</span>
+        <span className="text-right">{t("documents.colVersion")}</span>
+        <span className="hidden md:block">{t("documents.colAuthor")}</span>
+        <span className="hidden md:block">{t("documents.colUpdated")}</span>
+        <span />
+      </div>
+      <ul className="divide-y divide-border">
+        {documents.map((doc) => {
+          const typeConf = docTypeConfig[doc.type];
+          const Icon = typeConf?.icon || FileText;
+          return (
+            <li key={doc.uuid}>
+              <PresenceIndicator entityType="document" entityUuid={doc.uuid} badgeInside>
+                <div className={`${COLS} min-h-10 px-3 py-1.5 transition-colors hover:bg-secondary/60`}>
+                  <Link
+                    href={`/projects/${projectUuid}/documents/${doc.uuid}`}
+                    className="flex min-w-0 items-center gap-2.5 rounded-md text-sm text-foreground outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                    <span className="truncate font-medium">{doc.title}</span>
+                  </Link>
+                  <Badge className={`w-fit text-[11px] ${typeConf?.color || ""}`}>
+                    {t(typeConf?.labelKey || "documents.typeOther")}
+                  </Badge>
+                  <span className="text-right text-xs tabular-nums text-muted-foreground">v{doc.version}</span>
+                  <span className="hidden truncate text-sm text-muted-foreground md:block">
+                    {doc.createdBy?.name ?? ""}
+                  </span>
+                  <span className="hidden text-xs tabular-nums text-muted-foreground md:block">
+                    {formatDateTime(doc.updatedAt)}
+                  </span>
+                  <div
+                    className="flex justify-end"
+                    onClick={(e) => e.stopPropagation()}
+                    onMouseDown={(e) => e.stopPropagation()}
+                  >
+                    <ExportDropdown documentUuid={doc.uuid} variant="compact" />
                   </div>
                 </div>
-              </Link>
-              <div className="flex items-center justify-between border-t border-secondary px-5 py-2.5">
-                <Badge className={`text-[11px] ${typeConf?.color || ""}`}>
-                  {t(typeConf?.labelKey || "documents.typeOther")}
-                </Badge>
-                <div
-                  onClick={(e) => e.stopPropagation()}
-                  onMouseDown={(e) => e.stopPropagation()}
-                >
-                  <ExportDropdown documentUuid={doc.uuid} variant="compact" />
-                </div>
-              </div>
-            </Card>
-          </PresenceIndicator>
-        );
-      })}
+              </PresenceIndicator>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

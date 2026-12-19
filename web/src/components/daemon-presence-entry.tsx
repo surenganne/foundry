@@ -57,11 +57,11 @@ const TRIGGER_SKIN: Record<
   string
 > = {
   online:
-    "border-[#E7E1D7] dark:border-[#2a2a2e] bg-card hover:bg-[#FBF4EF] dark:hover:bg-[#26241f] hover:border-[#E2D6C9] dark:hover:border-[#3a3a40]",
-  idle: "border-[#EAE5DC] dark:border-[#2a2a2e] bg-card hover:bg-[#F6F2EC] dark:hover:bg-[#26241f]",
-  loading: "border-[#EAE5DC] dark:border-[#2a2a2e] bg-card",
+    "border-border  bg-card hover:bg-accent  hover:border-border ",
+  idle: "border-border  bg-card hover:bg-accent ",
+  loading: "border-border  bg-card",
   error:
-    "border-[#EBD9C4] dark:border-[#3a2f1a] bg-[#FFF9F2] dark:bg-[#2a2113] hover:bg-[#FEF3E4] dark:hover:bg-[#332a17]",
+    "border-border  bg-secondary/50  hover:bg-warning/20 ",
 };
 
 export function DaemonPresenceEntry() {
@@ -100,7 +100,7 @@ export function DaemonPresenceEntry() {
   let body: React.ReactNode;
   if (status === "error") {
     body = (
-      <span className="truncate text-[12px] font-medium text-[#B45309] dark:text-[#E0A34E]">
+      <span className="truncate text-[12px] font-medium text-warning ">
         {t("unavailable")}
       </span>
     );
@@ -113,7 +113,7 @@ export function DaemonPresenceEntry() {
   } else {
     const onlineTint =
       onlineAgentCount > 0
-        ? "text-[#15803D] dark:text-[#4FD07A]"
+        ? "text-success "
         : "text-foreground/80";
     body = (
       <span className="flex min-w-0 items-baseline gap-1.5 truncate text-[12px]">

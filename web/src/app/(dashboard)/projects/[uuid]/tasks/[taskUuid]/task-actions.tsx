@@ -73,7 +73,7 @@ export function TaskActions({ taskUuid, status, currentUserUuid }: TaskActionsPr
         <>
           <Button
             onClick={() => setShowAssignModal(true)}
-            className="bg-primary hover:bg-[#B56A42] text-white"
+            className="bg-primary hover:bg-primary/90 text-white"
           >
             <UserPlus className="mr-2 h-4 w-4" />
             {t("common.assign")}

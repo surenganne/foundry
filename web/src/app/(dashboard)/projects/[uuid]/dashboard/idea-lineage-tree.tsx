@@ -71,9 +71,7 @@ function buildForest(ideas: IdeaCardItem[]): FlatRow[][] {
 export function IdeaLineageTree({ ideas, onIdeaClick }: IdeaLineageTreeProps) {
   const groups = useMemo(() => buildForest(ideas), [ideas]);
 
-  // Each top-level lineage tree is its own white block; the space-y gaps between
-  // blocks reveal the page background (#F8FAFB), so groups read as distinct
-  // cards rather than one continuous white list.
+  // Each top-level lineage tree is its own block; gaps reveal the page background.
   return (
     <div className="space-y-2.5">
       {groups.map((group) => (
@@ -85,7 +83,7 @@ export function IdeaLineageTree({ ideas, onIdeaClick }: IdeaLineageTreeProps) {
           {group.map((row, idx) => (
             <div key={row.idea.uuid}>
               {/* Tight hairline between rows inside the same tree. */}
-              {idx > 0 && <div className="mx-0 h-px bg-[#F0EEEA] dark:bg-[#1f1e1c]" />}
+              {idx > 0 && <div className="mx-0 h-px bg-border" />}
               <PresenceIndicator entityType="idea" entityUuid={row.idea.uuid} badgeInside>
                 <IdeaCard
                   idea={row.idea}

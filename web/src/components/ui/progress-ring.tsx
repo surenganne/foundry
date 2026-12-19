@@ -30,8 +30,8 @@ export function ProgressRing({
   size = 14,
   stroke = 2,
   className,
-  color = "#B26B3D",
-  trackColor = "#EAD9C8",
+  color = "hsl(var(--primary))",
+  trackColor = "hsl(var(--border))",
 }: ProgressRingProps) {
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -62,7 +62,7 @@ export function ProgressRing({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke={complete ? "#1D9E75" : color}
+          stroke={complete ? "hsl(var(--success))" : color}
           strokeWidth={stroke}
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}

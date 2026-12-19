@@ -166,7 +166,7 @@ function HostSuffix({
   return (
     <span
       title={title}
-      className="shrink-0 truncate font-mono text-[10px] text-muted-foreground"
+      className="shrink-0 truncate font-mono text-[11px] text-muted-foreground"
     >
       {label}
     </span>

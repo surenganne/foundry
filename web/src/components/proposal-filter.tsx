@@ -131,7 +131,7 @@ export function ProposalFilter({ projectUuid }: ProposalFilterProps) {
             aria-expanded={open}
             className={cn(
               "justify-between gap-1 min-w-[120px] max-w-[200px] md:min-w-[160px] md:max-w-none",
-              hasSelection && "border-primary bg-[#FFF8F4] dark:bg-[#2a2016]"
+              hasSelection && "border-primary bg-secondary/50 "
             )}
           >
             <span className="truncate">
@@ -198,7 +198,7 @@ export function ProposalFilter({ projectUuid }: ProposalFilterProps) {
                 <Badge
                   key={p.uuid}
                   variant="outline"
-                  className="gap-1 border-primary bg-[#FFF8F4] dark:bg-[#2a2016] text-primary"
+                  className="gap-1 border-primary bg-secondary/50  text-primary"
                 >
                   {p.title}
                   <button
