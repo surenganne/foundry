@@ -1,5 +1,8 @@
 # Foundry Daemon (`foundry daemon`)
 
+> **Just want to start, check and stop it?** See the short guide:
+> [DAEMON_QUICKSTART.md](./DAEMON_QUICKSTART.md). This page is the full reference.
+
 The Foundry daemon is a local, long-lived client. It connects to a remote Foundry
 server, subscribes to the agent notification stream, and wakes a local headless
 coding agent on task dispatch — so an assigned agent can act on work even when no
@@ -39,8 +42,8 @@ foundry agents run --name work --type codex -- resume # override the backend, th
   `foundry agents add`, so they are not re-handled here.
 - **Which binary.** The backend defaults to the agent's stored `agentType`;
   `--type <type>` overrides it. Types map to binaries: `claude-code`/`claude` →
-  `claude`, `codex` → `codex`, `trae` → `traecli`, `kiro` → `kiro-cli`, `pi` → `pi`, `opencode` →
-  `opencode`, `openclaw` → `openclaw`, `dsh` → `dsh`. Agents stored as
+  `claude`, `codex` → `codex`, `trae` → `traecli`, `kiro` → `kiro-cli`, `opencode` →
+  `opencode`, `dsh` → `dsh`. Agents stored as
   `offline` have no concrete backend, so pass `--type` explicitly for them.
 - **Passthrough.** Everything after the first `--` is handed to the agent
   **verbatim**. Recognized explicit options suppress equivalent persistent options
@@ -88,13 +91,6 @@ use these fields. For example (replace the illustrative credentials):
       "agentType": "codex",
       "args": ["--model", "gpt-5.4", "-c", "model_reasoning_effort=high"],
       "env": { "CODEX_HOME": "/home/me/.codex-work" }
-    },
-    {
-      "agentName": "pi-worker",
-      "apiKey": "fnd_replace_me_three",
-      "agentType": "pi",
-      "args": ["--model", "anthropic/claude-sonnet-4-6", "--thinking", "high"],
-      "env": { "PI_CODING_AGENT_DIR": "/home/me/.pi-work" }
     }
   ]
 }
@@ -164,13 +160,12 @@ forms and known short aliases/attached forms. Examples:
 | Claude | `-p/--print`, output/input format, session/resume/continue (`-r`, `-c`), MCP config, permissions/allowed tools, settings, system prompt, worktree (`-w`), remote/background modes |
 | Codex | App Server transport (`--listen`, code-mode host), JSON/output (`-o`, `--experimental-json`), sandbox (`-s`, `--yolo`), approvals (`-a`, `--not-so-yolo`), cwd (`-C`), profile (`-p`), remote/session controls; `-c`/`--config` keys rooted at `listen`, `code_mode_host*`, `mcp_servers`, `sandbox*`, `approval_policy`, `approvals_reviewer`, `cwd`, `permissions`, `developer_instructions`, `model_instructions_file`, `experimental_instructions_file`, `base_instructions` |
 | Kiro | non-interactive/engine/UI mode, agent, trust (`-a`), resume (`-r`), session operations/output (`-l`, `-d`, `-f`) |
-| Pi | `-p/--print`, mode, session/resume/continue (`-r`, `-c`), session directory, system prompt, export, model inspection (`--list-models`, with or without a search filter) |
 | dsh | SDK profile, patch overlays, config dumps, session/cwd/protocol/prompt controls |
-| OpenCode/OpenClaw | Known foreground session, prompt/message, agent and connection controls |
+| OpenCode | Known foreground session, prompt/message, agent and connection controls |
 
 Bare `--` and the stdin prompt marker `-` are forbidden in persistent args, as
 are help/version and known inspection exits that bypass the wake prompt (including
-Pi `--list-models`; equals forms are also guarded). Explicit foreground inspection
+inspection flags such as `--list-models`; equals forms are also guarded). Explicit foreground inspection
 remains allowed. Codex config keys may use simple dotted/quoted TOML keys;
 ambiguous keys are rejected rather than bypassing protection.
 
@@ -180,14 +175,12 @@ options fail before spawning with a fixed diagnostic that omits option values.
 The foreground argument planner retains the pass-through behavior described below.
 
 **Option/value boundaries.** Known backend options have separate arity metadata
-in `cli/agent-cli-config.mjs`: zero-value flags (for example Pi `--verbose`,
-`--offline`, `-nt`/`-nbt`, Codex `--oss`, Claude `--brief`, Kiro
-`--require-mcp-startup`, OpenCode `--print-logs`, OpenClaw `--deliver`) cannot
+in `cli/agent-cli-config.mjs`: zero-value flags (for example Codex `--oss`, Claude `--brief`, Kiro
+`--require-mcp-startup`, OpenCode `--print-logs`) cannot
 consume a following positional prompt. Known valued options consume their values
-as data, even when those values look like flags; e.g. Pi `--api-key --session`
-does not set a session. A missing required value is rejected before managed argv
-can be swallowed. The registry also covers exact Pi multi-character aliases,
-ordinary valued options such as extension/skill/theme paths, Codex feature/image
+as data, even when those values look like flags; e.g. Codex `--model --oss`
+does not set the oss flag. A missing required value is rejected before managed argv
+can be swallowed. The registry also covers ordinary valued options, Codex feature/image
 options, Kiro `-w/--wrap`, Claude optional `-d/--debug [filter]` and variadic
 `--betas`/`--file`. It is arity metadata, not a backend value/schema validator.
 
@@ -214,9 +207,7 @@ Codex `-c`/`--config` keys apply across scopes:
 | `claude-code` / `claude` | `--model`, `--effort` |
 | `codex` | `--model` / `-m` / config key `model`; config key `model_reasoning_effort` |
 | `kiro` | `--model`, `--effort` |
-| `pi` | `--model`, `--thinking`, `--provider` |
 | `opencode` | `--model` / `-m` |
-| `openclaw` | `--model`, `--thinking` (agent subcommand options) |
 | `dsh` | None: the SDK launcher has no model/reasoning argv singleton; use env |
 
 The matcher recognizes separated and equals long forms, and attached short model
@@ -226,9 +217,9 @@ forms (`-mVALUE`, `-m=VALUE`) where `-m` is listed. Codex config supports
 unrelated `-c` entries are retained. Unknown/repeatable options retain
 configured-then-explicit order within the selected command scope, with no generic
 last-wins guarantee. Both configured and explicit scans skip known option values:
-`--append-system-prompt --model` on Pi is prompt data, not a model override.
+`--append-system-prompt --model` on Claude is prompt data, not a model override.
 Foundry analysis stops at the **first bare `--` anywhere in the explicit agent
-argv**, even if Pi or a Commander-based backend would consume it as a required
+argv**, even if a Commander-based backend would consume it as a required
 option value. (The outer `foundry agents run --` delimiter is already removed.)
 Persistent sentinels remain forbidden even in value position. After an unknown option without an inline
 value (including an unknown short form/cluster), the scan stops inferring
@@ -247,15 +238,13 @@ recognized command in these paths, before its explicit options/positionals:
 |---|---|
 | `codex` | `exec`, `exec resume`, `resume` |
 | `kiro` | `chat` |
-| `openclaw` | `agent` |
 
 Known root/parent options can precede these commands. For example, configured
 `--model chosen` plus explicit `--cd /work exec prompt` becomes
 `--cd /work exec --model chosen prompt`. Explicit `--model root exec prompt`
 retains the root model but still inserts the configured model after `exec`;
 to override the configured exec model, use `exec --model explicit prompt`.
-Command discovery skips known value spans, so `--enable exec` (Codex) or
-`--profile agent` (OpenClaw) does not falsely select a command. It stops at the
+Command discovery skips known value spans, so `--enable exec` (Codex) does not falsely select a command. It stops at the
 first bare `--`, positional prompt/unknown command, or ambiguous option. A
 command name later in prompt data is never searched for.
 
@@ -269,16 +258,11 @@ the actual retained configured tokens, regardless of where they were inserted.
 
 This registry recognizes spelling, not CLI-version compatibility. Checked against
 local help: Claude Code **2.1.267**, Codex **0.153.4** (including `exec resume`),
-Kiro **2.12.1**, Pi **0.85.1**, dsh **0.1.2-rc.1**, and OpenCode `--help`.
-Pi 0.85.1's `dist/cli/args.js` accepts **separated** `--model`/`--thinking`/
-`--provider` forms; use those, not equals syntax, with that version. Its
-`dist/main.js` exits on `--list-models` before reading the wake prompt, even with
-`-p`, so persistent model-inspection flags are protected. Codex's
+Kiro **2.12.1**, dsh **0.1.2-rc.1**, and OpenCode `--help`.
+Codex's
 `codex-rs/core/src/config/mod.rs` confirms `model_reasoning_effort`, and
 `codex-rs/utils/cli/src/shared_options.rs` / `exec/src/cli.rs` confirm the hidden
-`--yolo`, `--not-so-yolo`, and `--experimental-json` aliases. OpenClaw's
-`src/cli/program/register.agent.ts` confirms `--model` and `--thinking` (its `-m`
-is **message**, not model). Foundry never translates an unsupported CLI spelling.
+`--yolo`, `--not-so-yolo`, and `--experimental-json` aliases. Foundry never translates an unsupported CLI spelling.
 
 ```bash
 # Persistent model/effort are removed; explicit values are passed unchanged:
@@ -305,7 +289,7 @@ into an entry and rename flat `agent` to `agentType`:
 ```json
 {
   "agents": [{
-    "agentName": "work", "agentType": "pi",
+    "agentName": "work", "agentType": "codex",
     "url": "https://foundry.example.com", "apiKey": "fnd_replace_me",
     "args": ["--thinking", "high"], "env": { "PROVIDER_REGION": "us-east-1" }
   }]
@@ -457,8 +441,7 @@ server), the upgraded CLI falls back to its existing direct-Idea/entity resoluti
 An old daemon ignores the new field and keeps its previous Idea-based queue/session
 behavior; upgrading only the server does not provide purpose isolation. Existing
 Idea conversations remain intact, but newly scoped task/review conversations do not
-import their transcripts. Native non-CLI consumers (including OpenClaw, Hermes and
-dsh integrations) are not upgraded by this change and may retain their previous
+import their transcripts. Native non-CLI consumers (including dsh integrations) are not upgraded by this change and may retain their previous
 session behavior. This documents CLI-host routing, not new non-CLI support or a
 reactivation of the de-listed dsh daemon backend.
 
@@ -499,7 +482,6 @@ Repeated wakes of the same agent/anchor derive the same key across restarts:
 | Claude | Derived UUID for `--session-id` / `--resume` and the transcript filename |
 | Codex / TRAE | Derived UUID as the key in their separate thread and usage maps; the stored native thread ID is reported for takeover |
 | Kiro | Fresh headless session by default; map entries cannot establish native ownership. Independently verified native handles may resume under the agent-scoped key |
-| Pi | Derived UUID passed to `--session-id` |
 | dsh | A fresh SDK-native session per wake; no old session is resumed |
 
 Unbound programmatic spawner callers without an agent UUID keep their existing
@@ -525,8 +507,7 @@ automatically copy or resume that context under an isolated reviewer identity.
 It starts a new isolated conversation and leaves the original files/map entries
 untouched. When an old Claude transcript or mapped Codex/TRAE/Kiro handle is found
 without an isolated counterpart, a warning identifies the retained legacy
-conversation and the manual recovery path. Pi has no daemon session map to
-attribute old sessions; treat its existing bare-anchor sessions the same way.
+conversation and the manual recovery path.
 
 On the first reported isolated wake, a server session's legacy `backendSessionId`
 equal to its bare business anchor is replaced with the new native handle so the
@@ -546,8 +527,7 @@ Before upgrading, finish or interrupt active work and preserve the backend's
 config/session directory and `~/.foundry/*-sessions.json` files. After upgrading,
 inspect any required legacy conversation using the same cwd and backend config:
 Claude can still use `claude --resume <old-anchor>`; Codex/TRAE/Kiro can use their
-native resume command with the handle saved under the old key; Pi's native
-session selector can open the old session. Keep this manual recovery separate
+native resume command with the handle saved under the old key. Keep this manual recovery separate
 from the new daemon conversation. Summarize only the necessary verified work
 into Foundry or an explicit human instruction for the intended agent; never copy
 a mixed O/R/D transcript into a reviewer's isolated session. No legacy records
@@ -559,7 +539,7 @@ are deleted, rewritten, or silently assigned to whichever agent wakes first.
 
 `--agent <type>` selects which local agent backend the daemon wakes. The
 backends are `claude-code` (the default), `codex`, `trae` (TRAE CLI, see
-[CONNECT_TRAE.md](CONNECT_TRAE.md)), `kiro`, and `pi`. (A `dsh`
+[CONNECT_TRAE.md](CONNECT_TRAE.md)), and `kiro`. (A `dsh`
 DeepSeek Harness backend exists in the codebase but is temporarily offline — not
 offered; see [CONNECT_DSH.md](CONNECT_DSH.md).) An unknown value is a hard error
 (no silent fallback).
@@ -616,7 +596,7 @@ agent **overrides** it for that agent only. Per-agent fields:
 |-------|---------|
 | `apiKey` | *(required)* the agent's `fnd_` key — determines its identity |
 | `url` | Foundry server (may differ per agent — different server/company) |
-| `agentType` | `claude-code` \| `codex` \| `trae` \| `kiro` \| `pi` \| `dsh` \| `offline` (backends may be mixed; `offline` is never woken) |
+| `agentType` | `claude-code` \| `codex` \| `trae` \| `kiro` \| `dsh` \| `offline` (backends may be mixed; `offline` is never woken) |
 | `cwds` | working directories this agent serves (one connection each) |
 | `permissionMode` | `yolo` \| `foundry` |
 | `maxConcurrency` | this agent's own wake-concurrency cap (default `4`) |
@@ -700,36 +680,6 @@ as a CLI contract, so re-check it manually after a Claude Code upgrade (it was l
 verified live against Claude Code 2.1.284). On Windows the
 interrupt and process-tree cleanup are covered by injected platform tests only,
 not a live Windows run (the same limitation as the Codex backend).
-
-### Pi daemon: RPC transport
-
-Each Pi wake launches one `pi --mode rpc --session-id <backend-uuid>` process, which
-exits once the run is settled; processes are never reused across wakes. The
-prompt is sent as an RPC command and stdin stays open until pi reports the run is
-fully settled (after any automatic retry or compaction). There is no fallback to
-the old `--mode json -p` path, and sessions created by it resume unchanged.
-
-- **Minimum version.** Pi **0.85.0** or newer. The daemon checks `pi --version`
-  once per executable; with an older pi it skips the wake and logs the upgrade
-  command.
-- **Interrupt.** An authorized interrupt from the UI is sent as a protocol
-  `abort`, so the run (including a running tool) ends cleanly and the session can
-  be resumed. If the process is still running when the existing `sigintTimeoutMs`
-  window ends, the daemon force-stops its process tree as before. No new timeout
-  is involved.
-- **Extension dialogs are cancelled.** A blocking extension dialog (select,
-  confirm, input, editor) is answered with "cancelled" immediately, and the daemon
-  logs `[Foundry] cancelled pi extension <method> dialog (headless daemon)`.
-- **Finding the process.** Pi sets its process title to `pi`, which overwrites
-  its command line on Linux, so `pgrep -f 'pi --mode rpc'` finds nothing. Use
-  `pgrep -x pi -P <daemon-pid>` instead.
-- **Lost history is visible.** If pi cannot restore an idea's earlier session, the
-  wake continues in a new session, the daemon logs a warning, and the conversation
-  shows a notice.
-
-Verified live on Linux with Pi **0.85.1**. macOS and
-Windows are covered by injected platform tests; a live run on each is a separate
-human verification task.
 
 ### Codex daemon: App Server migration
 
@@ -1060,7 +1010,7 @@ unattended posture.
 | Restrict the woken agent | `--foundry-only` / `FOUNDRY_FOUNDRY_ONLY=1` |
 | Force full autonomy | `--yolo` / `FOUNDRY_YOLO=1` (also the default) |
 | Verbose per-wake logs | `--verbose` / `FOUNDRY_VERBOSE=1` |
-| Choose agent backend | `--agent claude-code|codex|trae|kiro|pi` / `FOUNDRY_AGENT` |
+| Choose agent backend | `--agent claude-code|codex|trae|kiro|cursor|dsh` / `FOUNDRY_AGENT` (Cursor needs `cursor-agent` on `PATH`, or `FOUNDRY_CURSOR_PATH`, and `cursor-agent login`) |
 | Point at a `claude` binary | `FOUNDRY_CLAUDE_PATH=/path/to/claude` |
 | Save credentials | `foundry login` (or interactive on first `foundry daemon`) |
 | Call MCP tools directly | `foundry mcp call|whoami|list` — see [MCP_CLIENT.md](./MCP_CLIENT.md) (reuses these same credentials + `--agent`) |

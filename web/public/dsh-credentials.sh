@@ -3,7 +3,7 @@
 #
 # Foundry setup (credentials + plugin) is now a global install plus a single
 # command that configures every supported agent
-# (claude / codex / opencode / kiro / openclaw / dsh):
+# (claude / codex / opencode / kiro / dsh):
 #
 #   npm install -g foundry
 #   foundry agents add

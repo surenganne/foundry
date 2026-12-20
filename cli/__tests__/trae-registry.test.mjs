@@ -51,8 +51,8 @@ describe("static registry literals match CODEX_FAMILY.trae", () => {
     expect(resolveBinaryName("trae")).toEqual({ type: "trae", binary: "traecli" });
   });
 
-  it("AGENT_MENU lists TRAE CLI (profile displayName) after claude-code, codex, kiro, pi", () => {
-    expect(AGENT_MENU.map((r) => r.value)).toEqual(["claude-code", "codex", "kiro", "pi", "trae"]);
+  it("AGENT_MENU lists TRAE CLI (profile displayName) after claude-code, codex, kiro", () => {
+    expect(AGENT_MENU.map((r) => r.value)).toEqual(["claude-code", "codex", "kiro", "trae", "cursor"]);
     expect(AGENT_MENU.find((r) => r.value === "trae").label).toBe(TRAE.displayName);
   });
 
@@ -69,15 +69,15 @@ describe("agent-type acceptance", () => {
     expect(DAEMON_KNOWN_AGENTS).toContain("trae");
   });
 
-  it("client-args accepts exactly claude-code, codex, kiro, dsh, pi, trae (not offline)", () => {
-    expect([...CLIENT_KNOWN_AGENTS]).toEqual(["claude-code", "codex", "kiro", "dsh", "pi", "trae"]);
+  it("client-args accepts exactly claude-code, codex, kiro, dsh, trae, cursor (not offline)", () => {
+    expect([...CLIENT_KNOWN_AGENTS]).toEqual(["claude-code", "codex", "kiro", "dsh", "trae", "cursor"]);
     expect(CLIENT_KNOWN_AGENTS.has("offline")).toBe(false);
     // Every client-accepted value is a daemon-known backend.
     for (const a of CLIENT_KNOWN_AGENTS) expect(DAEMON_KNOWN_AGENTS).toContain(a);
   });
 
   it("help text advertises trae", () => {
-    expect(daemonHelpText("0.0.0")).toMatch(/claude-code \| codex \| kiro \| pi \| trae/);
+    expect(daemonHelpText("0.0.0")).toMatch(/claude-code \| codex \| kiro \| trae/);
     expect(daemonHelpText("0.0.0")).toContain("--agent trae");
     expect(loginHelpText("0.0.0")).toMatch(/\| trae/);
     expect(daemonHelpText("0.0.0")).not.toContain("| dsh");
@@ -136,10 +136,9 @@ describe("CLI probes cover trae", () => {
       resolveCodexPath: () => "codex",
       resolveKiroPath: () => "kiro",
       resolveDshPath: () => "dsh",
-      resolvePiPath: () => "pi",
       resolveTraePath: () => "trae",
     };
-    for (const t of ["codex", "kiro", "dsh", "pi", "trae"]) expect(findAgentCli(t, {}, resolvers)).toBe(t);
+    for (const t of ["codex", "kiro", "dsh", "trae"]) expect(findAgentCli(t, {}, resolvers)).toBe(t);
     expect(findAgentCli("claude-code", {}, resolvers)).toBe("claude");
     expect(findAgentCli("unknown", {}, resolvers)).toBe("claude");
   });

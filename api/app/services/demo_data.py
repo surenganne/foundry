@@ -1543,7 +1543,7 @@ def build(company: str, admin: str, now: datetime) -> list[Any]:
 
     # each project's chosen agent: its working directory (what Project settings shows) and, for clients with a daemon
     # client type, a past connection. Connections are stored offline: "online" depends on live heartbeats.
-    for proj, a_slug in PROJECT_AGENT.items():
+    for n, (proj, a_slug) in enumerate(PROJECT_AGENT.items()):
         a_uuid, host, cwd = uid(f"agent:{a_slug}"), f"demo-host-{a_slug}", f"/home/demo/work/{proj}"
         add(
             AgentInstance(
@@ -1582,6 +1582,8 @@ def build(company: str, admin: str, now: datetime) -> list[Any]:
                     clientVersion="0.0.0-demo",
                     cwd=cwd,
                     agentInstanceUuid=uid(f"instance:{proj}"),
+                    launchMode=("service", "background", "foreground")[n % 3],
+                    paused=n == 1,
                     startedAt=ago(3),
                     connectedAt=ago(3),
                     lastSeenAt=ago(2.9),

@@ -29,7 +29,7 @@ import { validateAgentCliConfig, overlayAgentEnv, getAgentEnv, planAgentArgs, as
 /**
  * Launch agent-type → executable base name. Launch is a SUPERSET of daemon wake:
  * it can start ANY known agent, including the ones the daemon classifies
- * "offline" (opencode / openclaw / dsh) and therefore never auto-wakes. The
+ * "offline" (opencode / dsh) and therefore never auto-wakes. The
  * "offline" value itself is intentionally ABSENT: it is a wake classification,
  * not a concrete backend, so it cannot name a binary — a user who added such an
  * agent must pass an explicit `--type` (see resolveBinaryName).
@@ -40,15 +40,13 @@ export const TYPE_TO_BINARY = Object.freeze({
   claude: "claude",
   codex: "codex",
   kiro: "kiro-cli",
-  pi: "pi",
   trae: "traecli",
   opencode: "opencode",
-  openclaw: "openclaw",
   dsh: "dsh",
 });
 
 /** Human list of accepted --type values, for help + error text. */
-export const SUPPORTED_TYPES = "claude-code, codex, kiro, pi, trae, opencode, openclaw, dsh";
+export const SUPPORTED_TYPES = "claude-code, codex, kiro, trae, opencode, dsh";
 
 /**
  * POSIX signal name → number, for the shell `128 + signum` exit convention when
@@ -271,7 +269,7 @@ injected into the child (FOUNDRY_URL / FOUNDRY_API_KEY / FOUNDRY_AGENT_PROFILE).
 Everything after \`--\` is passed to the agent verbatim. Recognized explicit model/
 reasoning options suppress configured equivalents in the selected command scope.
 Configured args precede explicit options after known commands (Codex exec, exec
-resume, resume; Kiro chat; OpenClaw agent), otherwise they go first. Unknown
+resume, resume; Kiro chat), otherwise they go first. Unknown
 command grammars are not inferred. Analysis stops at the first bare \`--\`.
 
 FLAGS
@@ -290,7 +288,7 @@ SESSION SYNC (default on)
   warning line is printed, details go to ~/.foundry/logs/cli-session-sync.log.
 
 Notes
-  • Agents added as opencode / openclaw / dsh are stored as "offline"; pass
+  • Agents added as opencode / dsh are stored as "offline"; pass
     --type explicitly to launch them.
   • The API key is injected into the launched process only — never printed.
 `;

@@ -1664,11 +1664,8 @@
         "codex": "Codex",
         "trae": "TRAE CLI",
         "kiro": "Kiro",
-        "pi": "Pi",
         "dsh": "DeepSeek Harness",
         "opencode": "OpenCode",
-        "openClaw": "OpenClaw",
-        "hermes": "Hermes",
         "other": "Other Agents"
       },
       "profileStep": {
@@ -1703,21 +1700,6 @@
         "step2Title": "Step 2: Run foundry agents add",
         "step2Tip": "foundry agents add installs the Foundry skills, agents, steering, and the foundry MCP server into ~/.kiro globally, so Foundry is available in every directory. It reads FOUNDRY_URL and FOUNDRY_API_KEY from your environment (Step 1). To install into a different directory, set KIRO_DIR before running. The first command installs the latest Foundry CLI globally."
       },
-      "hermes": {
-        "step1Title": "Step 1: Install Hermes Agent",
-        "step1Desc": "Install Hermes Agent (Nous Research) and make sure the hermes CLI is on PATH.",
-        "step1Link": "Hermes installation guide",
-        "step2Title": "Step 2: Run foundry agents add",
-        "step2Tip": "foundry agents add --agents hermes resolves the matching Foundry release tag to its commit SHA (Hermes --ref accepts only a full 40-character SHA) and installs two plugin directories: foundry (hooks, skills, gateway platform, approval transport) and foundry-mcp (the Foundry MCP server). For any Foundry URL other than http://localhost:8637 it also writes mcp_servers.foundry into ~/.hermes/config.yaml, referencing FOUNDRY_API_KEY rather than storing the key there. It also writes FOUNDRY_URL and FOUNDRY_API_KEY into ~/.hermes/.env (mode 0600), which the gateway loads at startup.",
-        "step3Title": "Step 3: Start the gateway",
-        "step3Tip": "foundry agents add has already written the credentials into ~/.hermes/.env and set, in ~/.hermes/config.yaml, terminal.cwd (the git repository you ran it in, or --hermes-cwd /path/to/repo) plus approval routing through Foundry comments with approvals.mode manual, so every flagged command reaches you instead of being auto-approved by Hermes' guardian model. Values you had already set are kept. One gateway serves one repository; to change it, run hermes config set terminal.cwd /path/to/repo and hermes gateway restart. Once started, the agent shows online in Foundry."
-      },
-      "pi": {
-        "step1Title": "Step 1: Set environment variables",
-        "step1Tip": "Tip: Add these to ~/.bashrc or ~/.zshrc so Pi can read them at runtime — foundry agents add writes an env-referenced key (not a literal) into ~/.pi/agent/mcp.json.",
-        "step2Title": "Step 2: Run foundry agents add",
-        "step2Tip": "foundry agents add --agents pi installs the pi-mcp-adapter and the foundry-pi plugin, writes the foundry MCP server into ~/.pi/agent/mcp.json (referencing FOUNDRY_API_KEY from your environment — no literal key), and seeds pi as a wakeable daemon agent. It reads FOUNDRY_URL and FOUNDRY_API_KEY from your environment (Step 1)."
-      },
       "dsh": {
         "step1Title": "Step 1: Set environment variables",
         "step1Tip": "Prerequisites: dsh 0.1.0-rc.7 and pnpm must be available on PATH. Keep these credentials in your shell environment.",
@@ -1746,15 +1728,6 @@
           "title": "check-in not responding",
           "fix": "Double-check FOUNDRY_API_KEY for typos or trailing whitespace. If the plugin still fails to load, try upgrading OpenCode."
         }
-      },
-      "openClaw": {
-        "step1Title": "Step 1: Install plugin",
-        "step2Title": "Step 2: Edit ~/.openclaw/openclaw.json",
-        "step3Title": "Step 3: Restart OpenClaw gateway",
-        "step3Desc": "Restart the OpenClaw gateway process to pick up the new configuration.",
-        "troubleshootingTitle": "Troubleshooting",
-        "troubleshootingError": "\"Wake agent failed: HTTP 405\"",
-        "troubleshootingFix": "This error means hooks are not enabled. Set \"hooks.enabled\" to true in your openclaw.json configuration and restart the gateway."
       },
       "other": {
         "description": "Copy the prompt below and send it to your AI agent to configure the Foundry connection."
@@ -1790,7 +1763,10 @@
       "waitingFor": "Listening for {name} to check in",
       "connected": "Agent connected successfully!",
       "checkinHint": "Copy and send this prompt to your agent to verify the connection:",
-      "checkinPrompt": "Please connect to Foundry and verify the connection by running foundry_checkin()."
+      "checkinPrompt": "Please connect to Foundry and verify the connection by running foundry_checkin().",
+      "timedOut": "No check-in yet. Make sure your agent has your API key and has run the prompt above. We're still listening.",
+      "streamError": "Lost the live connection to Foundry. Reconnecting…",
+      "checkAgain": "Check again"
     },
     "placeholder": {
       "createAgent": "This step will let you create an AI agent. Coming soon.",
@@ -2083,13 +2059,11 @@
     "versionUnknown": "?",
     "unknownAgent": "Unknown agent",
     "clientClaudeCode": "Claude Code",
-    "clientOpenclaw": "OpenClaw",
     "clientCodex": "Codex",
     "clientKiro": "Kiro",
     "clientDsh": "DeepSeek Harness",
-    "clientPi": "Pi",
     "clientTrae": "TRAE CLI",
-    "clientHermes": "Hermes",
+    "clientCursor": "Cursor",
     "clientUnknown": "Unknown client",
     "uptimeMonoDays": "{days}d {time}",
     "mobileBack": "Connections",
@@ -2136,7 +2110,7 @@
     "resume": "Resume",
     "resuming": "Resuming…",
     "resumeAria": "Resume this interrupted execution",
-    "resumeSuccess": "Resume requested for \"{title}\".",
+    "resumeSuccess": "Daemon resumed.",
     "resumeError": "Failed to request resume. Please try again.",
     "sendInstruction": "Send instruction",
     "sendInstructionPlaceholder": "Type an instruction for this session…",
@@ -2160,7 +2134,21 @@
     "pickConnectionPlaceholder": "Choose an online connection",
     "startSession": "Start session",
     "adHocSessionStarted": "Session started. The agent will pick it up shortly.",
-    "entityConversation": "Conversation"
+    "entityConversation": "Conversation",
+    "runsAs": "How it runs: {mode}",
+    "launchModeService": "Service",
+    "launchModeBackground": "Background",
+    "launchModeForeground": "Foreground",
+    "pausedBadge": "Paused",
+    "offlineHelpTitle": "This daemon is offline. To bring it back, run:",
+    "offlineHelpWhy": "Foundry can't start a program on your computer; run this on the machine.",
+    "offlineHelpGuide": "How to run it all the time",
+    "pause": "Pause",
+    "pauseHelp": "Pausing stops new work from starting. Work already running finishes. Held work starts when you resume.",
+    "pauseSuccess": "Daemon paused.",
+    "controlOffline": "This daemon is offline.",
+    "controlForbidden": "You can't control this daemon.",
+    "controlError": "Couldn't update the daemon. Please try again."
   },
   "daemonChat": {
     "title": "Conversations",

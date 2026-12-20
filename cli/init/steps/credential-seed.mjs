@@ -4,7 +4,7 @@
 // the init SELECTION (ctx.selection) and captures ONE Foundry key per selected
 // agent, writing each as its own `agents[]` entry tagged with the daemon agentType
 // its adapter maps to (cli/init/agent-type-map.mjs — claude→claude-code, codex,
-// kiro, pi, everything else — opencode/openclaw/dsh/hermes — →offline). This is how one `foundry agents add` run wires several
+// kiro, trae, everything else — opencode/dsh — →offline). This is how one `foundry agents add` run wires several
 // agents into a single daemon at once (daemon-multi-agent).
 //
 // It reuses the existing, tested credential plumbing:
@@ -54,9 +54,6 @@ import {
 import { resolveInstallCwds as defaultResolveInstallCwds } from "../../daemon-install-config.mjs";
 import { validateAndFetchIdentity } from "../../foundry-client.mjs";
 import { agentTypeForSelection, isWakeableAgentType } from "../agent-type-map.mjs";
-import { writePiMcpServer, resolvePiMcpConfigPath } from "../pi-mcp-config.mjs";
-import { probePiBackend } from "../pi-mcp-backend.mjs";
-import { binaryOnPath as defaultBinaryOnPath } from "../detect.mjs";
 import { CODEX_FAMILY } from "../../codex-family.mjs";
 
 const STEP_ID = "credential-seed";
@@ -72,7 +69,7 @@ function nonEmpty(value) {
  * Whether an init selection id is the DeepSeek Harness (dsh). dsh needs a SECOND
  * credential sink beyond ~/.foundry/daemon.json — see {@link writeDshCredentialsEnv}.
  * We gate on the selection id, NOT the daemon agentType: dsh maps to the shared
- * "offline" agentType (agent-type-map.mjs) alongside opencode/openclaw, so the
+ * "offline" agentType (agent-type-map.mjs) alongside opencode, so the
  * agentType cannot single dsh out. The id can.
  * @param {string} id
  */
@@ -422,53 +419,6 @@ export function writeCodexEnvFile({ envPath, url, apiKey, agentProfile }, deps =
 }
 
 /**
- * Whether an init selection id is Hermes (`hermes`). Hermes gets its own credential sink —
- * `$HERMES_HOME/.env` — because the Foundry Hermes plugin reads FOUNDRY_URL / FOUNDRY_API_KEY
- * only from the process env, and Hermes' `load_hermes_dotenv()` loads that file into
- * `os.environ` at CLI and gateway startup (overriding stale shell exports). A gateway run as
- * a systemd/launchd service never inherits the operator's shell, so this file is the only
- * export-free channel. Mirrors {@link isCodexSelection}.
- * @param {string} id
- */
-function isHermesSelection(id) {
-  return id === "hermes";
-}
-
-/**
- * Resolve the Hermes dotenv path: `$HERMES_HOME/.env`, else `~/.hermes/.env` (Hermes'
- * `get_hermes_home()`; same resolution as resolveHermesConfigPath). `HOME` is honored so
- * tests can inject a temp home.
- * @param {Record<string, string | undefined>} env
- */
-export function resolveHermesEnvPath(env) {
-  const base = nonEmpty(env.HERMES_HOME) ?? join(nonEmpty(env.HOME) ?? homedir(), ".hermes");
-  return join(base, ".env");
-}
-
-/**
- * Merge-preserving upsert of FOUNDRY_URL + FOUNDRY_API_KEY + FOUNDRY_AGENT_PROFILE into the
- * Hermes `.env`. Same invariants as {@link writeCodexEnvFile} (shared {@link upsertDotenvFile}:
- * idempotent, 0600, atomic temp+rename, other keys — e.g. model provider keys — preserved,
- * key never echoed). The native `mcp_servers.foundry` entry keeps its `Bearer ${FOUNDRY_API_KEY}`
- * placeholder, which Hermes expands from this env.
- * @param {{ envPath: string, url: string, apiKey: string, agentProfile: string }} args
- * @param {Parameters<typeof upsertDotenvFile>[1]} [deps]
- * @returns {string} the `.env` path written
- */
-export function writeHermesEnvFile({ envPath, url, apiKey, agentProfile }, deps = {}) {
-  const u = nonEmpty(url);
-  const k = nonEmpty(apiKey);
-  const prof = nonEmpty(agentProfile);
-  if (!u || !k || !prof) {
-    throw new Error("writeHermesEnvFile requires url, apiKey, and agentProfile");
-  }
-  return upsertDotenvFile(
-    { path: envPath, managed: { FOUNDRY_URL: u, FOUNDRY_API_KEY: k, FOUNDRY_AGENT_PROFILE: prof } },
-    deps,
-  );
-}
-
-/**
  * Read the `FOUNDRY_AGENT_PROFILE` currently recorded in a Codex `~/.codex/.env`, for cross-run
  * REPOINT detection (the Codex analogue of {@link readClaudeSettingsProfile}). Parses the
  * dotenv with `node:util` `parseEnv` (matching how the dsh tests read the same channel).
@@ -486,20 +436,6 @@ export function readCodexEnvProfile(envPath, deps = {}) {
   } catch {
     return undefined;
   }
-}
-
-/**
- * Whether an init selection id is Pi (`pi`). Native MCP or the legacy adapter reads
- * the selected global config with an mcpServers.foundry entry whose Authorization references
- * the API key by ENV VAR (`Bearer ${FOUNDRY_API_KEY}`), NO literal key on disk. Unlike dsh /
- * Claude Code / Codex, pi has NO settings env-file to persist the key + profile into, so this
- * write does NOT suppress the FOUNDRY_AGENT_PROFILE export hint: interactive pi still needs
- * FOUNDRY_API_KEY (+ FOUNDRY_AGENT_PROFILE) exported in its shell. We gate on the selection id,
- * not other hosts. Mirrors {@link isDshSelection} / {@link isClaudeSelection} / {@link isCodexSelection}.
- * @param {string} id
- */
-function isPiSelection(id) {
-  return id === "pi";
 }
 
 /**
@@ -524,24 +460,10 @@ export async function seedCredentials(ctx) {
   const readSettingsProfile = ctx.readClaudeSettingsProfile ?? readClaudeSettingsProfile;
   const writeCodexEnv = ctx.writeCodexEnv ?? writeCodexEnvFile;
   const readCodexProfile = ctx.readCodexEnvProfile ?? readCodexEnvProfile;
-  const writeHermesEnv = ctx.writeHermesEnv ?? writeHermesEnvFile;
-  // Same dotenv format as ~/.codex/.env, so the Codex reader parses it.
-  const readHermesProfile = ctx.readHermesEnvProfile ?? readCodexEnvProfile;
-  const writePiMcp = ctx.writePiMcp ?? writePiMcpServer;
 
-  let selection = Array.isArray(ctx.selection) ? ctx.selection.filter((id) => nonEmpty(id)) : [];
+  const selection = Array.isArray(ctx.selection) ? ctx.selection.filter((id) => nonEmpty(id)) : [];
   if (selection.length === 0) {
     return out(SKIPPED, "no agents selected — no credentials to seed");
-  }
-
-  // Hermes selected but not installed: its plugin-install step will report "not detected"
-  // and write nothing, so don't park a key for it in ~/.foundry/daemon.json either. Filtered
-  // BEFORE the loop so the first remaining agent still gets the --api-key/FOUNDRY_API_KEY prefill.
-  const skippedOutcomes = [];
-  if (selection.includes("hermes") && !(ctx.binaryOnPath ?? defaultBinaryOnPath)(["hermes"], { env })) {
-    selection = selection.filter((id) => id !== "hermes");
-    skippedOutcomes.push(out(SKIPPED, "hermes: hermes CLI not detected on PATH — no credentials seeded"));
-    if (selection.length === 0) return skippedOutcomes;
   }
 
   // The Foundry server URL is shared across all selected agents (one Foundry
@@ -575,7 +497,7 @@ export async function seedCredentials(ctx) {
   }
 
   /** @type {import("../contracts.mjs").StepOutcome[]} */
-  const outcomes = [...skippedOutcomes];
+  const outcomes = [];
 
   for (let i = 0; i < selection.length; i += 1) {
     const id = selection[i];
@@ -817,106 +739,15 @@ export async function seedCredentials(ctx) {
       }
     }
 
-    // hermes-only: write $HERMES_HOME/.env so the Hermes CLI AND gateway (often a systemd/launchd
-    // service that never sees the operator's shell) load FOUNDRY_URL/FOUNDRY_API_KEY into os.environ,
-    // which is the only place the Foundry Hermes plugin reads them. Same repoint rules as Codex:
-    // the file holds ONE identity and Hermes' loader overrides the shell, so a DIFFERENT prior
-    // profile prompts on a TTY / warns on non-TTY. A successful write sets hermesEnvWritten
-    // (export hint suppressed). The key is only written into the 0600 file.
-    let hermesNote = "";
-    let hermesEnvWritten = false;
-    if (isHermesSelection(id)) {
-      const envPath = resolveHermesEnvPath(env);
-      const newProfile = identity.uuid;
-      const existingProfile = readHermesProfile(envPath);
-      const isRepoint = existingProfile !== undefined && existingProfile !== newProfile;
-      let doWrite = true;
-      let declined = false;
-      let repointWarn = "";
-      if (isRepoint) {
-        if (isTTY && typeof ask === "function") {
-          const ans = String(
-            (await ask(
-              `Hermes is currently configured as ${existingProfile}; ` +
-                `repoint it to ${identity.name} (${newProfile})? [y/N]: `,
-            )) ?? "",
-          ).trim();
-          if (!/^y(es)?$/i.test(ans)) {
-            doWrite = false;
-            declined = true;
-          }
-        } else {
-          repointWarn = ` (WARNING: repointed Hermes from ${existingProfile} to ${newProfile})`;
-        }
-      }
-      if (doWrite) {
-        try {
-          const p = writeHermesEnv({ envPath, url, apiKey, agentProfile: newProfile });
-          hermesEnvWritten = true;
-          hermesNote =
-            `; wrote FOUNDRY_URL/FOUNDRY_API_KEY/FOUNDRY_AGENT_PROFILE into ${p} (0600)${repointWarn} — ` +
-            "Hermes loads it at CLI and gateway startup; restart a running gateway (hermes gateway restart) " +
-            "to pick it up. Your fnd_ key is not shown here.";
-        } catch (err) {
-          hermesNote =
-            `; WARNING: could not write ${envPath} (${err?.message ?? String(err)}). ` +
-            "The Hermes gateway will not reach Foundry until FOUNDRY_URL and FOUNDRY_API_KEY are in " +
-            `${envPath} — add them there. Your fnd_ key is not shown here.`;
-        }
-      } else if (declined) {
-        hermesNote =
-          `; left Hermes as ${existingProfile} — edit ${envPath} to change it ` +
-          "(a shell export would be overridden by Hermes' .env loader).";
-      }
-    }
-
-    // pi-only: write the selected native or legacy backend's global MCP configuration. The
-    // Authorization header references the key by env var (`Bearer ${FOUNDRY_API_KEY}`), so NO
-    // literal fnd_ key is written — the pi analogue of Codex's keyless [mcp_servers.foundry]
-    // bearer_token_env_var and CC's plugin .mcp.json ${VAR} interpolation. The URL is not a
-    // secret, so it is a resolved literal. UNGATED by daemon.json dedup (an idempotent re-run
-    // still repairs a missing/stale mcp.json). Unlike dsh/claude/codex this write does NOT
-    // suppress the FOUNDRY_AGENT_PROFILE export hint: pi has NO settings env-file to persist the
-    // key + profile into, so interactive pi still needs FOUNDRY_API_KEY (+ FOUNDRY_AGENT_PROFILE)
-    // in its shell — the daemon spawner injects them for the wake path. `piMcpWritten` is
-    // reported for observability only; it is intentionally NOT in the hint-suppression set.
-    let piNote = "";
-    let piMcpWritten = false;
-    if (isPiSelection(id)) {
-      const backend = probePiBackend({ run: ctx.run, env, cwd: ctx.cwd });
-      const configPath = resolvePiMcpConfigPath(env, backend);
-      try {
-        const p = writePiMcp({ configPath, url, backend });
-        piMcpWritten = true;
-        piNote =
-          `; wrote mcpServers.foundry (Authorization: Bearer \${FOUNDRY_API_KEY}) into ${p} (0600) — ` +
-          (backend.supported !== true ? `${backend.reason} MCP setup is incomplete. ` : backend.mode === "native"
-            ? "native MCP uses its default codemode; no adapter is required. "
-            : "legacy pi-mcp-adapter 5.0.0 uses mcp-adapter.json (takes precedence over migrated mcp.json). Fresh Foundry configuration enables directTools:true; existing user choices are preserved. Direct tool exposure is required for workflow/reviewer tool names. ") +
-          "Package/configuration setup does not verify live MCP connectivity. No literal key is written. " +
-          "Interactive pi still needs FOUNDRY_API_KEY (+ FOUNDRY_AGENT_PROFILE) exported in its " +
-          "shell; the daemon injects them for the wake path. Your fnd_ key is not shown here.";
-      } catch {
-        piNote =
-          `; WARNING: could not write ${configPath} safely; inspect existing configuration without overwriting it. ` +
-          "pi will not reach Foundry MCP until an mcpServers.foundry entry with an env-referenced " +
-          `Authorization (Bearer \${FOUNDRY_API_KEY}) exists — add it to ${configPath}. ` +
-          "Your fnd_ key is not shown here.";
-      }
-    }
-
-    // Combined side-file note + hint-suppression flags (dsh, claude, codex, hermes, and pi are mutually
-    // exclusive selection ids, so at most one note is set per iteration). piMcpWritten is carried
-    // for observability but is NOT a hint-suppression flag (see the pi branch above).
-    const sideNote = `${dshNote}${claudeNote}${codexNote}${hermesNote}${piNote}`;
+    // Combined side-file note + hint-suppression flags (dsh, claude, and codex are mutually
+    // exclusive selection ids, so at most one note is set per iteration).
+    const sideNote = `${dshNote}${claudeNote}${codexNote}`;
     const hintFlags = {
       ...(profileInEnv ? { profileInEnv: true } : {}),
       ...(settingsEnvWritten ? { settingsEnvWritten: true } : {}),
       // codexEnvAgentId names WHICH Codex-family selection wrote its .env (codex | trae), so the
       // per-agent restart step never mistakes one fork's write for the other's.
       ...(codexEnvWritten ? { codexEnvWritten: true, codexEnvAgentId: id } : {}),
-      ...(hermesEnvWritten ? { hermesEnvWritten: true } : {}),
-      ...(piMcpWritten ? { piMcpWritten: true } : {}),
     };
 
     if (!res.ok) {

@@ -70,7 +70,7 @@ else if (args[0] === "install") {
   // An invalid daemon file proves that default mode doesn't resolve plugins.
   writeFileSync(join(home, ".foundry", "daemon.json"), "{invalid JSON");
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
-    !/^(FOUNDRY_|npm_|NPM_|CODEX_HOME|CLAUDE_CONFIG_DIR|PI_CODING_AGENT_DIR|KIRO_DIR)/i.test(key)));
+    !/^(FOUNDRY_|npm_|NPM_|CODEX_HOME|CLAUDE_CONFIG_DIR|KIRO_DIR)/i.test(key)));
   Object.assign(env, { HOME: home, USERPROFILE: home, PATH: bin, NO_COLOR: "1" });
   return {
     root, home, pkg, prefix, bin,
@@ -185,28 +185,6 @@ console.log("fnd_fixture_secret_do_not_log");
     expect(updates).toHaveLength(2);
     expect(new Set(updates.map((c) => c.home))).toEqual(new Set(profiles));
     expect(updates.every((c) => c.args.includes(FOUNDRY_PLUGIN_ID))).toBe(true);
-  });
-
-  it("exits nonzero for pinned Pi sources even if its host commands would succeed", () => {
-    const f = installation({ version: "1.1.0" });
-    const piHome = join(f.home, ".pi", "agent");
-    const hostLog = join(f.root, "pi-calls.jsonl");
-    mkdirSync(piHome, { recursive: true });
-    const settings = JSON.stringify({ packages: [
-      "npm:pi-mcp-adapter@0.0.1",
-      { source: "npm:@foundry/pi@0.0.1", extensions: ["foundry.ts"] },
-    ] });
-    writeFileSync(join(piHome, "settings.json"), settings);
-    writeFileSync(join(f.bin, "pi"), `#!${process.execPath}
-require("node:fs").appendFileSync(${JSON.stringify(hostLog)}, JSON.stringify(process.argv.slice(2)) + "\\n");
-console.log(process.argv.includes("--version") ? "1.0.2" : "--extension <source> --no-approve");
-`, { mode: 0o755 });
-    writeFileSync(join(f.home, ".foundry", "daemon.json"), '{"agents":[{"agentType":"pi"}]}');
-    const r = f.run(["update", "--plugins"]);
-    expect(r.code, r.out).toBe(1);
-    expect(r.out).toMatch(/constraints.*preserved/i);
-    expect(readFileSync(join(piHome, "settings.json"), "utf8")).toBe(settings);
-    expect(readFileSync(hostLog, "utf8").trim().split("\n").map(JSON.parse)).toEqual([["--version"]]);
   });
 
   it.each([{ failInstall: true }, { mismatch: true }])("reports failed or unverifiable installation %j", (opts) => {

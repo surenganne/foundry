@@ -43,11 +43,6 @@ Foundry Global Search provides unified search across 6 entity types: Task, Idea,
 │  Backend: api/app/mcp/tools.py               │
 │  Same search service backend                     │
 └─────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────┐
-│  OpenClaw Plugin                                │
-│  Proxy tool → mcpClient.callTool()               │
-└─────────────────────────────────────────────────┘
 ```
 
 ## 3. Searchable Entities & Fields

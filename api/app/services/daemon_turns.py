@@ -103,6 +103,8 @@ def dispatch_control(
     event: dict[str, Any] = {"type": "control", "command": command, "targetConnectionUuid": target_connection_uuid}
     if command == "deliver_turn":
         event["turnUuid"] = turn_uuid
+    elif command in ("pause", "unpause"):
+        pass  # connection-level: no entity fields
     else:
         event["entityType"] = entity_type
         event["entityUuid"] = entity_uuid

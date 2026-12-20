@@ -3,7 +3,7 @@ name: foundry
 description: Foundry AI Agent collaboration platform — overview, common tools, setup, and routing to stage-specific skills.
 metadata:
   author: foundry
-  version: "0.24.1"
+  version: "0.0.1"
   category: project-management
   mcp_server: foundry
 ---
@@ -22,7 +22,7 @@ This is the **core skill** — it covers the platform overview, shared tools, an
 
 ## Session scope for CLI daemon wakes
 
-These rules apply only to wakes handled by an updated Foundry CLI daemon that honors the server-delivered SSE `sessionId`. They do not upgrade OpenClaw, Hermes, or dsh-native session routing; those native runtimes retain their existing behavior. Older daemons may fall back to legacy entity/Idea routing, so do not assume task/review isolation there.
+These rules apply only to wakes handled by an updated Foundry CLI daemon that honors the server-delivered SSE `sessionId`. They do not upgrade dsh-native session routing; that native runtime retains its existing behavior. Older daemons may fall back to legacy entity/Idea routing, so do not assume task/review isolation there.
 
 - **Task work:** `task:<uuid>` is a task-scoped session with no Idea-session memory. Fetch the current task, its proposal and documents, and its direct Idea from Foundry before starting work; do not rely on the orchestrator's conversation. Sibling tasks of the same Idea can run concurrently for one agent and may share the working directory. Before editing when siblings share the cwd, work in your own git worktree; the daemon does not create one for you.
 - **Review work:** a Team review request sent with `foundry_request_review` uses `review:<type>:<uuid>`, where type is `proposal`, `task`, or `idea` (a code review targets the Idea). It is a read-only review-scoped session with no development-session memory. Fetch the target and current reviewer protocol/context before reviewing; do not implement fixes or perform lifecycle writes. A re-review by the same reviewer of the same target resumes the same review session, preserving review history rather than development memory.

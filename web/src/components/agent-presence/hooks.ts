@@ -90,20 +90,16 @@ export function useClientTypeLabel() {
       switch (clientType) {
         case "claude_code":
           return t("clientClaudeCode");
-        case "openclaw":
-          return t("clientOpenclaw");
         case "codex":
           return t("clientCodex");
         case "kiro":
           return t("clientKiro");
         case "dsh":
           return t("clientDsh");
-        case "pi":
-          return t("clientPi");
         case "trae":
           return t("clientTrae");
-        case "hermes":
-          return t("clientHermes");
+        case "cursor":
+          return t("clientCursor");
         default:
           return t("clientUnknown");
       }

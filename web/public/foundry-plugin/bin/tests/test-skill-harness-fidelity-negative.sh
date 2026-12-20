@@ -35,8 +35,6 @@ scaffold() {
            "$_r/web/public/skill/proposal-reviewer-foundry" \
            "$_r/packages/foundry-dsh/skills" \
            "$_r/packages/foundry-dsh/skills/proposal-reviewer-foundry" \
-           "$_r/packages/foundry-pi/agents" \
-           "$_r/packages/openclaw-plugin/skills/proposal-reviewer" \
            "$_r/plugins/foundry/skills" \
            "$_r/plugins/foundry/skills/foundry-proposal-reviewer" \
            "$_r/docs"
@@ -45,15 +43,13 @@ scaffold() {
   printf '# SPEC_LITE\nthe template is inlined here\n' > "$_r/docs/SPEC_LITE.md"
   cp "$GUARD" "$_r/web/public/foundry-plugin/bin/tests/$(basename "$GUARD")"
 
-  # ── The seven proposal-reviewer surfaces, all carrying the canonical rule.
-  # Checks 4-6 fail on a missing enumerated path, so a clean tree needs all seven
+  # ── The five proposal-reviewer surfaces, all carrying the canonical rule.
+  # Checks 4-6 fail on a missing enumerated path, so a clean tree needs all five
   # present AND compliant. The truthful "Any shell command beyond read-only
   # inspection —" sentence is included deliberately: it must not trip check 4.
   for _pr in "web/public/foundry-plugin/agents/proposal-reviewer.md" \
              "plugins/foundry/skills/foundry-proposal-reviewer/SKILL.md" \
-             "packages/foundry-pi/agents/foundry-proposal-reviewer.md" \
              "packages/foundry-dsh/skills/proposal-reviewer-foundry/SKILL.md" \
-             "packages/openclaw-plugin/skills/proposal-reviewer/SKILL.md" \
              "web/public/skill/proposal-reviewer-foundry/SKILL.md"; do
     printf 'Bash is READ-ONLY inspection only: ls, cat, grep/rg, find.\n' > "$_r/$_pr"
     printf 'No file writes, no git write ops, no installs, no test/build runs.\n' >> "$_r/$_pr"
@@ -163,14 +159,6 @@ for dirname in "plain" "with spaces"; do
   printf 'Copy .foundry/specs/TEMPLATE/spec.md to start\n' >> "$R/docs/SPEC_LITE.md"
   expect "check 3 catches .foundry/specs/TEMPLATE" "$R" nonzero
 
-  # foundry-pi is excluded from check 2 on purpose: its blocking `subagent` really
-  # does return the VERDICT, so the phrase is true there and must NOT trip a FAIL.
-  R="$(case_in "$dirname")"
-  mkdir -p "$R/packages/foundry-pi/skills"
-  printf 'the blocking subagent waits and returns the VERDICT\n' \
-    >> "$R/packages/foundry-pi/skills/SKILL.md"
-  expect "check 2 still exempts packages/foundry-pi" "$R" zero
-
   # dsh's real wording must stay green. If someone later replaces the literal
   # blacklist with a proximity rule pairing run_in_background against
   # "foreground"/"synchronous"/"inline", this case fails a correct tree — which
@@ -197,11 +185,6 @@ for dirname in "plain" "with spaces"; do
   expect "check 4 catches 'no \`shell\`' (kiro reviewer)" "$R" nonzero
 
   R="$(case_in "$dirname")"
-  printf 'Bash is disabled for this agent.\n' \
-    >> "$R/packages/foundry-pi/agents/foundry-proposal-reviewer.md"
-  expect "check 4 catches 'Bash is disabled' (pi reviewer)" "$R" nonzero
-
-  R="$(case_in "$dirname")"
   printf 'Running any shell commands is prohibited.\n' \
     >> "$R/plugins/foundry/skills/foundry-proposal-reviewer/SKILL.md"
   expect "check 4 catches 'Running any shell commands' (codex reviewer)" "$R" nonzero
@@ -210,11 +193,6 @@ for dirname in "plain" "with spaces"; do
   printf 'You cannot run shell commands.\n' \
     >> "$R/web/public/skill/proposal-reviewer-foundry/SKILL.md"
   expect "check 4 catches 'cannot run shell' (standalone skill)" "$R" nonzero
-
-  R="$(case_in "$dirname")"
-  printf 'Do not edit files or run Bash commands.\n' \
-    >> "$R/packages/openclaw-plugin/skills/proposal-reviewer/SKILL.md"
-  expect "check 4 catches 'or run Bash commands' (openclaw reviewer)" "$R" nonzero
 
   # Check 4's extra scope: the orchestrator prompt and the steering doc. These two
   # carried the "no `shell`" claim while sitting outside the guard, which is how the
@@ -247,9 +225,9 @@ for dirname in "plain" "with spaces"; do
   # ── Check 5 — the canonical rule must be present, all three markers ───────
   R="$(case_in "$dirname")"
   grep -v 'READ-ONLY inspection only' \
-    "$R/packages/openclaw-plugin/skills/proposal-reviewer/SKILL.md" > "$R/tmp.md"
-  mv "$R/tmp.md" "$R/packages/openclaw-plugin/skills/proposal-reviewer/SKILL.md"
-  expect "check 5 catches a missing read-only-inspection marker (openclaw)" "$R" nonzero
+    "$R/plugins/foundry/skills/foundry-proposal-reviewer/SKILL.md" > "$R/tmp.md"
+  mv "$R/tmp.md" "$R/plugins/foundry/skills/foundry-proposal-reviewer/SKILL.md"
+  expect "check 5 catches a missing read-only-inspection marker (codex)" "$R" nonzero
 
   R="$(case_in "$dirname")"
   grep -v 'before flagging it as missing' \
@@ -259,9 +237,9 @@ for dirname in "plain" "with spaces"; do
 
   R="$(case_in "$dirname")"
   grep -v 'no installs, no test/build runs' \
-    "$R/packages/foundry-pi/agents/foundry-proposal-reviewer.md" > "$R/tmp.md"
-  mv "$R/tmp.md" "$R/packages/foundry-pi/agents/foundry-proposal-reviewer.md"
-  expect "check 5 catches a missing forbidden-command list (pi)" "$R" nonzero
+    "$R/web/public/skill/proposal-reviewer-foundry/SKILL.md" > "$R/tmp.md"
+  mv "$R/tmp.md" "$R/web/public/skill/proposal-reviewer-foundry/SKILL.md"
+  expect "check 5 catches a missing forbidden-command list (standalone skill)" "$R" nonzero
 
   # ── Enumerated path deleted — must FAIL, never be silently skipped ────────
   R="$(case_in "$dirname")"

@@ -8,13 +8,11 @@ import { AGENT_MENU, promptAgentBackend } from "../agent-backend-prompt.mjs";
 import { KNOWN_AGENTS } from "../daemon-agent.mjs";
 
 describe("AGENT_MENU", () => {
-  it("advertises claude-code / codex / kiro / pi / trae (dsh de-advertised)", () => {
-    expect(AGENT_MENU.map((r) => r.value)).toEqual(["claude-code", "codex", "kiro", "pi", "trae"]);
-    expect(AGENT_MENU.at(-1)).toEqual({ value: "trae", label: "TRAE CLI" });
+  it("advertises claude-code / codex / kiro / trae / cursor (dsh de-advertised)", () => {
+    expect(AGENT_MENU.map((r) => r.value)).toEqual(["claude-code", "codex", "kiro", "trae", "cursor"]);
+    expect(AGENT_MENU.at(-1)).toEqual({ value: "cursor", label: "Cursor Agent" });
     // Every advertised value must be a KNOWN_AGENTS backend.
     for (const row of AGENT_MENU) expect(KNOWN_AGENTS).toContain(row.value);
-    // pi is a first-class wakeable backend now → advertised in the numbered menu.
-    expect(AGENT_MENU.map((r) => r.value)).toContain("pi");
     // dsh stays reachable by name but is NOT advertised in the numbered menu.
     expect(AGENT_MENU.map((r) => r.value)).not.toContain("dsh");
   });

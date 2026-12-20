@@ -81,6 +81,29 @@ describe("Project settings Team pane", () => {
     expect(authFetch).toHaveBeenCalledWith("/api/projects/project-one/team", expect.objectContaining({ method: "PUT", body: JSON.stringify({ templateUuid: "template-one", overrides: { lead: [] } }) }));
   });
 
+  it("guards links outside the settings rail (sidebar, project bar) while dirty", async () => {
+    const user = userEvent.setup();
+    render(<NextIntlClientProvider locale="en" messages={en}><ProjectAccessProvider accessLevel="editor">
+      <ProjectSettingsProvider projectUuid="project-one">
+        <a href="/projects">Workspace projects</a>
+        <a href="https://example.invalid/docs">External docs</a>
+        <TeamPane projectUuid="project-one" />
+      </ProjectSettingsProvider>
+    </ProjectAccessProvider></NextIntlClientProvider>);
+    // Clean draft: the link is left alone.
+    await screen.findByRole("group", { name: "Lead" });
+    const link = screen.getByRole("link", { name: "Workspace projects" });
+    expect(link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }))).toBe(true);
+    await dirtyTeam(user);
+    // Dirty draft: an internal link opens the discard dialog; an external one is untouched.
+    const external = screen.getByRole("link", { name: "External docs" });
+    expect(external.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }))).toBe(true);
+    await user.click(link);
+    expect(screen.getByRole("alertdialog", { name: en.projectTeam.discardTitle })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: en.projectTeam.discard }));
+    expect(push).toHaveBeenCalledWith("/projects");
+  });
+
   it("guards section links when dirty: keep editing cancels, discard navigates", async () => {
     const user = userEvent.setup();
     mount();

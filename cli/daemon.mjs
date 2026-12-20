@@ -84,6 +84,7 @@ import {
   lingerMessages,
   resolveServicePaths,
   SERVICE_NAME,
+  SERVICE_ENV,
 } from "./daemon-service.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join, relative, isAbsolute } from "node:path";
@@ -91,6 +92,13 @@ import { fileURLToPath } from "node:url";
 
 /** Env marker set on the detached child so it skips the interactive preflight. */
 export const DETACHED_ENV = "FOUNDRY_DAEMON_DETACHED";
+
+/** How this daemon was launched: "service" (supervisor unit/plist), "background" (-d), else "foreground". */
+export function detectLaunchMode(env = process.env) {
+  if (env[SERVICE_ENV] === "1") return "service";
+  if (env[DETACHED_ENV] === "1") return "background";
+  return "foreground";
+}
 
 /** Read the foundry CLI version from package.json (best-effort; "?" on failure). */
 function readVersion() {
@@ -449,6 +457,12 @@ export function buildDaemon(creds, deps = {}) {
       sigintTimeoutMs,
       redispatchResume,
       deliverTurn,
+      setPaused: (paused) => {
+        queue.setPaused(paused);
+        // Unpause: same full pending-turns sweep as reconnect backfill, so persisted turns run.
+        if (!paused) deliverTurn(undefined);
+        sseListener.sendHeartbeat?.();
+      },
       // The SAME turn reporter the wakers use (declared above and passed into
       // makeWaker) — one transport, so a no-child interrupt can close the
       // server-side `running` turn (fix-phantom-running-turn, Tech Design D).
@@ -512,6 +526,7 @@ export function buildDaemon(creds, deps = {}) {
         // Self-report the SELECTED backend so the connection registry + presence UI
         // label a codex daemon as `codex` (not the hardcoded `claude_code`).
         clientType: backendClientType(agentType),
+        launchMode: detectLaunchMode(deps.env ?? process.env),
         // The working directory THIS connection serves (T3). `undefined` ⇒ the listener
         // reports its process cwd (single-path / HARD-1). It is just the served path.
         cwd,
@@ -552,7 +567,7 @@ export function buildDaemon(creds, deps = {}) {
           recordConnectionOutcome(outcome, false);
         },
         onControl,
-        acknowledgeHeartbeat: (registration) => daemonRestClient.heartbeat(registration),
+        acknowledgeHeartbeat: (registration) => daemonRestClient.heartbeat({ ...registration, paused: queue.paused }),
         onReconnect: () => { recovery.suspend(); },
         logger,
       });

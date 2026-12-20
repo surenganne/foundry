@@ -33,7 +33,7 @@ DEFAULT_SESSION_PAGE = 12
 MAX_SESSION_PAGE = 100
 DEFAULT_TRANSCRIPT_MESSAGE_PAGE = 20
 WAKE_ERROR_KINDS = ("startup", "execution", "protocol")
-WAKE_ERROR_SOURCES = ("claude", "codex", "trae", "pi", "kiro", "dsh", "openclaw", "hermes")
+WAKE_ERROR_SOURCES = ("claude", "codex", "trae", "kiro", "dsh", "cursor")
 _WAKE_KEYS = {"kind", "source", "message", "details", "exitCode", "signal"}
 
 _NUMBER = re.compile(r"^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$")

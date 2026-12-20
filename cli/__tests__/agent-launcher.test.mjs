@@ -95,9 +95,9 @@ describe("parseRunArgs", () => {
   });
 
   it("supports --name= / --type= and --agent alias", () => {
-    const p = parseRunArgs(["--agent=work", "--type=pi"]);
+    const p = parseRunArgs(["--agent=work", "--type=kiro"]);
     expect(p.name).toBe("work");
-    expect(p.type).toBe("pi");
+    expect(p.type).toBe("kiro");
   });
 
   it("treats the first unknown token as start of passthrough (no `--` needed)", () => {
@@ -128,9 +128,7 @@ describe("resolveBinaryName", () => {
     expect(resolveBinaryName("claude", undefined)).toEqual({ type: "claude", binary: "claude" });
     expect(resolveBinaryName(undefined, "codex")).toEqual({ type: "codex", binary: "codex" });
     expect(resolveBinaryName(undefined, "kiro")).toEqual({ type: "kiro", binary: "kiro-cli" });
-    expect(resolveBinaryName(undefined, "pi")).toEqual({ type: "pi", binary: "pi" });
     expect(resolveBinaryName(undefined, "opencode")).toEqual({ type: "opencode", binary: "opencode" });
-    expect(resolveBinaryName(undefined, "openclaw")).toEqual({ type: "openclaw", binary: "openclaw" });
     expect(resolveBinaryName(undefined, "dsh")).toEqual({ type: "dsh", binary: "dsh" });
   });
 

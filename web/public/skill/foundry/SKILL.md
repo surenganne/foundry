@@ -3,7 +3,7 @@ name: foundry
 description: Foundry AI Agent collaboration platform — overview, common tools, setup, and routing to stage-specific skills.
 metadata:
   author: foundry
-  version: "0.17.5"
+  version: "0.0.1"
   category: project-management
   mcp_server: foundry
 ---
@@ -16,7 +16,7 @@ This is the **core skill** — it covers the platform overview, shared tools, an
 
 ## Session scope for CLI daemon wakes
 
-These rules apply only to wakes handled by an updated Foundry CLI daemon that honors the server-delivered SSE `sessionId`. They do not upgrade OpenClaw, Hermes, or dsh-native session routing; those native runtimes retain their existing behavior. Older daemons may fall back to legacy entity/Idea routing, so do not assume task/review isolation there.
+These rules apply only to wakes handled by an updated Foundry CLI daemon that honors the server-delivered SSE `sessionId`. They do not upgrade dsh-native session routing; that native runtime retains its existing behavior. Older daemons may fall back to legacy entity/Idea routing, so do not assume task/review isolation there.
 
 - **Task work:** `task:<uuid>` is a task-scoped session with no Idea-session memory. Fetch the current task, its proposal and documents, and its direct Idea from Foundry before starting work; do not rely on the orchestrator's conversation. Sibling tasks of the same Idea can run concurrently for one agent and may share the working directory. Before editing when siblings share the cwd, work in your own git worktree; the daemon does not create one for you.
 - **Review work:** a Team review request sent with `foundry_request_review` uses `review:<type>:<uuid>`, where type is `proposal`, `task`, or `idea` (a code review targets the Idea). It is a read-only review-scoped session with no development-session memory. Fetch the target and current reviewer protocol/context before reviewing; do not implement fixes or perform lifecycle writes. A re-review by the same reviewer of the same target resumes the same review session, preserving review history rather than development memory.
@@ -430,7 +430,7 @@ The table below shows default tool availability for each preset (no custom permi
 
 `foundry agents add` runs an ordered set of steps to wire this machine to Foundry. Its final step — **daemon-setup** — configures the local Foundry daemon and, opt-in, installs it as a boot-autostart service.
 
-- **What it configures.** Reusing the same preflight as `foundry daemon install`, it persists the served working directories (`cwds`) and the default backend agent (`claude-code`, `codex`, `trae` for TRAE CLI, `kiro` or `pi`) into `~/.foundry/daemon.json`. Credentials are the **connection credentials only** — the Foundry URL + API key (`fnd_…`) seeded earlier in the run. `foundry agents add` never collects or stores model-provider secrets (see the limitation below).
+- **What it configures.** Reusing the same preflight as `foundry daemon install`, it persists the served working directories (`cwds`) and the default backend agent (`claude-code`, `codex`, `trae` for TRAE CLI, or `kiro`) into `~/.foundry/daemon.json`. Credentials are the **connection credentials only** — the Foundry URL + API key (`fnd_…`) seeded earlier in the run. `foundry agents add` never collects or stores model-provider secrets (see the limitation below).
 - **Opt-in auto-start.**
   - Interactive (TTY): it asks *"Install & enable the Foundry daemon to auto-start on boot?"* — **default No**. Answer yes to install.
   - Non-interactive (non-TTY, or `--yes`): it installs the boot service **only** when you pass `--daemon-autostart`; otherwise it writes `~/.foundry/daemon.json` and leaves starting the daemon to you (`foundry daemon`).
@@ -452,7 +452,7 @@ The table below shows default tool availability for each preset (no custom permi
 - **Messages from Foundry are queued while the terminal run is active.** The conversation shows "Running in terminal"; nothing is injected into the TUI. When the run exits (or dies — the server lease expires within about 60 s), the local `foundry daemon` serving the **same machine and directory** resumes the SAME backend conversation and answers the queued messages.
 - **No daemon there yet?** You get one warning line at launch. The session becomes continuable once a daemon starts in that directory.
 - `--idea <uuid>` anchors the conversation to an Idea (default: ad-hoc). `--no-sync` registers nothing — the plain foreground launch.
-- Claude Code / Pi get a derived session id injected. If you pass your own session flag after `--` (e.g. `--session-id`, `--resume`, `--continue`), the run stays visible but is not continuable. Codex / TRAE / Kiro ids are discovered after launch. opencode / openclaw / dsh runs are visible only.
+- Claude Code gets a derived session id injected. If you pass your own session flag after `--` (e.g. `--session-id`, `--resume`, `--continue`), the run stays visible but is not continuable. Codex / TRAE / Kiro ids are discovered after launch. opencode / dsh runs are visible only.
 - Sync never blocks the agent: problems print at most one warning line, and details go to `~/.foundry/logs/cli-session-sync.log`.
 
 ---

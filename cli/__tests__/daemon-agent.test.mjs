@@ -48,12 +48,12 @@ describe("resolveAgentType — known backends", () => {
     expect(resolveAgentType({}, { FOUNDRY_AGENT: "dsh" })).toEqual({ ok: true, agent: "dsh" });
   });
 
-  it("accepts pi via --agent flag, FOUNDRY_AGENT env, and daemon.json", () => {
-    expect(resolveAgentType({ agent: "pi" }, {})).toEqual({ ok: true, agent: "pi" });
-    expect(resolveAgentType({}, { FOUNDRY_AGENT: "pi" })).toEqual({ ok: true, agent: "pi" });
-    expect(resolveAgentType({}, {}, { readJson: () => ({ agent: "pi" }), loginPath: "/x" })).toEqual({
+  it("accepts trae via --agent flag, FOUNDRY_AGENT env, and daemon.json", () => {
+    expect(resolveAgentType({ agent: "trae" }, {})).toEqual({ ok: true, agent: "trae" });
+    expect(resolveAgentType({}, { FOUNDRY_AGENT: "trae" })).toEqual({ ok: true, agent: "trae" });
+    expect(resolveAgentType({}, {}, { readJson: () => ({ agent: "trae" }), loginPath: "/x" })).toEqual({
       ok: true,
-      agent: "pi",
+      agent: "trae",
     });
   });
 
@@ -62,7 +62,7 @@ describe("resolveAgentType — known backends", () => {
     expect(KNOWN_AGENTS).toContain("codex");
     expect(KNOWN_AGENTS).toContain("kiro");
     expect(KNOWN_AGENTS).toContain("dsh");
-    expect(KNOWN_AGENTS).toContain("pi");
+    expect(KNOWN_AGENTS).toContain("trae");
     expect(DEFAULT_AGENT).toBe("claude-code");
   });
 
@@ -174,9 +174,6 @@ describe("backendClientType — agentType → self-reported clientType", () => {
   it("maps dsh → dsh", () => {
     expect(backendClientType("dsh")).toBe("dsh");
   });
-  it("maps pi → pi", () => {
-    expect(backendClientType("pi")).toBe("pi");
-  });
   it("maps claude-code → claude_code", () => {
     expect(backendClientType("claude-code")).toBe("claude_code");
   });
@@ -203,9 +200,6 @@ describe("backendCli — agentType → executable descriptor", () => {
   });
   it("maps dsh → dsh / FOUNDRY_DSH_PATH", () => {
     expect(backendCli("dsh")).toEqual({ name: "dsh", envVar: "FOUNDRY_DSH_PATH" });
-  });
-  it("maps pi → pi / FOUNDRY_PI_PATH", () => {
-    expect(backendCli("pi")).toEqual({ name: "pi", envVar: "FOUNDRY_PI_PATH" });
   });
   it("maps offline → offline / FOUNDRY_AGENT (no real CLI, not mislabeled as claude)", () => {
     expect(backendCli("offline")).toEqual({ name: "offline", envVar: "FOUNDRY_AGENT" });

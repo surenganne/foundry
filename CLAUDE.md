@@ -57,7 +57,7 @@ web/                    # Next.js UI (package `foundry-web`, UI only)
 └── Dockerfile          # Web image (build context: repository root)
 
 cli/                    # `foundry` agent CLI, its own npm package: foundry.mjs, daemon, login, mcp, agents, upgrade, update
-packages/               # foundry-cdk (AWS CDK), agent integrations (dsh, hermes, pi, openclaw)
+packages/               # foundry-cdk (AWS CDK), agent integrations (dsh)
 deploy/                 # self-host installer and Compose overlays
 e2e/                    # Black-box API suite run against the docker stack
 contract/               # Shared contracts (mcp-tools.json)

@@ -212,7 +212,7 @@ const CONVERSATION_TYPES = new Set(["user", "assistant"]);
 // ─── Per-turn token usage capture (daemon-token-usage) ──────────────────────
 //
 // The normalized token-usage shape carried end-to-end — the SINGLE contract every
-// later agent-backend integration (Codex, OpenClaw, Kiro) normalizes toward. All
+// later agent-backend integration (Codex, Kiro) normalizes toward. All
 // token fields + `model` are NULLABLE (a backend fills only what it can obtain);
 // `source` is always set so partial data is interpretable. Tokens ONLY — no cost
 // field this slice (the elaboration-locked scope decision).

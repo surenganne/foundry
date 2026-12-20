@@ -19,9 +19,9 @@
 import { ClaudeSpawner } from "./claude-spawner.mjs";
 import { CodexSpawner } from "./codex-spawner.mjs";
 import { CODEX_FAMILY } from "./codex-family.mjs";
+import { CursorSpawner } from "./cursor-spawner.mjs";
 import { DshSpawner } from "./dsh-spawner.mjs";
 import { KiroSpawner } from "./kiro-spawner.mjs";
-import { PiSpawner } from "./pi-spawner.mjs";
 import { verifyKiroSessionOwnership, recordKiroSessionOwnership } from "./kiro-session-ownership.mjs";
 
 /**
@@ -55,7 +55,7 @@ export class OfflineSpawner {
 
 /**
  * Construct the spawner backend for `agentType`.
- * @param {string} agentType  "claude-code" | "codex" | "trae" | "kiro" | "dsh" | "pi" | "offline"
+ * @param {string} agentType  "claude-code" | "codex" | "trae" | "kiro" | "dsh" | "cursor" | "offline"
  *   (already validated upstream). "offline" → OfflineSpawner (fail-closed no-op).
  * @param {{ logger?: any, permissionMode?: "foundry"|"yolo", creds?: { url: string, apiKey: string } }} [opts]
  * @returns {import("./codex-spawner.mjs").Spawner}
@@ -89,10 +89,9 @@ export function selectSpawner(agentType, opts = {}) {
   if (agentType === "dsh") {
     return new DshSpawner(opts);
   }
-  if (agentType === "pi") {
-    // pi is a first-class wakeable backend — an explicit branch so it NEVER falls
-    // through to the claude-code default below (nor is treated as offline).
-    return new PiSpawner(opts);
+  if (agentType === "cursor") {
+    // Explicit branch so cursor NEVER falls through to the claude-code default.
+    return new CursorSpawner(opts);
   }
   return new ClaudeSpawner(opts);
 }

@@ -64,18 +64,6 @@ async function validateTarball(entry, packed, tarballPath, expectedVersion) {
     throw new Error(`${entry.packageName} packed package.json does not match the release`);
   }
 
-  if (entry.postPackCheck === "openclaw-plugin") {
-    const packedEntry = runFile(
-      "tar",
-      ["-xOzf", tarballPath, "package/dist/index.js"],
-      { capture: true },
-    );
-    assertSuccessful(packedEntry, "OpenClaw packed entry extraction");
-    if (!packedEntry.stdout.includes('id: "foundry-openclaw-plugin"')) {
-      throw new Error("OpenClaw packed entry does not contain the expected plugin id");
-    }
-  }
-
   if (entry.postPackCheck === "foundry-cli-smoke") {
     const installDirectory = await mkdtemp(resolve(tmpdir(), "foundry-release-smoke-"));
     try {

@@ -125,6 +125,8 @@ export function createControlHandler(deps) {
         event.command !== "interrupt" &&
         event.command !== "resume" &&
         event.command !== "deliver_turn" &&
+        event.command !== "pause" &&
+        event.command !== "unpause" &&
         event.command !== "browse_directory"
       ) {
         // Forward-compatible: the wire enum may grow.
@@ -143,6 +145,17 @@ export function createControlHandler(deps) {
           `[Foundry] control: ignoring ${command} for connection ${targetConnectionUuid} ` +
             `(this daemon is ${myConnectionUuid ?? "<unregistered>"})`
         );
+        return;
+      }
+
+      // pause/unpause: no entity fields; the daemon applies the gate + immediate heartbeat.
+      if (command === "pause" || command === "unpause") {
+        logger.info(`[Foundry] control: ${command} for connection ${targetConnectionUuid}`);
+        try {
+          deps.setPaused?.(command === "pause");
+        } catch (err) {
+          logger.warn(`[Foundry] control: ${command} failed: ${err}`);
+        }
         return;
       }
 

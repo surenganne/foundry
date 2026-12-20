@@ -3,7 +3,7 @@ name: proposal
 description: Foundry Proposal workflow — create proposals with document and task drafts, manage dependency DAG, validate and submit for review.
 metadata:
   author: foundry
-  version: "0.24.1"
+  version: "0.0.1"
   category: project-management
   mcp_server: foundry
 ---

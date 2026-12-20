@@ -1,6 +1,5 @@
 // cli/prompts.mjs
-// Per-notification-action prompt builders. Ported from the OpenClaw plugin's
-// event-router wake messages. The spawned Claude is headless and acts only
+// Per-notification-action prompt builders (wake messages). The spawned Claude is headless and acts only
 // through the foundry_* MCP tools — these prompts tell it what happened and
 // which tools to use.
 //
@@ -65,9 +64,7 @@ export const TEAM_REVIEW_MENTION_GUIDANCE = [
  * Orchestrator-handoff guidance, appended to every wake body by buildPrompt. This is
  * the SINGLE home of the "hand back to the agent that dispatched you" instruction —
  * it is runtime PE (it depends on who the wake resolved as orchestrator), so it lives
- * here in the wake prompt, NOT in the static skill docs. Its OpenClaw twin is
- * `buildOrchestratorGuidance` in packages/openclaw-plugin/src/event-router.ts —
- * KEEP THE TWO WORDINGS IN SYNC.
+ * here in the wake prompt, NOT in the static skill docs.
  * Returns null unless the resource has an AGENT orchestrator; a human-assigned
  * resource hands back to the human via the per-event actor @mention (mentionGuidance).
  * @param {NotificationDetail} n
@@ -97,9 +94,7 @@ function orchestratorGuidance(n) {
  * force-delivered. The wording must NOT promise a guaranteed channel.
  *
  * A SIBLING of `orchestratorGuidance`: independent, appended alongside it in buildPrompt, so
- * either/both/neither may render on one wake and they may name different agents. Its OpenClaw
- * twin is `buildWakerSessionGuidance` in packages/openclaw-plugin/src/event-router.ts —
- * KEEP THE TWO WORDINGS IN SYNC.
+ * either/both/neither may render on one wake and they may name different agents.
  * @param {NotificationDetail} n
  */
 function wakerSessionGuidance(n) {
@@ -293,8 +288,7 @@ export function buildBatchPrompt(notifications) {
 }
 
 /**
- * The per-action wake body (without the headless preamble). Mirrors the OpenClaw
- * event-router handlers; returns null for actions that have no wake.
+ * The per-action wake body (without the headless preamble). Returns null for actions that have no wake.
  * @param {NotificationDetail} n
  * @returns {string | null}
  */
@@ -386,8 +380,7 @@ function buildPromptBody(n) {
       // daemon knows the reviewer's opinion without a follow-up foundry_get_proposal
       // fetch. The server bakes the note into n.message as "... approved. Note: <note>"
       // (buildMessage in notification-listener.ts); an approve WITHOUT a note has no
-      // "Note: " marker, so reviewInfo stays empty and the prompt reads cleanly. This
-      // mirrors the OpenClaw plugin's proposal_approved handler (event-router.ts).
+      // "Note: " marker, so reviewInfo stays empty and the prompt reads cleanly.
       const reviewInfo = n.message?.includes("Note: ")
         ? ` Review note: "${n.message.split("Note: ").pop()}".`
         : "";
@@ -404,8 +397,7 @@ function buildPromptBody(n) {
       // instruction here (a prompt test asserts the literal never appears). Instead tell
       // the already-assigned agent to review and advance from the idea's CURRENT stage,
       // stopping at the human proposal/verify gates. Names the assigner via n.actorName /
-      // n.actorType (already on the notification — no server change). Mirrored in the
-      // OpenClaw twin handleIdeaClaimed (event-router.ts) — KEEP THE TWO WORDINGS IN SYNC.
+      // n.actorType (already on the notification — no server change).
       return (
         `[Foundry] Idea '${n.entityTitle}' was assigned to you by ${n.actorName} (${n.actorType}) ` +
         `(ideaUuid: ${n.entityUuid}, projectUuid: ${n.projectUuid}). You are now the assignee — no need ` +

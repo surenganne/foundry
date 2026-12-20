@@ -43,12 +43,16 @@ export const DAEMON_LOGIN_COMMAND = `npx ${DAEMON_NPX_PACKAGE} login`;
 // inventing a new standalone route; it opens at the start of the flow.
 const LEARN_MORE_HREF = "/onboarding";
 
+// External run/stop guide (docs/DAEMON_QUICKSTART.md in the repo).
+export const DAEMON_GUIDE_URL =
+  "https://github.com/surenganne/foundry/blob/main/docs/DAEMON_QUICKSTART.md";
+
 export type DaemonConnectCtaVariant = "compact" | "prominent";
 
 // A monospace command line with a one-click copy button. The copy is guarded so
 // an unavailable Clipboard API (insecure context, etc.) degrades gracefully — the
 // command text stays visible and nothing throws.
-function CommandLine({ command }: { command: string }) {
+export function CommandLine({ command }: { command: string }) {
   const t = useTranslations("daemonConnectCta");
   const [copied, setCopied] = useState(false);
 

@@ -689,7 +689,7 @@ export function KanbanBoard({ projectUuid, initialTasks, currentUserUuid, select
         </div>
 
         <DialogFooter className="border-t border-border px-6 py-4">
-          <Button className="rounded-lg bg-destructive hover:bg-destructive/90 text-white" onClick={() => setGateDialogOpen(false)}>
+          <Button className="rounded-lg bg-destructive hover:bg-destructive/90 text-destructive-foreground" onClick={() => setGateDialogOpen(false)}>
             {t("acceptanceCriteria.dismiss")}
           </Button>
         </DialogFooter>

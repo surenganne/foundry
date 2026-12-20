@@ -3,7 +3,7 @@ name: spec-lite
 description: Lightweight, Foundry-native local specs for Foundry PM workflows — a durable local spec `.foundry/specs/<slug>/spec.md` (one per capability/feature) edited in place and NEVER synced (git history is its record), plus one dated folder per change effort `.foundry/specs/<slug>/<YYYY-MM-DD>-<change-slug>/` holding Foundry-typed docs (prd.md, tech_design.md, …) that ARE mirrored 1:1 into persistent Foundry Documents via `--arg-file`. The fallback when OpenSpec isn't in use; a low-token alternative to the heavier openspec-aware path. Read from proposal / develop / yolo when the spec mode resolves to `lite`.
 metadata:
   author: foundry
-  version: "0.24.1"
+  version: "0.0.1"
   category: project-management
   mcp_server: foundry
 ---

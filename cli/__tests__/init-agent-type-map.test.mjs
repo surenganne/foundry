@@ -18,23 +18,14 @@ describe("agentTypeForSelection", () => {
     expect(agentTypeForSelection("claude")).not.toBe("claude");
   });
 
-  it("passes codex, kiro, and pi through unchanged (they already match the daemon vocabulary)", () => {
+  it("passes codex and kiro through unchanged (they already match the daemon vocabulary)", () => {
     expect(agentTypeForSelection("codex")).toBe("codex");
     expect(agentTypeForSelection("kiro")).toBe("kiro");
-    // pi is now a first-class wakeable backend (add-daemon-pi-backend), no longer offline.
-    expect(agentTypeForSelection("pi")).toBe("pi");
   });
 
-  it("classifies non-wakeable backends (opencode/openclaw/dsh) as offline", () => {
+  it("classifies non-wakeable backends (opencode/dsh) as offline", () => {
     expect(agentTypeForSelection("opencode")).toBe("offline");
-    expect(agentTypeForSelection("openclaw")).toBe("offline");
     expect(agentTypeForSelection("dsh")).toBe("offline");
-  });
-
-  it("maps hermes to offline — presence comes from the Hermes plugin's own gateway connection", () => {
-    expect(agentTypeForSelection("hermes")).toBe("offline");
-    expect(SELECTION_TO_AGENT_TYPE.hermes).toBe("offline");
-    expect(isWakeableAgentType(agentTypeForSelection("hermes"))).toBe(false);
   });
 
   it("fails closed to offline for an unknown / unmapped id (never a wakeable default)", () => {
@@ -52,11 +43,10 @@ describe("agentTypeForSelection", () => {
 });
 
 describe("isWakeableAgentType", () => {
-  it("treats claude-code / codex / kiro / pi as wakeable", () => {
+  it("treats claude-code / codex / kiro as wakeable", () => {
     expect(isWakeableAgentType("claude-code")).toBe(true);
     expect(isWakeableAgentType("codex")).toBe(true);
     expect(isWakeableAgentType("kiro")).toBe(true);
-    expect(isWakeableAgentType("pi")).toBe(true);
   });
 
   it("treats offline as NOT wakeable", () => {

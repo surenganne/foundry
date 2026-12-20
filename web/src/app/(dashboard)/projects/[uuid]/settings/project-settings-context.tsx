@@ -93,6 +93,26 @@ export function ProjectSettingsProvider({ projectUuid, children }: { projectUuid
     return () => window.removeEventListener("beforeunload", handler);
   }, [dirty]);
 
+  // In-app links outside the settings tabs (workspace sidebar, project bar) never call
+  // requestNavigate, so intercept same-origin anchor clicks in the capture phase while dirty.
+  // shortcut: the browser back button is not intercepted, only beforeunload covers hard exits.
+  useEffect(() => {
+    if (!dirty) return;
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const anchor = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor || (anchor.target && anchor.target !== "_self") || anchor.hasAttribute("download")) return;
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!busy) setPending(url.pathname + url.search + url.hash);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [dirty, busy]);
+
   const requestNavigate = useCallback(
     (href: string) => {
       if (busy) return false;

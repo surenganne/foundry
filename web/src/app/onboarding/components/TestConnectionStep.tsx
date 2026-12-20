@@ -9,6 +9,9 @@ import { fadeInUp } from "@/lib/animation";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { AgentAvatar } from "@/components/ui/agent-avatar";
 import { CodeBlock } from "@/components/install-guide/CodeBlock";
+import { TONE_BADGE } from "@/lib/status-tone";
+
+const CHECKIN_TIMEOUT_MS = 45_000;
 
 interface TestConnectionStepProps {
   onNext: () => void;
@@ -26,10 +29,16 @@ export function TestConnectionStep({
   onConnectionVerified,
 }: TestConnectionStepProps) {
   const t = useTranslations("onboarding");
-  const [status, setStatus] = useState<"waiting" | "connected">("waiting");
+  const [status, setStatus] = useState<"waiting" | "timedOut" | "connected">("waiting");
+  const [streamError, setStreamError] = useState(false);
   const eventSourceRef = useRef<EventSource | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const cleanup = useCallback(() => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
     if (eventSourceRef.current) {
       eventSourceRef.current.close();
       eventSourceRef.current = null;
@@ -39,9 +48,13 @@ export function TestConnectionStep({
   const startListening = useCallback(() => {
     cleanup();
     setStatus("waiting");
+    setStreamError(false);
 
     const es = new EventSource("/api/events/notifications");
     eventSourceRef.current = es;
+    // Keep listening after the timeout so a late check-in still connects.
+    timeoutRef.current = setTimeout(() => setStatus((s) => (s === "connected" ? s : "timedOut")), CHECKIN_TIMEOUT_MS);
+    es.onopen = () => setStreamError(false);
 
     es.onmessage = (event) => {
       try {
@@ -60,9 +73,8 @@ export function TestConnectionStep({
       }
     };
 
-    es.onerror = () => {
-      // EventSource auto-reconnects; no action needed
-    };
+    // EventSource auto-reconnects; just tell the user the live link dropped.
+    es.onerror = () => setStreamError(true);
   }, [agentUuid, cleanup, onConnectionVerified]);
 
   useEffect(() => {
@@ -84,7 +96,7 @@ export function TestConnectionStep({
             {t("testConnection.title")}
           </h2>
 
-          {status === "waiting" && (
+          {status !== "connected" && (
             <div className="flex w-full flex-col items-center gap-4">
               <div className="relative flex h-16 w-16 items-center justify-center">
                 <div className="absolute h-16 w-16 animate-ping rounded-full bg-primary/20" />
@@ -111,11 +123,31 @@ export function TestConnectionStep({
                 </p>
                 <CodeBlock code={t("testConnection.checkinPrompt")} />
               </div>
-              {onBack && (
-                <Button variant="outline" onClick={onBack}>
-                  {t("back")}
-                </Button>
+              {(status === "timedOut" || streamError) && (
+                <p
+                  role="alert"
+                  className={`w-full rounded-lg p-3 text-center text-xs ${TONE_BADGE.warning}`}
+                >
+                  {streamError ? t("testConnection.streamError") : t("testConnection.timedOut")}
+                </p>
               )}
+              <div className="flex flex-wrap justify-center gap-2">
+                {onBack && (
+                  <Button variant="outline" onClick={onBack}>
+                    {t("back")}
+                  </Button>
+                )}
+                {status === "timedOut" && (
+                  <>
+                    <Button variant="outline" onClick={startListening}>
+                      {t("testConnection.checkAgain")}
+                    </Button>
+                    <Button variant="ghost" onClick={onNext}>
+                      {t("skip")}
+                    </Button>
+                  </>
+                )}
+              </div>
             </div>
           )}
 

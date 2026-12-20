@@ -148,9 +148,9 @@ export function DagView({ projectUuid, onTaskSelect, refreshKey }: DagViewProps)
   return (
     <div className="flex-1 rounded-xl border border-border bg-secondary/50  relative">
       {error && (
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10 rounded-lg bg-red-50  border border-red-200  px-4 py-2 text-xs text-red-700  shadow-sm">
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10 rounded-lg bg-destructive/12 border border-destructive/40 px-4 py-2 text-xs text-destructive shadow-sm">
           {error}
-          <Button variant="ghost" size="icon" className="ml-2 h-5 w-5 font-medium hover:text-red-900 " onClick={() => setError(null)}><X className="h-3 w-3" /></Button>
+          <Button variant="ghost" size="icon" className="ml-2 h-5 w-5 font-medium hover:text-destructive" onClick={() => setError(null)}><X className="h-3 w-3" /></Button>
         </div>
       )}
       <ReactFlow

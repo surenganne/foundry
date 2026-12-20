@@ -68,6 +68,7 @@ import { useRealtimeEntityEvent } from "@/contexts/realtime-context";
 import { useCanEditProject } from "@/contexts/project-access-context";
 import { motion } from "framer-motion";
 import { fadeIn } from "@/lib/animation";
+import { TONE_BADGE, TONE_TEXT } from "@/lib/status-tone";
 import { PANEL_WIDTH_PX } from "@/app/(dashboard)/projects/[uuid]/dashboard/utils";
 
 interface DependencyTask {
@@ -957,7 +958,7 @@ export function TaskDetailPanel({
                         >
                           <div className="relative flex-shrink-0">
                             <AgentAvatar name={worker.agentName} size={28} className="rounded-full" />
-                            <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-green-500 ring-2 ring-background" />
+                            <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-success ring-2 ring-background" />
                           </div>
                           <div className="min-w-0">
                             <div className="text-xs font-medium text-foreground truncate">
@@ -1174,15 +1175,15 @@ export function TaskDetailPanel({
                   const summary = task.acceptanceSummary;
 
                   const criterionStatusIcon = (status: string) => {
-                    if (status === "passed") return <CircleCheck className="h-4 w-4 text-green-600 " />;
-                    if (status === "failed") return <CircleX className="h-4 w-4 text-red-600 " />;
-                    return <Timer className="h-4 w-4 text-yellow-600 " />;
+                    if (status === "passed") return <CircleCheck className={`h-4 w-4 ${TONE_TEXT.success}`} />;
+                    if (status === "failed") return <CircleX className={`h-4 w-4 ${TONE_TEXT.danger}`} />;
+                    return <Timer className={`h-4 w-4 ${TONE_TEXT.warning}`} />;
                   };
 
                   const criterionStatusColor = (status: string) => {
-                    if (status === "passed") return "bg-green-50 text-green-700  ";
-                    if (status === "failed") return "bg-red-50 text-red-700  ";
-                    return "bg-yellow-50 text-yellow-700  ";
+                    if (status === "passed") return TONE_BADGE.success;
+                    if (status === "failed") return TONE_BADGE.danger;
+                    return TONE_BADGE.warning;
                   };
 
                   const handleMarkCriterion = async (criterionUuid: string, newStatus: "passed" | "failed") => {
@@ -1258,7 +1259,7 @@ export function TaskDetailPanel({
                                     <Button
                                       size="sm"
                                       variant="outline"
-                                      className="h-8 min-h-[44px] sm:min-h-0 flex-1 sm:flex-none text-xs text-green-700  border-green-200  hover:bg-green-50 "
+                                      className="h-8 min-h-[44px] sm:min-h-0 flex-1 sm:flex-none text-xs text-success border-success/40 hover:bg-success/12"
                                       onClick={() => handleMarkCriterion(item.uuid, "passed")}
                                     >
                                       <CircleCheck className="h-3.5 w-3.5 mr-1" />
@@ -1267,7 +1268,7 @@ export function TaskDetailPanel({
                                     <Button
                                       size="sm"
                                       variant="outline"
-                                      className="h-8 min-h-[44px] sm:min-h-0 flex-1 sm:flex-none text-xs text-red-700  border-red-200  hover:bg-red-50 "
+                                      className="h-8 min-h-[44px] sm:min-h-0 flex-1 sm:flex-none text-xs text-destructive border-destructive/40 hover:bg-destructive/12"
                                       onClick={() => handleMarkCriterion(item.uuid, "failed")}
                                     >
                                       <CircleX className="h-3.5 w-3.5 mr-1" />
@@ -1296,17 +1297,17 @@ export function TaskDetailPanel({
 
                         {/* Gate warning */}
                         {summary && (summary.requiredPending > 0 || summary.requiredFailed > 0) && (
-                          <div className="flex items-center gap-2 rounded-lg bg-yellow-50  p-3 mt-2">
-                            <AlertTriangle className="h-4 w-4 text-yellow-600  shrink-0" />
-                            <span className="text-xs text-yellow-700 ">
+                          <div className={`flex items-center gap-2 rounded-lg ${TONE_BADGE.warning} p-3 mt-2`}>
+                            <AlertTriangle className="h-4 w-4 shrink-0" />
+                            <span className="text-xs">
                               {t("acceptanceCriteria.gateBlocked", { count: summary.requiredPending + summary.requiredFailed })}
                             </span>
                           </div>
                         )}
                         {summary && summary.requiredPending === 0 && summary.requiredFailed === 0 && summary.required > 0 && (
-                          <div className="flex items-center gap-2 rounded-lg bg-green-50  p-3 mt-2">
-                            <CircleCheck className="h-4 w-4 text-green-600  shrink-0" />
-                            <span className="text-xs text-green-700 ">
+                          <div className={`flex items-center gap-2 rounded-lg ${TONE_BADGE.success} p-3 mt-2`}>
+                            <CircleCheck className="h-4 w-4 shrink-0" />
+                            <span className="text-xs">
                               {t("acceptanceCriteria.gateReady")}
                             </span>
                           </div>
@@ -1404,7 +1405,7 @@ export function TaskDetailPanel({
                   {t("common.cancel")}
                 </Button>
                 <Button
-                  className="bg-primary hover:bg-primary/90 text-white"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground"
                   onClick={handleSaveEdit}
                   disabled={isSaving || !editTitle.trim()}
                 >
@@ -1437,7 +1438,7 @@ export function TaskDetailPanel({
                 )}
                 {canStart && (
                   <Button
-                    className="flex-1 bg-info hover:bg-info/90 text-white"
+                    className="flex-1 bg-info hover:bg-info/90 text-primary-foreground"
                     onClick={() => handleStatusChange("in_progress")}
                     disabled={isLoading}
                   >
@@ -1447,7 +1448,7 @@ export function TaskDetailPanel({
                 )}
                 {canMarkToVerify && (
                   <Button
-                    className="flex-1 bg-review hover:bg-review/90 text-white"
+                    className="flex-1 bg-review hover:bg-review/90 text-primary-foreground"
                     onClick={() => handleStatusChange("to_verify")}
                     disabled={isLoading}
                   >
@@ -1457,7 +1458,7 @@ export function TaskDetailPanel({
                 )}
                 {canMarkDone && (
                   <Button
-                    className="flex-1 bg-success hover:bg-success/90 text-white"
+                    className="flex-1 bg-success hover:bg-success/90 text-primary-foreground"
                     onClick={() => handleStatusChange("done")}
                     disabled={isLoading}
                   >

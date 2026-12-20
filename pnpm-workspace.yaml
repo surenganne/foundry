@@ -2,4 +2,3 @@ packages:
   - "web"
   - "cli"
   - "packages/*"
-  - "!packages/openclaw-plugin"

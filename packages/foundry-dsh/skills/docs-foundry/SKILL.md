@@ -3,7 +3,7 @@ name: docs-foundry
 description: Foundry documentation router — consult the live Foundry docs site to answer product-usage questions (UI workflow, agent/plugin setup, API/MCP, deployment, operations).
 metadata:
   author: foundry
-  version: "0.24.1"
+  version: "0.0.1"
   category: project-management
   mcp_server: foundry
 ---
@@ -22,7 +22,7 @@ Use this skill whenever the user asks a **product-usage** question about Foundry
 
 - **UI workflow** — how the Idea → Proposal → Task → Verify pipeline works in the web app, what a control does, how statuses flow.
 - **Agent setup** — creating an API key, permissions and role presets, connecting an agent.
-- **Plugin setup** — installing/configuring the Claude Code / Codex / dsh / Kiro / Pi plugin.
+- **Plugin setup** — installing/configuring the Claude Code / Codex / dsh / Kiro plugin.
 - **API / MCP** — the REST API, the MCP tool surface, authentication, real-time events.
 - **Deployment** — self-hosting, the CDK stack, environment configuration.
 - **Operations / troubleshooting** — running Foundry, diagnosing connection or setup problems.

@@ -3,7 +3,7 @@ name: blog
 description: Write release blog posts for Foundry — problem-first narrative, bilingual (zh/en), following the project's editorial style.
 metadata:
   author: foundry
-  version: "0.1.0"
+  version: "0.0.1"
   category: content
 ---
 

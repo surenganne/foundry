@@ -3,7 +3,7 @@ name: code-reviewer-foundry
 description: Read-only adversarial Foundry code-review gateway — independently reviews an Idea's aggregate code change (the whole feature across all its tasks) and posts a single structured VERDICT comment on the Idea.
 metadata:
   author: foundry
-  version: "0.17.2"
+  version: "0.0.1"
   category: project-management
   mcp_server: foundry
 ---

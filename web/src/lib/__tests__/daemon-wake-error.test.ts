@@ -25,12 +25,6 @@ describe("daemon wake error boundary", () => {
     expect(normalizeWakeError(raw)).toBeNull();
   });
 
-  it("accepts a hermes-sourced wake error (Hermes gateway plugin)", () => {
-    expect(normalizeWakeError({ ...diagnostic, source: "hermes" })).toEqual({
-      ...diagnostic, source: "hermes", details: null, exitCode: null, signal: null,
-    });
-  });
-
   it("accepts a trae-sourced wake error (TRAE CLI backend)", () => {
     expect(normalizeWakeError({ ...diagnostic, source: "trae" })).toEqual({
       ...diagnostic, source: "trae", details: null, exitCode: null, signal: null,

@@ -212,7 +212,6 @@ export function summarize(outcomes, io, selectedIds = []) {
  * loads it into its process env at startup, reaching both its plugin hooks and shell tool;
  * TRAE CLI (a Codex fork) gets the same flag for `$TRAE_HOME|~/.trae/.env`, which traecli
  * loads the same way (verified traecli 0.209.1).
- * Hermes likewise loads `$HERMES_HOME/.env` (outcome `hermesEnvWritten: true`).
  * Either way a manual export is redundant — that agent is omitted from the hint. Every other
  * agent (Kiro, …) has no such file channel and still gets the hint.
  * @param {import("./init/contracts.mjs").StepOutcome[]} outcomes
@@ -225,10 +224,9 @@ export function profileExportHint(outcomes, io) {
     // dsh persists FOUNDRY_AGENT_PROFILE in $DSH_HOME/.env and loads it into the
     // session env itself — no manual export needed, so skip it here. Claude Code
     // likewise has its full FOUNDRY_* env written into ~/.claude/settings.json
-    // (settingsEnvWritten), Codex into ~/.codex/.env (codexEnvWritten), and Hermes into
-    // $HERMES_HOME/.env (hermesEnvWritten) — those sessions
+    // (settingsEnvWritten), Codex into ~/.codex/.env (codexEnvWritten) — those sessions
     // are fully wired, so skip them too.
-    if (o && (o.profileInEnv === true || o.settingsEnvWritten === true || o.codexEnvWritten === true || o.hermesEnvWritten === true)) continue;
+    if (o && (o.profileInEnv === true || o.settingsEnvWritten === true || o.codexEnvWritten === true)) continue;
     if (o && typeof o.agentUuid === "string" && o.agentUuid && !seen.has(o.agentUuid)) {
       seen.add(o.agentUuid);
       profiles.push({ agentUuid: o.agentUuid, agentName: typeof o.agentName === "string" ? o.agentName : "" });

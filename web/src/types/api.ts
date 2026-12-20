@@ -99,7 +99,7 @@ export type SessionDetailView = { session: SessionView; turns: TurnWithMessagesV
 
 export type TranscriptMessageView = { uuid: string; turnUuid: string; role: string; text: string; seq: number; createdAt: string };
 
-export type TurnWithMessagesView = { messages: TranscriptMessageView[]; uuid: string; sessionUuid: string; backendSessionId: null | string; seq: number; trigger: string; promptText: null | string; operationPayload?: unknown; status: string; interruptedReason: null | string; relayError: null | string; wakeError?: null | { kind: "startup" | "execution" | "protocol"; source: "claude" | "codex" | "trae" | "pi" | "kiro" | "dsh" | "openclaw" | "hermes"; message: string; details: null | string; exitCode: null | number; signal: null | string }; usage: null | TokenUsage; executionUuid: null | string; startedAt: null | string; endedAt: null | string; createdAt: string };
+export type TurnWithMessagesView = { messages: TranscriptMessageView[]; uuid: string; sessionUuid: string; backendSessionId: null | string; seq: number; trigger: string; promptText: null | string; operationPayload?: unknown; status: string; interruptedReason: null | string; relayError: null | string; wakeError?: null | { kind: "startup" | "execution" | "protocol"; source: "claude" | "codex" | "trae" | "kiro" | "dsh" | "cursor"; message: string; details: null | string; exitCode: null | number; signal: null | string }; usage: null | TokenUsage; executionUuid: null | string; startedAt: null | string; endedAt: null | string; createdAt: string };
 
 export type ExecutionView = { uuid: string; agentUuid: string; connectionUuid: string; entityType: string; entityUuid: string; sessionId?: string; rootIdeaUuid: null | string; directIdeaUuid: null | string; status: string; interruptedReason: null | string; startedAt: null | string; createdAt: string; updatedAt: string; entityTitle: null | string; projectUuid: null | string; rootIdeaTitle: null | string };
 
@@ -117,7 +117,7 @@ export type MoveIdeaResult = MoveIdeaResponse;
 
 export type SetIdeaParentResult = IdeaResponse;
 
-export type TurnView = { uuid: string; sessionUuid: string; backendSessionId: null | string; seq: number; trigger: string; promptText: null | string; operationPayload?: unknown; status: string; interruptedReason: null | string; relayError: null | string; wakeError?: null | { kind: "startup" | "execution" | "protocol"; source: "claude" | "codex" | "trae" | "pi" | "kiro" | "dsh" | "openclaw" | "hermes"; message: string; details: null | string; exitCode: null | number; signal: null | string }; usage: null | TokenUsage; executionUuid: null | string; startedAt: null | string; endedAt: null | string; createdAt: string };
+export type TurnView = { uuid: string; sessionUuid: string; backendSessionId: null | string; seq: number; trigger: string; promptText: null | string; operationPayload?: unknown; status: string; interruptedReason: null | string; relayError: null | string; wakeError?: null | { kind: "startup" | "execution" | "protocol"; source: "claude" | "codex" | "trae" | "kiro" | "dsh" | "cursor"; message: string; details: null | string; exitCode: null | number; signal: null | string }; usage: null | TokenUsage; executionUuid: null | string; startedAt: null | string; endedAt: null | string; createdAt: string };
 
 export type SessionCheckinInfo = { taskUuid: string; checkinAt: string; checkoutAt: null | string };
 

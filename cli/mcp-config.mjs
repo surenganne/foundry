@@ -9,8 +9,7 @@ import { join } from "node:path";
 
 /**
  * Build the MCP config object that exposes the Foundry server to the spawned
- * Claude as a `foundry` MCP server over Streamable HTTP (mirrors the entry the
- * OpenClaw plugin writes — see mcp-registration.ts).
+ * Claude as a `foundry` MCP server over Streamable HTTP.
  * @param {{ url: string, apiKey: string }} creds
  */
 export function buildMcpConfig({ url, apiKey }) {

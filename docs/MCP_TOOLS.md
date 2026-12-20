@@ -206,16 +206,14 @@ The Agent-level **AgentSession** model (used for swarm-mode observability via `f
 
 ### Client surfaces
 
-Foundry ships **six first-class agent-runtime plugin surfaces** that all speak to this same `/api/mcp` endpoint, plus a runtime-agnostic standalone skill for any other MCP-capable client:
+Foundry ships **four first-class agent-runtime plugin surfaces** that all speak to this same `/api/mcp` endpoint, plus a runtime-agnostic standalone skill for any other MCP-capable client:
 
 All surfaces are configured with the one-command CLI — run it from a Foundry checkout (`node cli/foundry.mjs agents add`; do not `npm install -g foundry`, an unrelated package) (see each CONNECT guide).
 
 1. **Claude Code** — `web/public/foundry-plugin/` (marketplace-installed). See [CONNECT_CLAUDE_CODE.md](./CONNECT_CLAUDE_CODE.md).
 2. **Codex** — `plugins/foundry/`, configured via `foundry agents add`. See [CONNECT_CODEX.md](./CONNECT_CODEX.md).
-3. **OpenClaw** — `packages/openclaw-plugin/` (TypeScript SSE/MCP runtime).
-4. **Kiro CLI** — `web/public/kiro-plugin/.kiro/` template tree, installed by `foundry agents add` (native cross-platform file-template; global `~/.kiro/` or `<cwd>/.kiro/`). See [CONNECT_KIRO.md](./CONNECT_KIRO.md).
-5. **dsh** — public npm bundle `@foundry/dsh`, installed into a dsh profile with `dsh plugin --profile <name> add` (orchestrated by `foundry agents add`). See [CONNECT_DSH.md](./CONNECT_DSH.md). (Unattended daemon wakes via `--agent dsh` are temporarily offline.)
-6. **Hermes Agent** — `packages/foundry-hermes/` (a native plugin `foundry/` + a portable MCP package `foundry-mcp/`), installed from GitHub pinned to the release tag's commit SHA by `foundry agents add --agents hermes`. Scheduled online through its own gateway platform (client type `hermes`), not the daemon. See [CONNECT_HERMES.md](./CONNECT_HERMES.md).
+3. **Kiro CLI** — `web/public/kiro-plugin/.kiro/` template tree, installed by `foundry agents add` (native cross-platform file-template; global `~/.kiro/` or `<cwd>/.kiro/`). See [CONNECT_KIRO.md](./CONNECT_KIRO.md).
+4. **dsh** — public npm bundle `@foundry/dsh`, installed into a dsh profile with `dsh plugin --profile <name> add` (orchestrated by `foundry agents add`). See [CONNECT_DSH.md](./CONNECT_DSH.md). (Unattended daemon wakes via `--agent dsh` are temporarily offline.)
 
 For any other MCP-capable agent (Cursor, Continue, custom), see the standalone skill at `web/public/skill/` and [CONNECT_OTHER_AGENTS.md](./CONNECT_OTHER_AGENTS.md).
 
@@ -402,7 +400,7 @@ Product/development behavior is unchanged: eligible → online, development reop
 
 **Output**: Idea details JSON, with `reports: DocumentResponse[]` (full Markdown content, sorted by `createdAt` desc; empty when none), `references: ReferenceArtifact[]` (inline reference artifacts linked to the idea, oldest-first; empty when none), `parent`, `children[]`, and `descendantUuids[]` lineage fields. It also carries the server-computed `derivedStatus` (`todo` / `in_progress` / `human_conduct_required` / `done`) and `badgeHint` — the same computation as the tracker and dashboard (`ideaService.getIdeaWithDerivedStatus`): the union of the idea's approved-proposal tasks and Quick Tasks linked directly via `Task.ideaUuid`; a theme with children rolls up from its children (plus `childProgress`).
 
-> Plugin post-verify hooks (Claude Code, Codex/TRAE, Kiro, Hermes) gate the whole-Idea code-review gateway on `derivedStatus == "done"`, so a mixed idea (proposal tasks + linked Quick Tasks) only triggers the final review once both sides are complete. Older servers without the field fall back to the hooks' own task-count check.
+> Plugin post-verify hooks (Claude Code, Codex/TRAE, Kiro) gate the whole-Idea code-review gateway on `derivedStatus == "done"`, so a mixed idea (proposal tasks + linked Quick Tasks) only triggers the final review once both sides are complete. Older servers without the field fall back to the hooks' own task-count check.
 
 > Entity → root-idea lineage resolution is **not** an MCP tool. It is a standalone REST endpoint, `GET /api/entities/{type}/{uuid}/root-idea`, callable with any valid auth (including an agent API key) — implemented in `api/app/api/entities.py`.
 

@@ -3,7 +3,7 @@ name: research-foundry
 description: Bounded factual research for Foundry Idea clarification, Proposal design, or an explicit pre-development Tracker Research request. Returns evidence and unknowns to the calling workflow.
 metadata:
   author: foundry
-  version: "0.17.0"
+  version: "0.0.1"
   category: project-management
   mcp_server: foundry
 ---

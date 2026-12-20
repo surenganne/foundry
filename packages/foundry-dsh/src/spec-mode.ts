@@ -3,7 +3,7 @@
  *
  * The TypeScript reimplementation of the canonical bash resolver
  * (`web/public/foundry-plugin/bin/resolve-spec-mode.sh`), kept contract-identical to
- * it and to the other TS ports (foundry-pi's `resolveSpecMode`). Pure given an
+ * it. Pure given an
  * injectable fs + execSync, so it is unit-testable without a running dsh
  * session (see tests/spec-mode.test.ts, which mirrors the bash 13-case matrix).
  *

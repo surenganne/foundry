@@ -27,9 +27,9 @@ const PROTECTED = {
     long: "no-interactive resume resume-id resume-picker agent trust-all-tools trust-tools list-sessions delete-session session-source format agent-engine v3 mode cwd tui legacy-ui classic list-models verbose",
     short: "raldfv",
   },
-  pi: {
-    long: "print mode continue resume session session-id session-dir no-session fork name cwd system-prompt append-system-prompt export list-models",
-    short: "pcrn",
+  cursor: {
+    long: "print output-format stream-partial-output mode plan resume continue force yolo auto-review sandbox approve-mcps trust workspace add-dir api-key endpoint header worktree worktree-base skip-worktree-setup plugin-dir list-models",
+    short: "pfHew",
   },
   dsh: {
     long: "profile patch dump-config dump-default-config resume session session-id cwd rpc mode prompt",
@@ -38,10 +38,6 @@ const PROTECTED = {
   opencode: {
     long: "continue session fork prompt agent port hostname mdns mdns-domain cors",
     short: "cs",
-  },
-  openclaw: {
-    long: "session session-key session-id message agent local json gateway port profile dev to",
-    short: "mt",
   },
 };
 
@@ -67,11 +63,11 @@ const ARITIES = {
     one: "model effort resume-id agent trust-tools format delete-session session-source wrap agent-engine mode",
     aliases: { "-r": "--resume", "-a": "--trust-all-tools", "-l": "--list-sessions", "-f": "--format", "-d": "--delete-session", "-w": "--wrap", "-v": "--verbose" },
   },
-  pi: {
-    zero: "continue resume no-session no-tools no-builtin-tools no-extensions no-skills no-prompt-templates no-themes no-context-files verbose approve no-approve offline",
-    one: "provider model api-key system-prompt append-system-prompt mode session session-id fork session-dir name models tools exclude-tools thinking extension skill prompt-template theme use-theme export tui-mode",
-    optional: "print list-models",
-    aliases: { "-p": "--print", "-c": "--continue", "-r": "--resume", "-n": "--name", "-nt": "--no-tools", "-nbt": "--no-builtin-tools", "-t": "--tools", "-xt": "--exclude-tools", "-e": "--extension", "-ne": "--no-extensions", "-ns": "--no-skills", "-np": "--no-prompt-templates", "-nc": "--no-context-files", "-a": "--approve", "-na": "--no-approve" },
+  cursor: {
+    zero: "print stream-partial-output plan continue force yolo auto-review approve-mcps trust list-models skip-worktree-setup",
+    one: "output-format mode model sandbox workspace add-dir plugin-dir api-key endpoint header worktree-base",
+    optional: "resume worktree",
+    aliases: { "-p": "--print", "-f": "--force", "-H": "--header", "-e": "--endpoint", "-w": "--worktree" },
   },
   dsh: { zero: "dump-config dump-default-config", one: "profile patch" },
   opencode: {
@@ -79,11 +75,6 @@ const ARITIES = {
     one: "log-level model session prompt agent port hostname mdns-domain",
     many: "cors",
     aliases: { "-m": "--model", "-c": "--continue", "-s": "--session" },
-  },
-  openclaw: {
-    zero: "local json deliver dry-run best-effort-deliver dev no-color",
-    one: "model thinking message to session-id agent channel reply-to reply-channel reply-account timeout verbose profile log-level",
-    aliases: { "-m": "--message", "-t": "--to" },
   },
 };
 PROTECTED.trae = {
@@ -109,8 +100,7 @@ function optionAt(type, args, i) {
   const token = args[i];
   let flag = token.split("=", 1)[0];
   let attached = token.includes("=");
-  // Pi has exact multi-character aliases (-nt, -xt, ...), not short clusters.
-  if (type !== "pi" && /^-[^-].+/.test(token) && !spec?.aliases[flag]) {
+  if (/^-[^-].+/.test(token) && !spec?.aliases[flag]) {
     const short = token.slice(0, 2);
     if (spec?.flags[spec.aliases[short]] === "one" || spec?.flags[spec.aliases[short]] === "optional") {
       flag = short;
@@ -122,12 +112,10 @@ function optionAt(type, args, i) {
   if (!arity) return null;
   let size = 1;
   const next = args[i + 1];
-  // Clap/yargs keep -- as a boundary; Pi and Commander consume it literally
+  // Clap/yargs keep -- as a boundary; Commander consumes it literally
   // as a required value. Persistent configuration rejects sentinels either way.
-  const literalSentinel = ["pi", "claude-code", "dsh", "openclaw"].includes(type);
-  const piNonOptionValue = type === "pi" && ["--use-theme", "--tui-mode"].includes(flag);
-  const hasNext = next !== undefined && (next !== "--" || literalSentinel) &&
-    !(piNonOptionValue && next.startsWith("-"));
+  const literalSentinel = ["claude-code", "dsh"].includes(type);
+  const hasNext = next !== undefined && (next !== "--" || literalSentinel);
   if (!attached && hasNext) {
     if (arity === "one" || arity === "many") size++;
     else if (arity === "optional" && !next.startsWith("-")) size++;
@@ -274,9 +262,8 @@ const SINGLETONS = {
   codex: { "--model": "model", "-m": "model" },
   trae: { "--model": "model", "-m": "model" },
   kiro: { "--model": "model", "--effort": "effort" },
-  pi: { "--model": "model", "--thinking": "thinking", "--provider": "provider" },
+  cursor: { "--model": "model" },
   opencode: { "--model": "model", "-m": "model" },
-  openclaw: { "--model": "model", "--thinking": "thinking" },
 };
 function singletonAt(type, args, i) {
   if (isCodexFamily(type)) {
@@ -295,7 +282,6 @@ const SUBCOMMANDS = {
   codex: { exec: { resume: {} }, resume: {} },
   trae: { exec: { resume: {} }, resume: {} },
   kiro: { chat: {} },
-  openclaw: { agent: {} },
 };
 function foregroundScope(type, explicit) {
   let commands = SUBCOMMANDS[type];

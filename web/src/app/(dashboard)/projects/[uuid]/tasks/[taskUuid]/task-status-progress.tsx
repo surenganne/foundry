@@ -57,9 +57,9 @@ export function TaskStatusProgress({ taskUuid, currentStatus }: TaskStatusProgre
                 <div
                   className={`flex h-8 w-8 items-center justify-center rounded-full ${
                     isActive
-                      ? "bg-primary text-white"
+                      ? "bg-primary text-primary-foreground"
                       : isComplete
-                      ? "bg-success text-white"
+                      ? "bg-success text-primary-foreground"
                       : "border-2 border-border text-muted-foreground"
                   }`}
                 >

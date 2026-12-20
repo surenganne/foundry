@@ -2,7 +2,7 @@
 // Shared, host-agnostic pure-REST client for the Foundry daemon → server reporting
 // surface (`/api/daemon/*`). It is the SINGLE SOURCE OF TRUTH for the payload shapes
 // the existing server endpoints accept, so the two daemon hosts — the foundry CLI daemon
-// (`cli/daemon.mjs`) and the OpenClaw plugin — cannot drift in the wire contract.
+// (`cli/daemon.mjs`) and any other host — cannot drift in the wire contract.
 //
 // The operations and payload fields this client supports (verified against
 // api/app/api/daemon.py):
@@ -20,14 +20,14 @@
 //   reportInterrupt  → POST /api/daemon/report-interrupt
 //                      { connectionUuid, entityType, entityUuid, reason }
 //   heartbeat        → POST /api/daemon/connection-heartbeat
-//                      { connectionUuid, connectedAt }
+//                      { connectionUuid, connectedAt, paused }
 //   readPendingTurns → GET  /api/daemon/pending-turns?connectionUuid=…
 //                      → { turns: [{ turnUuid, sessionId, directIdeaUuid, trigger,
 //                                    promptText }] }
 //
-// HARD CONSTRAINTS (this module is consumed verbatim by the OpenClaw plugin too):
+// HARD CONSTRAINTS (this module is consumed verbatim by any daemon host):
 //   • ZERO daemon-host coupling — no child_process, no `claude` spawn, no stream-json
-//     parsing, no OpenClaw SDK import. Its only outbound effect is HTTP via the
+//     parsing, no host SDK import. Its only outbound effect is HTTP via the
 //     injected `fetchImpl` (global fetch on Node 18+). Adds NO new npm dependency
 //     (CLAUDE.md pitfall #9).
 //   • Bearer-only auth: every request carries `Authorization: Bearer <apiKey>`.
@@ -371,11 +371,11 @@ export function createDaemonRestClient(opts) {
      * other connection-scoped operations this must not resolve the uuid lazily, because
      * a delayed acknowledgment must retain its original generation fence.
      */
-    async heartbeat({ connectionUuid, connectedAt }) {
+    async heartbeat({ connectionUuid, connectedAt, paused }) {
       return post(
         "connection-heartbeat",
         "/api/daemon/connection-heartbeat",
-        { connectionUuid, connectedAt },
+        { connectionUuid, connectedAt, ...(typeof paused === "boolean" ? { paused } : {}) },
       );
     },
 

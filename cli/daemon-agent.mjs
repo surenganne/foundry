@@ -1,6 +1,6 @@
 // cli/daemon-agent.mjs
 // Pure resolution + validation of the daemon's `--agent <type>` selection.
-// `claude-code` (the default), `codex`, `kiro`, `dsh`, `pi`, and `trae` are recognized backends
+// `claude-code` (the default), `codex`, `kiro`, `dsh`, and `trae` are recognized backends
 // (add-daemon-codex-backend cashed in the reserved `codex` slot;
 // add-daemon-kiro-backend adds `kiro`; add-trae-cli-backend adds `trae`). Resolving an unknown value is a hard
 // error (no silent fallback).
@@ -27,8 +27,8 @@ import { loginFilePath } from "./credentials.mjs";
  * fail-closed no-wake handling lives in spawner-select.mjs (selectSpawner returns
  * an OfflineSpawner that refuses to spawn) — an offline value MUST NOT fall through
  * to the claude-code default and wake it. `foundry agents add` maps every non-wakeable
- * selected agent (opencode/openclaw) to this classification. */
-export const KNOWN_AGENTS = ["claude-code", "codex", "kiro", "dsh", "pi", "trae", "offline"];
+ * selected agent (opencode) to this classification. */
+export const KNOWN_AGENTS = ["claude-code", "codex", "kiro", "dsh", "trae", "cursor", "offline"];
 
 /** The default agent backend when neither --agent nor FOUNDRY_AGENT is set. */
 export const DEFAULT_AGENT = "claude-code";
@@ -45,7 +45,7 @@ export function backendCli(agentType) {
   if (agentType === "codex") return { name: "codex", envVar: "FOUNDRY_CODEX_PATH" };
   if (agentType === "kiro") return { name: "kiro-cli", envVar: "FOUNDRY_KIRO_PATH" };
   if (agentType === "dsh") return { name: "dsh", envVar: "FOUNDRY_DSH_PATH" };
-  if (agentType === "pi") return { name: "pi", envVar: "FOUNDRY_PI_PATH" };
+  if (agentType === "cursor") return { name: "cursor-agent", envVar: "FOUNDRY_CURSOR_PATH" };
   // TRAE CLI (Codex fork). Literals must match CODEX_FAMILY.trae (binaries.posix[0]
   // / pathEnv) — asserted by cli/__tests__/trae-registry.test.mjs.
   if (agentType === "trae") return { name: "traecli", envVar: "FOUNDRY_TRAE_PATH" };
@@ -69,8 +69,8 @@ export function backendClientType(agentType) {
   if (agentType === "codex") return "codex";
   if (agentType === "kiro") return "kiro";
   if (agentType === "dsh") return "dsh";
-  if (agentType === "pi") return "pi";
   if (agentType === "trae") return "trae";
+  if (agentType === "cursor") return "cursor";
   // `offline` is a non-wakeable classification — the daemon SHALL NOT register it
   // as a wakeable connection (daemon-multi-agent spec). It must therefore NOT
   // fall through to the `claude_code` default (which would make an offline agent

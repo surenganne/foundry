@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { ClaudeSpawner } from "../claude-spawner.mjs";
 import { CodexSpawner } from "../codex-spawner.mjs";
-import { PiSpawner } from "../pi-spawner.mjs";
 import { KiroSpawner } from "../kiro-spawner.mjs";
 import { DshSpawner } from "../dsh-spawner.mjs";
 import { appServerChild } from "./fixtures/codex-app-server-child.mjs";
@@ -12,7 +11,7 @@ import { appServerChild } from "./fixtures/codex-app-server-child.mjs";
 const ANCHOR = "11111111-1111-4111-8111-111111111111";
 const DSH_ID = "foundry-11111111111141118111111111111111";
 const QUIET = { info() {}, warn() {}, error() {} };
-const CLASSES = { claude: ClaudeSpawner, codex: CodexSpawner, pi: PiSpawner, kiro: KiroSpawner, dsh: DshSpawner };
+const CLASSES = { claude: ClaudeSpawner, codex: CodexSpawner, kiro: KiroSpawner, dsh: DshSpawner };
 const SOURCES = Object.keys(CLASSES);
 const REDACTION_FIXTURE = JSON.parse(readFileSync(
   new URL("./fixtures/wake-errors/recoverable-credentials.json", import.meta.url), "utf8",
@@ -70,7 +69,7 @@ function makeSpawner(source, opts = {}) {
 }
 const wake = (spawner, extra = {}) => spawner.wake({ prompt: "go", sessionId: ANCHOR, isNew: true, ...extra });
 
-describe.each(["claude", "kiro", "dsh", "pi"])("%s early-exit diagnostics", (source) => {
+describe.each(["claude", "kiro", "dsh"])("%s early-exit diagnostics", (source) => {
   it.each(["short", "large"])("keeps the real stderr reason for a %s prompt and immediate process exit", async (size) => {
     const result = await wake(makeSpawner(source, {
       spawnImpl: (_command, _args, options) => spawn(process.execPath, ["-e", [
@@ -131,10 +130,6 @@ async function begin(source, opts = {}) {
   await ready;
   if (source === "codex") {
     await vi.waitFor(() => expect(child.requests.some((r) => r.method === "turn/start")).toBe(true), { interval: 1 });
-  } else if (source === "pi") {
-    child.send({ type: "response", id: "foundry-state-1", success: true, data: { messageCount: 0 } });
-    child.send({ type: "response", id: "foundry-prompt-1", success: true });
-    child.send({ type: "agent_start" });
   } else if (source === "dsh") {
     await vi.waitFor(() => expect(child.stdin.write.mock.calls.some(([line]) => JSON.parse(line).method === "session/prompt")).toBe(true), { interval: 1 });
   }
@@ -199,20 +194,10 @@ describe("terminal reasons survive pipe errors", () => {
     });
   });
 
-  it("does not replace a Pi rejection with a later stdin error", async () => {
-    const { child, running } = await begin("pi");
-    child.send({ type: "response", id: "foundry-prompt-1", success: false,
-      error: "Provider rejected the API key" });
-    child.stdin.emit("error", new Error("broken pipe"));
-    const result = await running;
-    expect(result.wakeError.message).toBe("Provider rejected the API key");
-    expect(result.wakeError.exitCode).toBe(0);
-  });
 });
 
 function complete(source, child) {
   if (source === "codex") child.terminal();
-  else if (source === "pi") child.send({ type: "agent_settled" });
   else if (source === "dsh") child.send({ jsonrpc: "2.0", method: "session.status",
     params: { sessionId: DSH_ID, status: "idle" } });
   else if (source === "claude") child.send({ type: "result", subtype: "success", is_error: false });
@@ -320,10 +305,6 @@ describe.each(SOURCES)("%s wake error contract", (source) => {
     const { child, running } = await begin(source);
     child.stderr.emit("data", "warning: optional integration unavailable\n");
     if (source === "claude") child.send({ type: "user", message: { content: [{ type: "tool_result", is_error: true }] } });
-    if (source === "pi") {
-      child.send({ type: "tool_execution_end", isError: true });
-      child.send({ type: "extension_error", event: "tool_call", error: "ignored" });
-    }
     complete(source, child);
     const result = await running;
     expect(result.exitCode).toBe(0);
@@ -371,20 +352,13 @@ describe("authoritative structured failures", () => {
     },
   );
 
-  it.each([["claude"], ["codex"], ["pi"]])("%s fails on a terminal error with raw exit zero", async (source) => {
+  it.each([["claude"], ["codex"]])("%s fails on a terminal error with raw exit zero", async (source) => {
     const { child, running } = await begin(source);
     child.stderr.emit("data", "warning: this must not replace the terminal reason");
     if (source === "claude") child.send({ type: "result", subtype: "error_during_execution",
       is_error: true, errors: ["Provider authentication failed"] });
     if (source === "codex") child.send({ method: "turn/completed", params: { threadId: "thread-1",
       turn: { id: "turn-1", status: "failed", items: [], error: { message: "Provider authentication failed" } } } });
-    if (source === "pi") {
-      // Shape from the live abort-running-tool fixture, terminal at agent_settled.
-      child.send({ type: "message_end", message: { role: "assistant",
-        stopReason: "error", errorMessage: "Provider authentication failed" } });
-      child.send({ type: "agent_end", willRetry: false });
-      child.send({ type: "agent_settled" });
-    }
     const result = await running;
     expect(result.exitCode).not.toBe(0);
     expect(result.wakeError).toMatchObject({
@@ -393,42 +367,14 @@ describe("authoritative structured failures", () => {
     expect(result.wakeError.details).toContain("warning:");
   });
 
-  it.each(["claude", "codex", "pi"])("%s provides a reason when a terminal failure has no text", async (source) => {
+  it.each(["claude", "codex"])("%s provides a reason when a terminal failure has no text", async (source) => {
     const { child, running } = await begin(source);
     if (source === "claude") child.send({ type: "result", is_error: true, errors: [] });
     if (source === "codex") child.terminal("failed");
-    if (source === "pi") {
-      child.send({ type: "message_end", message: { role: "assistant", stopReason: "error" } });
-      child.send({ type: "agent_settled" });
-    }
     const result = await running;
     expect(result.exitCode).not.toBe(0);
     expect(result.wakeError.message).toMatch(/failed|error/);
     expect(result.wakeError.exitCode).toBe(0);
-  });
-
-  it("Pi clears an intermediate assistant error after a successful retry", async () => {
-    const { child, running } = await begin("pi");
-    child.send({ type: "message_end", message: { role: "assistant", stopReason: "error", errorMessage: "retryable" } });
-    child.send({ type: "agent_end", willRetry: true });
-    child.send({ type: "message_end", message: { role: "assistant", stopReason: "stop" } });
-    child.send({ type: "agent_end", willRetry: false });
-    child.send({ type: "agent_settled" });
-    expect(await running).not.toHaveProperty("wakeError");
-  });
-
-  it("Pi exposes the rejected-prompt fixture's reason with raw exit zero", async () => {
-    const fixture = JSON.parse(readFileSync(new URL("./fixtures/pi-rpc/rejected-prompt.json", import.meta.url), "utf8"));
-    const child = plainChild("pi");
-    let spawned;
-    const ready = new Promise((resolve) => { spawned = resolve; });
-    const running = wake(makeSpawner("pi", { spawnImpl: () => child }), { onChild: spawned });
-    await ready;
-    for (const frame of fixture.frames) child.send(frame);
-    const result = await running;
-    expect(result.exitCode).toBe(1);
-    expect(result.wakeError).toMatchObject({ source: "pi", kind: "protocol", exitCode: 0,
-      message: "No API key found for amazon-bedrock." });
   });
 
   it("Codex ignores an unrelated terminal error and retains only the matching outcome", async () => {
@@ -464,14 +410,6 @@ describe("authoritative structured failures", () => {
     expect(result.wakeError.message).toContain("authentication failed");
     expect(JSON.stringify(result.wakeError)).not.toContain("authoritative-daemon-key");
     expect(onChild).not.toHaveBeenCalled();
-  });
-
-  it("Pi rejects an unsupported version without launching the runtime", async () => {
-    const spawnImpl = vi.fn();
-    const result = await wake(makeSpawner("pi", { spawnImpl, versionProbeFn: async () => "0.84.0" }));
-    expect(result.wakeError).toMatchObject({ source: "pi", kind: "startup", exitCode: null });
-    expect(result.wakeError.message).toContain("Upgrade:");
-    expect(spawnImpl).not.toHaveBeenCalled();
   });
 
   it("Kiro retains its verified resume decision when startup configuration is rejected", async () => {

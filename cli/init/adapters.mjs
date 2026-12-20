@@ -11,13 +11,10 @@
 //   - codex    : bin `codex`;    dir ~/.codex               (web/public/install-codex.sh: CODEX_HOME=$HOME/.codex)
 //   - kiro     : bin `kiro`;     dir ~/.kiro                (web/public/install-kiro.sh: ~/.kiro global)
 //   - opencode : bin `opencode`; dir ~/.config/opencode     (web/public/install-opencode.sh: OPENCODE_CONFIG_DIR)
-//   - openclaw : bin `openclaw`; dir ~/.openclaw|~/.config/openclaw  (NOT independently verified — probe both; see NOTE)
-//   - pi       : bin `pi`;       dir ~/.pi|~/.config/pi       (NOT independently verified — probe both; see NOTE)
 //   - dsh      : bin `dsh`;      dir $DSH_HOME|~/.dsh         ($DSH_HOME per dsh integration; see NOTE)
-//   - hermes   : bin `hermes`;   dir $HERMES_HOME|~/.hermes   (hermes_constants.get_hermes_home: HERMES_HOME env → ~/.hermes)
 //   - trae     : bin `traecli` (also `trae-cli`); dir $TRAE_HOME|~/.trae  (traecli 0.209.1: TRAE_HOME overrides ~/.trae)
 //
-// NOTE: openclaw / pi / dsh config-dir specifics were not verifiable on this
+// NOTE: dsh config-dir specifics were not verifiable on this
 // build host (their CLIs/config were not all present); the descriptors probe the
 // most likely locations. A wrong config-dir guess only weakens the *config-dir*
 // half of the dual signal (the binary-on-PATH half still detects them) and never
@@ -35,18 +32,12 @@ import {
   installCodex,
   installOpencode,
   installDsh,
-  installOpenclaw,
   installKiro,
-  installPi,
-  installHermes,
   installTrae,
   readCodexInstallState,
   readOpencodeInstallState,
   readDshInstallState,
-  readOpenclawInstallState,
   readKiroInstallState,
-  readPiInstallState,
-  readHermesInstallState,
   readTraeInstallState,
 } from "./install-methods.mjs";
 import {
@@ -110,10 +101,7 @@ export const AGENT_DESCRIPTORS = [
   { id: "codex", displayName: "Codex CLI", binaries: ["codex"], configDirs: ["~/.codex"], readState: readCodexInstallState, install: installCodex },
   { id: "kiro", displayName: "Kiro CLI", binaries: ["kiro"], configDirs: ["~/.kiro"], readState: readKiroInstallState, install: installKiro },
   { id: "opencode", displayName: "opencode", binaries: ["opencode"], configDirs: ["~/.config/opencode", "~/.opencode"], readState: readOpencodeInstallState, install: installOpencode },
-  { id: "openclaw", displayName: "OpenClaw", binaries: ["openclaw"], configDirs: ["~/.openclaw", "~/.config/openclaw"], readState: readOpenclawInstallState, install: installOpenclaw },
-  { id: "pi", displayName: "Pi", binaries: ["pi"], configDirs: ["~/.pi", "~/.config/pi"], readState: readPiInstallState, install: installPi },
   { id: "dsh", displayName: "DeepSeek Harness (dsh)", binaries: ["dsh"], configDirs: ["$DSH_HOME", "~/.dsh"], readState: readDshInstallState, install: installDsh },
-  { id: "hermes", displayName: "Hermes", binaries: ["hermes"], configDirs: ["$HERMES_HOME", "~/.hermes"], readState: readHermesInstallState, install: installHermes },
   { id: "trae", displayName: "TRAE CLI", binaries: ["traecli", "trae-cli"], configDirs: ["$TRAE_HOME", "~/.trae"], readState: readTraeInstallState, install: installTrae },
   { id: "cursor", displayName: "Cursor IDE", binaries: ["cursor"], configDirs: ["$CURSOR_CONFIG_DIR", "~/.cursor"], readState: readCursorInstallState, install: installCursor },
   { id: "devin", displayName: "Devin", binaries: ["devin"], configDirs: ["$DEVIN_HOME", "~/.devin"], readState: readDevinInstallState, install: installDevin },
@@ -140,7 +128,7 @@ export function buildAdapter(d) {
       // "function"` alone would report every fallback agent as supported — the
       // pre-existing latent bug); guided installers are tagged `.guided === true`,
       // so exclude them here. Every current agent (claude/codex/opencode + dsh/
-      // openclaw/kiro/pi/hermes) has a real installer → true; a future guided fallback → false.
+      // kiro/trae/cursor/...) has a real installer → true; a future guided fallback → false.
       return { supported: typeof d.install === "function" && d.install.guided !== true, ...base };
     },
     installPlugin: (ctx = {}) =>

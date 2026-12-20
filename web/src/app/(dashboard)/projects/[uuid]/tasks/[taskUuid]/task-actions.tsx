@@ -73,7 +73,7 @@ export function TaskActions({ taskUuid, status, currentUserUuid }: TaskActionsPr
         <>
           <Button
             onClick={() => setShowAssignModal(true)}
-            className="bg-primary hover:bg-primary/90 text-white"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground"
           >
             <UserPlus className="mr-2 h-4 w-4" />
             {t("common.assign")}
@@ -95,7 +95,7 @@ export function TaskActions({ taskUuid, status, currentUserUuid }: TaskActionsPr
         <Button
           onClick={handleVerify}
           disabled={isPending}
-          className="bg-green-600 hover:bg-green-700 text-white"
+          className="bg-success hover:bg-success/90 text-primary-foreground"
         >
           {isPending ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />

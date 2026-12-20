@@ -16,9 +16,8 @@ from app.models.hooks import utcnow_ms
 from app.models.schema import DaemonConnection, DaemonSession, DaemonSessionTurn, Idea
 from app.services import daemon_turns
 from app.services.daemon_connection import is_effectively_online
-from app.services.daemon_pending import RESUME_TURN_PROMPT_TEXT
 from app.services.daemon_sessions import is_operation_trigger, turn_view
-from app.services.daemon_wake import MERGED_TURN_STATUS, validate_operation_payload
+from app.services.daemon_wake import validate_operation_payload
 
 MAX_SEQ_ATTEMPTS = 5
 
@@ -121,42 +120,6 @@ async def create_pending_turn(
     view = turn_view(fresh)
     daemon_turns.publish_transcript_event(company, session_uuid, view, trigger="turn_created")
     return view
-
-
-async def create_resume_turn(
-    session: AsyncSession, *, session_uuid: str, execution_uuid: str, resumed_from: str
-) -> dict[str, Any]:
-    """The `resume` continuation turn; older pending resume turns of the session are settled as `merged`."""
-    t = DaemonSessionTurn
-    superseded = list(
-        (
-            await session.execute(
-                select(t.uuid).where(t.sessionUuid == session_uuid, t.trigger == "resume", t.status == "pending")
-            )
-        )
-        .scalars()
-        .all()
-    )
-    company = (
-        await session.execute(select(DaemonSession.companyUuid).where(DaemonSession.uuid == session_uuid))
-    ).scalar_one_or_none()
-    if superseded:
-        await session.execute(
-            update(t).where(t.uuid.in_(superseded), t.status == "pending").values(status=MERGED_TURN_STATUS)
-        )
-        await session.commit()
-        if company:
-            for uuid_ in superseded:
-                merged = await daemon_turns._fresh_turn(session, uuid_)
-                if merged is not None:
-                    daemon_turns.publish_transcript_event(company, session_uuid, turn_view(merged))
-    return await create_pending_turn(
-        session_uuid=session_uuid,
-        session=session,
-        trigger="resume",
-        execution_uuid=execution_uuid,
-        prompt_text=RESUME_TURN_PROMPT_TEXT[resumed_from],
-    )
 
 
 class SessionUnboundError(Exception):

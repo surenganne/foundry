@@ -49,5 +49,5 @@ lives in `bin/resolve-spec-mode.sh` and the `## Spec Mode` SessionStart hook.
 ## Non-goals
 - No bidirectional (Foundry → local) pull; mirroring stays one-way, local → Foundry, and only for dated-folder docs.
 - No new `foundry spec` CLI, MCP tool, backend service, or DB schema change.
-- No propagation to the other plugin surfaces (Codex/Kiro/OpenClaw/Pi/dsh) in this pass — Claude Code plugin only.
+- No propagation to the other plugin surfaces (Codex/Kiro/dsh) in this pass — Claude Code plugin only.
 - No validation grammar — the format is intentionally unvalidated markdown.

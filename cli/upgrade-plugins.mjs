@@ -8,13 +8,11 @@ import { installClaude, installCodex, installCodexFamily, installKiro, readCodex
 import { CODEX_FAMILY } from "./codex-family.mjs";
 import { normalizeAssetBase } from "./init/file-template.mjs";
 import { runUpgradeCommand, sanitizeUpgradeOutput, upgradeFailure } from "./upgrade-process.mjs";
-import { probePiBackend, inspectPiSettings, managePiPackages } from "./init/pi-mcp-backend.mjs";
 
 const HOSTS = {
   claude: { binary: "claude", variable: "CLAUDE_CONFIG_DIR", dir: [".claude"] },
   codex: { binary: "codex", variable: "CODEX_HOME", dir: [".codex"] },
   kiro: { binary: "kiro-cli", variable: "KIRO_DIR", dir: [".kiro"] },
-  pi: { binary: "pi", variable: "PI_CODING_AGENT_DIR", dir: [".pi", "agent"] },
   // Literals must match CODEX_FAMILY.trae (binaries.posix[0] / homeEnv / homeDir) — asserted by test.
   trae: { binary: "traecli", variable: "TRAE_HOME", dir: [".trae"] },
 };
@@ -104,13 +102,6 @@ function readJson(path, io) {
   catch (e) { if (e.code === "ENOENT") return undefined; throw e; }
 }
 
-export function upgradePi(target, { run, fs: io = fs, cwd = process.cwd() }) {
-  const env = { ...target.env, PI_CODING_AGENT_DIR: target.destination };
-  const backend = probePiBackend({ run, env });
-  const scopes = inspectPiSettings({ env, cwd, readJson: (path) => readJson(path, io) });
-  return managePiPackages({ backend, scopes, run, env, update: true });
-}
-
 export async function upgradePlugins(deps = {}) {
   const io = deps.fs ?? fs, env = deps.env ?? process.env, platform = deps.platform ?? process.platform;
   const p = platform === "win32" ? win32 : posix;
@@ -148,11 +139,6 @@ export async function upgradePlugins(deps = {}) {
         if (!result.ok) failures.push(`${cmd} ${args.slice(0, 2).join(" ")}: ${upgradeFailure(result, { env: target.env })}`);
         return result;
       };
-      if (target.type === "pi") {
-        const result = upgradePi(target, { run, fs: io, cwd: deps.cwd });
-        results.push({ target: label, ...result, detail: safe([result.detail, ...failures].join("\n")) });
-        continue;
-      }
       const state = readHostInstallState(target.type, target.env, io);
       const install = (deps.installers ?? INSTALLERS)[target.type];
       const outcome = await install({

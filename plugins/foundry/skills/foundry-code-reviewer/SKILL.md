@@ -3,7 +3,7 @@ name: foundry-code-reviewer
 description: 'Read-only Foundry code-review gateway — the final ship-time review of an Idea''s aggregate code change (the whole feature across all its tasks, not one task). Fetches the Idea, its approved proposals, documents, proposal tasks and linked Quick Tasks via MCP, reviews the aggregate implementation, and posts a structured VERDICT comment on the Idea. Invoke with spawn_agent({items:[{type:"skill", path:"foundry:foundry-code-reviewer"}, {type:"text", text:"Review the code for idea <idea-uuid>. Round: N. Post VERDICT."}]}).'
 metadata:
   author: foundry
-  version: "0.24.1"
+  version: "0.0.1"
   category: project-management
   mcp_server: foundry
   short-description: Adversarial Foundry code-review gateway

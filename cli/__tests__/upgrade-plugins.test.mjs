@@ -26,88 +26,6 @@ function fixture(config, version = "1.0.2") {
   }));
   return { home, env: { HOME: home, PATH: "" }, configPath, run, write, resolveBinary: () => "/fake/host" };
 }
-function piSettings(f, packages, dir = join(f.home, ".pi", "agent")) {
-  f.write(join(dir, "settings.json"), { theme: "my-theme", packages });
-}
-
-describe("Pi package isolation", () => {
-  const foundry = "npm:@foundry/pi";
-  const adapter = "npm:pi-mcp-adapter@5.0.0";
-  const mutations = (context) => context.run.mock.calls.filter(([, args]) => !args.includes("--help") && !args.includes("--version")).map(([, args]) => args);
-  it.each(["0.99.0", "1.0.2"])("updates native Foundry alone on %s even with constrained adapters", async (version) => {
-    const context = fixture({ agents: [{ agentType: "pi" }] }, version);
-    piSettings(context, ["npm:pi-mcp-adapter@2.0.0", { source: foundry, extensions: ["safe.ts"] }, "npm:unrelated"]);
-    const path = join(context.home, ".pi", "agent", "settings.json");
-    const before = fs.readFileSync(path, "utf8");
-    expect((await upgradePlugins(context))[0]).toMatchObject({ complete: true, detail: expect.stringContaining("global pi-mcp-adapter replaces native MCP") });
-    expect(mutations(context)).toEqual([["update", "--extension", foundry, "--no-approve"]]);
-    expect(fs.readFileSync(path, "utf8")).toBe(before);
-  });
-  it.each(["0.84.4", "0.87.1"])("retains verified adapter compatibility pin on %s", async (version) => {
-    const context = fixture({ agents: [{ agentType: "pi" }] }, version);
-    piSettings(context, [{ source: adapter }, foundry]);
-    expect((await upgradePlugins(context))[0]).toMatchObject({ complete: true, detail: expect.stringContaining("compatibility pin") });
-    expect(mutations(context)).toEqual([["update", "--extension", foundry, "--no-approve"]]);
-  });
-  it.each(["0.0.1", "^5.0.0", "latest", "beta"])("preserves unverified adapter constraint %s, continues other eligible components", async (version) => {
-    const context = fixture({ agents: [{ agentType: "pi" }, { agentType: "claude-code" }] }, "0.87.1");
-    piSettings(context, [{ source: `npm:pi-mcp-adapter@${version}` }, foundry]);
-    const results = await upgradePlugins(context);
-    expect(results[0]).toMatchObject({ complete: false, changed: true, detail: expect.stringContaining("constraints/source") });
-    expect(results[1].complete).toBe(true);
-    expect(mutations(context).filter((args) => args.includes(foundry))).toEqual([["update", "--extension", foundry, "--no-approve"]]);
-  });
-  it.each(["0.0.1", "^0.1.0", "beta"])("preserves Foundry constraint %s without claiming latest refreshed", async (version) => {
-    const context = fixture({ agents: [{ agentType: "pi" }] });
-    piSettings(context, [{ source: `${foundry}@${version}` }]);
-    expect((await upgradePlugins(context))[0]).toMatchObject({ complete: false, changed: false, detail: expect.stringContaining("constraints preserved") });
-    expect(mutations(context)).toEqual([]);
-  });
-  it("allows Foundry latest while preserving object/filter entry and source", async () => {
-    const context = fixture({ agents: [{ agentType: "pi" }] });
-    piSettings(context, [{ source: `${foundry}@latest`, extensions: ["safe.ts"] }]);
-    expect((await upgradePlugins(context))[0].complete).toBe(true);
-    expect(mutations(context)).toEqual([["update", "--extension", `${foundry}@latest`, "--no-approve"]]);
-  });
-  it.each([["0.87.1", [adapter, foundry]], ["1.0.2", [foundry]], ["unknown", [foundry]]])("installs only eligible exact identities for %s", async (version, sources) => {
-    const context = fixture({ agents: [{ agentType: "pi" }] }, version);
-    piSettings(context, ["npm:unrelated-pi-mcp-adapter", "npm:@foundry/pi-extra"]);
-    expect((await upgradePlugins(context))[0].complete).toBe(version !== "unknown");
-    expect(mutations(context)).toEqual(sources.map((source) => ["install", source, "--no-approve"]));
-  });
-  it.each(["0.84.3", "2.0.0"])("runs no package commands for unsupported %s", async (version) => {
-    const context = fixture({ agents: [{ agentType: "pi" }] }, version);
-    expect((await upgradePlugins(context))[0]).toMatchObject({ complete: false, changed: false });
-    expect(context.run.mock.calls.map(([, args]) => args)).toEqual([["--version"]]);
-  });
-  it("keeps current-project diagnostics while package commands use isolated scratch cwd", async () => {
-    const context = fixture({ agents: [{ agentType: "pi" }] });
-    context.cwd = join(context.home, "project");
-    context.write(join(context.cwd, ".pi", "settings.json"), { packages: [{ source: adapter }], extensions: ["-builtin:mcp"] });
-    const result = (await upgradePlugins(context))[0];
-    expect(result.detail).toMatch(/current-project pi-mcp-adapter.*-builtin:mcp in current-project/);
-    expect(context.run.mock.calls.every(([, , options]) => options.cwd !== context.cwd)).toBe(true);
-  });
-  it("reports unsupported targeting and actual failures without fallback or secrets", async () => {
-    const context = fixture({ agents: [{ agentType: "pi" }] });
-    piSettings(context, [foundry]);
-    context.run.mockImplementation((cmd, args) => ({ ok: true, stdout: args.includes("--version") ? "1.0.2" : "--extensions" }));
-    expect((await upgradePlugins(context))[0]).toMatchObject({ complete: false, changed: false });
-    expect(mutations(context)).toEqual([]);
-    context.run.mockImplementation((cmd, args) => args.includes("--extension") ? { ok: false, stderr: "fnd_SECRET", code: 1 }
-      : { ok: true, stdout: args.includes("--version") ? "1.0.2" : "--extension <source> --no-approve" });
-    const result = (await upgradePlugins(context))[0];
-    expect(result).toMatchObject({ complete: false, changed: true });
-    expect(result.detail).not.toContain("fnd_SECRET");
-  });
-  it("refuses malformed global settings without package commands", async () => {
-    const context = fixture({ agents: [{ agentType: "pi" }] });
-    context.write(join(context.home, ".pi", "agent", "settings.json"), "{bad");
-    expect((await upgradePlugins(context))[0]).toMatchObject({ complete: false, changed: false, detail: expect.stringContaining("uncertain") });
-    expect(mutations(context)).toEqual([]);
-  });
-});
-
 describe("configured plugin synchronization", () => {
   it.each([undefined, {}, { agents: [] }])("missing/empty config is a successful no-op: %j", async (config) => {
     const f = fixture(config);
@@ -163,18 +81,18 @@ describe("configured plugin synchronization", () => {
     const f = fixture(), other = join(f.home, "alias");
     fs.symlinkSync(f.home, other, "dir");
     const plan = planPluginTargets({ agents: [
-      { agentType: "pi", env: { HOME: f.home } },
-      { agentType: "pi", env: { HOME: other } },
+      { agentType: "claude-code", env: { HOME: f.home } },
+      { agentType: "claude-code", env: { HOME: other } },
     ] }, f);
     expect(plan.targets).toHaveLength(1);
   });
   it("uses legacy flat environment and explicit top-level type defaults", async () => {
     const f = fixture();
-    const piDir = join(f.home, "legacy pi");
-    f.write(f.configPath, { agent: "pi", env: { PI_CODING_AGENT_DIR: piDir, PATH: "/configured/bin" }, args: ["--model", "irrelevant"] });
+    const codexDir = join(f.home, "legacy codex");
+    f.write(f.configPath, { agent: "codex", env: { CODEX_HOME: codexDir, PATH: "/configured/bin" }, args: ["--model", "irrelevant"] });
     expect((await upgradePlugins(f))[0].complete).toBe(true);
     for (const [, args, opts] of f.run.mock.calls) {
-      expect(opts.env.PI_CODING_AGENT_DIR).toBe(piDir);
+      expect(opts.env.CODEX_HOME).toBe(codexDir);
       expect(opts.env.PATH).toBe("/configured/bin");
       expect(args).not.toContain("--model");
     }
@@ -182,21 +100,22 @@ describe("configured plugin synchronization", () => {
   });
   it("finds a host available only in the configured PATH; missing hosts never mutate", async () => {
     const f = fixture(), bin = join(f.home, "bin");
-    f.write(join(bin, "pi"), "# fixture executable\n");
+    f.write(join(bin, "codex"), "# fixture executable\n");
     f.write(f.configPath, { agents: [
-      { agentType: "pi", env: { PATH: bin } },
-      { agentType: "codex", env: { PATH: join(f.home, "absent") } },
+      { agentType: "codex", env: { PATH: bin } },
+      { agentType: "kiro", env: { PATH: join(f.home, "absent") } },
     ] });
     delete f.resolveBinary; // exercise real path lookup, fake command execution
     const r = await upgradePlugins(f);
-    expect(r.map((x) => x.complete)).toEqual([true, false]);
-    expect(f.run.mock.calls.every(([cmd]) => cmd === "pi")).toBe(true);
+    expect(r.find((x) => x.target.startsWith("codex")).complete).toBe(true);
+    expect(r.filter((x) => !x.complete)).toHaveLength(1); // the kiro record: host missing from its PATH
+    expect(f.run.mock.calls.every(([cmd]) => cmd === "codex")).toBe(true);
   });
   it("validates per-record environment before binary lookup and continues later records", async () => {
     const f = fixture({ agents: [
-      { agentType: "pi", env: { HOME: 9 } },
-      { agentType: "pi", env: { FOUNDRY_API_KEY: "fnd_SECRET" } },
-      { agentType: "pi" },
+      { agentType: "claude-code", env: { HOME: 9 } },
+      { agentType: "claude-code", env: { FOUNDRY_API_KEY: "fnd_SECRET" } },
+      { agentType: "claude-code" },
     ] });
     const r = await upgradePlugins(f);
     expect(r.map((x) => x.complete)).toEqual([false, false, true]);
@@ -224,7 +143,7 @@ describe("configured plugin synchronization", () => {
     expect(f.run).not.toHaveBeenCalled();
   });
   it("continues after a failed plugin without exposing raw diagnostics", async () => {
-    const f = fixture({ agents: [{ agentType: "claude" }, { agentType: "pi" }] });
+    const f = fixture({ agents: [{ agentType: "claude" }, { agentType: "codex" }] });
     const ok = f.run.getMockImplementation();
     f.run.mockImplementation((cmd, args) => cmd === "claude" ? { ok: false, stderr: "fnd_SECRET" } : ok(cmd, args));
     const r = await upgradePlugins(f);
@@ -232,7 +151,7 @@ describe("configured plugin synchronization", () => {
     expect(JSON.stringify(r)).not.toContain("fnd_SECRET");
   });
   it("reports installer context, stderr and exit status with credential redaction", async () => {
-    const f = fixture({ agents: [{ agentType: "claude" }, { agentType: "pi" }] });
+    const f = fixture({ agents: [{ agentType: "claude" }, { agentType: "codex" }] });
     const ok = f.run.getMockImplementation();
     f.run.mockImplementation((cmd, args) => cmd === "claude"
       ? { ok: false, code: 17, stderr: "EACCES registry unavailable; token=private-secret" }

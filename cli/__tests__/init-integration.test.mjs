@@ -143,19 +143,16 @@ describe("foundry agents add — end-to-end (real registry, injected collaborato
     // + a temp KIRO_DIR keep it hermetic (no network, no real ~/.kiro touch).
     const kiroDir = join(mkdtempSync(join(tmpdir(), "init-int-")), ".kiro");
 
-    // kiro (→ kiro, wakeable) installs its .kiro/ file template; pi (→ pi, wakeable)
-    // now runs the real `installPi` adapter (task D flipped it from guided). Here pi
-    // is NOT on PATH (binaryOnPath:()=>false), so installPi degrades gracefully to
-    // UNSUPPORTED (surfacing the manual `pi install npm:…` command) and runs no CLI
-    // — deterministic + hermetic regardless of whether the build host has pi.
+    // kiro (→ kiro, wakeable) installs its .kiro/ file template; opencode (→ offline)
+    // runs its installer through a faked command runner and a temp OPENCODE_CONFIG_DIR
+    // — deterministic + hermetic regardless of whether the build host has opencode.
     const code = await runInit(
-      ["--agents", "kiro,pi", "--url", "https://c", "--api-key", "fnd_kiro", "--yes"],
+      ["--agents", "kiro,opencode", "--url", "https://c", "--api-key", "fnd_kiro", "--yes"],
       {
         io,
         version: "9.9.9",
-        // pi (selected) → credential-seed writes the env-referenced ~/.pi/agent/mcp.json;
-        // point PI_CODING_AGENT_DIR at a temp dir so this test NEVER touches the real one.
-        env: { ...process.env, KIRO_DIR: kiroDir, PI_CODING_AGENT_DIR: mkdtempSync(join(tmpdir(), "init-pi-")) },
+        // point OPENCODE_CONFIG_DIR at a temp dir so this test NEVER touches the real one.
+        env: { ...process.env, KIRO_DIR: kiroDir, OPENCODE_CONFIG_DIR: mkdtempSync(join(tmpdir(), "init-opencode-")) },
         detectAgents, // real
         orderedSteps, // real: [credential-seed(10), plugin-install(20), daemon-setup(30)]
         getAdapter, // real
@@ -167,10 +164,10 @@ describe("foundry agents add — end-to-end (real registry, injected collaborato
           },
           writeLogin: () => { credWrites += 1; },
           fetch: fakeKiroFetch(), // kiro's file-template download (hermetic)
-          // pi absent → installPi degrades gracefully (no `pi install` executed).
+          run: () => ({ ok: true, stdout: "" }),
           binaryOnPath: () => false,
-          // pi's own key; "n" to the per-agent daemon-waking prompt (kiro NOT opted in).
-          promptFn: async (q) => (String(q).includes("daemon waking") ? "n" : "fnd_pi"),
+          // opencode's own key; "n" to the per-agent daemon-waking prompt (kiro NOT opted in).
+          promptFn: async (q) => (String(q).includes("daemon waking") ? "n" : "fnd_opencode"),
           // daemon-setup reads the agents[] credential-seed just wrote (the fake append
           // accumulates into `appended`) to decide if anything will be woken.
           readJson: () => ({ agents: appended }),
@@ -185,48 +182,47 @@ describe("foundry agents add — end-to-end (real registry, injected collaborato
     expect(code).toBe(0);
     const text = io.lines.join("\n");
     // credential-seed captured a DISTINCT key per agent, each tagged with its mapped
-    // agentType (kiro and pi are both wakeable now → "kiro" / "pi").
+    // agentType (kiro is wakeable → "kiro"; opencode is not → "offline").
     expect(appended.map((a) => [a.apiKey, a.agentType])).toEqual([
       ["fnd_kiro", "kiro"],
-      ["fnd_pi", "pi"],
+      ["fnd_opencode", "offline"],
     ]);
-    // daemon-wake DEFAULTS OFF: both wakeable agents were answered "n" at the
-    // per-agent daemon-waking prompt → daemonWake:false on each.
+    // daemon-wake DEFAULTS OFF: the wakeable agent was answered "n" at the
+    // per-agent daemon-waking prompt → daemonWake:false.
     expect(appended[0].daemonWake).toBe(false);
-    expect(appended[1].daemonWake).toBe(false);
+    expect(appended[1]).not.toHaveProperty("daemonWake");
     // Flat top-level creds are DEPRECATED — credential-seed never writes them.
     expect(credWrites).toBe(0);
     expect(text).toContain("kiro: seeded");
-    expect(text).toContain("pi: seeded");
+    expect(text).toContain("opencode: seeded");
     // Completion prints a FOUNDRY_AGENT_PROFILE export hint per configured agent
-    // (faked identities u-fnd_kiro / u-fnd_pi), so an interactive shell can act as
+    // (faked identities u-fnd_kiro / u-fnd_opencode), so an interactive shell can act as
     // one without exporting its API key.
     expect(text).toContain('export FOUNDRY_AGENT_PROFILE="u-fnd_kiro"');
-    expect(text).toContain('export FOUNDRY_AGENT_PROFILE="u-fnd_pi"');
+    expect(text).toContain('export FOUNDRY_AGENT_PROFILE="u-fnd_opencode"');
     // plugin-install ran per selected agent: kiro installed its .kiro/ file
-    // template (fetched + written into the temp KIRO_DIR); pi (binary absent)
-    // degraded to unsupported with the manual `pi install npm:…` command.
+    // template (fetched + written into the temp KIRO_DIR); opencode ran its
+    // (faked) plugin install.
     expect(text).toContain("kiro: installed");
-    expect(text).toContain("pi: unsupported");
+    expect(text).toContain("opencode: installed");
     expect(existsSync(join(kiroDir, "agents", "foundry.json"))).toBe(true);
-    // daemon-setup: nothing will be woken (neither kiro nor pi opted in) → skip.
+    // daemon-setup: nothing will be woken (kiro not opted in, opencode offline) → skip.
     expect(text).toContain("no agent enabled for daemon waking");
     // summary + next-step hint
     expect(text).toContain("Summary");
     expect(text).toContain("Next:");
   });
 
-  it("broadened set (claude,dsh,openclaw,kiro,pi) — install outcomes, agentType mapping, failure isolation, no daemon re-prompt", async () => {
+  it("broadened set (claude,dsh,opencode,kiro) — install outcomes, agentType mapping, failure isolation, no daemon re-prompt", async () => {
     // Drives the FULL broadened selection with claude INCLUDED so the
     // claude→claude-code agentType rename is exercised (not just same-name
-    // backends). openclaw's plugin install is forced to FAIL (its --version passes
-    // the host-floor, its install command does not) to prove per-agent isolation:
-    // kiro (processed AFTER it) and pi still run. All CLIs/fetch/prompts are faked.
+    // backends). opencode's plugin install is forced to FAIL to prove per-agent
+    // isolation: kiro (processed AFTER it) still runs. All CLIs/fetch/prompts are faked.
     const lines = [];
     const io = { log: (m) => lines.push(String(m)), isTTY: true, ask: async () => "", lines };
     const kiroDir = join(mkdtempSync(join(tmpdir(), "init-int-")), ".kiro");
     const dshHome = mkdtempSync(join(tmpdir(), "init-dsh-"));
-    const openclawDir = mkdtempSync(join(tmpdir(), "init-ocw-"));
+    const opencodeDir = mkdtempSync(join(tmpdir(), "init-ocw-"));
     // claude is in the selection, so the credential-seed step writes the user-global
     // Claude Code settings.json env. Point CLAUDE_CONFIG_DIR at a temp dir so this test
     // NEVER touches the developer's real ~/.claude/settings.json.
@@ -237,20 +233,17 @@ describe("foundry agents add — end-to-end (real registry, injected collaborato
     let agentPassedToDaemon; // captures the backend daemon-setup derived (no re-prompt)
     let daemonResolveAgentCalls = 0;
 
-    // One shared command runner for every installer. openclaw's INSTALL fails
-    // (version probe passes); everything else succeeds.
+    // One shared command runner for every installer. opencode's INSTALL fails;
+    // everything else succeeds.
     const run = (cmd, args = []) => {
-      if (cmd === "pi" && args[0] === "--version") return { ok: true, stdout: "1.0.2" };
-      if (cmd === "pi" && args.includes("--help")) return { ok: true, stdout: "--extension <source> --no-approve" };
-      if (cmd === "openclaw" && args[0] === "--version") return { ok: true, stdout: "openclaw 2026.9.9" };
-      if (cmd === "openclaw" && args[0] === "plugins" && args[1] === "install") {
-        return { ok: false, stderr: "simulated openclaw install failure" };
+      if (cmd === "opencode" && args[0] === "plugin") {
+        return { ok: false, stderr: "simulated opencode install failure" };
       }
       return { ok: true, stdout: "" };
     };
 
     const code = await runInit(
-      ["--agents", "claude,dsh,openclaw,kiro,pi", "--daemon-wake-all", "--url", "https://c", "--api-key", "fnd_claude", "--yes"],
+      ["--agents", "claude,dsh,opencode,kiro", "--daemon-wake-all", "--url", "https://c", "--api-key", "fnd_claude", "--yes"],
       {
         io,
         version: "9.9.9",
@@ -259,10 +252,8 @@ describe("foundry agents add — end-to-end (real registry, injected collaborato
           KIRO_DIR: kiroDir,
           DSH_HOME: dshHome,
           FOUNDRY_DSH_PROFILE: "default",
-          OPENCLAW_CONFIG_DIR: openclawDir,
+          OPENCODE_CONFIG_DIR: opencodeDir,
           CLAUDE_CONFIG_DIR: claudeCfgDir, // isolate the real ~/.claude/settings.json write
-          // pi → credential-seed writes the env-referenced ~/.pi/agent/mcp.json; temp-isolate it.
-          PI_CODING_AGENT_DIR: mkdtempSync(join(tmpdir(), "init-pi-")),
         },
         detectAgents, // real
         orderedSteps, // real
@@ -301,42 +292,37 @@ describe("foundry agents add — end-to-end (real registry, injected collaborato
 
     const text = io.lines.join("\n");
 
-    // Exit 1: openclaw's plugin install FAILED (the only FAILED outcome; pi installs
-    // fine now via `pi install npm:…` — binaryOnPath:()=>true + the shared ok runner).
+    // Exit 1: opencode's plugin install FAILED (the only FAILED outcome).
     expect(code).toBe(1);
 
     // agentType written per agent — the load-bearing mapping, incl. claude→claude-code
-    // (explicit rename) and opencode/openclaw/dsh→offline (kiro and pi are wakeable).
+    // (explicit rename) and opencode/dsh→offline (kiro is wakeable).
     expect(appended.map((a) => a.agentType)).toEqual([
       "claude-code", // claude — the rename actually exercised
       "offline", // dsh (de-advertised)
-      "offline", // openclaw
+      "offline", // opencode
       "kiro", // kiro (wakeable)
-      "pi", // pi (wakeable — add-daemon-pi-backend)
     ]);
-    expect(appended).toHaveLength(5);
+    expect(appended).toHaveLength(4);
     // --daemon-wake-all opted the wakeable agents in (daemonWake:true); offline agents
     // get no daemonWake field.
     expect(appended[0].daemonWake).toBe(true); // claude
     expect(appended[3].daemonWake).toBe(true); // kiro
-    expect(appended[4].daemonWake).toBe(true); // pi (wakeable)
     expect(appended[1]).not.toHaveProperty("daemonWake"); // dsh → offline
-    expect(appended[2]).not.toHaveProperty("daemonWake"); // openclaw → offline
+    expect(appended[2]).not.toHaveProperty("daemonWake"); // opencode → offline
 
-    // Per-agent install outcomes, and per-agent failure isolation: openclaw FAILED,
-    // yet dsh (before it) AND kiro/pi (after it) all produced their own outcome.
+    // Per-agent install outcomes, and per-agent failure isolation: opencode FAILED,
+    // yet dsh (before it) AND kiro (after it) both produced their own outcome.
     expect(text).toMatch(/claude: (installed|repaired|skipped)/); // clean HOME → installed
     expect(text).toContain("dsh: installed");
-    expect(text).toContain("openclaw: failed");
+    expect(text).toContain("opencode: failed");
     expect(text).toContain("kiro: installed");
-    expect(text).toContain("pi: installed"); // `pi install npm:@foundry/pi`
 
-    // supported flips: real installers (dsh/openclaw/kiro/pi) all true now.
+    // supported flips: real installers (dsh/opencode/kiro) all true now.
     const supportedOf = (id) => getAdapter(id).readInstallState({ env: {}, home: "/nonexistent-xyz" }).supported;
     expect(supportedOf("dsh")).toBe(true);
-    expect(supportedOf("openclaw")).toBe(true);
+    expect(supportedOf("opencode")).toBe(true);
     expect(supportedOf("kiro")).toBe(true);
-    expect(supportedOf("pi")).toBe(true);
 
     // daemon-setup did NOT re-prompt the backend AND did NOT write the deprecated
     // top-level cwds/agent: with an init selection, per-agent cwds + agentType are
@@ -347,14 +333,13 @@ describe("foundry agents add — end-to-end (real registry, injected collaborato
     expect(text).toContain("--daemon-autostart");
   });
 
-  it("no-agent-opted-in selection (opencode,pi) skips the daemon auto-start prompt", async () => {
-    // opencode is offline and pi is wakeable but NOT opted into daemon-waking (its
+  it("no-agent-opted-in selection (opencode,kiro) skips the daemon auto-start prompt", async () => {
+    // opencode is offline and kiro is wakeable but NOT opted into daemon-waking (its
     // per-agent prompt is answered no) → daemon-setup persists the agents[] entries
     // but SKIPS both the backend resolve/menu and the auto-start prompt (even on a
     // TTY, no --yes), because NOTHING is enabled for waking. opencode installs
-    // (offline classification is orthogonal to whether its plugin installs); pi runs
-    // the real installPi adapter but is not on PATH here (binaryOnPath:()=>false), so
-    // it degrades gracefully to unsupported.
+    // (offline classification is orthogonal to whether its plugin installs); kiro
+    // installs its .kiro/ file template from a faked fetch into a temp KIRO_DIR.
     const lines = [];
     let askedAutostart = false;
     const io = {
@@ -371,13 +356,12 @@ describe("foundry agents add — end-to-end (real registry, injected collaborato
     let daemonResolveAgentCalls = 0;
 
     const code = await runInit(
-      ["--agents", "opencode,pi", "--url", "https://c", "--api-key", "fnd_oc"],
+      ["--agents", "opencode,kiro", "--url", "https://c", "--api-key", "fnd_oc"],
       {
         io,
         version: "9.9.9",
-        // pi (selected) → credential-seed writes the env-referenced ~/.pi/agent/mcp.json;
-        // point PI_CODING_AGENT_DIR at a temp dir so this test NEVER touches the real one.
-        env: { ...process.env, OPENCODE_CONFIG_DIR: opencodeDir, PI_CODING_AGENT_DIR: mkdtempSync(join(tmpdir(), "init-pi-")) },
+        // point KIRO_DIR at a temp dir so this test NEVER touches the real ~/.kiro.
+        env: { ...process.env, OPENCODE_CONFIG_DIR: opencodeDir, KIRO_DIR: join(mkdtempSync(join(tmpdir(), "init-kiro-")), ".kiro") },
         detectAgents,
         orderedSteps,
         getAdapter,
@@ -389,9 +373,9 @@ describe("foundry agents add — end-to-end (real registry, injected collaborato
             return { ok: true, path: "/x/daemon.json", agents: appended, index: appended.length - 1 };
           },
           writeLogin: () => {},
-          promptFn: async () => "fnd_pi",
+          promptFn: async () => "fnd_kiro",
           run: () => ({ ok: true, stdout: "" }),
-          binaryOnPath: () => false, // pi absent → installPi degrades gracefully
+          fetch: fakeKiroFetch(),
           readJson: () => ({ agents: appended }),
           resolveInstallCwds: async () => ({ cwds: ["/a"] }),
           resolveInstallAgent: async (flags) => {
@@ -405,15 +389,15 @@ describe("foundry agents add — end-to-end (real registry, injected collaborato
     );
 
     const text = io.lines.join("\n");
-    // opencode installed + pi unsupported → no FAILED outcome → exit 0.
+    // opencode + kiro installed → no FAILED outcome → exit 0.
     expect(code).toBe(0);
     // opencode → offline (parked for the `foundry mcp` proxy, no daemonWake field);
-    // pi → pi (wakeable) but not opted in → daemonWake:false.
-    expect(appended.map((a) => a.agentType)).toEqual(["offline", "pi"]);
+    // kiro (wakeable) but not opted in → daemonWake:false.
+    expect(appended.map((a) => a.agentType)).toEqual(["offline", "kiro"]);
     expect(appended[0]).not.toHaveProperty("daemonWake"); // opencode offline
-    expect(appended[1].daemonWake).toBe(false); // pi wakeable, not opted in
+    expect(appended[1].daemonWake).toBe(false); // kiro wakeable, not opted in
     expect(text).toContain("opencode: installed");
-    expect(text).toContain("pi: unsupported"); // pi binary absent → graceful degrade
+    expect(text).toContain("kiro: installed");
     // The auto-start gate: nothing will be woken → no backend resolve, no prompt.
     expect(text).toContain("no agent enabled for daemon waking");
     expect(daemonResolveAgentCalls).toBe(0);

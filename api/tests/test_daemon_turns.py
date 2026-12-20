@@ -6,7 +6,7 @@ import uuid
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import select, update
+from sqlalchemy import select
 
 from app.auth.context import AgentAuthContext, UserAuthContext
 from app.core.event_bus import control_event_name, event_bus
@@ -442,31 +442,3 @@ async def test_report_interrupt_and_resume(session_factory: SF) -> None:
         off()
     assert commands[-1]["command"] == "resume" and commands[-1]["resumeReason"] == "crash"
     assert "turnUuid" not in commands[-1]  # claude clients do not use resume turns
-
-
-async def test_resume_creates_turn_for_hermes(session_factory: SF) -> None:
-    sf = session_factory
-    world, ds = await _seed(sf, runtimeCwd="/repo")
-    ex = _exec(world, sessionId="s", status="interrupted", interruptedReason="user")
-    old = _turn(ds, 1, "resume", "Resumed after an interrupt.")
-    async with sf() as s, s.begin():
-        s.add_all([ex, old])
-        await s.execute(update(DaemonConnection).where(DaemonConnection.uuid == world.conn).values(clientType="hermes"))
-    c, who = await _pending_client(sf, world)
-    who["auth"] = UserAuthContext(company_uuid=world.company, actor_uuid=world.owner)
-    commands: list[dict[str, Any]] = []
-    off = event_bus.on(control_event_name(world.conn), commands.append)
-    try:
-        async with c:
-            body = {"connectionUuid": world.conn, "entityType": "task", "entityUuid": "t1", "sessionId": "s"}
-            res = await c.post("/api/daemon/resume", json=body)
-            assert res.status_code == 200
-    finally:
-        off()
-    assert (await _row(sf, DaemonSessionTurn, old.uuid)).status == "merged"  # superseded
-    async with sf() as s:
-        turns = (await s.execute(select(DaemonSessionTurn).where(DaemonSessionTurn.sessionUuid == ds.uuid))).scalars()
-        new = [t for t in turns if t.status == "pending"]
-    assert len(new) == 1 and new[0].seq == 2 and new[0].executionUuid == ex.uuid
-    assert new[0].promptText == "Resumed after an interrupt."
-    assert commands[-1]["turnUuid"] == new[0].uuid and commands[-1]["runtimeCwd"] == "/repo"

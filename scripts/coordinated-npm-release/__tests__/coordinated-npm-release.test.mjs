@@ -36,18 +36,6 @@ const packageDefinitions = [
     ],
   },
   {
-    label: "OpenClaw plugin",
-    directory: "packages/openclaw-plugin",
-    packageName: "@foundry/openclaw-plugin",
-    requiredFiles: [
-      "package.json",
-      "dist/index.js",
-      "src/index.ts",
-      "openclaw.plugin.json",
-      "README.md",
-    ],
-  },
-  {
     label: "dsh plugin",
     directory: "packages/foundry-dsh",
     packageName: "@foundry/dsh",
@@ -59,18 +47,6 @@ const packageDefinitions = [
       "dist/persona.mjs",
       "dist/persona.d.ts",
       "cordis.patch.yml",
-      "README.md",
-    ],
-  },
-  {
-    label: "foundry-pi plugin",
-    directory: "packages/foundry-pi",
-    packageName: "@foundry/pi",
-    requiredFiles: [
-      "package.json",
-      "extensions/foundry.ts",
-      "skills/foundry/SKILL.md",
-      "agents/foundry-task-reviewer.md",
       "README.md",
     ],
   },
@@ -87,18 +63,6 @@ const expectedLifecycleCommands = {
     packageCommands: [],
     postPackCheck: "foundry-cli-smoke",
   },
-  "@foundry/openclaw-plugin": {
-    installCommands: [
-      "npm ci --ignore-scripts --no-audit --no-fund",
-    ],
-    checkCommands: ["npm run clean", "npm run typecheck", "npm run test"],
-    buildCommands: ["npm run build"],
-    packageCommands: [
-      "test -f dist/index.js",
-      "grep -F 'id: \"foundry-openclaw-plugin\"' dist/index.js",
-    ],
-    postPackCheck: "openclaw-plugin",
-  },
   "@foundry/dsh": {
     installCommands: ["pnpm install --frozen-lockfile"],
     checkCommands: [
@@ -109,13 +73,6 @@ const expectedLifecycleCommands = {
     ],
     buildCommands: ["pnpm build"],
     packageCommands: ["pnpm run check:package", "pnpm run check:pack"],
-    postPackCheck: "none",
-  },
-  "@foundry/pi": {
-    installCommands: ["pnpm install --frozen-lockfile"],
-    checkCommands: ["pnpm run check:package"],
-    buildCommands: [],
-    packageCommands: ["pnpm run check:pack"],
     postPackCheck: "none",
   },
 };
@@ -151,10 +108,7 @@ async function createFixture(t, { failPrepareFor } = {}) {
         ),
       ),
       forbiddenPatterns: ["(^|/)forbidden-secret[.]txt$"],
-      postPackCheck:
-        entry.packageName === "@foundry/openclaw-plugin"
-          ? "openclaw-plugin"
-          : "none",
+      postPackCheck: "none",
     })),
   };
   await writeJson(resolve(scripts, "manifest.json"), manifest);
@@ -170,10 +124,7 @@ async function createFixture(t, { failPrepareFor } = {}) {
     for (const file of files) {
       const path = resolve(packageRoot, file);
       await mkdir(dirname(path), { recursive: true });
-      const content =
-        file === "dist/index.js"
-          ? 'export default { id: "foundry-openclaw-plugin" };\n'
-          : `${definition.packageName}: ${file}\n`;
+      const content = `${definition.packageName}: ${file}\n`;
       await writeFile(path, content);
     }
     await writeFile(
@@ -233,9 +184,7 @@ const spec = args[1] ?? "";
 const packageName = spec.slice(0, spec.lastIndexOf("@"));
 const index = [
   "foundry",
-  "@foundry/openclaw-plugin",
   "@foundry/dsh",
-  "@foundry/pi",
 ].indexOf(packageName);
 
 if (args.join(" ") === "config get registry") {
@@ -254,7 +203,7 @@ if (args.join(" ") === "config get registry") {
     process.exitCode = 1;
   }
 } else if (args[0] === "publish") {
-  if (scenario === "publish-fail-second" && args[1].includes("foundry-openclaw-plugin")) {
+  if (scenario === "publish-fail-second" && args[1].includes("foundry-dsh")) {
     console.error("mock publish rejected");
     process.exitCode = 1;
   }
@@ -358,7 +307,7 @@ test("standard CI runs the coordinated package-contract suite", async () => {
 
 test("name and version drift fail before any package command or artifact", async (t) => {
   for (const drift of [
-    { directory: "packages/openclaw-plugin", field: "name", value: "@example/wrong" },
+    { directory: "packages/foundry-dsh", field: "name", value: "@example/wrong" },
     { directory: "packages/foundry-dsh", field: "version", value: "0.17.1" },
   ]) {
     await t.test(`${drift.field} drift`, async (t) => {
@@ -382,7 +331,7 @@ test("name and version drift fail before any package command or artifact", async
 
 test("a late prepare failure leaves no publish handoff and audits unattempted state", async (t) => {
   const root = await createFixture(t, {
-    failPrepareFor: "@foundry/pi",
+    failPrepareFor: "@foundry/dsh",
   });
   const summary = resolve(root, "summary.md");
   const result = runScript(root, "prepare.mjs", [releaseTag], {
@@ -402,14 +351,14 @@ test("a late prepare failure leaves no publish handoff and audits unattempted st
     ),
   ];
   assert.deepEqual(attemptedPackages, packageDefinitions.map(({ packageName }) => packageName));
-  assert.match(await readFile(summary, "utf8"), /foundry-pi` \| prepare-failed/);
+  assert.match(await readFile(summary, "utf8"), /foundry-dsh` \| prepare-failed/);
 
   const publish = runScript(root, "publish.mjs", [releaseTag]);
   assert.equal(publish.status, 1);
   assert.doesNotMatch(`${publish.stdout}\n${publish.stderr}`, /\$ npm publish/);
 });
 
-test("real npm pack prepares all four contract-shaped tarballs in fixed order", async (t) => {
+test("real npm pack prepares all contract-shaped tarballs in fixed order", async (t) => {
   const root = await prepareFixture(t);
   const lifecycleLog = (await readFile(resolve(root, "prepare.log"), "utf8"))
     .trim()
@@ -480,8 +429,8 @@ test("an existing version is skipped without attestation queries and remaining u
   const { result, calls, summary } = await runPublish(root, "first-published");
   assert.equal(result.status, 0, result.stderr);
   const publishes = calls.filter(({ args }) => args[0] === "publish");
-  assert.equal(publishes.length, 3);
-  assert.ok(publishes[0].args[1].includes("foundry-openclaw-plugin"));
+  assert.equal(publishes.length, 1);
+  assert.ok(publishes[0].args[1].includes("foundry-dsh"));
   assert.equal(
     calls.filter(
       ({ args }) =>
@@ -491,10 +440,10 @@ test("an existing version is skipped without attestation queries and remaining u
     0,
   );
   assert.match(summary, /@foundry-aidlc\/foundry` \| skipped-already-published/);
-  assert.match(summary, /foundry-openclaw-plugin` \| accepted-by-npm/);
+  assert.match(summary, /foundry-dsh` \| accepted-by-npm/);
 });
 
-test("a completed release rerun skips all four versions without uploads or metadata waits", async (t) => {
+test("a completed release rerun skips all versions without uploads or metadata waits", async (t) => {
   const root = await prepareFixture(t);
   const { result, calls, summary } = await runPublish(root, "all-published");
   assert.equal(result.status, 0, result.stderr);
@@ -503,7 +452,7 @@ test("a completed release rerun skips all four versions without uploads or metad
     calls.filter(({ args }) => args[2] === "dist.attestations").length,
     0,
   );
-  assert.equal(summary.match(/\| skipped-already-published/g)?.length, 4);
+  assert.equal(summary.match(/\| skipped-already-published/g)?.length, 2);
 });
 
 test("registry lookup errors stop later uploads and mark failed/not-attempted", async (t) => {
@@ -513,8 +462,7 @@ test("registry lookup errors stop later uploads and mark failed/not-attempted", 
   assert.match(result.stderr, /Unable to determine/);
   assert.equal(calls.filter(({ args }) => args[0] === "publish").length, 1);
   assert.match(summary, /@foundry-aidlc\/foundry` \| accepted-by-npm/);
-  assert.match(summary, /foundry-openclaw-plugin` \| failed/);
-  assert.match(summary, /foundry-dsh` \| not-attempted/);
+  assert.match(summary, /foundry-dsh` \| failed/);
 });
 
 test("publish failures stop later uploads and mark failed/not-attempted", async (t) => {
@@ -524,8 +472,7 @@ test("publish failures stop later uploads and mark failed/not-attempted", async 
   assert.match(result.stderr, /publish failed/);
   assert.equal(calls.filter(({ args }) => args[0] === "publish").length, 2);
   assert.match(summary, /@foundry-aidlc\/foundry` \| accepted-by-npm/);
-  assert.match(summary, /foundry-openclaw-plugin` \| failed/);
-  assert.match(summary, /foundry-dsh` \| not-attempted/);
+  assert.match(summary, /foundry-dsh` \| failed/);
 });
 
 test("a scope registry redirected off npmjs fails before any upload", async (t) => {
@@ -539,7 +486,6 @@ test("a scope registry redirected off npmjs fails before any upload", async (t) 
   assert.equal(calls.filter(({ args }) => args[0] === "publish").length, 0);
   assert.equal(calls.filter(({ args }) => args[2] === "version").length, 0);
   assert.match(summary, /@foundry-aidlc\/foundry` \| failed/);
-  assert.match(summary, /foundry-openclaw-plugin` \| not-attempted/);
   assert.match(summary, /foundry-dsh` \| not-attempted/);
 });
 

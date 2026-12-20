@@ -10,7 +10,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.project_agent_cwds import _js_type
@@ -18,6 +18,7 @@ from app.auth.context import AgentAuthContext, AuthContext, UserAuthContext
 from app.auth.dependencies import SessionDep, require_auth
 from app.core.request import parse_json_body
 from app.core.response import errors, success
+from app.models.hooks import utcnow_ms
 from app.models.schema import Agent, DaemonConnection, DaemonExecution, DaemonSession
 from app.services import (
     daemon_connection,
@@ -25,7 +26,6 @@ from app.services import (
     daemon_pending,
     daemon_sessions,
     daemon_transcript,
-    daemon_turn_create,
     daemon_turns,
     daemon_wake,
 )
@@ -34,7 +34,6 @@ from app.services.notifications import resolve_resource_orchestrator
 router = APIRouter()
 AuthDep = Annotated[AuthContext, Depends(require_auth)]
 
-RESUME_TURN_CLIENT_TYPES = frozenset({"hermes"})
 _ISO_OFFSET = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$")
 
 
@@ -73,10 +72,15 @@ async def connection_heartbeat(request: Request, session: SessionDep, auth: Auth
         connected_at = _parse_iso_offset(connected)
         if connected_at is None:
             problems["connectedAt"] = ["Invalid ISO datetime"]
+    paused = body.get("paused")
+    if "paused" in body and not isinstance(paused, bool):
+        problems["paused"] = [f"Invalid input: expected boolean, received {_js_type(paused)}"]
     if problems or not isinstance(conn_uuid, str) or connected_at is None:
         return errors.validation_error({"formErrors": [], "fieldErrors": problems})
     handle = daemon_connection.ConnectionHandle(uuid=conn_uuid, connected_at=connected_at)
-    if not await daemon_connection.touch_connection(session, auth.company_uuid, handle, auth.actor_uuid):
+    if not await daemon_connection.touch_connection(
+        session, auth.company_uuid, handle, auth.actor_uuid, paused if isinstance(paused, bool) else None
+    ):
         return errors.not_found("Connection")
     await daemon_turns.sweep_expired_cli_leases_for_connection(session, auth.company_uuid, conn_uuid)
     return success({"acknowledged": True})
@@ -471,27 +475,29 @@ async def daemon_control(request: Request, session: SessionDep, auth: AuthDep) -
     raw = await parse_json_body(request)
     body: dict[str, Any] = raw if isinstance(raw, dict) else {}
     problems: dict[str, list[str]] = {}
-    if body.get("command") not in ("interrupt", "resume"):
-        problems["command"] = ['Invalid option: expected one of "interrupt"|"resume"']
-    for field in ("targetConnectionUuid", "entityUuid"):
+    if body.get("command") not in ("interrupt", "resume", "pause", "unpause"):
+        problems["command"] = ['Invalid option: expected one of "interrupt"|"resume"|"pause"|"unpause"']
+    connection_level = body.get("command") in ("pause", "unpause")  # needs only targetConnectionUuid
+    for field in ("targetConnectionUuid",) if connection_level else ("targetConnectionUuid", "entityUuid"):
         value = body.get(field)
         if not isinstance(value, str):
             problems[field] = _not_string(body, field)
         elif not value:
             problems[field] = ["Too small: expected string to have >=1 characters"]
-    if body.get("entityType") not in daemon_executions.EXECUTION_ENTITY_TYPES:
-        problems["entityType"] = [
-            'Invalid option: expected one of "task"|"idea"|"proposal"|"document"|"daemon_session"'
-        ]
-    if "sessionId" in body and not isinstance(body["sessionId"], str):
-        problems["sessionId"] = _not_string(body, "sessionId")
+    if not connection_level:
+        if body.get("entityType") not in daemon_executions.EXECUTION_ENTITY_TYPES:
+            problems["entityType"] = [
+                'Invalid option: expected one of "task"|"idea"|"proposal"|"document"|"daemon_session"'
+            ]
+        if "sessionId" in body and not isinstance(body["sessionId"], str):
+            problems["sessionId"] = _not_string(body, "sessionId")
     if problems:
         return errors.validation_error({"formErrors": [], "fieldErrors": problems})
     command, target_uuid, entity_type, entity_uuid = (
         body["command"],
         body["targetConnectionUuid"],
-        body["entityType"],
-        body["entityUuid"],
+        body.get("entityType") or "",  # empty only for pause/unpause, which never read them
+        body.get("entityUuid") or "",
     )
     session_id = body.get("sessionId")
     row = (
@@ -508,6 +514,18 @@ async def daemon_control(request: Request, session: SessionDep, auth: AuthDep) -
     is_admin = isinstance(caller, AgentAuthContext) and "task:admin" in caller.permissions
     if not is_owner and not is_admin:
         return errors.forbidden("Not authorized to control this connection")
+    if connection_level:
+        if not await daemon_executions.is_connection_live(session, caller.company_uuid, target_uuid):
+            return errors.conflict("Connection is offline")
+        paused = command == "pause"
+        await session.execute(
+            update(DaemonConnection)
+            .where(DaemonConnection.uuid == target_uuid, DaemonConnection.companyUuid == caller.company_uuid)
+            .values(paused=paused, updatedAt=utcnow_ms())
+        )
+        await session.commit()
+        daemon_turns.dispatch_control(target_connection_uuid=target_uuid, command=command)
+        return success({"dispatched": True, "paused": paused})
     daemon_turns.dispatch_control(
         target_connection_uuid=target_uuid,
         command=command,
@@ -670,29 +688,6 @@ async def resume(request: Request, session: SessionDep, auth: AuthDep) -> JSONRe
             .limit(1)
         )
     ).first()
-    resume_turn_uuid: str | None = None
-    client_type = (
-        await session.execute(
-            select(DaemonConnection.clientType).where(
-                DaemonConnection.companyUuid == company, DaemonConnection.uuid == conn
-            )
-        )
-    ).scalar_one_or_none()
-    if client_type in RESUME_TURN_CLIENT_TYPES:
-        try:
-            if resume_session is None or execution is None:
-                raise ValueError("no session to resume")
-            turn = await daemon_turn_create.create_resume_turn(
-                session, session_uuid=resume_session.uuid, execution_uuid=execution.uuid, resumed_from=resumed_from
-            )
-            resume_turn_uuid = turn["uuid"]
-        except Exception:
-            await session.rollback()
-            await daemon_executions.restore_interrupted_execution(
-                session, company, conn, entity_type, entity_uuid, resumed_from, session_id
-            )
-            await daemon_executions.publish_execution_change(session, company, conn)
-            return errors.conflict("Could not prepare the resumed run; the execution is still interrupted — try again.")
     daemon_turns.dispatch_control(
         target_connection_uuid=conn,
         command="resume",
@@ -701,7 +696,6 @@ async def resume(request: Request, session: SessionDep, auth: AuthDep) -> JSONRe
         session_id=(execution.sessionId if execution else None) or "",
         resume_reason=resumed_from,
         orchestrator=orchestrator,
-        turn_uuid=resume_turn_uuid,
         runtime_cwd=resume_session.runtimeCwd if resume_session else None,
     )
     await daemon_executions.publish_execution_change(session, company, conn)

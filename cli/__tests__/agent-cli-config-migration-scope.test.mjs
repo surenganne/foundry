@@ -10,7 +10,7 @@ import { rejectSharedCliConfig, planAgentArgs } from "../agent-cli-config.mjs";
 import { runAgentLaunch } from "../agent-launcher.mjs";
 import { runDaemon } from "../daemon.mjs";
 
-const freshAgent = { apiKey: "fnd_new", agentName: "new", agentType: "pi" };
+const freshAgent = { apiKey: "fnd_new", agentName: "new", agentType: "kiro" };
 function diskConfig(file) {
   const dir = mkdtempSync(join(tmpdir(), "foundry-config-migration-"));
   const path = join(dir, "daemon.json");
@@ -150,13 +150,6 @@ const scopes = [
   ["kiro", ["--wrap", "chat"], 0],
   ["kiro", ["--wrap", "--model", "chat"], 3],
   ["kiro", [], 0],
-  ["openclaw", ["agent", "--message", "prompt"], 1],
-  ["openclaw", ["--profile", "work", "agent", "--message", "prompt"], 3],
-  ["openclaw", ["--profile", "agent"], 0],
-  ["openclaw", ["--profile", "--model", "agent"], 3],
-  ["openclaw", ["--profile", "--", "agent", "--model=new"], 0],
-  ["pi", ["exec", "prompt"], 0],
-  ["pi", ["--append-system-prompt", "--", "exec", "--model=new"], 0],
 ];
 function launchOpts(type, args, extra = {}) {
   return {
@@ -183,14 +176,13 @@ describe("known foreground command scopes at actual launch seam", () => {
     ["codex", ["exec", "resume", "-mexplicit", "--last"], ["exec", "resume", "--other=kept", "-mexplicit", "--last"]],
     ["codex", ["-cmodel=explicit", "exec", "prompt"], ["-cmodel=explicit", "exec", "--other=kept", "prompt"]],
     ["kiro", ["chat", "--model", "explicit"], ["chat", "--other=kept", "--model", "explicit"]],
-    ["openclaw", ["agent", "--model=explicit"], ["agent", "--other=kept", "--model=explicit"]],
-  ])("%s recognizes only real overrides while retaining configured extensions", async (type, explicit, expected) => {
+    ])("%s recognizes only real overrides while retaining configured extensions", async (type, explicit, expected) => {
     const opts = launchOpts(type, ["--model=chosen", "--other=kept"]);
     expect(await runAgentLaunch(["--", ...explicit], opts)).toBe(0);
     expect(opts.spawnImpl.mock.calls[0][1]).toEqual(expected);
   });
-  it.each(["codex", "kiro", "openclaw"])("%s Windows shim checks retained config, not an assumed prefix", async (type) => {
-    const command = { codex: "exec", kiro: "chat", openclaw: "agent" }[type];
+  it.each(["codex", "kiro"])("%s Windows shim checks retained config, not an assumed prefix", async (type) => {
+    const command = { codex: "exec", kiro: "chat" }[type];
     const opts = launchOpts(type, ["--model", "unsafe & private"], { platform: "win32", env: { PATH: "C:\\bin" } });
     expect(await runAgentLaunch(["--", command, "prompt"], opts)).toBe(1);
     expect(opts.spawnImpl).not.toHaveBeenCalled();
@@ -208,7 +200,7 @@ describe("flat config validation precedes preflight", () => {
   it.each([false, true])("rejects before credentials, prompts, network, setup or detach (detach=%s)", async (detach) => {
     const resolve = vi.fn(); const validate = vi.fn(); const prompt = vi.fn(); const prepareManagedDshConfig = vi.fn(); const startBackground = vi.fn();
     const errLog = vi.fn();
-    expect(await runDaemon({ agent: "pi", detach }, {
+    expect(await runDaemon({ agent: "kiro", detach }, {
       env: {}, loginPath: "/config", readJson: () => ({ args: "private-invalid" }), isTTY: true,
       resolve, validate, prompt, prepareManagedDshConfig, lifecycle: { startBackground }, log() {}, errLog,
     })).toBe(1);

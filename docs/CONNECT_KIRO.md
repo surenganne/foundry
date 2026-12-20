@@ -1,6 +1,6 @@
 # Connect Kiro CLI to Foundry
 
-This guide walks through connecting [Amazon Kiro CLI](https://kiro.dev/docs/cli) to a running Foundry instance. Kiro is the fourth Foundry plugin surface (alongside Claude Code, Codex, and OpenClaw). Unlike a packaged plugin, Kiro reads loose `.kiro/{agents,skills,steering,settings}` files, so the deliverable is a template tree merged into your Kiro config directory by `foundry agents add`.
+This guide walks through connecting [Amazon Kiro CLI](https://kiro.dev/docs/cli) to a running Foundry instance. Kiro is the fourth Foundry plugin surface (alongside Claude Code and Codex). Unlike a packaged plugin, Kiro reads loose `.kiro/{agents,skills,steering,settings}` files, so the deliverable is a template tree merged into your Kiro config directory by `foundry agents add`.
 
 Once installed, Kiro gains:
 

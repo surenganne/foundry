@@ -7,7 +7,7 @@ import { buildAdapter, readClaudeInstallState, FOUNDRY_PLUGIN_ID, FOUNDRY_MARKET
 import { guided } from "../init/install-methods.mjs";
 import { OUTCOME_ACTIONS } from "../init/contracts.mjs";
 
-const EXPECTED_IDS = ["claude", "codex", "kiro", "opencode", "openclaw", "pi", "dsh", "hermes", "trae", "cursor", "devin", "antigravity", "qoder"];
+const EXPECTED_IDS = ["claude", "codex", "kiro", "opencode", "dsh", "trae", "cursor", "devin", "antigravity", "qoder"];
 
 describe("AGENT_REGISTRY", () => {
   it("contains one adapter per supported harness", () => {
@@ -74,15 +74,9 @@ describe("readInstallState.supported — real installer vs guided fallback", () 
     getAdapter(id).readInstallState({ env: {}, home: "/nonexistent-xyz" }).supported;
 
   it("is true for every agent with a real automated installer", () => {
-    for (const id of ["claude", "codex", "opencode", "dsh", "openclaw", "kiro", "pi", "hermes"]) {
+    for (const id of ["claude", "codex", "opencode", "dsh", "kiro"]) {
       expect(supportedOf(id)).toBe(true);
     }
-  });
-
-  it("is true for pi now — it flipped from guided to the npm-published `installPi`", () => {
-    // pi's install adapter runs `pi install npm:@foundry/pi` (pi-init-integration),
-    // so it is a real installer (no `.guided` tag) → supported. No agent is guided-only anymore.
-    expect(supportedOf("pi")).toBe(true);
   });
 
   it("a guided() install is tagged so buildAdapter can exclude it", () => {

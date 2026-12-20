@@ -3,7 +3,7 @@ name: quick-dev
 description: Quick Task workflow — skip Idea→Proposal, create tasks directly, execute, and verify.
 metadata:
   author: foundry
-  version: "0.24.1"
+  version: "0.0.1"
   category: project-management
   mcp_server: foundry
 ---

@@ -1,7 +1,6 @@
 // cli/sse-listener.mjs
 // Subscribes to the Foundry notification SSE stream and feeds parsed events to a
-// callback. Plain ESM port of packages/openclaw-plugin/src/sse-listener.ts —
-// uses global fetch (Node 18+) so it adds no dependency.
+// callback. Uses global fetch (Node 18+) so it adds no dependency.
 //
 // Endpoint: GET /api/events/notifications, Bearer <fnd_ key>. Verified against
 // api/app/api/events_notifications.py: getAuthContext accepts the Bearer
@@ -136,6 +135,7 @@ export class SseListener {
       startedAt: PROCESS_STARTED_AT.toISOString(),
       livenessAck: "v1",
       wakeRecoveryProtocol: "1",
+      ...(opts.launchMode ? { launchMode: opts.launchMode } : {}),
     });
     this.endpoint = `${this.url}/api/events/notifications?${params.toString()}`;
 
@@ -149,6 +149,15 @@ export class SseListener {
     /** @type {{connectionUuid:string,connectedAt:string}|null} */
     this.activeRegistration = null;
     this.reconnectDelay = this.initialDelayMs;
+  }
+
+  /** Send one heartbeat ack right now (e.g. after a pause/unpause); no-op before registration. */
+  sendHeartbeat() {
+    const registration = this.activeRegistration;
+    if (!registration) return;
+    Promise.resolve()
+      .then(() => this.acknowledgeHeartbeat(registration))
+      .catch((err) => this.logger.warn(`[Foundry] heartbeat acknowledgment failed: ${err}`));
   }
 
   /** Open the SSE connection. On failure, schedules a backoff reconnect. */

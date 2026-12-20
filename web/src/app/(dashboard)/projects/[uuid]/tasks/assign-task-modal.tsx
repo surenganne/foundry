@@ -246,7 +246,7 @@ export function AssignTaskModal({
           <Button
             onClick={handleSubmit}
             disabled={isLoading || !canSubmit}
-            className="bg-primary hover:bg-primary/90 text-white"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground"
           >
             {isLoading ? (
               <Loader2 className="h-4 w-4 animate-spin" />

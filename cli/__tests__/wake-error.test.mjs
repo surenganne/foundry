@@ -40,7 +40,7 @@ describe("bounded wake diagnostics", () => {
   });
 
   it("keeps authoritative errors ahead of stderr and delivery fallbacks", () => {
-    const collector = createWakeErrorCollector({ source: "pi" });
+    const collector = createWakeErrorCollector({ source: "kiro" });
     collector.failFallback("stdin closed", "protocol");
     collector.appendStderr("provider warning");
     collector.fail("Authentication rejected", "execution");
@@ -58,8 +58,8 @@ describe("bounded wake diagnostics", () => {
   });
 
   it("exposes a reusable exact-contract builder for reporting startup exceptions", () => {
-    expect(createWakeError({ source: "openclaw", kind: "startup", message: new Error(" launch rejected ") }))
-      .toEqual({ source: "openclaw", kind: "startup", message: "launch rejected",
+    expect(createWakeError({ source: "kiro", kind: "startup", message: new Error(" launch rejected ") }))
+      .toEqual({ source: "kiro", kind: "startup", message: "launch rejected",
         details: null, exitCode: null, signal: null });
     expect(wakeErrorText({ opaque: "payload" })).toBe("");
     expect(wakeErrorText(["first", "", "second"])).toBe("first\nsecond");
@@ -97,7 +97,7 @@ describe("bounded wake diagnostics", () => {
   });
 
   it("redacts a key sliced by the retained-tail boundary", () => {
-    const collector = createWakeErrorCollector({ source: "pi", secrets: ["secret-credential-value"] });
+    const collector = createWakeErrorCollector({ source: "kiro", secrets: ["secret-credential-value"] });
     collector.appendStderr("secret-credential-value" + "\u0000".repeat(WAKE_ERROR_STDERR_LIMIT - 8));
     expect(collector.stderrTail).not.toContain("al-value");
     expect(collector.stderrTail).toBe("[redacted]");
@@ -119,7 +119,7 @@ describe("bounded wake diagnostics", () => {
     // default 5s timeout on CI while staying fast locally.
     const FILLER = "\u0000".repeat(WAKE_ERROR_STDERR_LIMIT);
     function retainedTail(secret, cut, secrets) {
-      const collector = createWakeErrorCollector({ source: "pi", secrets });
+      const collector = createWakeErrorCollector({ source: "kiro", secrets });
       collector.appendStderr(secret + FILLER.slice(0, WAKE_ERROR_STDERR_LIMIT - (secret.length - cut)));
       return collector.stderrTail;
     }
@@ -222,7 +222,7 @@ describe("bounded wake diagnostics", () => {
     const form = representation === "JSON" ? JSON.stringify(secret).slice(1, -1)
       : representation === "URL" ? encodeURIComponent(secret) : secret;
     const options = { env: { FOUNDRY_CALLBACK_API_KEY: secret } };
-    const collector = createWakeErrorCollector({ source: "pi", ...options });
+    const collector = createWakeErrorCollector({ source: "kiro", ...options });
     collector.appendStderr(form + "\u0000".repeat(WAKE_ERROR_STDERR_LIMIT - 12));
     expect(collector.stderrLength).toBe(WAKE_ERROR_STDERR_LIMIT);
     expect(collector.stderrTail).toBe("[redacted]");

@@ -107,7 +107,7 @@ describe("Codex post-configuration restart", () => {
     expect(ctx.io.ask).not.toHaveBeenCalled();
   });
 
-  it.each(["claude", "kiro", "pi", "dsh", "openclaw", "opencode"])("does nothing for %s", async (agentId) => {
+  it.each(["claude", "kiro", "dsh", "opencode"])("does nothing for %s", async (agentId) => {
     const { ctx } = fixture();
     expect(await codexRestartStep.run({ ...ctx, agentId })).toEqual([]);
     expect(ctx.run).not.toHaveBeenCalled();

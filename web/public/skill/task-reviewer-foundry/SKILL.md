@@ -3,7 +3,7 @@ name: task-reviewer-foundry
 description: Read-only adversarial Foundry task reviewer — independently verifies an implementation against its acceptance criteria and posts a single structured VERDICT comment.
 metadata:
   author: foundry
-  version: "0.17.2"
+  version: "0.0.1"
   category: project-management
   mcp_server: foundry
 ---

@@ -47,6 +47,17 @@ export class WakeQueue {
     // batches finish (drain observes them) but queued work stays queued and dies
     // with the process. Never cleared; a stopping queue is on its way out.
     this.stopped = false;
+    this.paused = false;
+  }
+
+  /**
+   * Pause/unpause starting new batches. Pending work is HELD in order (nothing dropped);
+   * running batches are never interrupted. Known limit: held wakes live in memory and are
+   * lost if the daemon exits while paused (persisted turns are recovered at next start).
+   */
+  setPaused(paused) {
+    this.paused = paused === true;
+    if (!this.paused) this.#pump();
   }
 
   /** Stop starting new batches (graceful shutdown). In-flight batches are unaffected. */
@@ -124,7 +135,7 @@ export class WakeQueue {
 
   /** Try to start as many ready keys as the concurrency cap allows. */
   #pump() {
-    if (this.stopped) return; // shutting down — start nothing new
+    if (this.stopped || this.paused) return; // shutting down / paused — start nothing new
     while (this.activeCount < this.maxConcurrency && this.readyKeys.length > 0) {
       const key = this.readyKeys.shift();
       if (this.running.has(key)) continue; // already running under another slot

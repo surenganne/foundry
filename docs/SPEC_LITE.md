@@ -166,4 +166,4 @@ touch the specs. A non-orchestrator that must write re-reads immediately before 
 ## Not in v1 (follow-ups)
 
 Bidirectional (Foundry → local) pull; and propagating the skill beyond the Claude Code plugin to the
-other plugin surfaces (Codex/Kiro/OpenClaw/Pi/dsh).
+other plugin surfaces (Codex/Kiro/dsh).

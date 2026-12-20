@@ -55,6 +55,7 @@ import { AgentAvatar } from "@/components/ui/agent-avatar";
 import { authFetch } from "@/lib/auth-client";
 import { clientLogger } from "@/lib/logger-client";
 import { useAgentPresence } from "@/contexts/agent-presence-context";
+import { DaemonStatusPanel } from "./daemon-status-panel";
 import {
   DaemonConnectCta,
   ExecutionRow,
@@ -416,6 +417,7 @@ function DetailContent({
         </div>
         <div className="h-px w-full bg-secondary " />
         <div className="flex flex-1 flex-col gap-6 p-6">
+          <DaemonStatusPanel connection={connection} />
           <div className="grid grid-cols-2 gap-4">
             {/* Uptime is online-only. The slot stays empty for offline
                 connections — never a placeholder dash, never a misleading
@@ -482,6 +484,7 @@ function DetailContent({
           <StatusBadge online={online} />
         </div>
       </div>
+      <DaemonStatusPanel connection={connection} />
       <div className="grid gap-3">
         {online && (
           <div className="rounded-xl border border-border bg-card p-4">

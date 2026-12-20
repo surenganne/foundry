@@ -83,6 +83,9 @@ export function resolveScriptPath() {
  * @param {{ cwds?: string[], agent?: string, foundryOnly?: boolean, scriptPath: string }} spec
  * @returns {string[]}  e.g. ["/x/foundry.mjs","daemon","--agent","codex"]
  */
+/** Env marker the generated unit/plist sets so the daemon can report launchMode "service". */
+export const SERVICE_ENV = "FOUNDRY_DAEMON_SERVICE";
+
 export function buildServiceArgs(spec) {
   const args = [spec.scriptPath, "daemon"];
   // NOTE: --cwd is deliberately NOT emitted. The set of working directories the
@@ -154,6 +157,7 @@ StandardError=journal
 SyslogIdentifier=${SERVICE_NAME}
 Environment=HOME=${spec.home}
 Environment=PATH=${spec.path}
+Environment=${SERVICE_ENV}=1
 
 [Install]
 WantedBy=default.target
@@ -201,6 +205,8 @@ ${programArgs}
     <string>${xmlEscape(spec.home)}</string>
     <key>PATH</key>
     <string>${xmlEscape(spec.path)}</string>
+    <key>${SERVICE_ENV}</key>
+    <string>1</string>
   </dict>
   <key>RunAtLoad</key>
   <true/>

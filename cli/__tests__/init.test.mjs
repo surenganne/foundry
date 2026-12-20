@@ -305,14 +305,6 @@ describe("profileExportHint", () => {
     expect(text.match(/export FOUNDRY_AGENT_PROFILE=/g)).toHaveLength(1);
   });
 
-  it("omits a Hermes agent whose env was written to $HERMES_HOME/.env (hermesEnvWritten)", () => {
-    const io = capture();
-    profileExportHint(
-      [{ stepId: "credential-seed", action: OUTCOME_ACTIONS.SEEDED, detail: "…", agentUuid: "u-hermes", agentName: "Hermes", hermesEnvWritten: true }],
-      io,
-    );
-    expect(io.lines.join("\n")).not.toContain("u-hermes");
-  });
 });
 
 describe("foundry agents add — router dispatch (real entry)", () => {

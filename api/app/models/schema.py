@@ -300,6 +300,8 @@ class DaemonConnection(Base):
     disconnectedAt: Mapped[Optional[datetime.datetime]] = mapped_column(TIMESTAMP(precision=3))
     cwd: Mapped[Optional[str]] = mapped_column(Text)
     agentInstanceUuid: Mapped[Optional[str]] = mapped_column(Text)
+    launchMode: Mapped[Optional[str]] = mapped_column(Text)
+    paused: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
 
 
 class DaemonDirectoryRequest(Base):

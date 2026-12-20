@@ -2,7 +2,7 @@
 # Foundry + OpenCode installer — DEPRECATED.
 #
 # Foundry setup is now a global install plus a single command that configures
-# every supported agent (claude / codex / opencode / kiro / openclaw / dsh):
+# every supported agent (claude / codex / opencode / kiro / dsh):
 #
 #   npm install -g foundry
 #   foundry agents add

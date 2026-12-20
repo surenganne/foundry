@@ -3,7 +3,7 @@ name: release
 description: Release a new version of Foundry — bump version, update CHANGELOG, commit, tag, and create GitHub release.
 metadata:
   author: foundry
-  version: "0.1.0"
+  version: "0.0.1"
   category: development
 ---
 
@@ -70,40 +70,16 @@ Based on the commits identified in Step 1, draft the new CHANGELOG section and *
 
 After user approval, write the approved content into `CHANGELOG.md` — add the new section at the top, below the `# Changelog` header and above the previous release section.
 
-### 4. Bump all four npm package versions (on develop)
+### 4. Bump all npm package versions (on develop)
 
 ```bash
 # Keep the coordinated release identity in lockstep:
 # cli/package.json
-# packages/openclaw-plugin/package.json
 # packages/foundry-dsh/package.json
-# packages/foundry-pi/package.json
-
-# Refresh OpenClaw's standalone lockfile after editing its package version:
-cd packages/openclaw-plugin
-npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-cd ../..
-
-# Hermes plugin manifests are not npm packages but MUST carry the same version
-# (pytest packages/foundry-hermes/foundry/tests fails on drift):
-# packages/foundry-hermes/foundry/plugin.yaml      -> version: X.Y.Z
-# packages/foundry-hermes/foundry-mcp/plugin.json  -> "version": "X.Y.Z"
-# packages/foundry-hermes/foundry/skills/*/SKILL.md -> frontmatter metadata.version: X.Y.Z
-#   e.g. sed -i 's/^\(  version: \).*/\1X.Y.Z/' packages/foundry-hermes/foundry/skills/*/SKILL.md
-# Never commit a commit SHA for Hermes installs; users resolve v<X.Y.Z> to its
-# peeled SHA at install time (see packages/foundry-hermes/README.md).
 ```
 
-The GitHub Release tag, the Foundry CLI (`cli/`), OpenClaw plugin, dsh plugin, and
-foundry-pi plugin MUST all use the same `X.Y.Z`. The coordinated publication
+The GitHub Release tag, the Foundry CLI (`cli/`), and the dsh plugin MUST all use the same `X.Y.Z`. The coordinated publication
 preflight rejects any name or version drift before an npm registry write.
-
-`packages/foundry-pi` publishes its TypeScript as-is and has **no** standalone
-lockfile of its own (it rides the workspace `pnpm-lock.yaml`), so — unlike
-OpenClaw — bumping its `package.json` version needs no lockfile refresh. If you
-also changed foundry-pi's dependencies, run `pnpm install --lockfile-only` at the
-repo root so the workspace lockfile stays in sync (the release preflight runs
-`pnpm install --frozen-lockfile` and fails on drift).
 
 Follow [semver](https://semver.org/):
 - **patch** (0.1.0 → 0.1.1): bug fixes, minor additions
@@ -115,13 +91,7 @@ Follow [semver](https://semver.org/):
 ```bash
 # Commit the release prep on develop
 git add CHANGELOG.md cli/package.json \
-  packages/openclaw-plugin/package.json \
-  packages/openclaw-plugin/package-lock.json \
-  packages/foundry-dsh/package.json \
-  packages/foundry-pi/package.json \
-  packages/foundry-hermes/foundry/plugin.yaml \
-  packages/foundry-hermes/foundry-mcp/plugin.json \
-  packages/foundry-hermes/foundry/skills
+  packages/foundry-dsh/package.json
 git commit -m "chore: bump version to vX.Y.Z and update CHANGELOG"
 git push origin develop
 
@@ -159,8 +129,8 @@ EOF
 
 Publishing the GitHub Release triggers
 `.github/workflows/publish-npm.yml`. That workflow prepares and validates all
-four tarballs before publishing, then publishes Foundry CLI → OpenClaw → dsh →
-foundry-pi through npm Trusted Publishing/OIDC. Do not run the legacy interactive
+both tarballs before publishing, then publishes Foundry CLI → dsh
+through npm Trusted Publishing/OIDC. Do not run the legacy interactive
 publish scripts as an additional release step.
 
 ### 6.1 Trusted Publisher contract and recovery
@@ -180,18 +150,6 @@ from `npm publish` is sufficient for the workflow to record `accepted-by-npm`
 and continue. Registry visibility and provenance metadata can lag behind npm's
 acceptance; do not wait for them or fail an accepted upload because they are
 not yet visible.
-
-**New package — one-time ops step for `@foundry/pi`.** foundry-pi is
-the 4th coordinated package and was added after the first three. Before its
-first coordinated publish, a maintainer with npm publish rights MUST register
-its Trusted Publisher on npmjs.org (`Settings → Publishing access → Trusted
-Publisher`): same GitHub repository owner/name, workflow filename
-`publish-npm.yml`, and a blank Environment (matching the other three). This is a
-human/npm-console action that cannot be scripted from this repo — until it is
-done, the OIDC publish step for foundry-pi will be rejected and the run will stop
-at foundry-pi with the earlier three already published (a partial-publish state;
-recover via **Re-run jobs** once the Trusted Publisher is registered). Do not
-create a placeholder token or disable provenance to work around it.
 
 If a run partially publishes the fixed sequence, fix the external failure and
 use **Re-run jobs** on the same failed GitHub Actions run. Do not create another
@@ -220,14 +178,11 @@ gh release view vX.Y.Z
 - [ ] `git log v<PREV>..develop` reviewed — no commits missed
 - [ ] CHANGELOG draft presented to user and **approved**
 - [ ] CHANGELOG.md written with approved content
-- [ ] Root, OpenClaw, dsh, and foundry-pi package versions are the same `X.Y.Z`
-- [ ] Hermes `foundry/plugin.yaml`, `foundry-mcp/plugin.json` and every `foundry/skills/*/SKILL.md` `metadata.version` are the same `X.Y.Z`
-- [ ] OpenClaw `package-lock.json` refreshed for `X.Y.Z` (foundry-pi needs no lockfile refresh)
+- [ ] Root (CLI) and dsh package versions are the same `X.Y.Z`
 - [ ] Changes committed and pushed to `develop`
 - [ ] PR from `develop` → `main` created, CI passed, and merged
 - [ ] `gh release create` with tag targeting `main`
-- [ ] `@foundry/pi` Trusted Publisher registered on npmjs.org (one-time, before its first coordinated publish)
-- [ ] `publish-npm.yml` run passed for all four packages (`accepted-by-npm` or safely skipped)
+- [ ] `publish-npm.yml` run passed for both packages (`accepted-by-npm` or safely skipped)
 - [ ] Automatic provenance remained enabled; registry propagation was not a release gate
 - [ ] Release notes contain only the new version's section
 - [ ] `develop` synced with `main` after merge

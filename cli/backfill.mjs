@@ -5,7 +5,7 @@
 // sources, both re-driven through the SAME router/queue + shared `seen` set:
 //
 //   1. NOTIFICATIONS — pull unread notifications via MCP and re-emit each as a
-//      synthetic `new_notification` event (the original OpenClaw onReconnect logic).
+//      synthetic `new_notification` event (the original reconnect logic).
 //      This recovers autonomous wakes (task_assigned / mentioned / elaboration / …),
 //      whose actionable payload lives on the re-fetchable notification.
 //

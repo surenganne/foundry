@@ -132,7 +132,7 @@ describe("control-handler double-check (q1=a)", () => {
       logger: { ...silent, warn: (m) => warns.push(m) },
     });
 
-    onControl(controlEvent({ command: "pause" }));
+    onControl(controlEvent({ command: "frobnicate" }));
     expect(killer).not.toHaveBeenCalled();
     expect(redispatchResume).not.toHaveBeenCalled();
     expect(warns.join("")).toMatch(/not supported/);

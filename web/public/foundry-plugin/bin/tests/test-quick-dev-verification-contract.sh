@@ -6,9 +6,7 @@ ROOT=$(cd "$(dirname "$0")/../../../../.." && pwd)
 skills="
 web/public/foundry-plugin/skills/quick-dev/SKILL.md
 plugins/foundry/skills/quick-dev/SKILL.md
-packages/openclaw-plugin/skills/quick-dev/SKILL.md
 web/public/kiro-plugin/.kiro/skills/foundry-quick-dev/SKILL.md
-packages/foundry-pi/skills/quick-dev/SKILL.md
 web/public/skill/quick-dev-foundry/SKILL.md
 "
 

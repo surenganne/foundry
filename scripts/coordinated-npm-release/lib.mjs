@@ -11,9 +11,7 @@ export const prepareResultPath = resolve(artifactDirectory, "prepare-result.json
 
 const expectedPackages = [
   ["cli", "foundry"],
-  ["packages/openclaw-plugin", "@foundry/openclaw-plugin"],
   ["packages/foundry-dsh", "@foundry/dsh"],
-  ["packages/foundry-pi", "@foundry/pi"],
 ];
 
 export async function loadManifest() {
@@ -26,7 +24,7 @@ export async function loadManifest() {
   ]);
   if (JSON.stringify(identities) !== JSON.stringify(expectedPackages)) {
     throw new Error(
-      "Release manifest must contain exactly Foundry CLI, OpenClaw, dsh, and foundry-pi in publish order",
+      "Release manifest must contain exactly Foundry CLI and dsh in publish order",
     );
   }
   return manifest;

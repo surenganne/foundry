@@ -3,7 +3,7 @@ name: foundry-idea
 description: Foundry Idea workflow — claim ideas, run elaboration rounds, and prepare for proposal creation.
 metadata:
   author: foundry
-  version: "0.24.1"
+  version: "0.0.1"
   category: project-management
   mcp_server: foundry
 ---

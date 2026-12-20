@@ -3,7 +3,7 @@ name: foundry-cli
 description: How to install, configure, and use the `foundry` CLI — install it, manage agents with `foundry agents` (add/remove/list), the connection environment variables, and MCP operations via `foundry mcp`. A concise shared reference for any flow that drives Foundry from the shell.
 metadata:
   author: foundry
-  version: "0.24.1"
+  version: "0.0.1"
   category: project-management
   mcp_server: foundry
 ---
@@ -40,9 +40,9 @@ Agent configuration lives in `~/.foundry/daemon.json`; `foundry agents` is the C
   the parent shell, and the key is never printed). Agent selection: single agent by default; else `--name`, else `FOUNDRY_AGENT_PROFILE`; ambiguous/none →
   error. Backend defaults to the agent's stored `agentType`, overridable with `--type`.
   Everything after `--` is passed to the agent **verbatim** (never inspected). Type → binary:
-  `claude-code`/`claude`→`claude`, `codex`→`codex`, `kiro`→`kiro-cli`, `pi`→`pi`,
-  `opencode`→`opencode`, `openclaw`→`openclaw`, `dsh`→`dsh-jsonrpc-agent`. Agents added as
-  opencode/openclaw/dsh are stored as `offline` → pass `--type` explicitly to launch them.
+  `claude-code`/`claude`→`claude`, `codex`→`codex`, `kiro`→`kiro-cli`,
+  `opencode`→`opencode`, `dsh`→`dsh-jsonrpc-agent`. Agents added as
+  opencode/dsh are stored as `offline` → pass `--type` explicitly to launch them.
 
   **Session sync (default on).** Each run is registered as a Foundry daemon conversation for
   that agent: the user/assistant text (no tool calls or thinking) appears live in Foundry
@@ -54,9 +54,9 @@ Agent configuration lives in `~/.foundry/daemon.json`; `foundry agents` is the C
   at launch; the session becomes continuable once a daemon starts in that directory.
   - `--idea <uuid>` anchors the conversation to an Idea (default: ad-hoc).
   - `--no-sync` registers nothing (zero Foundry session calls) — the plain foreground launch.
-  - Claude Code / Pi get a derived session id injected; passing your own session flag
+  - Claude Code gets a derived session id injected; passing your own session flag
     after `--` (e.g. `--session-id`, `--resume`, `--continue`) keeps the run visible but not
-    continuable. Codex / TRAE / Kiro ids are discovered after launch. opencode / openclaw /
+    continuable. Codex / TRAE / Kiro ids are discovered after launch. opencode /
     dsh are visible only (not continuable).
   - Sync never blocks the agent: problems print at most one warning line; details go to
     `~/.foundry/logs/cli-session-sync.log` (the API key is never logged).

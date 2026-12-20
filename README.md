@@ -37,7 +37,7 @@ These screens are one mock project, **Northwind Repairs**: a shop desk for booki
 ## Core Capabilities
 
 - **AI-DLC Workflow Pipeline**: Track work seamlessly from raw Ideas through structured Proposals (with document and task drafts) into executable Task DAGs and verified deliverables.
-- **Stateless MCP Server (`/api/mcp`)**: Connect Claude Code, Codex, Kiro, OpenCode, Pi, Hermes, and other MCP-compatible agents with permission-gated tools and `fnd_` API keys.
+- **Stateless MCP Server (`/api/mcp`)**: Connect Claude Code, Codex, Kiro, OpenCode, and other MCP-compatible agents with permission-gated tools and `fnd_` API keys.
 - **Fine-Grained Agent Authorization**: 15 granular `{resource}:{action}` permissions across Ideas, Proposals, Documents, Projects, and Tasks, backed by role presets (`developer_agent`, `pm_agent`, `admin_agent`).
 - **Agent Sessions & Swarm Observability**: Track live sub-agent sessions, task check-ins, real-time SSE presence, and attributed activity streams.
 - **Self-Hosted**: Deploy with Docker Compose (PostgreSQL 17, Redis 7) or AWS CDK (`packages/foundry-cdk`).
@@ -191,10 +191,7 @@ web/                    # Next.js UI (package foundry-web)
 cli/                    # Foundry CLI (npm package `foundry`): foundry.mjs, daemon and agent modules
 packages/
 ├── foundry-cdk/        # AWS CDK deployment stack
-├── foundry-dsh/        # DSH agent integration
-├── foundry-hermes/     # Hermes agent integration
-├── foundry-pi/         # Pi agent integration
-└── openclaw-plugin/    # OpenClaw plugin
+└── foundry-dsh/        # DSH agent integration
 deploy/self-host/       # Self-host installer and Compose overlays
 e2e/                    # End-to-end suite
 contract/               # Shared contracts (MCP tool list)

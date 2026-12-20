@@ -23,6 +23,9 @@ export interface ConnectionView {
   connectedAt: string;
   lastSeenAt: string;
   disconnectedAt: string | null;
+  // Older servers omit both: treat missing as null / false.
+  launchMode?: "foreground" | "background" | "service" | null;
+  paused?: boolean;
 }
 
 // Re-export the execution-state view so consumers of this module share one

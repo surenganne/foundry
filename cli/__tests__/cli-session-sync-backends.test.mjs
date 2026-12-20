@@ -1,10 +1,10 @@
 // cli/__tests__/cli-session-sync-backends.test.mjs
 // Backend adapters for `foundry agents run` session sync (OpenSpec change
-// cli-agent-session-sync, design D3): Pi (caller-supplied id), Codex / TRAE (discovered
+// cli-agent-session-sync, design D3): Codex / TRAE (discovered
 // App Server thread + ownership-keyed session map), Kiro (discovered session + ownership
 // record + the daemon's real verifier). Every store is a fixture tree in a temp dir; the
-// fixture record shapes mirror the installed CLIs (codex-cli 0.167.0, traecli 0.209.1,
-// pi 1.3.0) and the repo's verified Kiro 2.12.1 shapes. Also: the exit budget and the
+// fixture record shapes mirror the installed CLIs (codex-cli 0.167.0, traecli 0.209.1)
+// and the repo's verified Kiro 2.12.1 shapes. Also: the exit budget and the
 // `--idea --no-sync` parse fix from the core review.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { EventEmitter } from "node:events";
@@ -14,7 +14,6 @@ import { join, dirname } from "node:path";
 import { parseRunArgs, runAgentLaunch } from "../agent-launcher.mjs";
 import { CliSessionSync, redactSecrets } from "../cli-session-sync.mjs";
 import { getSessionSyncAdapter, normalizeAdapter } from "../cli-session-sync/index.mjs";
-import { createPiAdapter, inspectPiArgs, piDefaultSessionDir, piDiskEntryToMessage } from "../cli-session-sync/pi.mjs";
 import {
   createCodexFamilyAdapter, makeCodexInspector, scanRollouts, rolloutRoots, createRolloutMessageMapper, parseSessionMeta,
 } from "../cli-session-sync/codex.mjs";
@@ -24,7 +23,6 @@ import { CODEX_FAMILY } from "../codex-family.mjs";
 import { familySessionMap } from "../codex-session-map.mjs";
 import { kiroSessionMap } from "../kiro-session-map.mjs";
 import { CodexSpawner } from "../codex-spawner.mjs";
-import { PiSpawner } from "../pi-spawner.mjs";
 import { KiroSpawner } from "../kiro-spawner.mjs";
 import { selectSpawner } from "../spawner-select.mjs";
 import {
@@ -323,89 +321,6 @@ describe("codex/trae launcher end-to-end", () => {
   });
 });
 
-// ─── Pi ──────────────────────────────────────────────────────────────────────
-
-describe("pi adapter", () => {
-  const agentDir = () => join(tmp, "pi-agent");
-  const cwd = () => join(tmp, "work");
-  const ctx = (args = []) => {
-    const c = ctxFor({ cwd: cwd(), env: { PI_CODING_AGENT_DIR: agentDir() } });
-    c.inspection = inspectPiArgs({ args, userArgs: args });
-    return c;
-  };
-  const adapter = () => normalizeAdapter(createPiAdapter());
-
-  it("injects the daemon-derived key with --session-id; the daemon PiSpawner resumes the same id", async () => {
-    const a = adapter();
-    const c = ctx(["--model", "x"]);
-    const planned = a.prepareArgs(["--model", "x"], c);
-    expect(planned).toEqual({ args: ["--session-id", KEY, "--model", "x"], backendSessionId: KEY, continuable: true });
-
-    // Daemon wake for the same Foundry session: same key on the same cwd-scoped store.
-    const child = new EventEmitter();
-    child.stdin = Object.assign(new EventEmitter(), { write: vi.fn(), end: vi.fn() });
-    child.stdout = Object.assign(new EventEmitter(), { setEncoding() {} });
-    child.stderr = Object.assign(new EventEmitter(), { setEncoding() {} });
-    let argv;
-    const spawner = new PiSpawner({
-      piPath: "/usr/bin/pi", spawnImpl: vi.fn((cmd, av) => { argv = av; queueMicrotask(() => child.emit("close", 1)); return child; }),
-      creds: { agentUuid: AGENT_UUID }, platform: "linux", logger: QUIET, versionProbeFn: async () => "1.3.0\n", env: {}, readdirImpl: () => [],
-    });
-    await spawner.wake({ prompt: "continue", sessionId: SESSION_ID, cwd: cwd(), isNew: false });
-    expect(argv.slice(0, 4)).toEqual(["--mode", "rpc", "--session-id", planned.backendSessionId]);
-  });
-
-  it("user session flags → no injection, not continuable; subcommands/info → no sync", () => {
-    for (const args of [["--session", "x"], ["--session-id", "x"], ["-c"], ["--continue"], ["-r"], ["--resume"], ["--fork", "a"], ["--no-session"], ["--session-dir", "/d"], ["hello", "-c"]]) {
-      expect(inspectPiArgs({ args, userArgs: args }), JSON.stringify(args)).toMatchObject({ sync: true, inject: false, continuable: false, reason: "user_session_flag" });
-    }
-    for (const args of [["install", "x"], ["auth", "status"], ["--help"], ["-h"], ["-v"], ["--version"], ["--export", "f.html"], ["--list-models"]]) {
-      expect(inspectPiArgs({ args, userArgs: args }).sync, JSON.stringify(args)).toBe(false);
-    }
-    for (const args of [[], ["fix it"], ["-nc", "hi"], ["-p", "do"], ["--model", "list"], ["--name", "-c"]]) {
-      expect(inspectPiArgs({ args, userArgs: args }), JSON.stringify(args)).toMatchObject({ sync: true, inject: true, continuable: true });
-    }
-    expect(adapter().prepareArgs(["-c"], ctx(["-c"]))).toEqual({ args: ["-c"], backendSessionId: null, continuable: false });
-  });
-
-  it("tails the lazily-created `<ts>_<key>.jsonl` live and filters to user/assistant text", async () => {
-    const a = adapter();
-    const c = ctx();
-    a.prepareArgs([], c);
-    c.backendSessionId = KEY;
-    const src = a.transcriptSource(c);
-    expect(src.mode).toBe("live");
-    expect(await src.next()).toEqual([]); // not written until the first message
-    expect(await a.finalize(c)).toEqual({ continuable: false, reason: "no_transcript" });
-    const file = join(piDefaultSessionDir(cwd(), agentDir()), `2026-11-09T13-43-25-000Z_${KEY}.jsonl`);
-    writeJsonl(file, [
-      { type: "session", version: 3, id: KEY, cwd: cwd() },
-      { type: "model_change", id: "m" },
-      { type: "message", message: { role: "system", content: "sys" } },
-      { type: "message", message: { role: "user", content: [{ type: "text", text: "hi" }] } },
-      { type: "message", message: { role: "assistant", content: [{ type: "thinking", thinking: "…" }, { type: "text", text: "hello" }, { type: "toolCall", id: "t" }] } },
-      { type: "message", message: { role: "toolResult", content: [{ type: "text", text: "ls output" }] } },
-      { type: "custom_message", content: "ext" },
-    ]);
-    expect(await src.next()).toEqual([{ role: "user", text: "hi" }, { role: "assistant", text: "hello" }]);
-    appendFileSync(file, "{broken\n" + JSON.stringify({ type: "message", message: { role: "assistant", content: "bye" } }) + "\n");
-    expect(await src.next()).toEqual([{ role: "assistant", text: "bye" }]);
-    expect(await a.finalize(c)).toEqual({ continuable: true, reason: null });
-    expect(piDiskEntryToMessage({ type: "message", message: null })).toBeNull();
-  });
-
-  it("finds sessions under a settings.json sessionDir", async () => {
-    const a = adapter();
-    const c = ctx();
-    a.prepareArgs([], c);
-    c.backendSessionId = KEY;
-    mkdirSync(agentDir(), { recursive: true });
-    writeFileSync(join(agentDir(), "settings.json"), JSON.stringify({ sessionDir: join(tmp, "custom") }));
-    writeJsonl(join(tmp, "custom", `x_${KEY}.jsonl`), [{ type: "message", message: { role: "user", content: "q" } }]);
-    expect(await a.transcriptSource(c).next()).toEqual([{ role: "user", text: "q" }]);
-  });
-});
-
 // ─── Kiro ────────────────────────────────────────────────────────────────────
 
 describe("kiro ownership + adapter", () => {
@@ -543,14 +458,8 @@ describe("kiro ownership + adapter", () => {
 // ─── Registry ────────────────────────────────────────────────────────────────
 
 describe("adapter registry (all resumable backends)", () => {
-  it.each([["pi", "pi"], ["codex", "codex"], ["trae", "trae"], ["kiro", "kiro"], ["claude-code", "claude-code"], ["dsh", "dsh"]])("%s → %s", (type, id) => {
+  it.each([["codex", "codex"], ["trae", "trae"], ["kiro", "kiro"], ["claude-code", "claude-code"], ["dsh", "dsh"]])("%s → %s", (type, id) => {
     expect(getSessionSyncAdapter(type).id).toBe(id);
-  });
-  it("transcript modes per verified behavior", () => {
-    const c = ctxFor({});
-    c.inspection = { inject: true };
-    c.backendSessionId = KEY;
-    expect(getSessionSyncAdapter("pi").transcriptSource(c).mode).toBe("live");
   });
 });
 

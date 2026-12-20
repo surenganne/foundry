@@ -8,7 +8,7 @@
 #   3. `.foundry/specs/TEMPLATE` — a path that exists nowhere on disk.
 #   4. A proposal-reviewer definition — or the Kiro orchestrator/steering prose that
 #      DESCRIBES the reviewers' tool grants — claiming the shell/Bash is unavailable:
-#      false on all seven surfaces, and the claim that produced the "file is
+#      false on all five surfaces, and the claim that produced the "file is
 #      missing" false positive this guard's check 4-6 exist to prevent.
 #   5. A proposal-reviewer definition that does NOT carry the canonical read-only
 #      shell rule (allowed commands + the confirm-before-flagging obligation).
@@ -130,20 +130,15 @@ echo "skill/harness fidelity guard (checks 1-4 blacklist, 5-6 require — see he
 echo ""
 
 # ── Check 1 — no TeamCreate anywhere in shipped files ────────────────────────
-# packages/foundry-pi/test/{static.sh,README.md} and the Hermes skill test name it in order to forbid it.
+# (No retired-agent packages remain that name it only to forbid it.)
 echo "Check 1 — no \`TeamCreate\` (no harness in this repo exposes it)"
-FOUND=$(hits 'TeamCreate' "$ROOT/web/public" "$ROOT/plugins" "$ROOT/packages" \
-  | grep -v '^packages/foundry-pi/test/static\.sh$' \
-  | grep -v '^packages/foundry-pi/test/README\.md$' \
-  | grep -v '^packages/foundry-hermes/foundry/tests/test_skills\.py$')
+FOUND=$(hits 'TeamCreate' "$ROOT/web/public" "$ROOT/plugins" "$ROOT/packages")
 report "no TeamCreate reference" "$FOUND"
 echo ""
 
 # ── Check 2 — no foreground / inline-VERDICT reviewer promise ────────────────
 # Scoped to the surfaces where the promise is false: on Claude Code the sub-agent
 # launch result is never the verdict, and Kiro/dsh word their waiting differently.
-# packages/foundry-pi/ is EXCLUDED on purpose — its bundled `subagent` genuinely
-# blocks and returns the VERDICT, so its skill says so truthfully.
 # Literal phrases only. Do NOT add a proximity rule pairing `run_in_background`
 # with "foreground"/"synchronous"/"inline": dsh legitimately keeps
 # `run_in_background: false`, so such a rule would fail a correct tree.
@@ -189,8 +184,8 @@ FOUND=$(hits '.foundry/specs/TEMPLATE' "$ROOT/web/public" "$ROOT/plugins" "$ROOT
 report "no .foundry/specs/TEMPLATE reference" "$FOUND"
 echo ""
 
-# ── The seven proposal-reviewer definitions ─────────────────────────────────
-# Enumerated explicitly and NOT globbed, on purpose: shipping an eighth surface
+# ── The five proposal-reviewer definitions ─────────────────────────────────
+# Enumerated explicitly and NOT globbed, on purpose: shipping a sixth surface
 # without adding it here is then a visible omission in this list rather than a
 # silent pass by a glob that never saw the new file. A path listed here but absent
 # on disk is a FAILURE, never a skip.
@@ -200,9 +195,7 @@ echo ""
 PR_FILES='web/public/foundry-plugin/agents/proposal-reviewer.md
 plugins/foundry/skills/foundry-proposal-reviewer/SKILL.md
 web/public/kiro-plugin/.kiro/agents/foundry-proposal-reviewer.json
-packages/foundry-pi/agents/foundry-proposal-reviewer.md
 packages/foundry-dsh/skills/proposal-reviewer-foundry/SKILL.md
-packages/openclaw-plugin/skills/proposal-reviewer/SKILL.md
 web/public/skill/proposal-reviewer-foundry/SKILL.md'
 
 # ── Files in check 4's scope ONLY ────────────────────────────────────────────
@@ -218,7 +211,7 @@ CHECK4_EXTRA_FILES='web/public/kiro-plugin/.kiro/agents/foundry.md
 web/public/kiro-plugin/.kiro/steering/foundry.md'
 
 # ── Check 4 — no surface claims the reviewer's shell is unavailable ──────────
-# These are the exact assertions the seven files carried before the fix. Each is
+# These are the exact assertions the five files carried before the fix. Each is
 # long enough to be unambiguous: the truthful prose every surface DOES keep —
 # "Any shell command beyond read-only inspection — no file writes …" — must not
 # match, so no bare "shell"/"Bash" substring appears in this list.

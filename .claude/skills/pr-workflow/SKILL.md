@@ -3,7 +3,7 @@ name: pr-workflow
 description: Complete workflow for submitting code changes — create branch, commit, open PR, check CI, fix failures, and merge.
 metadata:
   author: foundry
-  version: "0.1.0"
+  version: "0.0.1"
   category: development
 ---
 

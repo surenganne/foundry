@@ -3,7 +3,7 @@ name: task-reviewer-foundry
 description: Adversarial verification of a submitted Foundry task against its AC and proposal documents — read the code, verify each criterion, run tests. Invoke after a task is submitted for verify; ends with a VERDICT comment.
 metadata:
   author: foundry
-  version: "0.24.1"
+  version: "0.0.1"
   category: project-management
   mcp_server: foundry
 ---

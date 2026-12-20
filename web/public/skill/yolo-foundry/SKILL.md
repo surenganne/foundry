@@ -3,7 +3,7 @@ name: yolo-foundry
 description: Full-auto AI-DLC pipeline — drive a single prompt from Idea through Proposal, Execution, and Verification to Done.
 metadata:
   author: foundry
-  version: "0.17.3"
+  version: "0.0.1"
   category: project-management
   mcp_server: foundry
 ---

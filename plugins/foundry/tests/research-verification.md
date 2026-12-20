@@ -2,7 +2,7 @@
 
 Task: `2edee409-b153-4034-ad74-68ee3069b050`
 
-Scope: seven skill distributions and their routing/discovery contracts. Tracker
+Scope: five skill distributions and their routing/discovery contracts. Tracker
 UI, dispatch, and authoritative server eligibility are separate tasks. The
 research-only invocation contract is included here for those callers.
 
@@ -14,32 +14,26 @@ Run from the repository root:
 node --test plugins/foundry/tests/research-distribution.test.mjs
 pnpm exec vitest run cli/__tests__/init-file-template.test.mjs
 node packages/foundry-dsh/scripts/validate-package.mjs
-node packages/foundry-pi/scripts/validate-package.mjs
 bash packages/foundry-dsh/scripts/check-pack.sh
-bash packages/foundry-pi/scripts/check-pack.sh
 env -u FOUNDRY_AGENT_PROFILE pnpm --dir packages/foundry-dsh test
 ```
 
-Run `bash test/all.sh` from `packages/foundry-pi`. Validate each new research
-directory with the skill-creator `quick_validate.py` helper.
+Validate each new research directory with the skill-creator `quick_validate.py` helper.
 
-Recorded on 2026-09-26: all 13 distribution tests and 36 Kiro installer tests
-passed. Distribution tests resolve every stage's research link on seven
+Recorded on 2026-09-26 (before three retired agent integrations were removed
+from this record): the
+distribution tests resolve every stage's research link on the remaining
 surfaces, install actual Kiro template assets into a temporary directory with
 local fixture transport, resolve standalone static download mappings, and
-inspect npm pack output for OpenClaw, Pi, and dsh. Pi and dsh actual tarball
-checks passed with 14 and 17 skills respectively. A separate OpenClaw actual
-tarball check confirmed research and both stage callers byte-for-byte. All
-seven research procedure bodies match after removing host notes/frontmatter;
-all seven new skills passed
-frontmatter validation. Pi's offline suite passed (43 static checks, 110
-tests, one existing skip). All 54 dsh unit tests passed with
+inspect npm pack output for dsh. The dsh actual tarball check passed with 17
+skills. All research procedure bodies match after removing host
+notes/frontmatter; all new skills passed frontmatter validation. All 54 dsh
+unit tests passed with
 `FOUNDRY_AGENT_PROFILE` unset for the test process. The first run inherited the
 worker profile and failed three existing wrapper credential-selection
 assertions; no wrapper implementation or fixture was changed.
 
-Directory discovery is preserved for Claude and Codex. OpenClaw's manifest and
-Pi's package configuration continue to point to `./skills`. dsh's existing
+Directory discovery is preserved for Claude and Codex. dsh's existing
 `customSkillDirs` injection still resolves the package's `skills` directory.
 The dsh host smoke test's expected skill list now includes research; this
 verification does not run that external pinned-harness test or reactivate the
@@ -50,7 +44,7 @@ dormant daemon backend.
 These are self-checks by reading and following the new instructions with
 synthetic inputs, not independent agent evaluations or live web/API runs.
 No synthetic source or UUID was saved to Foundry. The shared procedure was
-compared across all seven ports, allowing host invocation and namespace
+compared across all ports, allowing host invocation and namespace
 differences. Each trace below follows the delivered route and return boundary.
 
 | Input | Result of walkthrough |

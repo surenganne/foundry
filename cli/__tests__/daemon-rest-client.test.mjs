@@ -1,7 +1,7 @@
 // cli/__tests__/daemon-rest-client.test.mjs
 // Covers the SHARED, host-agnostic daemon REST client (`cli/daemon-rest-client.mjs`) —
 // the single source of truth for the `/api/daemon/*` payload shapes consumed by BOTH the
-// foundry CLI daemon and the OpenClaw plugin. Two responsibilities are tested here:
+// foundry CLI daemon and any other host. Two responsibilities are tested here:
 //   1. PAYLOAD SHAPES — each operation hits the exact server endpoint, with Bearer auth,
 //      the exact method, and the exact body the existing server route accepts.
 //   2. ERROR SURFACING — a network error, a non-2xx response, an empty/bad body, or a
@@ -68,13 +68,13 @@ describe("createDaemonRestClient — payload shapes (single source of truth)", (
     fetchImpl.mockResolvedValueOnce({ ok: false, status: 503 });
     const sleep = vi.fn(async () => {});
     const wakeError = {
-      source: "pi", kind: "protocol", message: "Synthetic protocol failure",
+      source: "kiro", kind: "protocol", message: "Synthetic protocol failure",
       details: null, exitCode: 0, signal: null,
     };
     const report = {
       sessionId: "idea-1", turnUuid: "turn-1", status: "interrupted", interruptedReason: "crash",
       wakeError, transcriptRelayError: "Synthetic relay failure",
-      usage: { inputTokens: 3, outputTokens: 5, cacheCreationTokens: null, cacheReadTokens: null, model: null, source: "pi" },
+      usage: { inputTokens: 3, outputTokens: 5, cacheCreationTokens: null, cacheReadTokens: null, model: null, source: "kiro" },
     };
     await makeClient({ fetchImpl, sleep }).turnAdvance(report);
     expect(fetchImpl).toHaveBeenCalledTimes(2);

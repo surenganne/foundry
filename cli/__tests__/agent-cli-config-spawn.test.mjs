@@ -31,16 +31,6 @@ function fakeSpawn(type) {
         if (JSON.parse(text).type === "user") queueMicrotask(() => child.stdout.emit("data", JSON.stringify({ type: "result", subtype: "success" }) + "\n"));
         return true;
       }
-      if (type === "pi") {
-        // pi RPC: answer get_state / prompt, then settle; the spawner then calls end().
-        const cmd = JSON.parse(text);
-        const out = (data) => child.stdout.emit("data", JSON.stringify(data) + "\n");
-        queueMicrotask(() => {
-          if (cmd.type === "get_state") out({ id: cmd.id, type: "response", command: "get_state", success: true, data: { messageCount: 0, isStreaming: cmd.id !== "foundry-state-1" } });
-          if (cmd.type === "prompt") { out({ id: cmd.id, type: "response", command: "prompt", success: true }); out({ type: "agent_start" }); out({ type: "agent_settled" }); }
-        });
-        return true;
-      }
       if (type !== "dsh") return true;
       const req = JSON.parse(text);
       const send = (data) => child.stdout.emit("data", JSON.stringify({ jsonrpc: "2.0", ...data }) + "\n");
@@ -69,7 +59,7 @@ function backendOpts(type, overrides = {}) {
     timeoutMs: 100, shutdownTimeoutMs: 100, ...overrides,
   };
 }
-const types = ["claude-code", "codex", "kiro", "pi", "dsh"];
+const types = ["claude-code", "codex", "kiro", "dsh"];
 describe("actual daemon spawn customization", () => {
   for (const type of types) {
     it.each([false, true])(`${type} fresh/resumed=%s literal argv/env and fixed controls`, async (resumed) => {
@@ -89,7 +79,6 @@ describe("actual daemon spawn customization", () => {
       if (type === "claude-code") { expect(options.env.CLAUDECODE).toBeUndefined(); expect(argv).toContain(resumed ? "--resume" : "--session-id"); }
       if (type === "codex") { expect(argv.slice(0, 3)).toEqual(["app-server", "--listen", "stdio://"]); expect(opts.spawnImpl.mock.results[0].value.requests[2].method).toBe(resumed ? "thread/resume" : "thread/start"); }
       if (type === "kiro") expect(argv.slice(0, 2)).toEqual(["chat", "--no-interactive"]);
-      if (type === "pi") { expect(argv.slice(0, 2)).toEqual(["--mode", "rpc"]); expect(argv).not.toContain("-p"); }
       if (type === "dsh") {
         expect(argv.slice(0, 2)).toEqual(["--profile", "sdk"]);
         expect(prepare.mock.calls[0][0].env).toMatchObject(config.env);
@@ -249,13 +238,8 @@ describe("actual foreground launches", () => {
     ["claude-code", ["--brief", "PRIVATE-PROMPT"]],
     ["codex", ["--oss", "PRIVATE-PROMPT"]],
     ["kiro", ["--require-mcp-startup", "PRIVATE-PROMPT"]],
-    ["pi", ["--verbose", "PRIVATE-PROMPT"]],
-    ["pi", ["-nt", "PRIVATE-PROMPT"]],
     ["dsh", ["--unknown", "PRIVATE-PROMPT"]],
     ["opencode", ["--print-logs", "PRIVATE-PROMPT"]],
-    ["openclaw", ["--deliver", "PRIVATE-PROMPT"]],
-    ["pi", ["--api-key"]],
-    ["pi", ["--api-key", "--"]],
   ])("%s arity failure prevents daemon and foreground spawn", async (type, args) => {
     const daemon = backendOpts(type, { cliConfig: { args } });
     if (types.includes(type)) {
@@ -272,10 +256,8 @@ describe("actual foreground launches", () => {
     ["claude-code", ["--plugin-dir", "--model"]],
     ["codex", ["-c", 'features.test_literal="--model"']],
     ["kiro", ["--wrap", "--model"]],
-    ["pi", ["-e", "--model"]],
     ["dsh", ["--custom=--model"]],
     ["opencode", ["--log-level", "--model"]],
-    ["openclaw", ["--reply-to", "--model"]],
   ])("%s preserves literal configured values at real spawn seam", async (type, args) => {
     if (types.includes(type)) {
       const daemon = backendOpts(type, { cliConfig: { args } });
@@ -287,61 +269,23 @@ describe("actual foreground launches", () => {
     expect(await runAgentLaunch(["--", "--model", "new"], foreground)).toBe(0);
     expect(foreground.spawnImpl.mock.calls[0][1]).toEqual([...args, "--model", "new"]);
   });
-  it.each([
-    [["--append-system-prompt", "--model"], true],
-    [["--append-system-prompt=--model", "--model", "new"], false],
-    [["--append-system-prompt", "literal", "--model", "new"], false],
-    [["-e", "--model"], true],
-    [["-nt", "--model", "new"], false],
-    [["--future", "--model", "new"], true],
-    [["--future", "opaque", "--model", "new"], true],
-    [["--", "--model", "new"], true],
-    [["--append-system-prompt", "--", "--model", "new"], true],
-  ])("Pi foreground scan only suppresses unambiguous switches: %j", async (tail, keep) => {
-    const args = ["--model", "old"];
-    const foreground = launchOpts({ agents: [{ agentType: "pi", args }] });
-    expect(await runAgentLaunch(["--", ...tail], foreground)).toBe(0);
-    expect(foreground.spawnImpl.mock.calls[0][1]).toEqual([...(keep ? args : []), ...tail]);
-  });
-  it.each([
-    ["--list-models"], ["--list-models", "private-filter"], ["--list-models=private-filter"],
-    ["--help"], ["-h"], ["--version"], ["-v"], ["--export", "private-session"],
-  ])("Pi inspection/exit config cannot spawn on either launch surface: %j", async (...args) => {
-    const daemon = backendOpts("pi", { cliConfig: { args } });
-    expect(() => selectSpawner("pi", daemon)).toThrow(/managed backend controls/);
-    expect(daemon.spawnImpl).not.toHaveBeenCalled();
-    const stderr = { write: vi.fn() };
-    const foreground = launchOpts({ agents: [{ agentType: "pi", args }] }, { stderr });
-    expect(await runAgentLaunch([], foreground)).toBe(1);
-    expect(foreground.spawnImpl).not.toHaveBeenCalled();
-    expect(stderr.write.mock.calls.flat().join()).not.toContain("private-");
-  });
-  it("explicit Pi inspection stays untouched and ordinary configured options still spawn", async () => {
-    const args = ["--model", "chosen", "--thinking", "high"];
-    const daemon = backendOpts("pi", { cliConfig: { args } });
-    await selectSpawner("pi", daemon).wake(wake);
-    expect(daemon.spawnImpl.mock.calls[0][1].slice(-4)).toEqual(args);
-    const foreground = launchOpts({ agents: [{ agentType: "pi", args }] });
-    expect(await runAgentLaunch(["--", "--list-models", "explicit-filter"], foreground)).toBe(0);
-    expect(foreground.spawnImpl.mock.calls[0][1]).toEqual([...args, "--list-models", "explicit-filter"]);
-  });
   it("Windows foreground uses inherited mixed-case PATH and configured COMSPEC", async () => {
-    const opts = launchOpts({ agents: [{ agentType: "pi", env: { comspec: "C:\\profile\\cmd.exe" } }] }, {
+    const opts = launchOpts({ agents: [{ agentType: "kiro", env: { comspec: "C:\\profile\\cmd.exe" } }] }, {
       platform: "win32", env: { pAtH: "C:\\bin", ComSpec: "C:\\base\\cmd.exe" },
     });
     expect(await runAgentLaunch([], opts)).toBe(0);
     expect(opts.spawnImpl.mock.calls[0][0]).toBe("C:\\profile\\cmd.exe");
-    expect(opts.spawnImpl.mock.calls[0][1]).toEqual(["/d", "/s", "/c", "C:\\bin\\pi.cmd"]);
+    expect(opts.spawnImpl.mock.calls[0][1]).toEqual(["/d", "/s", "/c", "C:\\bin\\kiro-cli.cmd"]);
     expect(opts.spawnImpl.mock.calls[0][2].env).toEqual({ pAtH: "C:\\bin", comspec: "C:\\profile\\cmd.exe" });
   });
-  it.each([...types, "opencode", "openclaw"])("%s absent/empty configuration preserves spawn behavior", async (type) => {
+  it.each([...types, "opencode"])("%s absent/empty configuration preserves spawn behavior", async (type) => {
     const a = launchOpts({ agents: [{ agentType: type }] });
     const b = launchOpts({ agents: [{ agentType: type, args: [], env: {} }] });
     expect(await runAgentLaunch(["--", "--explicit"], a)).toBe(0);
     expect(await runAgentLaunch(["--", "--explicit"], b)).toBe(0);
     expect(a.spawnImpl.mock.calls).toEqual(b.spawnImpl.mock.calls);
   });
-  it.each([...types, "opencode", "openclaw"])("%s uses effective type, literal config and untouched explicit tail", async (type) => {
+  it.each([...types, "opencode"])("%s uses effective type, literal config and untouched explicit tail", async (type) => {
     const config = { agents: [{ agentType: "offline", ...creds, args: ["--custom=space ; $HOME & |"], env: { PATH: "/profile", TOKEN: "${TOKEN}" } }] };
     const opts = launchOpts(config);
     const tail = ["--resume", "explicit-session", "--", "--model=positional"];
@@ -357,9 +301,7 @@ describe("actual foreground launches", () => {
     ["claude-code", ["--model", "old", "--effort=low"], ["--model=new", "--effort", "high"]],
     ["codex", ["-cmodel=old", "--config=model_reasoning_effort=low", "-c", "features.foo=true"], ["-mnew", "-c", "model_reasoning_effort=high"]],
     ["kiro", ["--model=old"], ["--model", "new"]],
-    ["pi", ["--model", "old", "--thinking=low"], ["--model=new", "--thinking", "high"]],
     ["opencode", ["-mold"], ["--model=new"]],
-    ["openclaw", ["--model=old", "--thinking=low"], ["agent", "--model=new", "--thinking=high"]],
   ])("%s filters only configured known duplicates at spawn", async (type, args, tail) => {
     const opts = launchOpts({ agents: [{ ...creds, agentType: type, args }] });
     expect(await runAgentLaunch(["--", ...tail], opts)).toBe(0);
@@ -367,16 +309,16 @@ describe("actual foreground launches", () => {
   });
   it("validates using explicit type and fails without leaking values", async () => {
     const stderr = { write: vi.fn() };
-    const opts = launchOpts({ agents: [{ agentType: "pi", args: ["--profile=secret"] }] }, { stderr });
+    const opts = launchOpts({ agents: [{ agentType: "kiro", args: ["--profile=secret"] }] }, { stderr });
     expect(await runAgentLaunch(["--type", "dsh"], opts)).toBe(1);
     expect(opts.spawnImpl).not.toHaveBeenCalled();
     expect(stderr.write.mock.calls.flat().join()).not.toContain("secret");
   });
   it("Windows PATH casing, safe shim args, and unsafe literal refusal", async () => {
-    const profile = { agentType: "pi", args: ["--model=x"], env: { path: "C:\\profile", token: "literal & %VAR%" } };
+    const profile = { agentType: "kiro", args: ["--model=x"], env: { path: "C:\\profile", token: "literal & %VAR%" } };
     const opts = launchOpts({ agents: [profile] }, { platform: "win32", env: { Path: "C:\\base", TOKEN: "old", foundry_daemon_headless: "1" } });
     expect(await runAgentLaunch([], opts)).toBe(0);
-    expect(opts.spawnImpl.mock.calls[0][1]).toEqual(["/d", "/s", "/c", "C:\\profile\\pi.cmd", "--model=x"]);
+    expect(opts.spawnImpl.mock.calls[0][1]).toEqual(["/d", "/s", "/c", "C:\\profile\\kiro-cli.cmd", "--model=x"]);
     expect(opts.spawnImpl.mock.calls[0][2].env).toEqual({ PATH: "C:\\profile", token: "literal & %VAR%" });
     profile.args = ["--model", "unsafe & configured"];
     expect(await runAgentLaunch(["--", "--model", "safe"], opts)).toBe(0);
@@ -422,7 +364,7 @@ describe("safe launch diagnostics", () => {
         let output;
         if (type === "foreground") {
           const stderr = { write: vi.fn() };
-          await runAgentLaunch([], launchOpts({ agents: [{ agentType: "pi", ...privateCreds, ...cliConfig }] }, { spawnImpl, stderr }));
+          await runAgentLaunch([], launchOpts({ agents: [{ agentType: "kiro", ...privateCreds, ...cliConfig }] }, { spawnImpl, stderr }));
           output = stderr.write.mock.calls.flat().join(" ");
         } else {
           const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
@@ -498,7 +440,7 @@ describe("safe launch diagnostics", () => {
     expect(env).toEqual(before);
   });
   it.each(["CLAUDECODE", "claudecode", "ClAuDeCoDe", "CLAUDE_CODE_ENTRYPOINT", "claude_code_entrypoint", "ClAuDe_CoDe_EnTrYpOiNt"])("rejects configured nested context %s across aliases and launch surfaces", async (key) => {
-    for (const type of ["claude", "claude-code", "codex", "kiro", "pi", "dsh", "opencode", "openclaw", "offline"]) {
+    for (const type of ["claude", "claude-code", "codex", "kiro", "dsh", "opencode", "offline"]) {
       expect(() => validateAgentCliConfig({ env: { [key]: secrets[0] } }, type)).toThrow(/managed nested-Claude context/);
     }
     const stderr = { write: vi.fn() };
@@ -513,7 +455,7 @@ describe("daemon runtime plumbing and restart/foreground reread", () => {
   const configDeps = (file) => ({ env: {}, loginPath: "/config", settingsPath: "/settings", readJson: (p) => p === "/config" ? file : null });
   function buildOpts(spawnImpl) {
     return { logger: silent, browseRoots: ["/work"], mcpClient: {}, lineage: {}, sseListener: {},
-      spawnerOptions: backendOpts("pi", { spawnImpl }) };
+      spawnerOptions: backendOpts("kiro", { spawnImpl }) };
   }
   it("Claude transcript probe uses the same configured home as the spawned child", async () => {
     const home = mkdtempSync(join(tmpdir(), "foundry-args-env-"));
@@ -548,11 +490,11 @@ describe("daemon runtime plumbing and restart/foreground reread", () => {
   });
   it("flat runDaemon startup delivers config into its real spawner", async () => {
     const file = { args: ["--model=flat"], env: { TOKEN: "flat" } };
-    const spawnImpl = fakeSpawn("pi");
+    const spawnImpl = fakeSpawn("kiro");
     let daemon;
     const before = new Set(process.listeners("SIGINT")); const beforeTerm = new Set(process.listeners("SIGTERM"));
     try {
-      const code = await runDaemon({ agent: "pi" }, {
+      const code = await runDaemon({ agent: "kiro" }, {
         ...configDeps(file), resolve: () => creds, validate: async () => ({ uuid: UUID }), isTTY: false,
         log() {}, errLog() {}, waitForever: async () => {}, resolveClaudePath: () => "/fake",
         build: (c, d) => { daemon = buildDaemon(c, { ...d, ...buildOpts(spawnImpl) }); return { start: async () => {}, stop: async () => {} }; },
@@ -568,11 +510,11 @@ describe("daemon runtime plumbing and restart/foreground reread", () => {
   });
   it("multi-agent normal/dynamic Wakers retain startup snapshots; foreground rereads", async () => {
     const file = { url: creds.url, apiKey: creds.apiKey, agents: [
-      { agentType: "pi", agentName: "one", args: ["--model=one"], env: { TOKEN: "one" }, cwds: ["/work/a"] },
-      { agentType: "pi", agentName: "two", args: ["--model=two"], env: { TOKEN: "two" }, cwds: ["/work/b"] },
+      { agentType: "kiro", agentName: "one", args: ["--model=one"], env: { TOKEN: "one" }, cwds: ["/work/a"] },
+      { agentType: "kiro", agentName: "two", args: ["--model=two"], env: { TOKEN: "two" }, cwds: ["/work/b"] },
       { agentType: "offline", agentName: "off", args: ["--other"] },
     ] };
-    const spawnImpl = fakeSpawn("pi");
+    const spawnImpl = fakeSpawn("kiro");
     const configs = resolveAgentConfigs({}, configDeps(file));
     const multi = buildMultiAgentDaemon(configs, { ...buildOpts(spawnImpl), mcpClient: [{}, {}], lineage: [{}, {}], sseListener: [{}, {}] });
     expect(multi.agents).toHaveLength(2);

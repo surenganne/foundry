@@ -11,9 +11,9 @@
 import { resolveClaudePath } from "./claude-spawner.mjs";
 import { resolveCodexPath } from "./codex-spawner.mjs";
 import { CODEX_FAMILY, resolveFamilyPath } from "./codex-family.mjs";
+import { resolveCursorPath } from "./cursor-spawner.mjs";
 import { resolveDshPath } from "./dsh-spawner.mjs";
 import { resolveKiroPath } from "./kiro-spawner.mjs";
-import { resolvePiPath } from "./pi-spawner.mjs";
 
 /** Resolve the TRAE CLI (`traecli`) executable; FOUNDRY_TRAE_PATH overrides. */
 export function resolveTraePath(deps = {}) {
@@ -30,8 +30,8 @@ const RESOLVER_KEY = Object.freeze({
   codex: "resolveCodexPath",
   kiro: "resolveKiroPath",
   dsh: "resolveDshPath",
-  pi: "resolvePiPath",
   trae: "resolveTraePath",
+  cursor: "resolveCursorPath",
 });
 
 const DEFAULT_RESOLVERS = Object.freeze({
@@ -39,8 +39,8 @@ const DEFAULT_RESOLVERS = Object.freeze({
   resolveCodexPath,
   resolveKiroPath,
   resolveDshPath,
-  resolvePiPath,
   resolveTraePath,
+  resolveCursorPath,
 });
 
 /**

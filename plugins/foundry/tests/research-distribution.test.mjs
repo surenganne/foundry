@@ -16,9 +16,7 @@ const json = async (path) => JSON.parse(await readFile(path, "utf8"));
 const surfaces = [
   ["web/public/foundry-plugin/skills", "research", "", ""],
   ["plugins/foundry/skills", "research", "", ""],
-  ["packages/openclaw-plugin/skills", "research", "", ""],
   ["web/public/kiro-plugin/.kiro/skills", "foundry-research", "foundry-", ""],
-  ["packages/foundry-pi/skills", "research", "", ""],
   ["packages/foundry-dsh/skills", "research-foundry", "", "-foundry"],
   ["web/public/skill", "research-foundry", "", "-foundry"],
 ];
@@ -98,8 +96,6 @@ test("standalone file map resolves research and both callers to their static ass
 });
 
 for (const [packageName, skillName] of [
-  ["openclaw-plugin", "research"],
-  ["foundry-pi", "research"],
   ["foundry-dsh", "research-foundry"],
 ]) {
   test(`${packageName}: npm pack includes research and both stage callers`, async () => {
@@ -111,11 +107,6 @@ for (const [packageName, skillName] of [
     const packed = new Set(JSON.parse(stdout)[0].files.map((file) => file.path));
     for (const name of [skillName, skillName.replace("research", "idea"), skillName.replace("research", "proposal")]) {
       assert.ok(packed.has(`skills/${name}/SKILL.md`), `${name} is absent from npm package`);
-    }
-    if (packageName === "openclaw-plugin") {
-      assert.deepEqual((await json(join(cwd, "openclaw.plugin.json"))).skills, ["./skills"]);
-    } else if (packageName === "foundry-pi") {
-      assert.deepEqual((await json(join(cwd, "package.json"))).pi.skills, ["./skills"]);
     }
   });
 }

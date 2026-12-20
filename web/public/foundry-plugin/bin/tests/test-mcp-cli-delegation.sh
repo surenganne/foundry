@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
 # test-mcp-cli-delegation.sh — prove the prefer-CLI / curl-fallback delegation
 # added to every bash MCP wrapper (Decision 1 of the "retire bootstrap + migrate
-# MCP path" tech design). One shared harness covers all four bash surfaces:
+# MCP path" tech design). One shared harness covers all three bash surfaces:
 #
 #   Claude Code : web/public/foundry-plugin/bin/foundry-api.sh   (mcp-tool)
 #   Kiro        : web/public/kiro-plugin/bin/foundry-api.sh      (mcp-tool)
 #   Codex       : plugins/foundry/hooks/foundry-mcp-call.sh
-#   Pi          : packages/foundry-pi/bin/foundry-mcp-call.sh
 #
 # (The dsh wrapper is a Node script — covered by tests/mcp-call-delegation.test.ts.)
 #
@@ -233,7 +232,6 @@ done <<EOF
 CC     mcp-tool  web/public/foundry-plugin/bin/foundry-api.sh
 KIRO   mcp-tool  web/public/kiro-plugin/bin/foundry-api.sh
 CODEX  direct    plugins/foundry/hooks/foundry-mcp-call.sh
-PI     direct    packages/foundry-pi/bin/foundry-mcp-call.sh
 EOF
 
 echo ""

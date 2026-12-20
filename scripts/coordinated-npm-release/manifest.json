@@ -27,40 +27,6 @@
       "postPackCheck": "foundry-cli-smoke"
     },
     {
-      "label": "OpenClaw plugin",
-      "directory": "packages/openclaw-plugin",
-      "packageName": "@foundry/openclaw-plugin",
-      "installCommands": [
-        "npm ci --ignore-scripts --no-audit --no-fund"
-      ],
-      "checkCommands": [
-        "npm run clean",
-        "npm run typecheck",
-        "npm run test"
-      ],
-      "buildCommands": [
-        "npm run build"
-      ],
-      "packageCommands": [
-        "test -f dist/index.js",
-        "grep -F 'id: \"foundry-openclaw-plugin\"' dist/index.js"
-      ],
-      "requiredFiles": [
-        "package.json",
-        "dist/index.js",
-        "src/index.ts",
-        "openclaw.plugin.json",
-        "README.md"
-      ],
-      "forbiddenPatterns": [
-        "(^|/)node_modules/",
-        "(^|/)__tests__/",
-        "(^|/)bin/publish\\.sh$",
-        "(^|/)\\.env($|\\.)"
-      ],
-      "postPackCheck": "openclaw-plugin"
-    },
-    {
       "label": "dsh plugin",
       "directory": "packages/foundry-dsh",
       "packageName": "@foundry/dsh",
@@ -95,34 +61,6 @@
         "(^|/)tests/",
         "(^|/)install-dsh",
         "(^|/)agent-presets/",
-        "(^|/)\\.env($|\\.)"
-      ],
-      "postPackCheck": "none"
-    },
-    {
-      "label": "foundry-pi plugin",
-      "directory": "packages/foundry-pi",
-      "packageName": "@foundry/pi",
-      "installCommands": [
-        "pnpm install --frozen-lockfile"
-      ],
-      "checkCommands": [
-        "pnpm run check:package"
-      ],
-      "buildCommands": [],
-      "packageCommands": [
-        "pnpm run check:pack"
-      ],
-      "requiredFiles": [
-        "package.json",
-        "extensions/foundry.ts",
-        "skills/foundry/SKILL.md",
-        "agents/foundry-task-reviewer.md",
-        "README.md"
-      ],
-      "forbiddenPatterns": [
-        "(^|/)node_modules/",
-        "(^|/)test/",
         "(^|/)\\.env($|\\.)"
       ],
       "postPackCheck": "none"

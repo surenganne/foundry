@@ -21,9 +21,7 @@ FAIL=0
 echo "resolver drift-guard (canonical: web/public/foundry-plugin/bin/resolve-spec-mode.sh):"
 
 # Every bash copy under public/, plugins/ or packages/ (excludes node_modules /
-# build output). packages/ is included because the OpenClaw plugin — which has no
-# SessionStart channel and so resolves the mode from its skill — SHIPS this
-# resolver rather than hand-rolling the rule in Markdown.
+# build output). packages/ is included so any plugin that ships this resolver is checked too.
 COPIES=$(find "$ROOT/web/public" "$ROOT/plugins" "$ROOT/packages" -name resolve-spec-mode.sh 2>/dev/null \
   | grep -v '/node_modules/' | grep -v '/dist/' | sort)
 

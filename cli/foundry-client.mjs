@@ -2,7 +2,7 @@
 // Minimal MCP client for the Foundry CLI daemon's OWN calls into the server
 // (login validation, notification backfill, lineage resolution). Reuses
 // @modelcontextprotocol/sdk, already a top-level dependency — adds no new dep
-// (CLAUDE.md pitfall #9). Plain ESM port of packages/openclaw-plugin/src/mcp-client.ts.
+// (CLAUDE.md pitfall #9).
 //
 // This is the daemon's client to Foundry; it is NOT how the spawned Claude Code
 // gets its foundry_* tools (that's wired via --mcp-config in the spawner task).

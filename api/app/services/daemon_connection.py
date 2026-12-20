@@ -22,7 +22,8 @@ from app.models.schema import Agent, AgentInstance, DaemonConnection, DaemonExec
 
 log = logging.getLogger(__name__)
 
-DAEMON_CLIENT_TYPES = ("claude_code", "openclaw", "codex", "kiro", "dsh", "pi", "trae", "hermes")
+DAEMON_CLIENT_TYPES = ("claude_code", "codex", "kiro", "dsh", "trae", "cursor")
+LAUNCH_MODES = ("foreground", "background", "service")
 STALE_THRESHOLD_MS = 90_000
 _LAST = "\uffff"  # sorts after every real value: missing names and unknown cwd go last
 
@@ -39,6 +40,7 @@ class SelfReport:
     host: str | None = None
     cwd: str | None = None
     started_at: datetime | None = None
+    launch_mode: str | None = None
 
 
 @dataclass
@@ -70,6 +72,7 @@ def parse_self_report(params: Any) -> SelfReport:
         host=params.get("host"),
         cwd=params.get("cwd"),
         started_at=started,
+        launch_mode=mode if (mode := params.get("launchMode")) in LAUNCH_MODES else None,
     )
 
 
@@ -99,6 +102,8 @@ def _view(row: DaemonConnection, agent_name: str | None, owner_uuid: str | None)
         "lastSeenAt": to_iso(row.lastSeenAt),
         "disconnectedAt": to_iso(row.disconnectedAt) if row.disconnectedAt else None,
         "agentInstanceUuid": row.agentInstanceUuid,
+        "launchMode": row.launchMode,
+        "paused": bool(row.paused),
     }
 
 
@@ -226,6 +231,8 @@ async def register_connection(
             "lastSeenAt": now,
             "disconnectedAt": None,
             "agentInstanceUuid": instance_uuid,
+            "launchMode": report.launch_mode,
+            "paused": False,  # a fresh daemon process starts unpaused
             "updatedAt": now,
         }
         keys = {"agentUuid": agent_uuid, "clientType": report.client_type, "host": host, "cwd": cwd}
@@ -323,7 +330,11 @@ async def mark_disconnected(session: AsyncSession, company_uuid: str, handle: Co
 
 
 async def touch_connection(
-    session: AsyncSession, company_uuid: str, handle: ConnectionHandle, agent_uuid: str | None = None
+    session: AsyncSession,
+    company_uuid: str,
+    handle: ConnectionHandle,
+    agent_uuid: str | None = None,
+    paused: bool | None = None,
 ) -> bool:
     try:
         conds = [
@@ -334,9 +345,10 @@ async def touch_connection(
         if agent_uuid:
             conds.append(DaemonConnection.agentUuid == agent_uuid)
         now = utcnow_ms()
-        result = await session.execute(
-            update(DaemonConnection).where(*conds).values(status="online", lastSeenAt=now, updatedAt=now)
-        )
+        values: dict[str, Any] = {"status": "online", "lastSeenAt": now, "updatedAt": now}
+        if paused is not None:
+            values["paused"] = paused
+        result = await session.execute(update(DaemonConnection).where(*conds).values(**values))
         await session.commit()
         return (result.rowcount or 0) > 0  # type: ignore[attr-defined]
     except Exception:

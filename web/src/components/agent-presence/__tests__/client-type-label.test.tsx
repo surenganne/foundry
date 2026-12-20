@@ -23,15 +23,11 @@ describe("useClientTypeLabel", () => {
     expect(result.current("dsh")).toBe("DeepSeek Harness");
   });
 
-  it("renders the Hermes label for the hermes client type", () => {
+  it("renders the generic Unknown label for retired client types", () => {
     const { result } = renderHook(() => useClientTypeLabel());
 
-    expect(result.current("hermes")).toBe("Hermes");
-  });
-
-  it("defines clientHermes in every supported locale", () => {
-    for (const messages of [en]) {
-      expect(messages.agentConnections.clientHermes).toBe("Hermes");
+    for (const retired of ["hermes", "pi", "openclaw"]) {
+      expect(result.current(retired)).toBe("Unknown client");
     }
   });
 
@@ -39,6 +35,12 @@ describe("useClientTypeLabel", () => {
     const { result } = renderHook(() => useClientTypeLabel());
 
     expect(result.current("trae")).toBe("TRAE CLI");
+  });
+
+  it("renders the Cursor label for the cursor client type", () => {
+    const { result } = renderHook(() => useClientTypeLabel());
+
+    expect(result.current("cursor")).toBe("Cursor");
   });
 
   it("defines clientTrae in every supported locale", () => {

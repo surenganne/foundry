@@ -3,7 +3,7 @@ name: brainstorm-foundry
 description: Optional divergent-then-convergent dialogue for fuzzy ideas. Invoked from the idea skill as a prelude to structured elaboration; produces one ElaborationRound of decision-point Q&A and returns control. Never writes files, never posts comments, never resolves elaboration.
 metadata:
   author: foundry
-  version: "0.17.0"
+  version: "0.0.1"
   category: project-management
   mcp_server: foundry
 ---
