@@ -1,0 +1,319 @@
+{
+  "scenario": "50-matrix-workspace",
+  "steps": [
+    {
+      "id": "anon:GET /api/workspace/users",
+      "request": {
+        "method": "GET",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/workspace/users",
+      "request": {
+        "method": "GET",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Active local Workspace Admin required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:GET /api/workspace/users",
+      "request": {
+        "method": "GET",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "companyUuid": "00000000-0000-4000-8000-000000000001",
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "email": "admin@example.test",
+              "name": "E2E Admin",
+              "status": "active",
+              "username": "e2e-admin",
+              "uuid": "00000000-0000-4000-8000-000000000011",
+              "workspaceAdmin": true
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:POST /api/workspace/users",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/workspace/users",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid account input"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "user:POST /api/workspace/users",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid account input"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "anon:DELETE /api/workspace/users/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/workspace/users/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:DELETE /api/workspace/users/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/workspace/users/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Active local Workspace Admin required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:DELETE /api/workspace/users/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/workspace/users/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Local user not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:PATCH /api/workspace/users/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/workspace/users/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:PATCH /api/workspace/users/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/workspace/users/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid account input"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "user:PATCH /api/workspace/users/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/workspace/users/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid account input"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "anon:POST /api/workspace/users/{uuid}/credentials",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users/00000000-0000-4000-8000-0000000000fe/credentials"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/workspace/users/{uuid}/credentials",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users/00000000-0000-4000-8000-0000000000fe/credentials"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid account input"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "user:POST /api/workspace/users/{uuid}/credentials",
+      "request": {
+        "method": "POST",
+        "path": "/api/workspace/users/00000000-0000-4000-8000-0000000000fe/credentials"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid account input"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    }
+  ]
+}

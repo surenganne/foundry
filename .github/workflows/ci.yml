@@ -1,0 +1,112 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 9.15.0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  # HTTP contract suite: golden recordings + determinism + MCP tool catalogue against the API in docker compose.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Start stack and seed
+        run: ./e2e/run.sh up
+      - name: Run e2e
+        run: ./e2e/run.sh test
+      - name: Dump logs on failure
+        if: failure()
+        run: ./e2e/run.sh logs
+      - name: Tear down
+        if: always()
+        run: ./e2e/run.sh down
+
+  backend-quality:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: foundry, POSTGRES_PASSWORD: ci-only-not-a-secret, POSTGRES_DB: foundry }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U foundry" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      FOUNDRY_TEST_DATABASE_URL: postgresql://foundry:ci-only-not-a-secret@localhost:5432/foundry
+      FOUNDRY_TEST_REDIS_URL: redis://localhost:6379  # throw-away CI service, no password
+    defaults: { run: { working-directory: api } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy app tests alembic
+      - run: uv run pytest -q
+
+  # The FastAPI topology must build and its compose file must stay valid (secrets are required, never defaulted).
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compose file is valid and refuses to start without secrets
+        run: |
+          if docker compose -f docker-compose.yml config -q 2>/dev/null; then echo "expected failure without secrets"; exit 1; fi
+          FOUNDRY_DB_PASSWORD=x FOUNDRY_REDIS_PASSWORD=x NEXTAUTH_SECRET=x docker compose -f docker-compose.yml config -q
+      - name: Build api image
+        run: docker build --target production -t foundry-api:ci api
+      - name: Build web image
+        run: docker build -f web/Dockerfile --build-arg FOUNDRY_API_URL=http://api:8000 -t foundry-web:ci .
+
+  # The AWS stack must synthesise in both front-door modes (nothing is deployed).
+  cdk:
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: us-east-1
+      CDK_DEFAULT_REGION: us-east-1
+      CDK_DEFAULT_ACCOUNT: "111122223333"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 9.15.0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Synth alb mode
+        working-directory: packages/foundry-cdk
+        run: >-
+          npx cdk synth --no-staging -q
+          -c acmCertificateArn=arn:aws:acm:us-east-1:111122223333:certificate/aaaa
+          -c superAdminEmail=ci@example.test -c superAdminPassword=ci-only-not-a-secret
+      - name: Synth cloudfront mode
+        working-directory: packages/foundry-cdk
+        run: >-
+          npx cdk synth --no-staging -q -c deployMode=cloudfront
+          -c superAdminEmail=ci@example.test -c superAdminPassword=ci-only-not-a-secret

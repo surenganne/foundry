@@ -1,0 +1,63 @@
+{
+  "scenario": "50-matrix-agent-connections",
+  "steps": [
+    {
+      "id": "anon:GET /api/agent-connections",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-connections"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/agent-connections",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-connections"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "connections": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "user:GET /api/agent-connections",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-connections"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "connections": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

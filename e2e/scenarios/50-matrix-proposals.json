@@ -1,0 +1,108 @@
+{
+ "name": "50-matrix-proposals",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:GET /api/proposals/{uuid}",
+   "method": "GET",
+   "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/proposals/{uuid}",
+   "method": "GET",
+   "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/proposals/{uuid}",
+   "method": "GET",
+   "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/proposals/{uuid}/approve",
+   "method": "POST",
+   "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/approve",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/proposals/{uuid}/approve",
+   "method": "POST",
+   "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/approve",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/proposals/{uuid}/approve",
+   "method": "POST",
+   "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/approve",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/proposals/{uuid}/close",
+   "method": "POST",
+   "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/close",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/proposals/{uuid}/close",
+   "method": "POST",
+   "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/close",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/proposals/{uuid}/close",
+   "method": "POST",
+   "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/close",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/proposals/{uuid}/reject",
+   "method": "POST",
+   "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/reject",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/proposals/{uuid}/reject",
+   "method": "POST",
+   "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/reject",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/proposals/{uuid}/reject",
+   "method": "POST",
+   "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/reject",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/proposals/{uuid}/revoke",
+   "method": "POST",
+   "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/revoke",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/proposals/{uuid}/revoke",
+   "method": "POST",
+   "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/revoke",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/proposals/{uuid}/revoke",
+   "method": "POST",
+   "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/revoke",
+   "auth": "session",
+   "json": {}
+  }
+ ]
+}

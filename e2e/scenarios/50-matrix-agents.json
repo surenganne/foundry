@@ -1,0 +1,120 @@
+{
+ "name": "50-matrix-agents",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:GET /api/agents",
+   "method": "GET",
+   "path": "/api/agents",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/agents",
+   "method": "GET",
+   "path": "/api/agents",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/agents",
+   "method": "GET",
+   "path": "/api/agents",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/agents",
+   "method": "POST",
+   "path": "/api/agents",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/agents",
+   "method": "POST",
+   "path": "/api/agents",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/agents",
+   "method": "POST",
+   "path": "/api/agents",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:DELETE /api/agents/{uuid}",
+   "method": "DELETE",
+   "path": "/api/agents/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:DELETE /api/agents/{uuid}",
+   "method": "DELETE",
+   "path": "/api/agents/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:DELETE /api/agents/{uuid}",
+   "method": "DELETE",
+   "path": "/api/agents/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/agents/{uuid}",
+   "method": "GET",
+   "path": "/api/agents/{{AGENT_A}}",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/agents/{uuid}",
+   "method": "GET",
+   "path": "/api/agents/{{AGENT_A}}",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/agents/{uuid}",
+   "method": "GET",
+   "path": "/api/agents/{{AGENT_A}}",
+   "auth": "session"
+  },
+  {
+   "id": "anon:PATCH /api/agents/{uuid}",
+   "method": "PATCH",
+   "path": "/api/agents/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/agents/{uuid}",
+   "method": "PATCH",
+   "path": "/api/agents/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/agents/{uuid}",
+   "method": "PATCH",
+   "path": "/api/agents/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/agents/{uuid}/sessions",
+   "method": "GET",
+   "path": "/api/agents/{{AGENT_A}}/sessions",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/agents/{uuid}/sessions",
+   "method": "GET",
+   "path": "/api/agents/{{AGENT_A}}/sessions",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/agents/{uuid}/sessions",
+   "method": "GET",
+   "path": "/api/agents/{{AGENT_A}}/sessions",
+   "auth": "session"
+  }
+ ]
+}

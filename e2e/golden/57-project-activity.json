@@ -1,0 +1,578 @@
+{
+  "scenario": "57-project-activity",
+  "steps": [
+    {
+      "id": "create",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Activity P",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "rename",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "name": "Activity P2",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "private"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "activity-user",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/activity"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "action": "created",
+              "actor": {
+                "avatarSeed": "<uuid:3>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "project",
+              "targetUuid": "<uuid:1>",
+              "uuid": "<uuid:2>",
+              "value": {
+                "visibility": "private"
+              }
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "activity-agent-member-less",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/activity"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "action": "created",
+              "actor": {
+                "avatarSeed": "<uuid:3>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "project",
+              "targetUuid": "<uuid:1>",
+              "uuid": "<uuid:2>",
+              "value": {
+                "visibility": "private"
+              }
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "activity-unknown",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/activity"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "activity-other-company",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000042/activity"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "activity-anon",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/activity"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "stats-user",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/stats"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "recentActivities": [
+              {
+                "action": "created",
+                "actorAvatarSeed": "<uuid:3>",
+                "actorName": "E2E Admin",
+                "actorType": "user",
+                "actorUuid": "00000000-0000-4000-8000-000000000011",
+                "createdAt": "<ts>",
+                "sessionName": null,
+                "sessionUuid": null,
+                "targetType": "project",
+                "targetUuid": "<uuid:1>",
+                "uuid": "<uuid:2>",
+                "value": {
+                  "visibility": "private"
+                }
+              }
+            ],
+            "stats": {
+              "documents": {
+                "total": 0
+              },
+              "ideas": {
+                "open": 0,
+                "total": 0
+              },
+              "proposals": {
+                "pending": 0,
+                "total": 0
+              },
+              "tasks": {
+                "done": 0,
+                "inProgress": 0,
+                "toVerify": 0,
+                "todo": 0,
+                "total": 0
+              }
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "stats-agent-member-less",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/stats"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "recentActivities": [
+              {
+                "action": "created",
+                "actorAvatarSeed": "<uuid:3>",
+                "actorName": "E2E Admin",
+                "actorType": "user",
+                "actorUuid": "00000000-0000-4000-8000-000000000011",
+                "createdAt": "<ts>",
+                "sessionName": null,
+                "sessionUuid": null,
+                "targetType": "project",
+                "targetUuid": "<uuid:1>",
+                "uuid": "<uuid:2>",
+                "value": {
+                  "visibility": "private"
+                }
+              }
+            ],
+            "stats": {
+              "documents": {
+                "total": 0
+              },
+              "ideas": {
+                "open": 0,
+                "total": 0
+              },
+              "proposals": {
+                "pending": 0,
+                "total": 0
+              },
+              "tasks": {
+                "done": 0,
+                "inProgress": 0,
+                "toVerify": 0,
+                "todo": 0,
+                "total": 0
+              }
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "stats-unknown",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/stats"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "stats-other-company",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000042/stats"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "stats-anon",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/stats"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "activity-page1",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/activity?page=1&pageSize=1"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "action": "created",
+              "actor": {
+                "avatarSeed": "<uuid:3>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "project",
+              "targetUuid": "<uuid:1>",
+              "uuid": "<uuid:2>",
+              "value": {
+                "visibility": "private"
+              }
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 1,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "activity-page2",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/activity?page=2&pageSize=1"
+      },
+      "response": {
+        "body": {
+          "data": [],
+          "meta": {
+            "page": 2,
+            "pageSize": 1,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "activity-page-zero",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/activity?page=0&pageSize=0"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "action": "created",
+              "actor": {
+                "avatarSeed": "<uuid:3>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "project",
+              "targetUuid": "<uuid:1>",
+              "uuid": "<uuid:2>",
+              "value": {
+                "visibility": "private"
+              }
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 1,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "activity-page-big",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/activity?pageSize=1000"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "action": "created",
+              "actor": {
+                "avatarSeed": "<uuid:3>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "project",
+              "targetUuid": "<uuid:1>",
+              "uuid": "<uuid:2>",
+              "value": {
+                "visibility": "private"
+              }
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 100,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "seed-activity",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000041/activity"
+      },
+      "response": {
+        "body": {
+          "data": [],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 0
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "seed-stats",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-000000000041/stats"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "recentActivities": [],
+            "stats": {
+              "documents": {
+                "total": 0
+              },
+              "ideas": {
+                "open": 1,
+                "total": 1
+              },
+              "proposals": {
+                "pending": 0,
+                "total": 0
+              },
+              "tasks": {
+                "done": 0,
+                "inProgress": 0,
+                "toVerify": 0,
+                "todo": 1,
+                "total": 1
+              }
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "cleanup",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/projects/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

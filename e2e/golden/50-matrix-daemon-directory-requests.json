@@ -1,0 +1,133 @@
+{
+  "scenario": "50-matrix-daemon-directory-requests",
+  "steps": [
+    {
+      "id": "anon:POST /api/daemon-directory-requests",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-directory-requests"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/daemon-directory-requests",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-directory-requests"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "User session required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:POST /api/daemon-directory-requests",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon-directory-requests"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "operation": [
+                  "Invalid discriminator value. Expected 'roots' | 'list' | 'validate'"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "anon:GET /api/daemon-directory-requests/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/daemon-directory-requests/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/daemon-directory-requests/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/daemon-directory-requests/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "User session required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:GET /api/daemon-directory-requests/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/daemon-directory-requests/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Directory request not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    }
+  ]
+}

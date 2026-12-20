@@ -1,0 +1,30 @@
+{
+  "name": "yolo",
+  "version": "0.1.0",
+  "description": "Full-auto AI-DLC pipeline — from prompt to done. Automates the entire Idea -> Proposal -> Execute -> Verify lifecycle.",
+  "author": "foundry",
+  "keywords": [
+    "foundry",
+    "yolo",
+    "full-auto",
+    "ai-dlc",
+    "automation",
+    "mcp"
+  ],
+  "foundry": {
+    "category": "project-management",
+    "mcp_server": "foundry",
+    "files": {
+      "SKILL.md": "SKILL.md"
+    },
+    "requires": {
+      "mcp": ["foundry"]
+    },
+    "triggers": [
+      "yolo",
+      "full auto",
+      "autopilot",
+      "end to end"
+    ]
+  }
+}

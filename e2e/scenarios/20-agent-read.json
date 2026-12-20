@@ -1,0 +1,23 @@
+{
+  "name": "20-agent-read",
+  "steps": [
+    {"id": "projects-list", "method": "GET", "path": "/api/projects", "auth": "api_key", "expect_status": 200},
+    {"id": "projects-page-clamp", "method": "GET", "path": "/api/projects", "auth": "api_key", "query": {"page": "0", "pageSize": "1000"}},
+    {"id": "projects-page-2-size-1", "method": "GET", "path": "/api/projects", "auth": "api_key", "query": {"page": "2", "pageSize": "1"}},
+    {"id": "project-get", "method": "GET", "path": "/api/projects/{{PROJECT_A}}", "auth": "api_key", "expect_status": 200},
+    {"id": "project-stats", "method": "GET", "path": "/api/projects/{{PROJECT_A}}/stats", "auth": "api_key"},
+    {"id": "project-ideas", "method": "GET", "path": "/api/projects/{{PROJECT_A}}/ideas", "auth": "api_key"},
+    {"id": "project-tasks", "method": "GET", "path": "/api/projects/{{PROJECT_A}}/tasks", "auth": "api_key"},
+    {"id": "project-documents", "method": "GET", "path": "/api/projects/{{PROJECT_A}}/documents", "auth": "api_key"},
+    {"id": "project-proposals", "method": "GET", "path": "/api/projects/{{PROJECT_A}}/proposals", "auth": "api_key"},
+    {"id": "project-activity", "method": "GET", "path": "/api/projects/{{PROJECT_A}}/activity", "auth": "api_key"},
+    {"id": "idea-get", "method": "GET", "path": "/api/ideas/{{IDEA_A}}", "auth": "api_key", "expect_status": 200},
+    {"id": "task-get", "method": "GET", "path": "/api/tasks/{{TASK_A}}", "auth": "api_key", "expect_status": 200},
+    {"id": "task-dependencies", "method": "GET", "path": "/api/tasks/{{TASK_A}}/dependencies", "auth": "api_key"},
+    {"id": "agents-list", "method": "GET", "path": "/api/agents", "auth": "api_key"},
+    {"id": "agent-get", "method": "GET", "path": "/api/agents/{{AGENT_A}}", "auth": "api_key"},
+    {"id": "notifications-list", "method": "GET", "path": "/api/notifications", "auth": "api_key"},
+    {"id": "unknown-uuid", "method": "GET", "path": "/api/projects/00000000-0000-4000-8000-0000000000fe", "auth": "api_key"},
+    {"id": "not-a-uuid", "method": "GET", "path": "/api/projects/not-a-uuid", "auth": "api_key"}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "data": [
+    {
+      "gid": "2001",
+      "resource_type": "project",
+      "name": "Roadmap"
+    },
+    {
+      "gid": "2002",
+      "resource_type": "project",
+      "name": "Ops"
+    }
+  ]
+}

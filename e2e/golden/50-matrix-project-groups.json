@@ -1,0 +1,691 @@
+{
+  "scenario": "50-matrix-project-groups",
+  "steps": [
+    {
+      "id": "anon:GET /api/project-groups",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/project-groups",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "groups": [],
+            "total": 0,
+            "ungroupedCount": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "user:GET /api/project-groups",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "groups": [],
+            "total": 0,
+            "ungroupedCount": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:POST /api/project-groups",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/project-groups",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "name": "Name is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:POST /api/project-groups",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "name": "Name is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "anon:DELETE /api/project-groups/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:DELETE /api/project-groups/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:DELETE /api/project-groups/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:GET /api/project-groups/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/project-groups/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:GET /api/project-groups/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:PATCH /api/project-groups/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:PATCH /api/project-groups/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:PATCH /api/project-groups/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:GET /api/project-groups/{uuid}/access-preview",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/access-preview"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/project-groups/{uuid}/access-preview",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/access-preview"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "visibility": "Invalid visibility"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:GET /api/project-groups/{uuid}/access-preview",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/access-preview"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "visibility": "Invalid visibility"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "anon:GET /api/project-groups/{uuid}/dashboard",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/dashboard"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/project-groups/{uuid}/dashboard",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/dashboard"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:GET /api/project-groups/{uuid}/dashboard",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/dashboard"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:GET /api/project-groups/{uuid}/members",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/project-groups/{uuid}/members",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:GET /api/project-groups/{uuid}/members",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:POST /api/project-groups/{uuid}/members",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/project-groups/{uuid}/members",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "member": "User UUID and valid role required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:POST /api/project-groups/{uuid}/members",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "member": "User UUID and valid role required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "anon:DELETE /api/project-groups/{uuid}/members/{userUuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:DELETE /api/project-groups/{uuid}/members/{userUuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:DELETE /api/project-groups/{uuid}/members/{userUuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project group not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:PATCH /api/project-groups/{uuid}/members/{userUuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:PATCH /api/project-groups/{uuid}/members/{userUuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "role": "Invalid role"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:PATCH /api/project-groups/{uuid}/members/{userUuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/project-groups/00000000-0000-4000-8000-0000000000fe/members/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "role": "Invalid role"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    }
+  ]
+}

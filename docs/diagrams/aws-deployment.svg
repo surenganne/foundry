@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="aws-deployment-title aws-deployment-desc">
+<title id="aws-deployment-title">Foundry production deployment on AWS</title>
+<desc id="aws-deployment-desc">Users reach an Application Load Balancer, which fronts ECS Fargate tasks running web and API, backed by Aurora PostgreSQL and ElastiCache Redis.</desc>
+<defs><style>.n{font:600 12px 'Plus Jakarta Sans',system-ui,sans-serif;fill:#151A23}.s{font:9px 'IBM Plex Mono',ui-monospace,monospace;fill:#667085}.a{font:8px 'IBM Plex Mono',ui-monospace,monospace;fill:#5B6573;letter-spacing:.06em}.f{font:10px 'IBM Plex Mono',ui-monospace,monospace;fill:#151A23}.e{font:500 8px 'IBM Plex Mono',ui-monospace,monospace;fill:#667085;letter-spacing:.18em}</style><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#5B6573" stroke-width="1.5"/></marker><marker id="ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#047857" stroke-width="1.5"/></marker><marker id="al" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#151A23" stroke-width="1.5"/></marker></defs>
+<rect width="960" height="400" fill="#F8FAFB"/>
+<path d="M180 188 H240" fill="none" stroke="#5B6573" stroke-width="1.2" marker-end="url(#ar)"/>
+<path d="M420 188 H480" fill="none" stroke="#047857" stroke-width="1.2" marker-end="url(#ac)"/>
+<path d="M700 124 H760" fill="none" stroke="#151A23" stroke-width="1.2" marker-end="url(#al)"/>
+<path d="M700 252 H760" fill="none" stroke="#5B6573" stroke-width="1.2" marker-end="url(#ar)"/>
+<rect x="191" y="171" width="38" height="12" fill="#F8FAFB"/><text class="a" x="210" y="180" text-anchor="middle">HTTPS</text>
+<rect x="434" y="171" width="32" height="12" fill="#F8FAFB"/><text class="a" x="450" y="180" text-anchor="middle">HTTP</text>
+<rect x="717" y="107" width="27" height="12" fill="#F8FAFB"/><text class="a" x="730" y="116" text-anchor="middle">SQL</text>
+<rect x="705" y="235" width="49" height="12" fill="#F8FAFB"/><text class="a" x="730" y="244" text-anchor="middle">PUB/SUB</text>
+<rect x="480" y="60" width="220" height="260" rx="6" fill="none" stroke="#DCE1E8" stroke-dasharray="2,3"/><text class="e" x="492" y="76">ECS FARGATE, 3+ TASKS</text>
+<rect x="40" y="160" width="140" height="56" rx="6" fill="#ECEFF3" stroke="#5B6573"/><text class="e" x="52" y="176" style="fill:#667085">CLIENT</text><text class="n" x="52" y="194">Users</text><text class="s" x="52" y="208">browser, agents</text>
+<rect x="240" y="160" width="180" height="56" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="252" y="176" style="fill:#667085">EDGE</text><text class="n" x="252" y="194">Load balancer</text><text class="s" x="252" y="208">ALB + ACM certificate</text>
+<rect x="500" y="92" width="180" height="56" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="512" y="108" style="fill:#667085">TASK</text><text class="n" x="512" y="126">Web + API</text><text class="s" x="512" y="140">Next.js :8637, FastAPI :8000</text>
+<rect x="500" y="172" width="180" height="56" rx="6" fill="rgba(4,120,87,.08)" stroke="#047857"/><text class="e" x="512" y="188" style="fill:#047857">TASK</text><text class="n" x="512" y="206">Web + API</text><text class="s" x="512" y="220">Next.js :8637, FastAPI :8000</text>
+<rect x="500" y="252" width="180" height="56" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="512" y="268" style="fill:#667085">TASK</text><text class="n" x="512" y="286">Web + API</text><text class="s" x="512" y="300">Next.js :8637, FastAPI :8000</text>
+<rect x="760" y="92" width="160" height="64" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="772" y="108" style="fill:#667085">DATA</text><text class="n" x="772" y="126">Aurora Serverless v2</text><text class="s" x="772" y="140">PostgreSQL 17</text>
+<rect x="760" y="220" width="160" height="64" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="772" y="236" style="fill:#667085">CACHE</text><text class="n" x="772" y="254">ElastiCache</text><text class="s" x="772" y="268">Redis 7: pub/sub + RBAC</text>
+<g transform="translate(40,344)"><rect width="880" height="32" fill="none" stroke="#DCE1E8"/><rect x="16" y="11" width="14" height="10" fill="rgba(4,120,87,.08)" stroke="#047857"/><text class="s" x="34" y="20">focal: stateless app tasks</text><line x1="198.4" y1="16" x2="224.4" y2="16" stroke="#5B6573" stroke-width="1.2" marker-end="url(#ar)"/><text class="s" x="232.4" y="20">request</text><line x1="294.20000000000005" y1="16" x2="320.20000000000005" y2="16" stroke="#151A23" stroke-width="1.2" marker-end="url(#al)"/><text class="s" x="328.20000000000005" y="20">database</text></g>
+</svg>

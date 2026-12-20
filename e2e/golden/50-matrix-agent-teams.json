@@ -1,0 +1,456 @@
+{
+  "scenario": "50-matrix-agent-teams",
+  "steps": [
+    {
+      "id": "anon:GET /api/agent-teams",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-teams"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/agent-teams",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-teams"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can manage agent teams"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:GET /api/agent-teams",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-teams"
+      },
+      "response": {
+        "body": {
+          "data": [],
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:POST /api/agent-teams",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-teams"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/agent-teams",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-teams"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can manage agent teams"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:POST /api/agent-teams",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-teams"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": [
+              {
+                "code": "invalid_type",
+                "expected": "string",
+                "message": "Invalid input: expected string, received undefined",
+                "path": [
+                  "name"
+                ]
+              }
+            ],
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "anon:DELETE /api/agent-teams/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/agent-teams/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:DELETE /api/agent-teams/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/agent-teams/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can manage agent teams"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:DELETE /api/agent-teams/{uuid}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/agent-teams/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Agent team not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:GET /api/agent-teams/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-teams/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/agent-teams/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-teams/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can manage agent teams"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:GET /api/agent-teams/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-teams/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Agent team not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:PATCH /api/agent-teams/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/agent-teams/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:PATCH /api/agent-teams/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/agent-teams/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can manage agent teams"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:PATCH /api/agent-teams/{uuid}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/agent-teams/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Agent team not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:GET /api/agent-teams/candidates",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-teams/candidates"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/agent-teams/candidates",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-teams/candidates"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can manage agent teams"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:GET /api/agent-teams/candidates",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent-teams/candidates"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "effectivePermissions": [
+                "idea:read",
+                "idea:write",
+                "proposal:read",
+                "proposal:write",
+                "document:read",
+                "document:write",
+                "task:read",
+                "task:write",
+                "project:read",
+                "project:write"
+              ],
+              "name": "e2e-pm-agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            }
+          ],
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:POST /api/agent-teams/presets",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-teams/presets"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/agent-teams/presets",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-teams/presets"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can manage agent teams"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:POST /api/agent-teams/presets",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent-teams/presets"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": [
+              {
+                "code": "invalid_type",
+                "expected": "string",
+                "message": "Invalid input: expected string, received undefined",
+                "path": [
+                  "presetId"
+                ]
+              }
+            ],
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    }
+  ]
+}

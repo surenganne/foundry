@@ -1,0 +1,445 @@
+{
+  "scenario": "71-project-visits",
+  "steps": [
+    {
+      "id": "mk-A",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Visit A",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-B",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Visit B",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "visit-A",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-visits/visit"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "ok": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "visit-B",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-visits/visit"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "ok": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "visit-ghost",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-visits/visit"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "ok": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-1",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-visits"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "pinned": [],
+            "recent": [
+              {
+                "groupName": null,
+                "groupUuid": null,
+                "name": "Visit B",
+                "uuid": "<uuid:2>",
+                "visibility": "public"
+              },
+              {
+                "groupName": null,
+                "groupUuid": null,
+                "name": "Visit A",
+                "uuid": "<uuid:1>",
+                "visibility": "public"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "pin-A",
+      "request": {
+        "method": "PUT",
+        "path": "/api/project-visits/pin"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "pinned": [
+              {
+                "groupName": null,
+                "groupUuid": null,
+                "name": "Visit A",
+                "uuid": "<uuid:1>",
+                "visibility": "public"
+              }
+            ],
+            "recent": [
+              {
+                "groupName": null,
+                "groupUuid": null,
+                "name": "Visit B",
+                "uuid": "<uuid:2>",
+                "visibility": "public"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "pin-A-again",
+      "request": {
+        "method": "PUT",
+        "path": "/api/project-visits/pin"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "pinned": [
+              {
+                "groupName": null,
+                "groupUuid": null,
+                "name": "Visit A",
+                "uuid": "<uuid:1>",
+                "visibility": "public"
+              }
+            ],
+            "recent": [
+              {
+                "groupName": null,
+                "groupUuid": null,
+                "name": "Visit B",
+                "uuid": "<uuid:2>",
+                "visibility": "public"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "pin-ghost",
+      "request": {
+        "method": "PUT",
+        "path": "/api/project-visits/pin"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "pinned": [
+              {
+                "groupName": null,
+                "groupUuid": null,
+                "name": "Visit A",
+                "uuid": "<uuid:1>",
+                "visibility": "public"
+              }
+            ],
+            "recent": [
+              {
+                "groupName": null,
+                "groupUuid": null,
+                "name": "Visit B",
+                "uuid": "<uuid:2>",
+                "visibility": "public"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "forget-B",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-visits"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "pinned": [
+              {
+                "groupName": null,
+                "groupUuid": null,
+                "name": "Visit A",
+                "uuid": "<uuid:1>",
+                "visibility": "public"
+              }
+            ],
+            "recent": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "forget-A-pinned",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-visits"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "pinned": [
+              {
+                "groupName": null,
+                "groupUuid": null,
+                "name": "Visit A",
+                "uuid": "<uuid:1>",
+                "visibility": "public"
+              }
+            ],
+            "recent": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "unpin-A",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/project-visits/pin"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "pinned": [],
+            "recent": [
+              {
+                "groupName": null,
+                "groupUuid": null,
+                "name": "Visit A",
+                "uuid": "<uuid:1>",
+                "visibility": "public"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "blank",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-visits/visit"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "projectUuid": "projectUuid is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "missing",
+      "request": {
+        "method": "PUT",
+        "path": "/api/project-visits/pin"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "projectUuid": "projectUuid is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "bad-json",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-visits/visit"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid JSON body"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "by-agent",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-visits"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "This operation requires user authentication"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "unauth",
+      "request": {
+        "method": "GET",
+        "path": "/api/project-visits"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    }
+  ]
+}

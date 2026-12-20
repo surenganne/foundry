@@ -1,0 +1,167 @@
+{
+ "name": "64-proposals-review-guards",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "mk-project",
+   "method": "POST",
+   "path": "/api/projects",
+   "auth": "session",
+   "json": {
+    "name": "Review"
+   },
+   "capture": {
+    "P": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-idea",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/ideas",
+   "auth": "session",
+   "json": {
+    "title": "Idea"
+   },
+   "capture": {
+    "I": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "mk-proposal",
+   "method": "POST",
+   "path": "/api/projects/{{P}}/proposals",
+   "auth": "session",
+   "json": {
+    "title": "Draft one",
+    "inputType": "idea",
+    "inputUuids": [
+     "{{I}}"
+    ]
+   },
+   "capture": {
+    "PR": "data.uuid"
+   },
+   "expect_status": 200
+  },
+  {
+   "id": "reject-draft",
+   "method": "POST",
+   "path": "/api/proposals/{{PR}}/reject",
+   "auth": "session",
+   "json": {
+    "reviewNote": "why"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "reject-draft-no-note",
+   "method": "POST",
+   "path": "/api/proposals/{{PR}}/reject",
+   "auth": "session",
+   "json": {},
+   "expect_status": 400
+  },
+  {
+   "id": "reject-draft-bad-json",
+   "method": "POST",
+   "path": "/api/proposals/{{PR}}/reject",
+   "auth": "session",
+   "raw_body": "{x",
+   "headers": {
+    "content-type": "application/json"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "reject-by-agent",
+   "method": "POST",
+   "path": "/api/proposals/{{PR}}/reject",
+   "auth": "api_key",
+   "json": {
+    "reviewNote": "why"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "reject-unknown",
+   "method": "POST",
+   "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/reject",
+   "auth": "session",
+   "json": {
+    "reviewNote": "why"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "reject-anon",
+   "method": "POST",
+   "path": "/api/proposals/{{PR}}/reject",
+   "auth": "none",
+   "json": {
+    "reviewNote": "why"
+   },
+   "expect_status": 401
+  },
+  {
+   "id": "close-draft",
+   "method": "POST",
+   "path": "/api/proposals/{{PR}}/close",
+   "auth": "session",
+   "json": {
+    "reviewNote": "why"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "close-draft-no-note",
+   "method": "POST",
+   "path": "/api/proposals/{{PR}}/close",
+   "auth": "session",
+   "json": {},
+   "expect_status": 400
+  },
+  {
+   "id": "close-draft-bad-json",
+   "method": "POST",
+   "path": "/api/proposals/{{PR}}/close",
+   "auth": "session",
+   "raw_body": "{x",
+   "headers": {
+    "content-type": "application/json"
+   },
+   "expect_status": 400
+  },
+  {
+   "id": "close-by-agent",
+   "method": "POST",
+   "path": "/api/proposals/{{PR}}/close",
+   "auth": "api_key",
+   "json": {
+    "reviewNote": "why"
+   },
+   "expect_status": 403
+  },
+  {
+   "id": "close-unknown",
+   "method": "POST",
+   "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/close",
+   "auth": "session",
+   "json": {
+    "reviewNote": "why"
+   },
+   "expect_status": 404
+  },
+  {
+   "id": "close-anon",
+   "method": "POST",
+   "path": "/api/proposals/{{PR}}/close",
+   "auth": "none",
+   "json": {
+    "reviewNote": "why"
+   },
+   "expect_status": 401
+  }
+ ]
+}

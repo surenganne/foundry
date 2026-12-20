@@ -1,0 +1,75 @@
+# Foundry topology: `web` (Next.js UI) + `api` (FastAPI) + Postgres + Redis. One published port (web).
+# The browser only talks to `web`; it forwards /api/* (REST, SSE, MCP) to `api` via a build-time Next rewrite.
+#
+#   scripts/stack.sh up        generates secrets into .env.stack (git-ignored) and starts everything
+#   scripts/stack.sh up --url https://foundry.example.com    same, behind your TLS proxy (secure cookies)
+#
+# Running compose by hand: nothing has a default on purpose, a missing secret stops compose instead of starting
+# with a guessable one. Required: FOUNDRY_DB_PASSWORD, FOUNDRY_REDIS_PASSWORD, NEXTAUTH_SECRET (openssl rand -base64 32).
+# Optional: DEFAULT_USER / DEFAULT_PASSWORD (default login), SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD_HASH (bcrypt),
+# COOKIE_SECURE=false for plain-http local use, FOUNDRY_PORT (default 8637), FOUNDRY_PUBLIC_URL (https origin).
+# Operator guide: docs/DEPLOYMENT.md
+name: foundry
+services:
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      args:
+        FOUNDRY_API_URL: http://api:8000
+    image: foundry-web:local
+    ports: ["${FOUNDRY_PORT:-8637}:8637"]
+    environment:
+      FOUNDRY_API_URL: http://api:8000
+    depends_on:
+      api: {condition: service_healthy}
+
+  api:
+    build:
+      context: ./api
+      target: production
+    image: foundry-api:local
+    environment:
+      DATABASE_URL: postgresql://foundry:${FOUNDRY_DB_PASSWORD:?set FOUNDRY_DB_PASSWORD}@db:5432/foundry
+      REDIS_URL: redis://default:${FOUNDRY_REDIS_PASSWORD:?set FOUNDRY_REDIS_PASSWORD}@redis:6379
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?set NEXTAUTH_SECRET (openssl rand -base64 32)}
+      NEXTAUTH_URL: ${FOUNDRY_PUBLIC_URL:-http://localhost:${FOUNDRY_PORT:-8637}}
+      INTEGRATIONS_ENCRYPTION_KEY: ${INTEGRATIONS_ENCRYPTION_KEY:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      NODE_ENV: production
+      DEFAULT_USER: ${DEFAULT_USER:-}
+      DEFAULT_PASSWORD: ${DEFAULT_PASSWORD:-}
+      SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-}
+      SUPER_ADMIN_PASSWORD_HASH: ${SUPER_ADMIN_PASSWORD_HASH:-}
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: foundry
+      POSTGRES_PASSWORD: ${FOUNDRY_DB_PASSWORD:?set FOUNDRY_DB_PASSWORD}
+      POSTGRES_DB: foundry
+    volumes: ["foundry-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U foundry -d foundry"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--requirepass", "${FOUNDRY_REDIS_PASSWORD:?set FOUNDRY_REDIS_PASSWORD}"]
+    environment:
+      REDIS_PW: ${FOUNDRY_REDIS_PASSWORD}
+    volumes: ["redis-data:/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PW\" ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  foundry-data:
+  redis-data:

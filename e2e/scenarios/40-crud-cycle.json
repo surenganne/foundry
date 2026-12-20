@@ -1,0 +1,24 @@
+{
+  "name": "40-crud-cycle",
+  "steps": [
+    {"id": "create-project-invalid-json", "method": "POST", "path": "/api/projects", "auth": "api_key", "raw_body": "{not json"},
+    {"id": "create-project-missing-name", "method": "POST", "path": "/api/projects", "auth": "api_key", "json": {}},
+    {"id": "create-project", "method": "POST", "path": "/api/projects", "auth": "api_key",
+     "json": {"name": "E2E Created Project", "description": "created by e2e"}, "capture": {"P": "data.uuid"}},
+    {"id": "get-project", "method": "GET", "path": "/api/projects/{{P}}", "auth": "api_key"},
+    {"id": "patch-project", "method": "PATCH", "path": "/api/projects/{{P}}", "auth": "api_key", "json": {"description": "edited by e2e"}},
+    {"id": "create-idea", "method": "POST", "path": "/api/projects/{{P}}/ideas", "auth": "api_key",
+     "json": {"title": "E2E idea", "content": "idea body"}, "capture": {"I": "data.uuid"}},
+    {"id": "get-idea", "method": "GET", "path": "/api/ideas/{{I}}", "auth": "api_key"},
+    {"id": "create-task", "method": "POST", "path": "/api/projects/{{P}}/tasks", "auth": "api_key",
+     "json": {"title": "E2E task", "description": "task body"}, "capture": {"T": "data.uuid"}},
+    {"id": "get-task", "method": "GET", "path": "/api/tasks/{{T}}", "auth": "api_key"},
+    {"id": "patch-task", "method": "PATCH", "path": "/api/tasks/{{T}}", "auth": "api_key", "json": {"priority": "high"}},
+    {"id": "list-tasks-after-create", "method": "GET", "path": "/api/projects/{{P}}/tasks", "auth": "api_key"},
+    {"id": "project-activity-after", "method": "GET", "path": "/api/projects/{{P}}/activity", "auth": "api_key"},
+    {"id": "delete-task", "method": "DELETE", "path": "/api/tasks/{{T}}", "auth": "api_key"},
+    {"id": "delete-idea", "method": "DELETE", "path": "/api/ideas/{{I}}", "auth": "api_key"},
+    {"id": "delete-project", "method": "DELETE", "path": "/api/projects/{{P}}", "auth": "api_key"},
+    {"id": "get-deleted-project", "method": "GET", "path": "/api/projects/{{P}}", "auth": "api_key"}
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "foundry",
+  "version": "0.24.1",
+  "description": "The Agent Harness for AI-Human Collaboration \u2014 session lifecycle, task state, sub-agent orchestration, observability, and failure recovery",
+  "keywords": [
+    "agent-harness",
+    "ai-dlc",
+    "mcp",
+    "agent-orchestration",
+    "session-lifecycle",
+    "task-dag"
+  ],
+  "bin": {
+    "foundry": "foundry.mjs"
+  },
+  "files": [
+    "foundry.mjs",
+    "**/*.mjs",
+    "!**/__tests__/**",
+    "!vitest.*.mjs"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.0"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.0"
+  }
+}

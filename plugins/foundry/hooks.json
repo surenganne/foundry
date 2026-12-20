@@ -1,0 +1,50 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${PLUGIN_ROOT}/hooks/on-session-start.sh",
+            "timeout": 20,
+            "additionalContextLimit": 5000,
+            "statusMessage": "Foundry: checkin"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": ".*foundry_pm_submit_proposal",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${PLUGIN_ROOT}/hooks/on-post-submit-proposal.sh",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": ".*foundry_submit_for_verify",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${PLUGIN_ROOT}/hooks/on-post-submit-for-verify.sh",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": ".*foundry_admin_verify_task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${PLUGIN_ROOT}/hooks/on-post-verify-task.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,535 @@
+{
+  "scenario": "40-crud-cycle",
+  "steps": [
+    {
+      "id": "create-project-invalid-json",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid JSON body"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "create-project-missing-name",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "name": "Name is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-project",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": "created by e2e",
+            "groupUuid": null,
+            "name": "E2E Created Project",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-project",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "accessLevel": "admin",
+            "counts": {
+              "activities": 1,
+              "documents": 0,
+              "ideas": 0,
+              "proposals": 0,
+              "tasks": 0
+            },
+            "createdAt": "<ts>",
+            "description": "created by e2e",
+            "groupUuid": null,
+            "name": "E2E Created Project",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "patch-project",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/projects/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": "edited by e2e",
+            "name": "E2E Created Project",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "create-idea",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": "idea body",
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "e2e-pm-agent",
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "E2E idea",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-idea",
+      "request": {
+        "method": "GET",
+        "path": "/api/ideas/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "children": [],
+            "content": "idea body",
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "e2e-pm-agent",
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            },
+            "descendantUuids": [],
+            "isContainer": false,
+            "parent": null,
+            "parentUuid": null,
+            "project": {
+              "name": "E2E Created Project",
+              "uuid": "<uuid:1>"
+            },
+            "reports": [],
+            "status": "open",
+            "title": "E2E idea",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "create-task",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/tasks"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "e2e-pm-agent",
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": "task body",
+            "ideaUuid": null,
+            "priority": "medium",
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "E2E task",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-task",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/<uuid:3>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "e2e-pm-agent",
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": "task body",
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "E2E Created Project",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "E2E task",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "patch-task",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/tasks/<uuid:3>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "e2e-pm-agent",
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": "task body",
+            "ideaUuid": null,
+            "priority": "high",
+            "project": {
+              "name": "E2E Created Project",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "E2E task",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-tasks-after-create",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/tasks"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "acceptanceCriteria": null,
+              "acceptanceCriteriaItems": [],
+              "acceptanceStatus": "not_started",
+              "acceptanceSummary": {
+                "failed": 0,
+                "passed": 0,
+                "pending": 0,
+                "required": 0,
+                "requiredFailed": 0,
+                "requiredPassed": 0,
+                "requiredPending": 0,
+                "total": 0
+              },
+              "assignee": null,
+              "commentCount": 0,
+              "createdAt": "<ts>",
+              "createdBy": {
+                "name": "e2e-pm-agent",
+                "type": "agent",
+                "uuid": "00000000-0000-4000-8000-000000000021"
+              },
+              "dependedBy": [],
+              "dependsOn": [],
+              "description": "task body",
+              "ideaUuid": null,
+              "priority": "high",
+              "proposalUuid": null,
+              "status": "open",
+              "storyPoints": null,
+              "title": "E2E task",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:3>"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "project-activity-after",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/activity"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "action": "created",
+              "actor": {
+                "type": "agent",
+                "uuid": "00000000-0000-4000-8000-000000000021"
+              },
+              "createdAt": "<ts>",
+              "targetType": "project",
+              "targetUuid": "<uuid:1>",
+              "uuid": "<uuid:4>",
+              "value": {
+                "visibility": "public"
+              }
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "delete-task",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/tasks/<uuid:3>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can delete tasks"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "delete-idea",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/ideas/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can delete ideas"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "delete-project",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/projects/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-deleted-project",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    }
+  ]
+}

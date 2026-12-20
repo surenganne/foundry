@@ -1,0 +1,473 @@
+{
+  "scenario": "50-matrix-notifications",
+  "steps": [
+    {
+      "id": "anon:GET /api/notifications",
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/notifications",
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "notifications": [],
+            "unreadCount": 0
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "user:GET /api/notifications",
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "notifications": [],
+            "unreadCount": 0
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:PATCH /api/notifications/{uuid}/archive",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/notifications/00000000-0000-4000-8000-0000000000fe/archive"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:PATCH /api/notifications/{uuid}/archive",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/notifications/00000000-0000-4000-8000-0000000000fe/archive"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Notification not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:PATCH /api/notifications/{uuid}/archive",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/notifications/00000000-0000-4000-8000-0000000000fe/archive"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Notification not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:PATCH /api/notifications/{uuid}/read",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/notifications/00000000-0000-4000-8000-0000000000fe/read"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:PATCH /api/notifications/{uuid}/read",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/notifications/00000000-0000-4000-8000-0000000000fe/read"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Notification not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:PATCH /api/notifications/{uuid}/read",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/notifications/00000000-0000-4000-8000-0000000000fe/read"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Notification not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:GET /api/notifications/preferences",
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications/preferences"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/notifications/preferences",
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications/preferences"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "commentAdded": true,
+            "elaborationAnswered": true,
+            "elaborationRequested": true,
+            "ideaClaimed": true,
+            "mentioned": true,
+            "ownerType": "agent",
+            "ownerUuid": "00000000-0000-4000-8000-000000000021",
+            "proposalApproved": true,
+            "proposalRejected": true,
+            "proposalSubmitted": true,
+            "taskAssigned": true,
+            "taskReopened": true,
+            "taskStatusChanged": true,
+            "taskVerified": true,
+            "uuid": "<uuid:1>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "user:GET /api/notifications/preferences",
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications/preferences"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "commentAdded": true,
+            "elaborationAnswered": true,
+            "elaborationRequested": true,
+            "ideaClaimed": true,
+            "mentioned": true,
+            "ownerType": "user",
+            "ownerUuid": "00000000-0000-4000-8000-000000000011",
+            "proposalApproved": true,
+            "proposalRejected": true,
+            "proposalSubmitted": true,
+            "taskAssigned": true,
+            "taskReopened": true,
+            "taskStatusChanged": true,
+            "taskVerified": true,
+            "uuid": "<uuid:2>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:PUT /api/notifications/preferences",
+      "request": {
+        "method": "PUT",
+        "path": "/api/notifications/preferences"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:PUT /api/notifications/preferences",
+      "request": {
+        "method": "PUT",
+        "path": "/api/notifications/preferences"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "commentAdded": true,
+            "elaborationAnswered": true,
+            "elaborationRequested": true,
+            "ideaClaimed": true,
+            "mentioned": true,
+            "ownerType": "agent",
+            "ownerUuid": "00000000-0000-4000-8000-000000000021",
+            "proposalApproved": true,
+            "proposalRejected": true,
+            "proposalSubmitted": true,
+            "taskAssigned": true,
+            "taskReopened": true,
+            "taskStatusChanged": true,
+            "taskVerified": true,
+            "uuid": "<uuid:1>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "user:PUT /api/notifications/preferences",
+      "request": {
+        "method": "PUT",
+        "path": "/api/notifications/preferences"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "commentAdded": true,
+            "elaborationAnswered": true,
+            "elaborationRequested": true,
+            "ideaClaimed": true,
+            "mentioned": true,
+            "ownerType": "user",
+            "ownerUuid": "00000000-0000-4000-8000-000000000011",
+            "proposalApproved": true,
+            "proposalRejected": true,
+            "proposalSubmitted": true,
+            "taskAssigned": true,
+            "taskReopened": true,
+            "taskStatusChanged": true,
+            "taskVerified": true,
+            "uuid": "<uuid:2>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:POST /api/notifications/read-all",
+      "request": {
+        "method": "POST",
+        "path": "/api/notifications/read-all"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/notifications/read-all",
+      "request": {
+        "method": "POST",
+        "path": "/api/notifications/read-all"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "count": 0
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "user:POST /api/notifications/read-all",
+      "request": {
+        "method": "POST",
+        "path": "/api/notifications/read-all"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "count": 0
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:GET /api/notifications/unread-count",
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications/unread-count"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/notifications/unread-count",
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications/unread-count"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "count": 0
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "user:GET /api/notifications/unread-count",
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications/unread-count"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "count": 0
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

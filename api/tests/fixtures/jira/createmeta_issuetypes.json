@@ -1,0 +1,22 @@
+{
+  "startAt": 0,
+  "maxResults": 50,
+  "total": 3,
+  "issueTypes": [
+    {
+      "id": "10003",
+      "name": "Sub-task",
+      "subtask": true
+    },
+    {
+      "id": "10002",
+      "name": "Bug",
+      "subtask": false
+    },
+    {
+      "id": "10001",
+      "name": "Task",
+      "subtask": false
+    }
+  ]
+}

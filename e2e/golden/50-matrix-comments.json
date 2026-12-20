@@ -1,0 +1,139 @@
+{
+  "scenario": "50-matrix-comments",
+  "steps": [
+    {
+      "id": "anon:GET /api/comments",
+      "request": {
+        "method": "GET",
+        "path": "/api/comments"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/comments",
+      "request": {
+        "method": "GET",
+        "path": "/api/comments"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "targetType": "targetType is required",
+              "targetUuid": "targetUuid is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:GET /api/comments",
+      "request": {
+        "method": "GET",
+        "path": "/api/comments"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "targetType": "targetType is required",
+              "targetUuid": "targetUuid is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "anon:POST /api/comments",
+      "request": {
+        "method": "POST",
+        "path": "/api/comments"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/comments",
+      "request": {
+        "method": "POST",
+        "path": "/api/comments"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "targetType": "Invalid target type"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:POST /api/comments",
+      "request": {
+        "method": "POST",
+        "path": "/api/comments"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "targetType": "Invalid target type"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    }
+  ]
+}

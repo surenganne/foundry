@@ -1,0 +1,144 @@
+{
+  "scenario": "50-matrix-mentionables",
+  "steps": [
+    {
+      "id": "anon:GET /api/mentionables",
+      "request": {
+        "method": "GET",
+        "path": "/api/mentionables"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/mentionables",
+      "request": {
+        "method": "GET",
+        "path": "/api/mentionables"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "activeCount": 0,
+              "name": "e2e-pm-agent",
+              "online": false,
+              "roles": [
+                "pm_agent"
+              ],
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            }
+          ],
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "user:GET /api/mentionables",
+      "request": {
+        "method": "GET",
+        "path": "/api/mentionables"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "activeCount": 0,
+              "name": "e2e-pm-agent",
+              "online": false,
+              "roles": [
+                "pm_agent"
+              ],
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            }
+          ],
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:POST /api/mentionables/resolve",
+      "request": {
+        "method": "POST",
+        "path": "/api/mentionables/resolve"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/mentionables/resolve",
+      "request": {
+        "method": "POST",
+        "path": "/api/mentionables/resolve"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid mention resolution request"
+          },
+          "success": false
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "user:POST /api/mentionables/resolve",
+      "request": {
+        "method": "POST",
+        "path": "/api/mentionables/resolve"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid mention resolution request"
+          },
+          "success": false
+        },
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    }
+  ]
+}

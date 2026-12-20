@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 712" width="960" height="712" role="img" aria-labelledby="auth-oidc-title auth-oidc-desc">
+<title id="auth-oidc-title">Foundry human sign-in with OIDC and PKCE</title>
+<desc id="auth-oidc-desc">The browser asks Foundry which identity provider to use, runs the authorization-code flow with PKCE against it, then hands Foundry the access token to verify and exchange for a session cookie.</desc>
+<defs><style>.n{font:600 12px 'Plus Jakarta Sans',system-ui,sans-serif;fill:#151A23}.s{font:9px 'IBM Plex Mono',ui-monospace,monospace;fill:#667085}.a{font:8px 'IBM Plex Mono',ui-monospace,monospace;fill:#5B6573;letter-spacing:.06em}.f{font:10px 'IBM Plex Mono',ui-monospace,monospace;fill:#151A23}.e{font:500 8px 'IBM Plex Mono',ui-monospace,monospace;fill:#667085;letter-spacing:.18em}</style><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#5B6573" stroke-width="1.5"/></marker><marker id="ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#047857" stroke-width="1.5"/></marker><marker id="al" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#151A23" stroke-width="1.5"/></marker></defs>
+<rect width="960" height="712" fill="#F8FAFB"/>
+<path d="M484 148 H796" fill="none" stroke="#5B6573" stroke-width="1.2" marker-end="url(#ar)"/>
+<path d="M796 204 H484" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#ar)"/>
+<path d="M476 260 H164" fill="none" stroke="#5B6573" stroke-width="1.2" marker-end="url(#ar)"/>
+<path d="M164 316 H476" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#ar)"/>
+<path d="M476 372 H164" fill="none" stroke="#5B6573" stroke-width="1.2" marker-end="url(#ar)"/>
+<path d="M164 428 H476" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#ar)"/>
+<path d="M484 484 H796" fill="none" stroke="#047857" stroke-width="1.2" marker-end="url(#ac)"/>
+<path d="M796 596 H484" fill="none" stroke="#047857" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#ac)"/>
+<rect x="502" y="126" width="277" height="13" fill="#F8FAFB"/><text class="a" x="640" y="136" text-anchor="middle">1  POST /api/auth/identify, then GET company-oidc</text>
+<rect x="537" y="182" width="206" height="13" fill="#F8FAFB"/><text class="a" x="640" y="192" text-anchor="middle">2  issuer + clientId for the company</text>
+<rect x="174" y="238" width="293" height="13" fill="#F8FAFB"/><text class="a" x="320" y="248" text-anchor="middle">3  authorize: code flow + PKCE, openid profile email</text>
+<rect x="203" y="294" width="233" height="13" fill="#F8FAFB"/><text class="a" x="320" y="304" text-anchor="middle">4  user signs in, redirect back with code</text>
+<rect x="211" y="350" width="217" height="13" fill="#F8FAFB"/><text class="a" x="320" y="360" text-anchor="middle">5  token request: code + code_verifier</text>
+<rect x="244" y="406" width="152" height="13" fill="#F8FAFB"/><text class="a" x="320" y="416" text-anchor="middle">6  access + refresh tokens</text>
+<rect x="486" y="462" width="309" height="13" fill="#F8FAFB"/><text class="a" x="640" y="472" text-anchor="middle">7  POST /api/auth/callback: accessToken, oidcSub, email</text>
+<rect x="577" y="574" width="125" height="13" fill="#F8FAFB"/><text class="a" x="640" y="584" text-anchor="middle">9  session cookie set</text>
+<line x1="800" y1="96" x2="800" y2="628" stroke="#DCE1E8" stroke-dasharray="4,4"/>
+<line x1="480" y1="96" x2="480" y2="628" stroke="#DCE1E8" stroke-dasharray="4,4"/>
+<line x1="160" y1="96" x2="160" y2="628" stroke="#DCE1E8" stroke-dasharray="4,4"/>
+<rect x="60" y="40" width="200" height="56" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="72" y="56" style="fill:#667085">EXTERNAL</text><text class="n" x="72" y="74">Identity provider</text><text class="s" x="72" y="88">company OIDC issuer</text>
+<rect x="380" y="40" width="200" height="56" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="392" y="56" style="fill:#667085">BROWSER</text><text class="n" x="392" y="74">Foundry web UI</text><text class="s" x="392" y="88">oidc-client-ts</text>
+<rect x="700" y="40" width="200" height="56" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="712" y="56" style="fill:#667085">API</text><text class="n" x="712" y="74">Foundry API</text><text class="s" x="712" y="88">/api/auth/*</text>
+<rect x="697" y="526" width="206" height="28" rx="4" fill="#F8FAFB"/><rect x="697" y="526" width="206" height="28" rx="4" fill="rgba(4,120,87,.08)" stroke="#047857"/><text class="a" x="800" y="543" text-anchor="middle" style="fill:#151A23">8  verify token, find or create user</text>
+<g transform="translate(40,664)"><rect width="880" height="32" fill="none" stroke="#DCE1E8"/><line x1="16" y1="16" x2="42" y2="16" stroke="#5B6573" stroke-width="1.2" marker-end="url(#ar)"/><text class="s" x="50" y="20">request</text><rect x="111.80000000000001" y="11" width="14" height="10" fill="none" stroke="#5B6573" stroke-dasharray="5,4"/><text class="s" x="129.8" y="20">response</text></g>
+</svg>

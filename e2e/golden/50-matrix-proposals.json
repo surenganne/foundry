@@ -1,0 +1,305 @@
+{
+  "scenario": "50-matrix-proposals",
+  "steps": [
+    {
+      "id": "anon:GET /api/proposals/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/proposals/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Proposal not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:GET /api/proposals/{uuid}",
+      "request": {
+        "method": "GET",
+        "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Proposal not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:POST /api/proposals/{uuid}/approve",
+      "request": {
+        "method": "POST",
+        "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/approve"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/proposals/{uuid}/approve",
+      "request": {
+        "method": "POST",
+        "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/approve"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Missing permission: proposal:admin"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:POST /api/proposals/{uuid}/approve",
+      "request": {
+        "method": "POST",
+        "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/approve"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Proposal not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:POST /api/proposals/{uuid}/close",
+      "request": {
+        "method": "POST",
+        "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/close"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/proposals/{uuid}/close",
+      "request": {
+        "method": "POST",
+        "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/close"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Missing permission: proposal:admin"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "user:POST /api/proposals/{uuid}/close",
+      "request": {
+        "method": "POST",
+        "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/close"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Proposal not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:POST /api/proposals/{uuid}/reject",
+      "request": {
+        "method": "POST",
+        "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/reject"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/proposals/{uuid}/reject",
+      "request": {
+        "method": "POST",
+        "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/reject"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Proposal not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:POST /api/proposals/{uuid}/reject",
+      "request": {
+        "method": "POST",
+        "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/reject"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Proposal not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "anon:POST /api/proposals/{uuid}/revoke",
+      "request": {
+        "method": "POST",
+        "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/revoke"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/proposals/{uuid}/revoke",
+      "request": {
+        "method": "POST",
+        "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/revoke"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Proposal not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "user:POST /api/proposals/{uuid}/revoke",
+      "request": {
+        "method": "POST",
+        "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe/revoke"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Proposal not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    }
+  ]
+}

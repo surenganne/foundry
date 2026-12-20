@@ -1,0 +1,1492 @@
+{
+  "scenario": "63-proposals-read",
+  "steps": [
+    {
+      "id": "mk-project",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Props",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-other",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Other",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-I1",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Idea one",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-I2",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Idea two",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-PR1",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/proposals"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "createdByType": "user",
+            "description": "desc",
+            "documentDrafts": [
+              {
+                "content": "tiny",
+                "title": "Short",
+                "type": "prd",
+                "uuid": "<uuid:7>"
+              },
+              {
+                "content": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                "title": "Design",
+                "type": "tech_design",
+                "uuid": "doc-fixed"
+              }
+            ],
+            "inputType": "idea",
+            "inputUuids": [
+              "<uuid:3>"
+            ],
+            "review": null,
+            "status": "draft",
+            "taskDrafts": [
+              {
+                "acceptanceCriteriaItems": [
+                  {
+                    "description": "works"
+                  }
+                ],
+                "dependsOnDraftUuids": [
+                  "t2",
+                  "ghost"
+                ],
+                "description": "do it",
+                "kind": "verification",
+                "priority": "high",
+                "storyPoints": 2,
+                "title": "One",
+                "uuid": "t1"
+              },
+              {
+                "acceptanceCriteriaItems": [
+                  {
+                    "description": "works"
+                  }
+                ],
+                "dependsOnDraftUuids": [
+                  "t1",
+                  "t2"
+                ],
+                "description": "do it",
+                "priority": "high",
+                "storyPoints": 2,
+                "title": "Two",
+                "uuid": "t2"
+              },
+              {
+                "title": "Three",
+                "uuid": "<uuid:8>"
+              }
+            ],
+            "title": "Full",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-PR2",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/proposals"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "createdByType": "user",
+            "description": null,
+            "documentDrafts": null,
+            "inputType": "idea",
+            "inputUuids": [
+              "<uuid:5>"
+            ],
+            "review": null,
+            "status": "draft",
+            "taskDrafts": null,
+            "title": "Bare",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:9>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-PR3",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/proposals"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "e2e-pm-agent",
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            },
+            "createdByType": "agent",
+            "description": null,
+            "documentDrafts": null,
+            "inputType": "idea",
+            "inputUuids": [
+              "<uuid:5>"
+            ],
+            "review": null,
+            "status": "draft",
+            "taskDrafts": null,
+            "title": "By agent",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:10>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "create-no-title",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/proposals"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "title": "Title is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-blank-title",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/proposals"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "title": "Title is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-bad-type",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/proposals"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "inputType": "Invalid input type"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-no-inputs",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/proposals"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "inputUuids": "Input UUIDs are required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-unknown-input",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/proposals"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Idea not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "create-bad-json",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/proposals"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid JSON body"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "create-unknown-project",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/proposals"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "create-anon",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/proposals"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "list",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/proposals"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "name": "e2e-pm-agent",
+                "type": "agent",
+                "uuid": "00000000-0000-4000-8000-000000000021"
+              },
+              "createdByType": "agent",
+              "description": null,
+              "documentDrafts": null,
+              "inputType": "idea",
+              "inputUuids": [
+                "<uuid:5>"
+              ],
+              "review": null,
+              "status": "draft",
+              "taskDrafts": null,
+              "title": "By agent",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:10>"
+            },
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdByType": "user",
+              "description": null,
+              "documentDrafts": null,
+              "inputType": "idea",
+              "inputUuids": [
+                "<uuid:5>"
+              ],
+              "review": null,
+              "status": "draft",
+              "taskDrafts": null,
+              "title": "Bare",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:9>"
+            },
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdByType": "user",
+              "description": "desc",
+              "documentDrafts": [
+                {
+                  "content": "tiny",
+                  "title": "Short",
+                  "type": "prd",
+                  "uuid": "<uuid:7>"
+                },
+                {
+                  "content": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                  "title": "Design",
+                  "type": "tech_design",
+                  "uuid": "doc-fixed"
+                }
+              ],
+              "inputType": "idea",
+              "inputUuids": [
+                "<uuid:3>"
+              ],
+              "review": null,
+              "status": "draft",
+              "taskDrafts": [
+                {
+                  "acceptanceCriteriaItems": [
+                    {
+                      "description": "works"
+                    }
+                  ],
+                  "dependsOnDraftUuids": [
+                    "t2",
+                    "ghost"
+                  ],
+                  "description": "do it",
+                  "kind": "verification",
+                  "priority": "high",
+                  "storyPoints": 2,
+                  "title": "One",
+                  "uuid": "t1"
+                },
+                {
+                  "acceptanceCriteriaItems": [
+                    {
+                      "description": "works"
+                    }
+                  ],
+                  "dependsOnDraftUuids": [
+                    "t1",
+                    "t2"
+                  ],
+                  "description": "do it",
+                  "priority": "high",
+                  "storyPoints": 2,
+                  "title": "Two",
+                  "uuid": "t2"
+                },
+                {
+                  "title": "Three",
+                  "uuid": "<uuid:8>"
+                }
+              ],
+              "title": "Full",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:6>"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 3
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-draft",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/proposals?status=draft"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "name": "e2e-pm-agent",
+                "type": "agent",
+                "uuid": "00000000-0000-4000-8000-000000000021"
+              },
+              "createdByType": "agent",
+              "description": null,
+              "documentDrafts": null,
+              "inputType": "idea",
+              "inputUuids": [
+                "<uuid:5>"
+              ],
+              "review": null,
+              "status": "draft",
+              "taskDrafts": null,
+              "title": "By agent",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:10>"
+            },
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdByType": "user",
+              "description": null,
+              "documentDrafts": null,
+              "inputType": "idea",
+              "inputUuids": [
+                "<uuid:5>"
+              ],
+              "review": null,
+              "status": "draft",
+              "taskDrafts": null,
+              "title": "Bare",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:9>"
+            },
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdByType": "user",
+              "description": "desc",
+              "documentDrafts": [
+                {
+                  "content": "tiny",
+                  "title": "Short",
+                  "type": "prd",
+                  "uuid": "<uuid:7>"
+                },
+                {
+                  "content": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                  "title": "Design",
+                  "type": "tech_design",
+                  "uuid": "doc-fixed"
+                }
+              ],
+              "inputType": "idea",
+              "inputUuids": [
+                "<uuid:3>"
+              ],
+              "review": null,
+              "status": "draft",
+              "taskDrafts": [
+                {
+                  "acceptanceCriteriaItems": [
+                    {
+                      "description": "works"
+                    }
+                  ],
+                  "dependsOnDraftUuids": [
+                    "t2",
+                    "ghost"
+                  ],
+                  "description": "do it",
+                  "kind": "verification",
+                  "priority": "high",
+                  "storyPoints": 2,
+                  "title": "One",
+                  "uuid": "t1"
+                },
+                {
+                  "acceptanceCriteriaItems": [
+                    {
+                      "description": "works"
+                    }
+                  ],
+                  "dependsOnDraftUuids": [
+                    "t1",
+                    "t2"
+                  ],
+                  "description": "do it",
+                  "priority": "high",
+                  "storyPoints": 2,
+                  "title": "Two",
+                  "uuid": "t2"
+                },
+                {
+                  "title": "Three",
+                  "uuid": "<uuid:8>"
+                }
+              ],
+              "title": "Full",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:6>"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 3
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-approved",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/proposals?status=approved"
+      },
+      "response": {
+        "body": {
+          "data": [],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 0
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-page",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/proposals?page=2&pageSize=1"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdByType": "user",
+              "description": null,
+              "documentDrafts": null,
+              "inputType": "idea",
+              "inputUuids": [
+                "<uuid:5>"
+              ],
+              "review": null,
+              "status": "draft",
+              "taskDrafts": null,
+              "title": "Bare",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:9>"
+            }
+          ],
+          "meta": {
+            "page": 2,
+            "pageSize": 1,
+            "total": 3
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-agent",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/proposals"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "name": "e2e-pm-agent",
+                "type": "agent",
+                "uuid": "00000000-0000-4000-8000-000000000021"
+              },
+              "createdByType": "agent",
+              "description": null,
+              "documentDrafts": null,
+              "inputType": "idea",
+              "inputUuids": [
+                "<uuid:5>"
+              ],
+              "review": null,
+              "status": "draft",
+              "taskDrafts": null,
+              "title": "By agent",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:10>"
+            },
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdByType": "user",
+              "description": null,
+              "documentDrafts": null,
+              "inputType": "idea",
+              "inputUuids": [
+                "<uuid:5>"
+              ],
+              "review": null,
+              "status": "draft",
+              "taskDrafts": null,
+              "title": "Bare",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:9>"
+            },
+            {
+              "createdAt": "<ts>",
+              "createdBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdByType": "user",
+              "description": "desc",
+              "documentDrafts": [
+                {
+                  "content": "tiny",
+                  "title": "Short",
+                  "type": "prd",
+                  "uuid": "<uuid:7>"
+                },
+                {
+                  "content": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                  "title": "Design",
+                  "type": "tech_design",
+                  "uuid": "doc-fixed"
+                }
+              ],
+              "inputType": "idea",
+              "inputUuids": [
+                "<uuid:3>"
+              ],
+              "review": null,
+              "status": "draft",
+              "taskDrafts": [
+                {
+                  "acceptanceCriteriaItems": [
+                    {
+                      "description": "works"
+                    }
+                  ],
+                  "dependsOnDraftUuids": [
+                    "t2",
+                    "ghost"
+                  ],
+                  "description": "do it",
+                  "kind": "verification",
+                  "priority": "high",
+                  "storyPoints": 2,
+                  "title": "One",
+                  "uuid": "t1"
+                },
+                {
+                  "acceptanceCriteriaItems": [
+                    {
+                      "description": "works"
+                    }
+                  ],
+                  "dependsOnDraftUuids": [
+                    "t1",
+                    "t2"
+                  ],
+                  "description": "do it",
+                  "priority": "high",
+                  "storyPoints": 2,
+                  "title": "Two",
+                  "uuid": "t2"
+                },
+                {
+                  "title": "Three",
+                  "uuid": "<uuid:8>"
+                }
+              ],
+              "title": "Full",
+              "updatedAt": "<ts>",
+              "uuid": "<uuid:6>"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 3
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-unknown-project",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/proposals"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "list-anon",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/proposals"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "get",
+      "request": {
+        "method": "GET",
+        "path": "/api/proposals/<uuid:6>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "createdByType": "user",
+            "description": "desc",
+            "documentDrafts": [
+              {
+                "content": "tiny",
+                "title": "Short",
+                "type": "prd",
+                "uuid": "<uuid:7>"
+              },
+              {
+                "content": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                "title": "Design",
+                "type": "tech_design",
+                "uuid": "doc-fixed"
+              }
+            ],
+            "inputType": "idea",
+            "inputUuids": [
+              "<uuid:3>"
+            ],
+            "project": {
+              "name": "Props",
+              "uuid": "<uuid:1>"
+            },
+            "review": null,
+            "status": "draft",
+            "taskDrafts": [
+              {
+                "acceptanceCriteriaItems": [
+                  {
+                    "description": "works"
+                  }
+                ],
+                "dependsOnDraftUuids": [
+                  "t2",
+                  "ghost"
+                ],
+                "description": "do it",
+                "kind": "verification",
+                "priority": "high",
+                "storyPoints": 2,
+                "title": "One",
+                "uuid": "t1"
+              },
+              {
+                "acceptanceCriteriaItems": [
+                  {
+                    "description": "works"
+                  }
+                ],
+                "dependsOnDraftUuids": [
+                  "t1",
+                  "t2"
+                ],
+                "description": "do it",
+                "priority": "high",
+                "storyPoints": 2,
+                "title": "Two",
+                "uuid": "t2"
+              },
+              {
+                "title": "Three",
+                "uuid": "<uuid:8>"
+              }
+            ],
+            "title": "Full",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-agent-made",
+      "request": {
+        "method": "GET",
+        "path": "/api/proposals/<uuid:10>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "createdBy": {
+              "name": "e2e-pm-agent",
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            },
+            "createdByType": "agent",
+            "description": null,
+            "documentDrafts": null,
+            "inputType": "idea",
+            "inputUuids": [
+              "<uuid:5>"
+            ],
+            "project": {
+              "name": "Props",
+              "uuid": "<uuid:1>"
+            },
+            "review": null,
+            "status": "draft",
+            "taskDrafts": null,
+            "title": "By agent",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:10>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-by-agent",
+      "request": {
+        "method": "GET",
+        "path": "/api/proposals/<uuid:9>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "createdByType": "user",
+            "description": null,
+            "documentDrafts": null,
+            "inputType": "idea",
+            "inputUuids": [
+              "<uuid:5>"
+            ],
+            "project": {
+              "name": "Props",
+              "uuid": "<uuid:1>"
+            },
+            "review": null,
+            "status": "draft",
+            "taskDrafts": null,
+            "title": "Bare",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:9>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-unknown",
+      "request": {
+        "method": "GET",
+        "path": "/api/proposals/00000000-0000-4000-8000-0000000000fe"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Proposal not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "get-anon",
+      "request": {
+        "method": "GET",
+        "path": "/api/proposals/<uuid:6>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "summary",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/proposals/summary"
+      },
+      "response": {
+        "body": {
+          "data": [],
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "summary-unknown-project",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/00000000-0000-4000-8000-0000000000fe/proposals/summary"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Project not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "summary-anon",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/proposals/summary"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "validate-full",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/proposals/<uuid:6>/validate"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "issues": [
+              {
+                "field": "Short",
+                "id": "E2",
+                "level": "error",
+                "message": "Document draft \"Short\" must have content with at least 100 characters"
+              },
+              {
+                "field": "Idea one",
+                "id": "E5",
+                "level": "error",
+                "message": "Input idea \"Idea one\" has unresolved elaboration (status: null)"
+              },
+              {
+                "field": "Three",
+                "id": "W2",
+                "level": "warning",
+                "message": "Task draft \"Three\" is missing a description"
+              },
+              {
+                "field": "Three",
+                "id": "E-AC",
+                "level": "error",
+                "message": "Task draft \"Three\" is missing acceptance criteria (structured items required)"
+              },
+              {
+                "field": "One",
+                "id": "E-DEP-UNKNOWN",
+                "level": "error",
+                "message": "Task draft \"One\" depends on unknown draft UUID \"ghost\" (not in this proposal)"
+              },
+              {
+                "field": "Two",
+                "id": "E-DEP-SELF",
+                "level": "error",
+                "message": "Task draft \"Two\" depends on itself"
+              },
+              {
+                "id": "E-DEP-CYCLE",
+                "level": "error",
+                "message": "Task drafts form a dependency cycle: One -> Two -> One",
+                "params": {
+                  "cycle": "One -> Two -> One"
+                }
+              },
+              {
+                "id": "W-IMPL",
+                "level": "warning",
+                "message": "No task draft is marked kind \"implementation\"; every task declares verification, docs or other work. Confirm the implementation work is covered by an existing task before submitting."
+              },
+              {
+                "field": "Three",
+                "id": "I1",
+                "level": "info",
+                "message": "Task draft \"Three\" does not have a priority set"
+              },
+              {
+                "field": "Three",
+                "id": "I2",
+                "level": "info",
+                "message": "Task draft \"Three\" does not have story points set"
+              }
+            ],
+            "valid": false
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "validate-bare",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/proposals/<uuid:9>/validate"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "issues": [
+              {
+                "id": "E1",
+                "level": "error",
+                "message": "Proposal must contain at least one document draft"
+              },
+              {
+                "id": "E3",
+                "level": "error",
+                "message": "Proposal must contain at least one task draft"
+              },
+              {
+                "field": "Idea two",
+                "id": "E5",
+                "level": "error",
+                "message": "Input idea \"Idea two\" has unresolved elaboration (status: null)"
+              },
+              {
+                "id": "W1",
+                "level": "warning",
+                "message": "Proposal should contain at least one tech design document draft"
+              },
+              {
+                "id": "W5",
+                "level": "warning",
+                "message": "Proposal description should not be empty"
+              }
+            ],
+            "valid": false
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "validate-agent",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/proposals/<uuid:9>/validate"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "issues": [
+              {
+                "id": "E1",
+                "level": "error",
+                "message": "Proposal must contain at least one document draft"
+              },
+              {
+                "id": "E3",
+                "level": "error",
+                "message": "Proposal must contain at least one task draft"
+              },
+              {
+                "field": "Idea two",
+                "id": "E5",
+                "level": "error",
+                "message": "Input idea \"Idea two\" has unresolved elaboration (status: null)"
+              },
+              {
+                "id": "W1",
+                "level": "warning",
+                "message": "Proposal should contain at least one tech design document draft"
+              },
+              {
+                "id": "W5",
+                "level": "warning",
+                "message": "Proposal description should not be empty"
+              }
+            ],
+            "valid": false
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "validate-wrong-project",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:2>/proposals/<uuid:6>/validate"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Proposal not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "validate-unknown-proposal",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/proposals/00000000-0000-4000-8000-0000000000fe/validate"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Proposal not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "validate-anon",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:1>/proposals/<uuid:6>/validate"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    }
+  ]
+}

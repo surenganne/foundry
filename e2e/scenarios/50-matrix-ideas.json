@@ -1,0 +1,204 @@
+{
+ "name": "50-matrix-ideas",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:DELETE /api/ideas/{uuid}",
+   "method": "DELETE",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:DELETE /api/ideas/{uuid}",
+   "method": "DELETE",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:DELETE /api/ideas/{uuid}",
+   "method": "DELETE",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/ideas/{uuid}",
+   "method": "GET",
+   "path": "/api/ideas/{{IDEA_A}}",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/ideas/{uuid}",
+   "method": "GET",
+   "path": "/api/ideas/{{IDEA_A}}",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/ideas/{uuid}",
+   "method": "GET",
+   "path": "/api/ideas/{{IDEA_A}}",
+   "auth": "session"
+  },
+  {
+   "id": "anon:PATCH /api/ideas/{uuid}",
+   "method": "PATCH",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/ideas/{uuid}",
+   "method": "PATCH",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/ideas/{uuid}",
+   "method": "PATCH",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/ideas/{uuid}/claim",
+   "method": "POST",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/claim",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/ideas/{uuid}/claim",
+   "method": "POST",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/claim",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/ideas/{uuid}/claim",
+   "method": "POST",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/claim",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:PATCH /api/ideas/{uuid}/move",
+   "method": "PATCH",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/move",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/ideas/{uuid}/move",
+   "method": "PATCH",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/move",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/ideas/{uuid}/move",
+   "method": "PATCH",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/move",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/ideas/{uuid}/move/preview",
+   "method": "GET",
+   "path": "/api/ideas/{{IDEA_A}}/move/preview",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/ideas/{uuid}/move/preview",
+   "method": "GET",
+   "path": "/api/ideas/{{IDEA_A}}/move/preview",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/ideas/{uuid}/move/preview",
+   "method": "GET",
+   "path": "/api/ideas/{{IDEA_A}}/move/preview",
+   "auth": "session"
+  },
+  {
+   "id": "anon:PATCH /api/ideas/{uuid}/parent",
+   "method": "PATCH",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/parent",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/ideas/{uuid}/parent",
+   "method": "PATCH",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/parent",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/ideas/{uuid}/parent",
+   "method": "PATCH",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/parent",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/ideas/{uuid}/release",
+   "method": "POST",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/release",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/ideas/{uuid}/release",
+   "method": "POST",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/release",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/ideas/{uuid}/release",
+   "method": "POST",
+   "path": "/api/ideas/00000000-0000-4000-8000-0000000000fe/release",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/ideas/{uuid}/wake-preview",
+   "method": "GET",
+   "path": "/api/ideas/{{IDEA_A}}/wake-preview",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/ideas/{uuid}/wake-preview",
+   "method": "GET",
+   "path": "/api/ideas/{{IDEA_A}}/wake-preview",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/ideas/{uuid}/wake-preview",
+   "method": "GET",
+   "path": "/api/ideas/{{IDEA_A}}/wake-preview",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/ideas/conversational",
+   "method": "POST",
+   "path": "/api/ideas/conversational",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/ideas/conversational",
+   "method": "POST",
+   "path": "/api/ideas/conversational",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/ideas/conversational",
+   "method": "POST",
+   "path": "/api/ideas/conversational",
+   "auth": "session",
+   "json": {}
+  }
+ ]
+}

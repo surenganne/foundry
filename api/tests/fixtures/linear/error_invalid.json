@@ -1,0 +1,11 @@
+{
+  "errors": [
+    {
+      "message": "Variable $input got invalid value secret-looking-body",
+      "extensions": {
+        "type": "invalid input",
+        "code": "INVALID_INPUT"
+      }
+    }
+  ]
+}

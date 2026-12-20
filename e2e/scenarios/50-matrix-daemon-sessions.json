@@ -1,0 +1,168 @@
+{
+ "name": "50-matrix-daemon-sessions",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:GET /api/daemon-sessions",
+   "method": "GET",
+   "path": "/api/daemon-sessions",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/daemon-sessions",
+   "method": "GET",
+   "path": "/api/daemon-sessions",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/daemon-sessions",
+   "method": "GET",
+   "path": "/api/daemon-sessions",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/daemon-sessions/{sessionUuid}",
+   "method": "GET",
+   "path": "/api/daemon-sessions/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/daemon-sessions/{sessionUuid}",
+   "method": "GET",
+   "path": "/api/daemon-sessions/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/daemon-sessions/{sessionUuid}",
+   "method": "GET",
+   "path": "/api/daemon-sessions/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/daemon-sessions/{sessionUuid}/instruction",
+   "method": "POST",
+   "path": "/api/daemon-sessions/00000000-0000-4000-8000-0000000000fe/instruction",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/daemon-sessions/{sessionUuid}/instruction",
+   "method": "POST",
+   "path": "/api/daemon-sessions/00000000-0000-4000-8000-0000000000fe/instruction",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/daemon-sessions/{sessionUuid}/instruction",
+   "method": "POST",
+   "path": "/api/daemon-sessions/00000000-0000-4000-8000-0000000000fe/instruction",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/daemon-sessions/{sessionUuid}/repoint",
+   "method": "POST",
+   "path": "/api/daemon-sessions/00000000-0000-4000-8000-0000000000fe/repoint",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/daemon-sessions/{sessionUuid}/repoint",
+   "method": "POST",
+   "path": "/api/daemon-sessions/00000000-0000-4000-8000-0000000000fe/repoint",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/daemon-sessions/{sessionUuid}/repoint",
+   "method": "POST",
+   "path": "/api/daemon-sessions/00000000-0000-4000-8000-0000000000fe/repoint",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/daemon-sessions/ad-hoc",
+   "method": "POST",
+   "path": "/api/daemon-sessions/ad-hoc",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/daemon-sessions/ad-hoc",
+   "method": "POST",
+   "path": "/api/daemon-sessions/ad-hoc",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/daemon-sessions/ad-hoc",
+   "method": "POST",
+   "path": "/api/daemon-sessions/ad-hoc",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/daemon-sessions/cli",
+   "method": "POST",
+   "path": "/api/daemon-sessions/cli",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/daemon-sessions/cli",
+   "method": "POST",
+   "path": "/api/daemon-sessions/cli",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/daemon-sessions/cli",
+   "method": "POST",
+   "path": "/api/daemon-sessions/cli",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/daemon-sessions/cli/{sessionUuid}/heartbeat",
+   "method": "POST",
+   "path": "/api/daemon-sessions/cli/00000000-0000-4000-8000-0000000000fe/heartbeat",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/daemon-sessions/cli/{sessionUuid}/heartbeat",
+   "method": "POST",
+   "path": "/api/daemon-sessions/cli/00000000-0000-4000-8000-0000000000fe/heartbeat",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/daemon-sessions/cli/{sessionUuid}/heartbeat",
+   "method": "POST",
+   "path": "/api/daemon-sessions/cli/00000000-0000-4000-8000-0000000000fe/heartbeat",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/daemon-sessions/cli/{sessionUuid}/release",
+   "method": "POST",
+   "path": "/api/daemon-sessions/cli/00000000-0000-4000-8000-0000000000fe/release",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/daemon-sessions/cli/{sessionUuid}/release",
+   "method": "POST",
+   "path": "/api/daemon-sessions/cli/00000000-0000-4000-8000-0000000000fe/release",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/daemon-sessions/cli/{sessionUuid}/release",
+   "method": "POST",
+   "path": "/api/daemon-sessions/cli/00000000-0000-4000-8000-0000000000fe/release",
+   "auth": "session",
+   "json": {}
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "name": "50-matrix-documents",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:DELETE /api/documents/{uuid}",
+   "method": "DELETE",
+   "path": "/api/documents/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:DELETE /api/documents/{uuid}",
+   "method": "DELETE",
+   "path": "/api/documents/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:DELETE /api/documents/{uuid}",
+   "method": "DELETE",
+   "path": "/api/documents/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/documents/{uuid}",
+   "method": "GET",
+   "path": "/api/documents/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/documents/{uuid}",
+   "method": "GET",
+   "path": "/api/documents/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/documents/{uuid}",
+   "method": "GET",
+   "path": "/api/documents/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:PATCH /api/documents/{uuid}",
+   "method": "PATCH",
+   "path": "/api/documents/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/documents/{uuid}",
+   "method": "PATCH",
+   "path": "/api/documents/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/documents/{uuid}",
+   "method": "PATCH",
+   "path": "/api/documents/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "json": {}
+  }
+ ]
+}

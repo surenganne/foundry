@@ -1,0 +1,105 @@
+{
+ "name": "50-matrix-workspace",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:GET /api/workspace/users",
+   "method": "GET",
+   "path": "/api/workspace/users",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/workspace/users",
+   "method": "GET",
+   "path": "/api/workspace/users",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/workspace/users",
+   "method": "GET",
+   "path": "/api/workspace/users",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/workspace/users",
+   "method": "POST",
+   "path": "/api/workspace/users",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/workspace/users",
+   "method": "POST",
+   "path": "/api/workspace/users",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/workspace/users",
+   "method": "POST",
+   "path": "/api/workspace/users",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:DELETE /api/workspace/users/{uuid}",
+   "method": "DELETE",
+   "path": "/api/workspace/users/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:DELETE /api/workspace/users/{uuid}",
+   "method": "DELETE",
+   "path": "/api/workspace/users/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:DELETE /api/workspace/users/{uuid}",
+   "method": "DELETE",
+   "path": "/api/workspace/users/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:PATCH /api/workspace/users/{uuid}",
+   "method": "PATCH",
+   "path": "/api/workspace/users/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/workspace/users/{uuid}",
+   "method": "PATCH",
+   "path": "/api/workspace/users/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/workspace/users/{uuid}",
+   "method": "PATCH",
+   "path": "/api/workspace/users/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/workspace/users/{uuid}/credentials",
+   "method": "POST",
+   "path": "/api/workspace/users/00000000-0000-4000-8000-0000000000fe/credentials",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/workspace/users/{uuid}/credentials",
+   "method": "POST",
+   "path": "/api/workspace/users/00000000-0000-4000-8000-0000000000fe/credentials",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/workspace/users/{uuid}/credentials",
+   "method": "POST",
+   "path": "/api/workspace/users/00000000-0000-4000-8000-0000000000fe/credentials",
+   "auth": "session",
+   "json": {}
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+services:
+  web:
+    ports:
+      - "0.0.0.0:${FOUNDRY_PORT:-8637}:8637"
+  api:
+    environment:
+      NEXTAUTH_URL: http://localhost:${FOUNDRY_PORT:-8637}
+      COOKIE_SECURE: "false"

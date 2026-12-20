@@ -1,0 +1,97 @@
+{
+  "events": [
+    {
+      "user": {
+        "gid": "1001",
+        "resource_type": "user"
+      },
+      "created_at": "2026-03-01T10:00:00.000Z",
+      "action": "changed",
+      "resource": {
+        "gid": "4001",
+        "resource_type": "task"
+      },
+      "parent": null,
+      "change": {
+        "field": "name",
+        "action": "changed"
+      }
+    },
+    {
+      "user": {
+        "gid": "1001",
+        "resource_type": "user"
+      },
+      "created_at": "2026-03-01T10:00:01.000Z",
+      "action": "changed",
+      "resource": {
+        "gid": "4001",
+        "resource_type": "task"
+      },
+      "parent": null,
+      "change": {
+        "field": "completed",
+        "action": "changed"
+      }
+    },
+    {
+      "user": null,
+      "created_at": "2026-03-01T10:00:02.000Z",
+      "action": "added",
+      "resource": {
+        "gid": "4002",
+        "resource_type": "task"
+      },
+      "parent": {
+        "gid": "2001",
+        "resource_type": "project"
+      }
+    },
+    {
+      "user": null,
+      "created_at": "2026-03-01T10:00:03.000Z",
+      "action": "added",
+      "resource": {
+        "gid": "4009",
+        "resource_type": "task"
+      },
+      "parent": {
+        "gid": "4001",
+        "resource_type": "task"
+      }
+    },
+    {
+      "user": null,
+      "created_at": "2026-03-01T10:00:04.000Z",
+      "action": "deleted",
+      "resource": {
+        "gid": "4003",
+        "resource_type": "task"
+      },
+      "parent": null
+    },
+    {
+      "user": null,
+      "created_at": "2026-03-01T10:00:05.000Z",
+      "action": "added",
+      "resource": {
+        "gid": "5001",
+        "resource_type": "story"
+      },
+      "parent": {
+        "gid": "4001",
+        "resource_type": "task"
+      }
+    },
+    {
+      "user": null,
+      "created_at": "2026-03-01T10:00:06.000Z",
+      "action": "changed",
+      "resource": {
+        "gid": "2001",
+        "resource_type": "project"
+      },
+      "parent": null
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+ "name": "50-matrix-session",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:GET /api/session",
+   "method": "GET",
+   "path": "/api/session",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/session",
+   "method": "GET",
+   "path": "/api/session",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/session",
+   "method": "GET",
+   "path": "/api/session",
+   "auth": "session"
+  },
+  {
+   "id": "user:DELETE /api/session",
+   "method": "DELETE",
+   "path": "/api/session",
+   "auth": "session"
+  }
+ ]
+}

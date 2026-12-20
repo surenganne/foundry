@@ -1,0 +1,1644 @@
+{
+  "scenario": "73-search",
+  "steps": [
+    {
+      "id": "mk-group",
+      "request": {
+        "method": "POST",
+        "path": "/api/project-groups"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "accessInitialized": true,
+            "accessLevel": "admin",
+            "canCreateProject": true,
+            "canManage": true,
+            "createdAt": "<ts>",
+            "description": "stripes everywhere",
+            "explicitRole": "admin",
+            "implicitAdmin": false,
+            "name": "Zebra Collective",
+            "projectCount": 0,
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-P1",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": "A project about zebra safety",
+            "groupUuid": "<uuid:1>",
+            "name": "Zebra Crossing",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-P2",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": "nothing relevant",
+            "groupUuid": null,
+            "name": "Other Place",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-I1",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:2>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. The ZEBRA walked across the road while 100% of drivers waited_patiently for it to finish crossing safely today.",
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:5>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Zebra idea",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:4>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-I2",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:3>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": "mentions a zebra once",
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:5>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Unrelated idea",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-I3",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:2>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:5>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Plain",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:7>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-T1",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:2>/tasks"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:5>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": "short zebra text",
+            "ideaUuid": null,
+            "priority": "medium",
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "Paint zebra stripes",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:8>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-T2",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:3>/tasks"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:5>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "No match here",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:9>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "q-zebra",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=zebra?q=zebra"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 2,
+              "projectGroups": 1,
+              "projects": 1,
+              "proposals": 0,
+              "tasks": 1
+            },
+            "results": [
+              {
+                "entityType": "task",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "short zebra text",
+                "status": "open",
+                "title": "Paint zebra stripes",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:8>"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Other Place",
+                "projectUuid": "<uuid:3>",
+                "snippet": "mentions a zebra once",
+                "status": "open",
+                "title": "Unrelated idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:6>"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "... incididunt ut labore et dolore magna aliqua. The ZEBRA walked across the road while 100% of drivers...",
+                "status": "open",
+                "title": "Zebra idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:4>"
+              },
+              {
+                "entityType": "project",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "A project about zebra safety",
+                "status": "active",
+                "title": "Zebra Crossing",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:2>"
+              },
+              {
+                "entityType": "project_group",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "stripes everywhere",
+                "status": "active",
+                "title": "Zebra Collective",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:1>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "q-case",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=ZeBrA&limit=2?q=ZeBrA&limit=2"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 2,
+              "projectGroups": 1,
+              "projects": 1,
+              "proposals": 0,
+              "tasks": 1
+            },
+            "results": [
+              {
+                "entityType": "task",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "short zebra text",
+                "status": "open",
+                "title": "Paint zebra stripes",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:8>"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Other Place",
+                "projectUuid": "<uuid:3>",
+                "snippet": "mentions a zebra once",
+                "status": "open",
+                "title": "Unrelated idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:6>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "q-trim",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=%20zebra%20&types=task,idea?q=%20zebra%20&types=task,idea"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 2,
+              "projectGroups": 0,
+              "projects": 0,
+              "proposals": 0,
+              "tasks": 1
+            },
+            "results": [
+              {
+                "entityType": "task",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "short zebra text",
+                "status": "open",
+                "title": "Paint zebra stripes",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:8>"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Other Place",
+                "projectUuid": "<uuid:3>",
+                "snippet": "mentions a zebra once",
+                "status": "open",
+                "title": "Unrelated idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:6>"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "... incididunt ut labore et dolore magna aliqua. The ZEBRA walked across the road while 100% of drivers...",
+                "status": "open",
+                "title": "Zebra idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:4>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "q-long-snippet",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=waited&types=idea?q=waited&types=idea"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 1,
+              "projectGroups": 0,
+              "projects": 0,
+              "proposals": 0,
+              "tasks": 0
+            },
+            "results": [
+              {
+                "entityType": "idea",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "...walked across the road while 100% of drivers waited_patiently for it to finish crossing safely today...",
+                "status": "open",
+                "title": "Zebra idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:4>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "q-nomatch",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=qqqqnomatchqqqq?q=qqqqnomatchqqqq"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 0,
+              "projectGroups": 0,
+              "projects": 0,
+              "proposals": 0,
+              "tasks": 0
+            },
+            "results": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "q-percent",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=%25?q=%25"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 4,
+              "projectGroups": 1,
+              "projects": 3,
+              "proposals": 0,
+              "tasks": 3
+            },
+            "results": [
+              {
+                "entityType": "task",
+                "projectName": "Other Place",
+                "projectUuid": "<uuid:3>",
+                "snippet": "No match here",
+                "status": "open",
+                "title": "No match here",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:9>"
+              },
+              {
+                "entityType": "task",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "short zebra text",
+                "status": "open",
+                "title": "Paint zebra stripes",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:8>"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "Plain",
+                "status": "open",
+                "title": "Plain",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:7>"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Other Place",
+                "projectUuid": "<uuid:3>",
+                "snippet": "mentions a zebra once",
+                "status": "open",
+                "title": "Unrelated idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:6>"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "...The ZEBRA walked across the road while 100% of drivers waited_patiently for it to finish crossing sa...",
+                "status": "open",
+                "title": "Zebra idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:4>"
+              },
+              {
+                "entityType": "project",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "nothing relevant",
+                "status": "active",
+                "title": "Other Place",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:3>"
+              },
+              {
+                "entityType": "project",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "A project about zebra safety",
+                "status": "active",
+                "title": "Zebra Crossing",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:2>"
+              },
+              {
+                "entityType": "project_group",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "stripes everywhere",
+                "status": "active",
+                "title": "Zebra Collective",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:1>"
+              },
+              {
+                "entityType": "task",
+                "projectName": "Alpha Project",
+                "projectUuid": "00000000-0000-4000-8000-000000000041",
+                "snippet": "Synthetic task",
+                "status": "open",
+                "title": "Seed task A1",
+                "updatedAt": "2025-01-01T00:00:00.000Z",
+                "uuid": "00000000-0000-4000-8000-000000000061"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Alpha Project",
+                "projectUuid": "00000000-0000-4000-8000-000000000041",
+                "snippet": "Synthetic idea content",
+                "status": "open",
+                "title": "Seed idea A1",
+                "updatedAt": "2025-01-01T00:00:00.000Z",
+                "uuid": "00000000-0000-4000-8000-000000000051"
+              },
+              {
+                "entityType": "project",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "Seed project A1",
+                "status": "active",
+                "title": "Alpha Project",
+                "updatedAt": "2025-01-01T00:00:00.000Z",
+                "uuid": "00000000-0000-4000-8000-000000000041"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "q-underscore",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=_?q=_"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 4,
+              "projectGroups": 1,
+              "projects": 3,
+              "proposals": 0,
+              "tasks": 3
+            },
+            "results": [
+              {
+                "entityType": "task",
+                "projectName": "Other Place",
+                "projectUuid": "<uuid:3>",
+                "snippet": "No match here",
+                "status": "open",
+                "title": "No match here",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:9>"
+              },
+              {
+                "entityType": "task",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "short zebra text",
+                "status": "open",
+                "title": "Paint zebra stripes",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:8>"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "Plain",
+                "status": "open",
+                "title": "Plain",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:7>"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Other Place",
+                "projectUuid": "<uuid:3>",
+                "snippet": "mentions a zebra once",
+                "status": "open",
+                "title": "Unrelated idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:6>"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "...across the road while 100% of drivers waited_patiently for it to finish crossing safely today.",
+                "status": "open",
+                "title": "Zebra idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:4>"
+              },
+              {
+                "entityType": "project",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "nothing relevant",
+                "status": "active",
+                "title": "Other Place",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:3>"
+              },
+              {
+                "entityType": "project",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "A project about zebra safety",
+                "status": "active",
+                "title": "Zebra Crossing",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:2>"
+              },
+              {
+                "entityType": "project_group",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "stripes everywhere",
+                "status": "active",
+                "title": "Zebra Collective",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:1>"
+              },
+              {
+                "entityType": "task",
+                "projectName": "Alpha Project",
+                "projectUuid": "00000000-0000-4000-8000-000000000041",
+                "snippet": "Synthetic task",
+                "status": "open",
+                "title": "Seed task A1",
+                "updatedAt": "2025-01-01T00:00:00.000Z",
+                "uuid": "00000000-0000-4000-8000-000000000061"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Alpha Project",
+                "projectUuid": "00000000-0000-4000-8000-000000000041",
+                "snippet": "Synthetic idea content",
+                "status": "open",
+                "title": "Seed idea A1",
+                "updatedAt": "2025-01-01T00:00:00.000Z",
+                "uuid": "00000000-0000-4000-8000-000000000051"
+              },
+              {
+                "entityType": "project",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "Seed project A1",
+                "status": "active",
+                "title": "Alpha Project",
+                "updatedAt": "2025-01-01T00:00:00.000Z",
+                "uuid": "00000000-0000-4000-8000-000000000041"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "q-pct-text",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=100%25?q=100%25"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 1,
+              "projectGroups": 0,
+              "projects": 0,
+              "proposals": 0,
+              "tasks": 0
+            },
+            "results": [
+              {
+                "entityType": "idea",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "...The ZEBRA walked across the road while 100% of drivers waited_patiently for it to finish crossing sa...",
+                "status": "open",
+                "title": "Zebra idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:4>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "q-uuid-idea",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=<uuid:4>?q=<uuid:4>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 1,
+              "projectGroups": 0,
+              "projects": 0,
+              "proposals": 0,
+              "tasks": 0
+            },
+            "results": [
+              {
+                "entityType": "idea",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "",
+                "status": "open",
+                "title": "Zebra idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:4>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "q-uuid-upper",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=<uuid:4>&types=idea?q=<uuid:4>&types=idea"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 1,
+              "projectGroups": 0,
+              "projects": 0,
+              "proposals": 0,
+              "tasks": 0
+            },
+            "results": [
+              {
+                "entityType": "idea",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "",
+                "status": "open",
+                "title": "Zebra idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:4>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "q-uuid-project",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=<uuid:3>?q=<uuid:3>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 0,
+              "projectGroups": 0,
+              "projects": 1,
+              "proposals": 0,
+              "tasks": 0
+            },
+            "results": [
+              {
+                "entityType": "project",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "",
+                "status": "active",
+                "title": "Other Place",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:3>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "q-uuid-group",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=<uuid:1>?q=<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 0,
+              "projectGroups": 1,
+              "projects": 0,
+              "proposals": 0,
+              "tasks": 0
+            },
+            "results": [
+              {
+                "entityType": "project_group",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "",
+                "status": "active",
+                "title": "Zebra Collective",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:1>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "q-uuid-miss",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=00000000-0000-4000-8000-000000000000?q=00000000-0000-4000-8000-000000000000"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 0,
+              "projectGroups": 0,
+              "projects": 0,
+              "proposals": 0,
+              "tasks": 0
+            },
+            "results": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "scope-project",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=zebra&scope=project&scopeUuid=<uuid:2>?q=zebra&scope=project&scopeUuid=<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 1,
+              "projectGroups": 0,
+              "projects": 1,
+              "proposals": 0,
+              "tasks": 1
+            },
+            "results": [
+              {
+                "entityType": "task",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "short zebra text",
+                "status": "open",
+                "title": "Paint zebra stripes",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:8>"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "... incididunt ut labore et dolore magna aliqua. The ZEBRA walked across the road while 100% of drivers...",
+                "status": "open",
+                "title": "Zebra idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:4>"
+              },
+              {
+                "entityType": "project",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "A project about zebra safety",
+                "status": "active",
+                "title": "Zebra Crossing",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:2>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "scope-project-miss",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=zebra&scope=project&scopeUuid=00000000-0000-4000-8000-000000000000?q=zebra&scope=project&scopeUuid=00000000-0000-4000-8000-000000000000"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 0,
+              "projectGroups": 0,
+              "projects": 0,
+              "proposals": 0,
+              "tasks": 0
+            },
+            "results": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "scope-group",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=zebra&scope=group&scopeUuid=<uuid:1>?q=zebra&scope=group&scopeUuid=<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 1,
+              "projectGroups": 1,
+              "projects": 1,
+              "proposals": 0,
+              "tasks": 1
+            },
+            "results": [
+              {
+                "entityType": "task",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "short zebra text",
+                "status": "open",
+                "title": "Paint zebra stripes",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:8>"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "... incididunt ut labore et dolore magna aliqua. The ZEBRA walked across the road while 100% of drivers...",
+                "status": "open",
+                "title": "Zebra idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:4>"
+              },
+              {
+                "entityType": "project",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "A project about zebra safety",
+                "status": "active",
+                "title": "Zebra Crossing",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:2>"
+              },
+              {
+                "entityType": "project_group",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "stripes everywhere",
+                "status": "active",
+                "title": "Zebra Collective",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:1>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "scope-group-miss",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=zebra&scope=group&scopeUuid=00000000-0000-4000-8000-000000000000?q=zebra&scope=group&scopeUuid=00000000-0000-4000-8000-000000000000"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 0,
+              "projectGroups": 0,
+              "projects": 0,
+              "proposals": 0,
+              "tasks": 0
+            },
+            "results": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "agent-search",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=zebra?q=zebra"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 2,
+              "projectGroups": 1,
+              "projects": 1,
+              "proposals": 0,
+              "tasks": 1
+            },
+            "results": [
+              {
+                "entityType": "task",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "short zebra text",
+                "status": "open",
+                "title": "Paint zebra stripes",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:8>"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Other Place",
+                "projectUuid": "<uuid:3>",
+                "snippet": "mentions a zebra once",
+                "status": "open",
+                "title": "Unrelated idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:6>"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "... incididunt ut labore et dolore magna aliqua. The ZEBRA walked across the road while 100% of drivers...",
+                "status": "open",
+                "title": "Zebra idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:4>"
+              },
+              {
+                "entityType": "project",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "A project about zebra safety",
+                "status": "active",
+                "title": "Zebra Crossing",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:2>"
+              },
+              {
+                "entityType": "project_group",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "stripes everywhere",
+                "status": "active",
+                "title": "Zebra Collective",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:1>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "no-q",
+      "request": {
+        "method": "GET",
+        "path": "/api/search"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Query parameter 'q' is required and cannot be empty"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "blank-q",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=%20%20?q=%20%20"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Query parameter 'q' is required and cannot be empty"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "bad-scope",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=x&scope=planet?q=x&scope=planet"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid scope. Must be one of: global, group, project"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "scope-no-uuid",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=x&scope=group?q=x&scope=group"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Parameter 'scopeUuid' is required when scope is 'group'"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "bad-types",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=x&types=task,widget,gizmo?q=x&types=task,widget,gizmo"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid entity types: widget, gizmo. Valid types are: task, idea, proposal, document, project, project_group"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "blank-types",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=zebra&types=%20,%20?q=zebra&types=%20,%20"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 2,
+              "projectGroups": 1,
+              "projects": 1,
+              "proposals": 0,
+              "tasks": 1
+            },
+            "results": [
+              {
+                "entityType": "task",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "short zebra text",
+                "status": "open",
+                "title": "Paint zebra stripes",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:8>"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Other Place",
+                "projectUuid": "<uuid:3>",
+                "snippet": "mentions a zebra once",
+                "status": "open",
+                "title": "Unrelated idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:6>"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "... incididunt ut labore et dolore magna aliqua. The ZEBRA walked across the road while 100% of drivers...",
+                "status": "open",
+                "title": "Zebra idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:4>"
+              },
+              {
+                "entityType": "project",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "A project about zebra safety",
+                "status": "active",
+                "title": "Zebra Crossing",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:2>"
+              },
+              {
+                "entityType": "project_group",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "stripes everywhere",
+                "status": "active",
+                "title": "Zebra Collective",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:1>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "limit-zero",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=x&limit=0?q=x&limit=0"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Parameter 'limit' must be a positive integer"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "limit-abc",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=x&limit=abc?q=x&limit=abc"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Parameter 'limit' must be a positive integer"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "limit-prefix",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=zebra&limit=1abc?q=zebra&limit=1abc"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 2,
+              "projectGroups": 1,
+              "projects": 1,
+              "proposals": 0,
+              "tasks": 1
+            },
+            "results": [
+              {
+                "entityType": "task",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "short zebra text",
+                "status": "open",
+                "title": "Paint zebra stripes",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:8>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "limit-big",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=zebra&limit=100000?q=zebra&limit=100000"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "counts": {
+              "documents": 0,
+              "ideas": 2,
+              "projectGroups": 1,
+              "projects": 1,
+              "proposals": 0,
+              "tasks": 1
+            },
+            "results": [
+              {
+                "entityType": "task",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "short zebra text",
+                "status": "open",
+                "title": "Paint zebra stripes",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:8>"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Other Place",
+                "projectUuid": "<uuid:3>",
+                "snippet": "mentions a zebra once",
+                "status": "open",
+                "title": "Unrelated idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:6>"
+              },
+              {
+                "entityType": "idea",
+                "projectName": "Zebra Crossing",
+                "projectUuid": "<uuid:2>",
+                "snippet": "... incididunt ut labore et dolore magna aliqua. The ZEBRA walked across the road while 100% of drivers...",
+                "status": "open",
+                "title": "Zebra idea",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:4>"
+              },
+              {
+                "entityType": "project",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "A project about zebra safety",
+                "status": "active",
+                "title": "Zebra Crossing",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:2>"
+              },
+              {
+                "entityType": "project_group",
+                "projectName": null,
+                "projectUuid": null,
+                "snippet": "stripes everywhere",
+                "status": "active",
+                "title": "Zebra Collective",
+                "updatedAt": "<ts>",
+                "uuid": "<uuid:1>"
+              }
+            ]
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "unauth",
+      "request": {
+        "method": "GET",
+        "path": "/api/search?q=zebra?q=zebra"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    }
+  ]
+}

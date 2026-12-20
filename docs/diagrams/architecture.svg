@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="arch-title arch-desc" id="architecture-root">
+<title id="arch-title">Foundry system architecture</title>
+<desc id="arch-desc">Humans and agents call the Next.js UI origin, which proxies to the FastAPI service backed by Postgres and Redis, with connectors reaching external trackers and GitHub.</desc>
+<defs>
+      <style>#architecture-root { --paper:#F8FAFB;--ink:#151A23;--muted:#5B6573;--soft:#667085;--rule:#DCE1E8;--accent:#047857;--tint:rgba(4,120,87,.08);--link:#151A23 }
+      #architecture-root { color: var(--ink); font-family: system-ui,sans-serif; }
+      #architecture-root p.sub { margin:0 0 20px;color:var(--soft);font-size:14px }
+      #architecture-root .wrap { overflow-x:auto }
+      #architecture-root .n { font:600 12px 'Plus Jakarta Sans',system-ui,sans-serif;fill:var(--ink) }
+      #architecture-root .s { font:9px 'IBM Plex Mono',ui-monospace,monospace;fill:var(--soft) }
+      #architecture-root .a { font:8px 'IBM Plex Mono',ui-monospace,monospace;fill:var(--muted);letter-spacing:.06em }
+      #architecture-root .e { font:500 8px 'IBM Plex Mono',ui-monospace,monospace;fill:var(--soft);letter-spacing:.18em }</style>
+<marker id="architecture-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#5B6573" stroke-width="1.5"/></marker>
+<marker id="architecture-al" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#151A23" stroke-width="1.5"/></marker>
+<marker id="architecture-ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#047857" stroke-width="1.5"/></marker>
+</defs>
+<rect width="960" height="440" fill="#F8FAFB"/>
+<!-- arrows first -->
+<g fill="none" stroke="#5B6573" stroke-width="1.2">
+<path d="M200 108 H260" marker-end="url(#architecture-ar)"/>
+<path d="M200 252 H236 Q244 252 244 244 V132 Q244 124 252 124 H260" marker-end="url(#architecture-ar)"/>
+<path d="M480 108 H540" stroke="#047857" marker-end="url(#architecture-ac)"/>
+<path d="M700 100 H760" marker-end="url(#architecture-ar)"/>
+<path d="M700 116 H736 Q744 116 744 124 V164 Q744 172 752 172 H760" marker-end="url(#architecture-ar)"/>
+<path d="M620 144 V296" marker-end="url(#architecture-ar)"/>
+<path d="M540 324 H300" stroke="#151A23" marker-end="url(#architecture-al)"/>
+</g>
+<!-- labels (opaque masks) -->
+<g><rect x="208" y="90" width="44" height="12" fill="#F8FAFB"/><text class="a" x="230" y="99" text-anchor="middle">HTTPS</text>
+<rect x="486" y="90" width="48" height="12" fill="#F8FAFB"/><text class="a" x="510" y="99" text-anchor="middle">/api/*</text>
+<rect x="630" y="214" width="64" height="12" fill="#F8FAFB"/><text class="a" x="662" y="223" text-anchor="middle">SYNC JOBS</text><rect x="388" y="300" width="64" height="12" fill="#F8FAFB"/><text class="a" x="420" y="309" text-anchor="middle">OUTBOUND</text></g>
+<!-- nodes -->
+<g>
+<rect x="40" y="80" width="160" height="56" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="52" y="96">PEOPLE</text><text class="n" x="52" y="114">Humans (browser)</text><text class="s" x="52" y="128">OIDC / local login</text>
+<rect x="40" y="224" width="160" height="56" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="52" y="240">AGENTS</text><text class="n" x="52" y="258">AI agents</text><text class="s" x="52" y="272">Claude Code, Cursor, Codex</text>
+<rect x="260" y="80" width="220" height="56" rx="6" fill="#ECEFF3" stroke="#5B6573"/><text class="e" x="272" y="96">WEB</text><text class="n" x="272" y="114">Next.js 15 UI</text><text class="s" x="272" y="128">:8637 · rewrites /api/*</text>
+<rect x="540" y="72" width="160" height="72" rx="6" fill="#047857" stroke="#047857" fill-opacity=".08"/><text class="e" x="552" y="88" fill="#047857" style="fill:#047857">API</text><text class="n" x="552" y="108">FastAPI service</text><text class="s" x="552" y="122">REST · SSE · MCP</text><text class="s" x="552" y="134">POST /api/mcp</text>
+<rect x="760" y="80" width="160" height="40" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="n" x="772" y="104">PostgreSQL 17</text><text class="s" x="772" y="116">Alembic migrations</text>
+<rect x="760" y="152" width="160" height="40" rx="6" fill="#FFFFFF" stroke="#5B6573" stroke-dasharray="5,4"/><text class="n" x="772" y="176">Redis 7 (optional)</text><text class="s" x="772" y="188">event bus · throttling</text>
+<rect x="140" y="296" width="160" height="56" rx="6" fill="#FFFFFF" stroke="#151A23"/><text class="e" x="152" y="312">EXTERNAL</text><text class="n" x="152" y="330">Linear · Jira · Asana</text><text class="s" x="152" y="344">monday · GitHub PRs</text>
+</g>
+<rect x="540" y="296" width="160" height="56" rx="6" fill="#FFFFFF" stroke="#5B6573"/><text class="e" x="552" y="312">WORKER</text><text class="n" x="552" y="330">Connector sync</text><text class="s" x="552" y="344">poll + webhooks, SafeHttp</text>
+<!-- legend -->
+<g transform="translate(40,392)"><rect width="880" height="32" fill="none" stroke="#DCE1E8"/>
+<rect x="16" y="11" width="14" height="10" fill="#047857" stroke="#047857" fill-opacity=".08"/><text class="s" x="38" y="20">focal: API owns logic, data, MCP</text>
+<line x1="260" y1="16" x2="290" y2="16" stroke="#5B6573" stroke-width="1.2" marker-end="url(#architecture-ar)"/><text class="s" x="298" y="20">request</text>
+<line x1="380" y1="16" x2="410" y2="16" stroke="#151A23" stroke-width="1.2" marker-end="url(#architecture-al)"/><text class="s" x="418" y="20">external call</text>
+<rect x="520" y="11" width="14" height="10" fill="none" stroke="#5B6573" stroke-dasharray="5,4"/><text class="s" x="542" y="20">optional</text></g>
+</svg>

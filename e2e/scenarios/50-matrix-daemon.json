@@ -1,0 +1,228 @@
+{
+ "name": "50-matrix-daemon",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:POST /api/daemon/connection-heartbeat",
+   "method": "POST",
+   "path": "/api/daemon/connection-heartbeat",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/daemon/connection-heartbeat",
+   "method": "POST",
+   "path": "/api/daemon/connection-heartbeat",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/daemon/connection-heartbeat",
+   "method": "POST",
+   "path": "/api/daemon/connection-heartbeat",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/daemon/control",
+   "method": "POST",
+   "path": "/api/daemon/control",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/daemon/control",
+   "method": "POST",
+   "path": "/api/daemon/control",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/daemon/control",
+   "method": "POST",
+   "path": "/api/daemon/control",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/daemon/directory-request/report",
+   "method": "POST",
+   "path": "/api/daemon/directory-request/report",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/daemon/directory-request/report",
+   "method": "POST",
+   "path": "/api/daemon/directory-request/report",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/daemon/directory-request/report",
+   "method": "POST",
+   "path": "/api/daemon/directory-request/report",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/daemon/execution-state",
+   "method": "GET",
+   "path": "/api/daemon/execution-state",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/daemon/execution-state",
+   "method": "GET",
+   "path": "/api/daemon/execution-state",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/daemon/execution-state",
+   "method": "GET",
+   "path": "/api/daemon/execution-state",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/daemon/execution-state",
+   "method": "POST",
+   "path": "/api/daemon/execution-state",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/daemon/execution-state",
+   "method": "POST",
+   "path": "/api/daemon/execution-state",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/daemon/execution-state",
+   "method": "POST",
+   "path": "/api/daemon/execution-state",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/daemon/executions",
+   "method": "GET",
+   "path": "/api/daemon/executions",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/daemon/executions",
+   "method": "GET",
+   "path": "/api/daemon/executions",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/daemon/executions",
+   "method": "GET",
+   "path": "/api/daemon/executions",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/daemon/pending-turns",
+   "method": "GET",
+   "path": "/api/daemon/pending-turns",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/daemon/pending-turns",
+   "method": "GET",
+   "path": "/api/daemon/pending-turns",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/daemon/pending-turns",
+   "method": "GET",
+   "path": "/api/daemon/pending-turns",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/daemon/report-interrupt",
+   "method": "POST",
+   "path": "/api/daemon/report-interrupt",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/daemon/report-interrupt",
+   "method": "POST",
+   "path": "/api/daemon/report-interrupt",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/daemon/report-interrupt",
+   "method": "POST",
+   "path": "/api/daemon/report-interrupt",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/daemon/resume",
+   "method": "POST",
+   "path": "/api/daemon/resume",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/daemon/resume",
+   "method": "POST",
+   "path": "/api/daemon/resume",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/daemon/resume",
+   "method": "POST",
+   "path": "/api/daemon/resume",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/daemon/transcript",
+   "method": "POST",
+   "path": "/api/daemon/transcript",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/daemon/transcript",
+   "method": "POST",
+   "path": "/api/daemon/transcript",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/daemon/transcript",
+   "method": "POST",
+   "path": "/api/daemon/transcript",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/daemon/turn-advance",
+   "method": "POST",
+   "path": "/api/daemon/turn-advance",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/daemon/turn-advance",
+   "method": "POST",
+   "path": "/api/daemon/turn-advance",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/daemon/turn-advance",
+   "method": "POST",
+   "path": "/api/daemon/turn-advance",
+   "auth": "session",
+   "json": {}
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "name": "50-matrix-api-keys",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:GET /api/api-keys",
+   "method": "GET",
+   "path": "/api/api-keys",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/api-keys",
+   "method": "GET",
+   "path": "/api/api-keys",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/api-keys",
+   "method": "GET",
+   "path": "/api/api-keys",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/api-keys",
+   "method": "POST",
+   "path": "/api/api-keys",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/api-keys",
+   "method": "POST",
+   "path": "/api/api-keys",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/api-keys",
+   "method": "POST",
+   "path": "/api/api-keys",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:DELETE /api/api-keys/{uuid}",
+   "method": "DELETE",
+   "path": "/api/api-keys/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:DELETE /api/api-keys/{uuid}",
+   "method": "DELETE",
+   "path": "/api/api-keys/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:DELETE /api/api-keys/{uuid}",
+   "method": "DELETE",
+   "path": "/api/api-keys/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  }
+ ]
+}

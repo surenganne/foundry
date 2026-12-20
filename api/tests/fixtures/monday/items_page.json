@@ -1,0 +1,6 @@
+{"data": {"boards": [{"columns": [{"id": "name", "type": "name"}, {"id": "status2", "type": "status"}],
+  "items_page": {"cursor": "CURSOR_PAGE_2", "items": [
+    {"id": "9001", "name": "Old", "updated_at": "2026-03-01T00:00:00Z", "url": null,
+     "column_values": [{"id": "status2", "type": "status", "value": "{\"index\":0}"}]},
+    {"id": "9002", "name": "Newer", "updated_at": "2026-03-20T12:00:00+00:00", "url": null,
+     "column_values": [{"id": "status2", "type": "status", "value": "{\"index\":1}"}]}]}}]}}

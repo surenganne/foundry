@@ -1,0 +1,180 @@
+{
+ "name": "50-matrix-tasks",
+ "session": "shared",
+ "steps": [
+  {
+   "id": "anon:DELETE /api/tasks/{uuid}",
+   "method": "DELETE",
+   "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:DELETE /api/tasks/{uuid}",
+   "method": "DELETE",
+   "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:DELETE /api/tasks/{uuid}",
+   "method": "DELETE",
+   "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:GET /api/tasks/{uuid}",
+   "method": "GET",
+   "path": "/api/tasks/{{TASK_A}}",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/tasks/{uuid}",
+   "method": "GET",
+   "path": "/api/tasks/{{TASK_A}}",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/tasks/{uuid}",
+   "method": "GET",
+   "path": "/api/tasks/{{TASK_A}}",
+   "auth": "session"
+  },
+  {
+   "id": "anon:PATCH /api/tasks/{uuid}",
+   "method": "PATCH",
+   "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:PATCH /api/tasks/{uuid}",
+   "method": "PATCH",
+   "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:PATCH /api/tasks/{uuid}",
+   "method": "PATCH",
+   "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:POST /api/tasks/{uuid}/claim",
+   "method": "POST",
+   "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/claim",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/tasks/{uuid}/claim",
+   "method": "POST",
+   "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/claim",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/tasks/{uuid}/claim",
+   "method": "POST",
+   "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/claim",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/tasks/{uuid}/dependencies",
+   "method": "GET",
+   "path": "/api/tasks/{{TASK_A}}/dependencies",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/tasks/{uuid}/dependencies",
+   "method": "GET",
+   "path": "/api/tasks/{{TASK_A}}/dependencies",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/tasks/{uuid}/dependencies",
+   "method": "GET",
+   "path": "/api/tasks/{{TASK_A}}/dependencies",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/tasks/{uuid}/dependencies",
+   "method": "POST",
+   "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/dependencies",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/tasks/{uuid}/dependencies",
+   "method": "POST",
+   "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/dependencies",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/tasks/{uuid}/dependencies",
+   "method": "POST",
+   "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/dependencies",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:DELETE /api/tasks/{uuid}/dependencies/{dependsOnUuid}",
+   "method": "DELETE",
+   "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/dependencies/00000000-0000-4000-8000-0000000000fe",
+   "auth": "none"
+  },
+  {
+   "id": "key:DELETE /api/tasks/{uuid}/dependencies/{dependsOnUuid}",
+   "method": "DELETE",
+   "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/dependencies/00000000-0000-4000-8000-0000000000fe",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:DELETE /api/tasks/{uuid}/dependencies/{dependsOnUuid}",
+   "method": "DELETE",
+   "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/dependencies/00000000-0000-4000-8000-0000000000fe",
+   "auth": "session"
+  },
+  {
+   "id": "anon:POST /api/tasks/{uuid}/release",
+   "method": "POST",
+   "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/release",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "id": "key:POST /api/tasks/{uuid}/release",
+   "method": "POST",
+   "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/release",
+   "auth": "api_key",
+   "json": {}
+  },
+  {
+   "id": "user:POST /api/tasks/{uuid}/release",
+   "method": "POST",
+   "path": "/api/tasks/00000000-0000-4000-8000-0000000000fe/release",
+   "auth": "session",
+   "json": {}
+  },
+  {
+   "id": "anon:GET /api/tasks/{uuid}/sessions",
+   "method": "GET",
+   "path": "/api/tasks/{{TASK_A}}/sessions",
+   "auth": "none"
+  },
+  {
+   "id": "key:GET /api/tasks/{uuid}/sessions",
+   "method": "GET",
+   "path": "/api/tasks/{{TASK_A}}/sessions",
+   "auth": "api_key"
+  },
+  {
+   "id": "user:GET /api/tasks/{uuid}/sessions",
+   "method": "GET",
+   "path": "/api/tasks/{{TASK_A}}/sessions",
+   "auth": "session"
+  }
+ ]
+}

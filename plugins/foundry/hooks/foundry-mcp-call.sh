@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# foundry-mcp-call.sh — Stateless MCP-over-HTTP helper for Codex hooks.
+#
+# Usage:
+#   foundry-mcp-call.sh TOOL_NAME '<json_arguments>'
+#
+# Environment:
+#   FOUNDRY_URL      — Full Foundry MCP endpoint URL
+#                     (e.g., https://foundry.example.com/api/mcp).
+#                     If only a host is provided (no path), /api/mcp is
+#                     appended automatically for backward compatibility.
+#   FOUNDRY_API_KEY  — Agent API key (fnd_xxx)
+#
+# Writes MCP tool result text to stdout. Exits non-zero on error.
+# No filesystem state — Codex port is stateless (no .foundry/ directory).
+
+set -euo pipefail
+
+TOOL_NAME="${1:?tool name required}"
+# NOTE: avoid `${2:-{}}` — bash mis-parses the literal `{}` inside the
+# parameter expansion and produces `{}}` (an extra `}`), which makes the
+# server return -32700 "Parse error: Invalid JSON". Assign plainly instead.
+ARGS="${2-}"
+if [ -z "$ARGS" ]; then
+  ARGS='{}'
+fi
+
+# Decide ONCE whether we can delegate to the native `foundry` CLI. `foundry mcp`
+# (and profile-by-name/uuid selection) only exists in foundry >= 0.17.0, so
+# version-gate: `foundry --version` prints a bare X.Y.Z; parse the first
+# MAJOR.MINOR and accept major>0 OR (major==0 && minor>=17). Bash 3.2-safe.
+# FOUNDRY_MCP_NO_CLI forces the curl path.
+_cli_usable=0
+_cli_ver=""
+if [ -z "${FOUNDRY_MCP_NO_CLI:-}" ] && command -v foundry >/dev/null 2>&1; then
+  _cli_ver=$(foundry --version 2>/dev/null | head -1 | tr -d '\r' || true)
+  _cli_major=$(printf '%s' "$_cli_ver" | sed -n 's/^[^0-9]*\([0-9][0-9]*\)\.\([0-9][0-9]*\).*/\1/p')
+  _cli_minor=$(printf '%s' "$_cli_ver" | sed -n 's/^[^0-9]*\([0-9][0-9]*\)\.\([0-9][0-9]*\).*/\2/p')
+  if [ -n "$_cli_major" ] && [ -n "$_cli_minor" ] && { [ "$_cli_major" -gt 0 ] || [ "$_cli_minor" -ge 17 ]; }; then
+    _cli_usable=1
+  fi
+fi
+
+# Profile path (PREFERRED): FOUNDRY_AGENT_PROFILE + a usable CLI -> delegate by
+# profile. The CLI reads this agent's key from ~/.foundry/daemon.json, so
+# FOUNDRY_URL/FOUNDRY_API_KEY need NOT be set. When the CLI is absent/old we fall
+# through to the url+key path (the documented fallback).
+if [ -n "${FOUNDRY_AGENT_PROFILE:-}" ] && [ "$_cli_usable" -eq 1 ]; then
+  _cli_status=0
+  foundry mcp call "$TOOL_NAME" "$ARGS" --agent "$FOUNDRY_AGENT_PROFILE" || _cli_status=$?
+  exit "$_cli_status"
+fi
+
+# url+key path — requires explicit creds. This wrapper stays the single
+# credential resolver, so pass FOUNDRY_URL/FOUNDRY_API_KEY explicitly (the CLI does
+# its own /api/mcp normalization, same as the curl path below). The fallback
+# never triggers on a call *failure*: a present-but-erroring `foundry mcp call`
+# propagates its stdout, stderr, and exit code verbatim.
+if [ -z "${FOUNDRY_URL:-}" ] || [ -z "${FOUNDRY_API_KEY:-}" ]; then
+  echo "foundry-mcp-call: FOUNDRY_URL or FOUNDRY_API_KEY not set (or set FOUNDRY_AGENT_PROFILE and install the foundry CLI)" >&2
+  exit 1
+fi
+
+if [ "$_cli_usable" -eq 1 ]; then
+  _cli_status=0
+  foundry mcp call "$TOOL_NAME" "$ARGS" \
+    --url "$FOUNDRY_URL" --api-key "$FOUNDRY_API_KEY" || _cli_status=$?
+  exit "$_cli_status"
+fi
+if [ -z "${FOUNDRY_MCP_NO_CLI:-}" ] && command -v foundry >/dev/null 2>&1; then
+  # `foundry` is present but too old for `foundry mcp` -> actionable upgrade error
+  # (no silent curl fallback).
+  echo "ERROR: foundry CLI version '${_cli_ver:-unknown}' is too old; 'foundry mcp' requires foundry >= 0.17.0. Upgrade with: npm install -g foundry" >&2
+  exit 1
+fi
+
+# Derive the MCP endpoint URL. Accept both:
+#   1) Full endpoint:  https://host/api/mcp   (preferred, installer writes this)
+#   2) Bare host:      https://host            (legacy — auto-append /api/mcp)
+_url="${FOUNDRY_URL%/}"
+case "$_url" in
+  http://*/*|https://*/*)
+    # Has a path segment beyond the host → assume it's already the full endpoint.
+    _rest="${_url#http*://}"
+    _rest="${_rest#*/}"
+    if [ -n "$_rest" ]; then
+      MCP_URL="$_url"
+    else
+      MCP_URL="${_url}/api/mcp"
+    fi
+    ;;
+  *)
+    MCP_URL="${_url}/api/mcp"
+    ;;
+esac
+AUTH="Authorization: Bearer ${FOUNDRY_API_KEY}"
+ACCEPT="Accept: application/json, text/event-stream"
+CT="Content-Type: application/json"
+
+INIT=$(cat <<JSON
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"foundry-codex-hook","version":"0.24.1"}}}
+JSON
+)
+
+HEADERS_FILE=$(mktemp)
+trap 'rm -f "$HEADERS_FILE"' EXIT
+
+curl -s -S -X POST -H "$AUTH" -H "$CT" -H "$ACCEPT" -D "$HEADERS_FILE" \
+  -d "$INIT" "$MCP_URL" >/dev/null || { echo "MCP initialize failed" >&2; exit 2; }
+
+SESSION_ID=$(grep -i '^mcp-session-id:' "$HEADERS_FILE" 2>/dev/null | tr -d '\r' | awk '{print $2}') || true
+SESSION_HEADER=()
+if [ -n "$SESSION_ID" ]; then
+  SESSION_HEADER=(-H "Mcp-Session-Id: ${SESSION_ID}")
+fi
+
+# Fire 'initialized' notification (no reply expected)
+curl -s -S -X POST -H "$AUTH" -H "$CT" -H "$ACCEPT" "${SESSION_HEADER[@]}" \
+  -d '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+  "$MCP_URL" >/dev/null || true
+
+# Call the tool
+CALL=$(printf '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"%s","arguments":%s}}' "$TOOL_NAME" "$ARGS")
+
+RAW=$(curl -s -S -X POST -H "$AUTH" -H "$CT" -H "$ACCEPT" "${SESSION_HEADER[@]}" \
+  -d "$CALL" "$MCP_URL" 2>/dev/null) || { echo "MCP tool call failed" >&2; exit 3; }
+
+# Streamable transport may return SSE framing; strip 'data: ' prefix if present
+if printf '%s' "$RAW" | head -1 | grep -q '^event:\|^data:'; then
+  RAW=$(printf '%s' "$RAW" | sed -n 's/^data: //p' | head -1)
+fi
+
+if command -v jq >/dev/null 2>&1; then
+  printf '%s' "$RAW" | jq -r '.result.content[0].text // .result // .'
+else
+  printf '%s\n' "$RAW"
+fi

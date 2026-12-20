@@ -1,0 +1,13 @@
+{
+  "errors": [
+    {
+      "message": "Rate limit exceeded",
+      "extensions": {
+        "type": "ratelimited",
+        "code": "RATELIMITED",
+        "userError": true,
+        "userPresentableMessage": "secret-looking-body"
+      }
+    }
+  ]
+}

@@ -1,0 +1,565 @@
+{
+  "name": "65-tasks",
+  "session": "shared",
+  "steps": [
+    {
+      "id": "mk-project",
+      "method": "POST",
+      "path": "/api/projects",
+      "auth": "session",
+      "json": {
+        "name": "Tasks"
+      },
+      "capture": {
+        "P": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-idea",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/ideas",
+      "auth": "session",
+      "json": {
+        "title": "Quick idea"
+      },
+      "capture": {
+        "I": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-theme",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/ideas",
+      "auth": "session",
+      "json": {
+        "title": "Theme",
+        "isContainer": true
+      },
+      "capture": {
+        "TH": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-T1",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "  First  ",
+        "description": "  desc  ",
+        "priority": "low",
+        "storyPoints": 3
+      },
+      "capture": {
+        "T1": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-T2",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "Second",
+        "priority": "high",
+        "ideaUuid": "{{I}}"
+      },
+      "capture": {
+        "T2": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-T3",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "Third",
+        "storyPoints": 0,
+        "description": "   "
+      },
+      "capture": {
+        "T3": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "mk-T4-agent",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "api_key",
+      "json": {
+        "title": "By agent"
+      },
+      "capture": {
+        "T4": "data.uuid"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "create-no-title",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "description": "x"
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "create-blank-title",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "   "
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "create-bad-priority",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "x",
+        "priority": "urgent"
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "create-points-neg",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "x",
+        "storyPoints": -1
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "create-points-big",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "x",
+        "storyPoints": 1001
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "create-idea-number",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "x",
+        "ideaUuid": 5
+      },
+      "expect_status": 400
+    },
+    {
+      "id": "create-idea-theme",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "x",
+        "ideaUuid": "{{TH}}"
+      },
+      "expect_status": 400
+    },
+    {
+      "id": "create-idea-unknown",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "json": {
+        "title": "x",
+        "ideaUuid": "00000000-0000-4000-8000-000000000000"
+      },
+      "expect_status": 404
+    },
+    {
+      "id": "create-unknown-project",
+      "method": "POST",
+      "path": "/api/projects/00000000-0000-4000-8000-000000000000/tasks",
+      "auth": "session",
+      "json": {
+        "title": "x"
+      },
+      "expect_status": 404
+    },
+    {
+      "id": "create-invalid-json",
+      "method": "POST",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "expect_status": 400,
+      "raw_body": "{not json",
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "id": "list-all",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "list-status",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "query": {
+        "status": "open"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "list-priority",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "query": {
+        "priority": "high"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "list-idea",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "query": {
+        "ideaUuid": "{{I}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "list-page2",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "query": {
+        "page": "2",
+        "pageSize": "2"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "list-agent",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "api_key",
+      "expect_status": 200
+    },
+    {
+      "id": "get-T1",
+      "method": "GET",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "get-T2",
+      "method": "GET",
+      "path": "/api/tasks/{{T2}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "get-unknown",
+      "method": "GET",
+      "path": "/api/tasks/00000000-0000-4000-8000-000000000000",
+      "auth": "session",
+      "expect_status": 404
+    },
+    {
+      "id": "dag",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/tasks/dependencies",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "patch-empty",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "json": {},
+      "expect_status": 200
+    },
+    {
+      "id": "patch-title-blank",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "json": {
+        "title": "  "
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "patch-priority-bad",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "json": {
+        "priority": "x"
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "patch-points-bad",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "json": {
+        "storyPoints": 2000
+      },
+      "expect_status": 422
+    },
+    {
+      "id": "patch-idea-number",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "json": {
+        "ideaUuid": 7
+      },
+      "expect_status": 400
+    },
+    {
+      "id": "patch-idea-theme",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "json": {
+        "ideaUuid": "{{TH}}"
+      },
+      "expect_status": 400
+    },
+    {
+      "id": "patch-fields",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "json": {
+        "title": " Renamed ",
+        "description": "  new  ",
+        "priority": "high",
+        "storyPoints": 5,
+        "ideaUuid": "{{I}}"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "patch-clear",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "json": {
+        "description": "",
+        "storyPoints": null,
+        "ideaUuid": null
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "patch-bad-transition",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "json": {
+        "status": "done"
+      },
+      "expect_status": 400
+    },
+    {
+      "id": "patch-open-to-progress",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "json": {
+        "status": "in_progress"
+      },
+      "expect_status": 400
+    },
+    {
+      "id": "patch-assign",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "json": {
+        "status": "assigned"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "patch-start",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "json": {
+        "status": "in_progress"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "patch-verify",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "json": {
+        "status": "to_verify"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "patch-reopen",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "json": {
+        "status": "in_progress"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "patch-verify2",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "json": {
+        "status": "to_verify"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "patch-done",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "json": {
+        "status": "done"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "patch-close",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "json": {
+        "status": "closed"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "patch-closed-terminal",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "json": {
+        "status": "open"
+      },
+      "expect_status": 400
+    },
+    {
+      "id": "patch-assigned-T2",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T2}}",
+      "auth": "session",
+      "json": {
+        "status": "assigned"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "agent-status-not-assignee",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T2}}",
+      "auth": "api_key",
+      "json": {
+        "status": "in_progress"
+      },
+      "expect_status": 403
+    },
+    {
+      "id": "agent-title",
+      "method": "PATCH",
+      "path": "/api/tasks/{{T4}}",
+      "auth": "api_key",
+      "json": {
+        "title": "Agent renamed"
+      },
+      "expect_status": 200
+    },
+    {
+      "id": "get-T1-after",
+      "method": "GET",
+      "path": "/api/tasks/{{T1}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "project-activity",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/activity",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "delete-by-agent",
+      "method": "DELETE",
+      "path": "/api/tasks/{{T3}}",
+      "auth": "api_key",
+      "expect_status": 403
+    },
+    {
+      "id": "delete-T3",
+      "method": "DELETE",
+      "path": "/api/tasks/{{T3}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "delete-T3-again",
+      "method": "DELETE",
+      "path": "/api/tasks/{{T3}}",
+      "auth": "session",
+      "expect_status": 404
+    },
+    {
+      "id": "delete-T2-executing",
+      "method": "DELETE",
+      "path": "/api/tasks/{{T2}}",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "list-after",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/tasks",
+      "auth": "session",
+      "expect_status": 200
+    },
+    {
+      "id": "project-activity-after",
+      "method": "GET",
+      "path": "/api/projects/{{P}}/activity",
+      "auth": "session",
+      "expect_status": 200
+    }
+  ]
+}

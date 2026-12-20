@@ -1,0 +1,942 @@
+{
+  "scenario": "72-me-assignments",
+  "steps": [
+    {
+      "id": "mk-P1",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Assign One",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:1>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-P2",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Assign Two",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:2>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-I1",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Mine idea",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-I2",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:2>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Other idea",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-I3",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/ideas"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": null,
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "parentUuid": null,
+            "status": "open",
+            "title": "Agent idea",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-T1",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/tasks"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "low",
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "Mine task",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:7>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-T2",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:1>/tasks"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "high",
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "Mine task hi",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:8>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-T3",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:2>/tasks"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "Agent task",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:9>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "claim-I1",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:3>/claim"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": {
+              "assignedAt": "<ts>",
+              "assignedBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "project": {
+              "name": "Assign One",
+              "uuid": "<uuid:1>"
+            },
+            "status": "elaborating",
+            "title": "Mine idea",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "claim-I2",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:5>/claim"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": {
+              "assignedAt": "<ts>",
+              "assignedBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "project": {
+              "name": "Assign Two",
+              "uuid": "<uuid:2>"
+            },
+            "status": "elaborating",
+            "title": "Other idea",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "claim-T1",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:7>/claim"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": {
+              "assignedAt": "<ts>",
+              "assignedBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "low",
+            "project": {
+              "name": "Assign One",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "status": "assigned",
+            "storyPoints": null,
+            "title": "Mine task",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:7>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "claim-T2",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:8>/claim"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": {
+              "assignedAt": "<ts>",
+              "assignedBy": {
+                "avatarSeed": "<uuid:4>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "high",
+            "project": {
+              "name": "Assign One",
+              "uuid": "<uuid:1>"
+            },
+            "proposalUuid": null,
+            "status": "assigned",
+            "storyPoints": null,
+            "title": "Mine task hi",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:8>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "agent-claim-T3",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:9>/claim"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": {
+              "assignedAt": "<ts>",
+              "assignedBy": null,
+              "name": "e2e-pm-agent",
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            },
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "Assign Two",
+              "uuid": "<uuid:2>"
+            },
+            "proposalUuid": null,
+            "status": "assigned",
+            "storyPoints": null,
+            "title": "Agent task",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:9>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "agent-claim-I3",
+      "request": {
+        "method": "POST",
+        "path": "/api/ideas/<uuid:6>/claim"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "assignee": {
+              "assignedAt": "<ts>",
+              "assignedBy": null,
+              "name": "e2e-pm-agent",
+              "type": "agent",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            },
+            "attachments": null,
+            "content": null,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:4>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "isContainer": false,
+            "project": {
+              "name": "Assign One",
+              "uuid": "<uuid:1>"
+            },
+            "status": "elaborating",
+            "title": "Agent idea",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "me-user",
+      "request": {
+        "method": "GET",
+        "path": "/api/me/assignments"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "ideaTracker": {
+              "<uuid:1>": {
+                "ideas": [
+                  {
+                    "parentUuid": null,
+                    "proposals": 0,
+                    "status": "in_progress",
+                    "tasks": 0,
+                    "title": "Mine idea",
+                    "uuid": "<uuid:3>"
+                  }
+                ],
+                "name": "Assign One"
+              },
+              "<uuid:2>": {
+                "ideas": [
+                  {
+                    "parentUuid": null,
+                    "proposals": 0,
+                    "status": "in_progress",
+                    "tasks": 0,
+                    "title": "Other idea",
+                    "uuid": "<uuid:5>"
+                  }
+                ],
+                "name": "Assign Two"
+              }
+            },
+            "taskTracker": {
+              "<uuid:1>": {
+                "name": "Assign One",
+                "tasks": [
+                  {
+                    "ac": {
+                      "passed": 0,
+                      "total": 0
+                    },
+                    "assignedAt": "<ts>",
+                    "priority": "low",
+                    "status": "assigned",
+                    "title": "Mine task",
+                    "uuid": "<uuid:7>"
+                  },
+                  {
+                    "ac": {
+                      "passed": 0,
+                      "total": 0
+                    },
+                    "assignedAt": "<ts>",
+                    "priority": "high",
+                    "status": "assigned",
+                    "title": "Mine task hi",
+                    "uuid": "<uuid:8>"
+                  }
+                ]
+              }
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "me-user-filter",
+      "request": {
+        "method": "GET",
+        "path": "/api/me/assignments?projectUuids=<uuid:1>?projectUuids=<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "ideaTracker": {
+              "<uuid:1>": {
+                "ideas": [
+                  {
+                    "parentUuid": null,
+                    "proposals": 0,
+                    "status": "in_progress",
+                    "tasks": 0,
+                    "title": "Mine idea",
+                    "uuid": "<uuid:3>"
+                  }
+                ],
+                "name": "Assign One"
+              }
+            },
+            "taskTracker": {
+              "<uuid:1>": {
+                "name": "Assign One",
+                "tasks": [
+                  {
+                    "ac": {
+                      "passed": 0,
+                      "total": 0
+                    },
+                    "assignedAt": "<ts>",
+                    "priority": "low",
+                    "status": "assigned",
+                    "title": "Mine task",
+                    "uuid": "<uuid:7>"
+                  },
+                  {
+                    "ac": {
+                      "passed": 0,
+                      "total": 0
+                    },
+                    "assignedAt": "<ts>",
+                    "priority": "high",
+                    "status": "assigned",
+                    "title": "Mine task hi",
+                    "uuid": "<uuid:8>"
+                  }
+                ]
+              }
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "me-user-filter-blank",
+      "request": {
+        "method": "GET",
+        "path": "/api/me/assignments?projectUuids=%20,%20?projectUuids=%20,%20"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "ideaTracker": {},
+            "taskTracker": {}
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "me-user-filter-none",
+      "request": {
+        "method": "GET",
+        "path": "/api/me/assignments?projectUuids=00000000-0000-4000-8000-000000000000?projectUuids=00000000-0000-4000-8000-000000000000"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "ideaTracker": {},
+            "taskTracker": {}
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "me-agent",
+      "request": {
+        "method": "GET",
+        "path": "/api/me/assignments"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "ideaTracker": {
+              "<uuid:1>": {
+                "ideas": [
+                  {
+                    "parentUuid": null,
+                    "proposals": 0,
+                    "status": "in_progress",
+                    "tasks": 0,
+                    "title": "Agent idea",
+                    "uuid": "<uuid:6>"
+                  },
+                  {
+                    "parentUuid": null,
+                    "proposals": 0,
+                    "status": "in_progress",
+                    "tasks": 0,
+                    "title": "Mine idea",
+                    "uuid": "<uuid:3>"
+                  }
+                ],
+                "name": "Assign One"
+              },
+              "<uuid:2>": {
+                "ideas": [
+                  {
+                    "parentUuid": null,
+                    "proposals": 0,
+                    "status": "in_progress",
+                    "tasks": 0,
+                    "title": "Other idea",
+                    "uuid": "<uuid:5>"
+                  }
+                ],
+                "name": "Assign Two"
+              }
+            },
+            "taskTracker": {
+              "<uuid:1>": {
+                "name": "Assign One",
+                "tasks": [
+                  {
+                    "ac": {
+                      "passed": 0,
+                      "total": 0
+                    },
+                    "assignedAt": "<ts>",
+                    "priority": "low",
+                    "status": "assigned",
+                    "title": "Mine task",
+                    "uuid": "<uuid:7>"
+                  },
+                  {
+                    "ac": {
+                      "passed": 0,
+                      "total": 0
+                    },
+                    "assignedAt": "<ts>",
+                    "priority": "high",
+                    "status": "assigned",
+                    "title": "Mine task hi",
+                    "uuid": "<uuid:8>"
+                  }
+                ]
+              },
+              "<uuid:2>": {
+                "name": "Assign Two",
+                "tasks": [
+                  {
+                    "ac": {
+                      "passed": 0,
+                      "total": 0
+                    },
+                    "assignedAt": "<ts>",
+                    "priority": "medium",
+                    "status": "assigned",
+                    "title": "Agent task",
+                    "uuid": "<uuid:9>"
+                  }
+                ]
+              }
+            }
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "me-unauth",
+      "request": {
+        "method": "GET",
+        "path": "/api/me/assignments"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    }
+  ]
+}

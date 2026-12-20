@@ -1,0 +1,9 @@
+{
+  "data": {
+    "issue": {
+      "team": {
+        "issueEstimationType": "linear"
+      }
+    }
+  }
+}

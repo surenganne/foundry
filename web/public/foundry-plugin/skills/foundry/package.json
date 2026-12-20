@@ -1,0 +1,34 @@
+{
+  "name": "foundry",
+  "version": "0.3.0",
+  "description": "Foundry AI Agent collaboration platform — overview, common tools, setup, and routing to stage-specific skills.",
+  "author": "foundry",
+  "keywords": [
+    "foundry",
+    "skill",
+    "project-management",
+    "ai-agent",
+    "mcp",
+    "collaboration",
+    "claude-code"
+  ],
+  "foundry": {
+    "category": "project-management",
+    "mcp_server": "foundry",
+    "files": {
+      "SKILL.md": "SKILL.md"
+    },
+    "requires": {
+      "mcp": ["foundry"]
+    },
+    "triggers": [
+      "foundry",
+      "checkin",
+      "project",
+      "search",
+      "notification",
+      "setup",
+      "mcp"
+    ]
+  }
+}

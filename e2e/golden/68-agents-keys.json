@@ -1,0 +1,1986 @@
+{
+  "scenario": "68-agents-keys",
+  "steps": [
+    {
+      "id": "create-A1",
+      "request": {
+        "method": "POST",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "apiKeyCount": 0,
+            "createdAt": "<ts>",
+            "effectivePermissions": [
+              "idea:read",
+              "proposal:read",
+              "document:read",
+              "project:read",
+              "task:read",
+              "task:write"
+            ],
+            "lastActiveAt": null,
+            "name": "Alpha",
+            "ownerUuid": "00000000-0000-4000-8000-000000000011",
+            "permissions": [],
+            "persona": "careful",
+            "roles": [
+              "developer_agent"
+            ],
+            "systemPrompt": null,
+            "uuid": "<uuid:1>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "create-A2",
+      "request": {
+        "method": "POST",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "apiKeyCount": 0,
+            "createdAt": "<ts>",
+            "effectivePermissions": [
+              "idea:read",
+              "idea:write",
+              "proposal:read",
+              "proposal:write",
+              "document:read",
+              "document:write",
+              "task:read",
+              "task:write",
+              "project:read",
+              "project:write"
+            ],
+            "lastActiveAt": null,
+            "name": "Beta",
+            "ownerUuid": "00000000-0000-4000-8000-000000000011",
+            "permissions": [
+              "task:write",
+              "idea:read"
+            ],
+            "persona": null,
+            "roles": [
+              "pm_agent"
+            ],
+            "systemPrompt": null,
+            "uuid": "<uuid:2>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "create-no-name",
+      "request": {
+        "method": "POST",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "name": "Name is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-blank-name",
+      "request": {
+        "method": "POST",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "name": "Name is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-bad-role",
+      "request": {
+        "method": "POST",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "roles": "Roles must be pm_agent, developer_agent, or admin_agent"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "create-bad-perm",
+      "request": {
+        "method": "POST",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid permission: nope:nope"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "create-by-agent",
+      "request": {
+        "method": "POST",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can create agents"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "list-by-agent",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can view agents"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "list",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "apiKeyCount": 0,
+              "createdAt": "<ts>",
+              "effectivePermissions": [
+                "idea:read",
+                "idea:write",
+                "proposal:read",
+                "proposal:write",
+                "document:read",
+                "document:write",
+                "task:read",
+                "task:write",
+                "project:read",
+                "project:write"
+              ],
+              "lastActiveAt": null,
+              "name": "Beta",
+              "ownerUuid": "00000000-0000-4000-8000-000000000011",
+              "permissions": [
+                "task:write",
+                "idea:read"
+              ],
+              "persona": null,
+              "roles": [
+                "pm_agent"
+              ],
+              "uuid": "<uuid:2>"
+            },
+            {
+              "apiKeyCount": 0,
+              "createdAt": "<ts>",
+              "effectivePermissions": [
+                "idea:read",
+                "proposal:read",
+                "document:read",
+                "project:read",
+                "task:read",
+                "task:write"
+              ],
+              "lastActiveAt": null,
+              "name": "Alpha",
+              "ownerUuid": "00000000-0000-4000-8000-000000000011",
+              "permissions": [],
+              "persona": "careful",
+              "roles": [
+                "developer_agent"
+              ],
+              "uuid": "<uuid:1>"
+            },
+            {
+              "apiKeyCount": 1,
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "effectivePermissions": [
+                "idea:read",
+                "idea:write",
+                "proposal:read",
+                "proposal:write",
+                "document:read",
+                "document:write",
+                "task:read",
+                "task:write",
+                "project:read",
+                "project:write"
+              ],
+              "lastActiveAt": null,
+              "name": "e2e-pm-agent",
+              "ownerUuid": "00000000-0000-4000-8000-000000000011",
+              "permissions": [],
+              "persona": null,
+              "roles": [
+                "pm_agent"
+              ],
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 3
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-page",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents?page=1&pageSize=1"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "apiKeyCount": 0,
+              "createdAt": "<ts>",
+              "effectivePermissions": [
+                "idea:read",
+                "idea:write",
+                "proposal:read",
+                "proposal:write",
+                "document:read",
+                "document:write",
+                "task:read",
+                "task:write",
+                "project:read",
+                "project:write"
+              ],
+              "lastActiveAt": null,
+              "name": "Beta",
+              "ownerUuid": "00000000-0000-4000-8000-000000000011",
+              "permissions": [
+                "task:write",
+                "idea:read"
+              ],
+              "persona": null,
+              "roles": [
+                "pm_agent"
+              ],
+              "uuid": "<uuid:2>"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 1,
+            "total": 3
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-A1",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "apiKeys": [],
+            "createdAt": "<ts>",
+            "effectivePermissions": [
+              "idea:read",
+              "proposal:read",
+              "document:read",
+              "project:read",
+              "task:read",
+              "task:write"
+            ],
+            "lastActiveAt": null,
+            "name": "Alpha",
+            "ownerUuid": "00000000-0000-4000-8000-000000000011",
+            "permissions": [],
+            "persona": "careful",
+            "roles": [
+              "developer_agent"
+            ],
+            "systemPrompt": null,
+            "uuid": "<uuid:1>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-unknown",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents/00000000-0000-4000-8000-000000000000"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Agent not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "get-by-agent",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can view agent details"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "patch-empty",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/agents/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "effectivePermissions": [
+              "idea:read",
+              "proposal:read",
+              "document:read",
+              "project:read",
+              "task:read",
+              "task:write"
+            ],
+            "lastActiveAt": null,
+            "name": "Alpha",
+            "ownerUuid": "00000000-0000-4000-8000-000000000011",
+            "permissions": [],
+            "persona": "careful",
+            "roles": [
+              "developer_agent"
+            ],
+            "systemPrompt": null,
+            "uuid": "<uuid:1>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "patch-blank-name",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/agents/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "name": "Name cannot be empty"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "patch-empty-roles",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/agents/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "roles": "At least one role is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "patch-bad-role",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/agents/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "roles": "Roles must be pm_agent, developer_agent, or admin_agent"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "patch-bad-perm",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/agents/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "Invalid permission: x:y"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "patch-fields",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/agents/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "effectivePermissions": [
+              "idea:read",
+              "proposal:read",
+              "document:read",
+              "project:read",
+              "task:read",
+              "task:write",
+              "idea:write",
+              "proposal:write",
+              "document:write",
+              "project:write"
+            ],
+            "lastActiveAt": null,
+            "name": "Alpha2",
+            "ownerUuid": "00000000-0000-4000-8000-000000000011",
+            "permissions": [
+              "task:read"
+            ],
+            "persona": null,
+            "roles": [
+              "developer_agent",
+              "pm_agent"
+            ],
+            "systemPrompt": "sp",
+            "uuid": "<uuid:1>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "patch-unknown",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/agents/00000000-0000-4000-8000-000000000000"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Agent not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "key-A1",
+      "request": {
+        "method": "POST",
+        "path": "/api/api-keys"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "agent": {
+              "name": "Alpha2",
+              "roles": [
+                "developer_agent",
+                "pm_agent"
+              ],
+              "uuid": "<uuid:1>"
+            },
+            "createdAt": "<ts>",
+            "expiresAt": "<ts>",
+            "key": "<apikey>",
+            "lastUsed": null,
+            "name": "ci key",
+            "prefix": "<apikey-display-prefix>",
+            "uuid": "<uuid:3>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "key-A1-b",
+      "request": {
+        "method": "POST",
+        "path": "/api/api-keys"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "agent": {
+              "name": "Alpha2",
+              "roles": [
+                "developer_agent",
+                "pm_agent"
+              ],
+              "uuid": "<uuid:1>"
+            },
+            "createdAt": "<ts>",
+            "expiresAt": null,
+            "key": "<apikey>",
+            "lastUsed": null,
+            "name": null,
+            "prefix": "<apikey-display-prefix>",
+            "uuid": "<uuid:4>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "key-no-agent",
+      "request": {
+        "method": "POST",
+        "path": "/api/api-keys"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "agentUuid": "Agent UUID is required"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "key-unknown-agent",
+      "request": {
+        "method": "POST",
+        "path": "/api/api-keys"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Agent not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "key-bad-expiry",
+      "request": {
+        "method": "POST",
+        "path": "/api/api-keys"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "expiresAt": "Invalid expiration date"
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "key-by-agent",
+      "request": {
+        "method": "POST",
+        "path": "/api/api-keys"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can create API keys"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "keys-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/api-keys"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "agent": {
+                "name": "Alpha2",
+                "roles": [
+                  "developer_agent",
+                  "pm_agent"
+                ],
+                "uuid": "<uuid:1>"
+              },
+              "createdAt": "<ts>",
+              "expiresAt": null,
+              "lastUsed": null,
+              "name": null,
+              "prefix": "<apikey-display-prefix>",
+              "uuid": "<uuid:4>"
+            },
+            {
+              "agent": {
+                "name": "Alpha2",
+                "roles": [
+                  "developer_agent",
+                  "pm_agent"
+                ],
+                "uuid": "<uuid:1>"
+              },
+              "createdAt": "<ts>",
+              "expiresAt": "<ts>",
+              "lastUsed": null,
+              "name": "ci key",
+              "prefix": "<apikey-display-prefix>",
+              "uuid": "<uuid:3>"
+            },
+            {
+              "agent": {
+                "name": "e2e-pm-agent",
+                "roles": [
+                  "pm_agent"
+                ],
+                "uuid": "00000000-0000-4000-8000-000000000021"
+              },
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "expiresAt": null,
+              "lastUsed": "<ts>",
+              "name": "e2e key",
+              "prefix": "<apikey-prefix>",
+              "uuid": "00000000-0000-4000-8000-000000000031"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 3
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "keys-list-agent",
+      "request": {
+        "method": "GET",
+        "path": "/api/api-keys"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can view API keys"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "get-A1-keys",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "apiKeys": [
+              {
+                "createdAt": "<ts>",
+                "expiresAt": "<ts>",
+                "lastUsed": null,
+                "name": "ci key",
+                "prefix": "<apikey-display-prefix>",
+                "uuid": "<uuid:3>"
+              },
+              {
+                "createdAt": "<ts>",
+                "expiresAt": null,
+                "lastUsed": null,
+                "name": null,
+                "prefix": "<apikey-display-prefix>",
+                "uuid": "<uuid:4>"
+              }
+            ],
+            "createdAt": "<ts>",
+            "effectivePermissions": [
+              "idea:read",
+              "proposal:read",
+              "document:read",
+              "project:read",
+              "task:read",
+              "task:write",
+              "idea:write",
+              "proposal:write",
+              "document:write",
+              "project:write"
+            ],
+            "lastActiveAt": null,
+            "name": "Alpha2",
+            "ownerUuid": "00000000-0000-4000-8000-000000000011",
+            "permissions": [
+              "task:read"
+            ],
+            "persona": null,
+            "roles": [
+              "developer_agent",
+              "pm_agent"
+            ],
+            "systemPrompt": "sp",
+            "uuid": "<uuid:1>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-counts",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "apiKeyCount": 0,
+              "createdAt": "<ts>",
+              "effectivePermissions": [
+                "idea:read",
+                "idea:write",
+                "proposal:read",
+                "proposal:write",
+                "document:read",
+                "document:write",
+                "task:read",
+                "task:write",
+                "project:read",
+                "project:write"
+              ],
+              "lastActiveAt": null,
+              "name": "Beta",
+              "ownerUuid": "00000000-0000-4000-8000-000000000011",
+              "permissions": [
+                "task:write",
+                "idea:read"
+              ],
+              "persona": null,
+              "roles": [
+                "pm_agent"
+              ],
+              "uuid": "<uuid:2>"
+            },
+            {
+              "apiKeyCount": 2,
+              "createdAt": "<ts>",
+              "effectivePermissions": [
+                "idea:read",
+                "proposal:read",
+                "document:read",
+                "project:read",
+                "task:read",
+                "task:write",
+                "idea:write",
+                "proposal:write",
+                "document:write",
+                "project:write"
+              ],
+              "lastActiveAt": null,
+              "name": "Alpha2",
+              "ownerUuid": "00000000-0000-4000-8000-000000000011",
+              "permissions": [
+                "task:read"
+              ],
+              "persona": null,
+              "roles": [
+                "developer_agent",
+                "pm_agent"
+              ],
+              "uuid": "<uuid:1>"
+            },
+            {
+              "apiKeyCount": 1,
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "effectivePermissions": [
+                "idea:read",
+                "idea:write",
+                "proposal:read",
+                "proposal:write",
+                "document:read",
+                "document:write",
+                "task:read",
+                "task:write",
+                "project:read",
+                "project:write"
+              ],
+              "lastActiveAt": null,
+              "name": "e2e-pm-agent",
+              "ownerUuid": "00000000-0000-4000-8000-000000000011",
+              "permissions": [],
+              "persona": null,
+              "roles": [
+                "pm_agent"
+              ],
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 3
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "revoke-K2",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/api-keys/<uuid:4>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "revoked": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "revoke-K2-again",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/api-keys/<uuid:4>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "API Key is already revoked"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "revoke-unknown",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/api-keys/00000000-0000-4000-8000-000000000000"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "API Key not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "revoke-by-agent",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/api-keys/<uuid:3>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can revoke API keys"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "keys-after",
+      "request": {
+        "method": "GET",
+        "path": "/api/api-keys"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "agent": {
+                "name": "Alpha2",
+                "roles": [
+                  "developer_agent",
+                  "pm_agent"
+                ],
+                "uuid": "<uuid:1>"
+              },
+              "createdAt": "<ts>",
+              "expiresAt": "<ts>",
+              "lastUsed": null,
+              "name": "ci key",
+              "prefix": "<apikey-display-prefix>",
+              "uuid": "<uuid:3>"
+            },
+            {
+              "agent": {
+                "name": "e2e-pm-agent",
+                "roles": [
+                  "pm_agent"
+                ],
+                "uuid": "00000000-0000-4000-8000-000000000021"
+              },
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "expiresAt": null,
+              "lastUsed": "<ts>",
+              "name": "e2e key",
+              "prefix": "<apikey-prefix>",
+              "uuid": "00000000-0000-4000-8000-000000000031"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 2
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-project",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "createdAt": "<ts>",
+            "description": null,
+            "groupUuid": null,
+            "name": "Release",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:5>",
+            "visibility": "public"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-task",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:5>/tasks"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:7>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "Held by A1",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "mk-task-done",
+      "request": {
+        "method": "POST",
+        "path": "/api/projects/<uuid:5>/tasks"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:7>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "Finished",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:8>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "claim-A1",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:6>/claim"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": {
+              "assignedAt": "<ts>",
+              "assignedBy": {
+                "avatarSeed": "<uuid:7>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "name": "Alpha2",
+              "type": "agent",
+              "uuid": "<uuid:1>"
+            },
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:7>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "Release",
+              "uuid": "<uuid:5>"
+            },
+            "proposalUuid": null,
+            "status": "assigned",
+            "storyPoints": null,
+            "title": "Held by A1",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "claim-A1-done",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/<uuid:8>/claim"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": {
+              "assignedAt": "<ts>",
+              "assignedBy": {
+                "avatarSeed": "<uuid:7>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "name": "Alpha2",
+              "type": "agent",
+              "uuid": "<uuid:1>"
+            },
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:7>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "Release",
+              "uuid": "<uuid:5>"
+            },
+            "proposalUuid": null,
+            "status": "assigned",
+            "storyPoints": null,
+            "title": "Finished",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:8>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "start-T",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/tasks/<uuid:6>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": {
+              "assignedAt": "<ts>",
+              "assignedBy": {
+                "avatarSeed": "<uuid:7>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "name": "Alpha2",
+              "type": "agent",
+              "uuid": "<uuid:1>"
+            },
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:7>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "Release",
+              "uuid": "<uuid:5>"
+            },
+            "proposalUuid": null,
+            "status": "in_progress",
+            "storyPoints": null,
+            "title": "Held by A1",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "start-TD",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/tasks/<uuid:8>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": {
+              "assignedAt": "<ts>",
+              "assignedBy": {
+                "avatarSeed": "<uuid:7>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "name": "Alpha2",
+              "type": "agent",
+              "uuid": "<uuid:1>"
+            },
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:7>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "Release",
+              "uuid": "<uuid:5>"
+            },
+            "proposalUuid": null,
+            "status": "in_progress",
+            "storyPoints": null,
+            "title": "Finished",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:8>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "verify-TD",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/tasks/<uuid:8>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": {
+              "assignedAt": "<ts>",
+              "assignedBy": {
+                "avatarSeed": "<uuid:7>",
+                "name": "E2E Admin",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "name": "Alpha2",
+              "type": "agent",
+              "uuid": "<uuid:1>"
+            },
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:7>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "Release",
+              "uuid": "<uuid:5>"
+            },
+            "proposalUuid": null,
+            "status": "to_verify",
+            "storyPoints": null,
+            "title": "Finished",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:8>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "delete-A1",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/agents/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-T-after",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/<uuid:6>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:7>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "Release",
+              "uuid": "<uuid:5>"
+            },
+            "proposalUuid": null,
+            "status": "open",
+            "storyPoints": null,
+            "title": "Held by A1",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:6>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-TD-after",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks/<uuid:8>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "acceptanceCriteria": null,
+            "acceptanceCriteriaItems": [],
+            "acceptanceStatus": "not_started",
+            "acceptanceSummary": {
+              "failed": 0,
+              "passed": 0,
+              "pending": 0,
+              "required": 0,
+              "requiredFailed": 0,
+              "requiredPassed": 0,
+              "requiredPending": 0,
+              "total": 0
+            },
+            "assignee": null,
+            "commentCount": 0,
+            "createdAt": "<ts>",
+            "createdBy": {
+              "avatarSeed": "<uuid:7>",
+              "name": "E2E Admin",
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            },
+            "dependedBy": [],
+            "dependsOn": [],
+            "description": null,
+            "ideaUuid": null,
+            "priority": "medium",
+            "project": {
+              "name": "Release",
+              "uuid": "<uuid:5>"
+            },
+            "proposalUuid": null,
+            "status": "to_verify",
+            "storyPoints": null,
+            "title": "Finished",
+            "updatedAt": "<ts>",
+            "uuid": "<uuid:8>"
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "activity",
+      "request": {
+        "method": "GET",
+        "path": "/api/projects/<uuid:5>/activity"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "action": "released",
+              "actor": {
+                "avatarSeed": "<uuid:7>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "task",
+              "targetUuid": "<uuid:6>",
+              "uuid": "<uuid:9>",
+              "value": null
+            },
+            {
+              "action": "execution_started",
+              "actor": {
+                "avatarSeed": "<uuid:7>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "task",
+              "targetUuid": "<uuid:8>",
+              "uuid": "<uuid:10>",
+              "value": {
+                "from": "in_progress",
+                "to": "to_verify"
+              }
+            },
+            {
+              "action": "execution_started",
+              "actor": {
+                "avatarSeed": "<uuid:7>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "task",
+              "targetUuid": "<uuid:8>",
+              "uuid": "<uuid:11>",
+              "value": {
+                "from": "assigned",
+                "to": "in_progress"
+              }
+            },
+            {
+              "action": "execution_started",
+              "actor": {
+                "avatarSeed": "<uuid:7>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "task",
+              "targetUuid": "<uuid:6>",
+              "uuid": "<uuid:12>",
+              "value": {
+                "from": "assigned",
+                "to": "in_progress"
+              }
+            },
+            {
+              "action": "created",
+              "actor": {
+                "avatarSeed": "<uuid:7>",
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000011"
+              },
+              "createdAt": "<ts>",
+              "targetType": "project",
+              "targetUuid": "<uuid:5>",
+              "uuid": "<uuid:13>",
+              "value": {
+                "visibility": "public"
+              }
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 5
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "get-A1-gone",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Agent not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "delete-again",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/agents/<uuid:1>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Agent not found"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 404
+      }
+    },
+    {
+      "id": "delete-by-agent",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/agents/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Only users can delete agents"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "delete-A2",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/agents/<uuid:2>"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "deleted": true
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "list-end",
+      "request": {
+        "method": "GET",
+        "path": "/api/agents"
+      },
+      "response": {
+        "body": {
+          "data": [
+            {
+              "apiKeyCount": 1,
+              "createdAt": "2025-01-01T00:00:00.000Z",
+              "effectivePermissions": [
+                "idea:read",
+                "idea:write",
+                "proposal:read",
+                "proposal:write",
+                "document:read",
+                "document:write",
+                "task:read",
+                "task:write",
+                "project:read",
+                "project:write"
+              ],
+              "lastActiveAt": null,
+              "name": "e2e-pm-agent",
+              "ownerUuid": "00000000-0000-4000-8000-000000000011",
+              "permissions": [],
+              "persona": null,
+              "roles": [
+                "pm_agent"
+              ],
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "pageSize": 20,
+            "total": 1
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    }
+  ]
+}

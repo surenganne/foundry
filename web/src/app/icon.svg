@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="obsidianBg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A2228" />
+      <stop offset="55%" stop-color="#11161A" />
+      <stop offset="100%" stop-color="#0A0D10" />
+    </linearGradient>
+    <linearGradient id="emeraldForge" x1="120" y1="96" x2="400" y2="416" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="50%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+    <linearGradient id="emeraldSpark" x1="310" y1="260" x2="400" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A7F3D0" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+  </defs>
+
+  <!-- Obsidian forged squircle base -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#obsidianBg)" />
+  <rect x="20" y="20" width="472" height="472" rx="108" stroke="#10B981" stroke-opacity="0.28" stroke-width="8" />
+
+  <!-- Subtle top forge highlight -->
+  <path d="M128 24H384C440 24 488 72 488 128V140C488 86 440 40 384 40H128C72 40 24 86 24 140V128C24 72 72 24 128 24Z" fill="#34D399" fill-opacity="0.12" />
+
+  <!-- Forged Anvil 'F' Monogram -->
+  <path d="M132 116H396L358 184H198V232H328L298 294H198V396H132V116Z" fill="url(#emeraldForge)" />
+
+  <!-- Forged ingot / spark accent -->
+  <path d="M316 330H384L356 396H288L316 330Z" fill="url(#emeraldSpark)" />
+</svg>

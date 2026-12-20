@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "foundry": {
+      "type": "http",
+      "url": "${FOUNDRY_URL}/api/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:FOUNDRY_API_KEY}"
+      },
+      "disabled": false
+    }
+  }
+}

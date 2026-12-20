@@ -1,0 +1,32 @@
+{
+  "name": "idea",
+  "version": "0.1.0",
+  "description": "Foundry Idea workflow: claim ideas, run elaboration rounds, and prepare for proposal creation.",
+  "author": "foundry",
+  "keywords": [
+    "foundry",
+    "idea",
+    "elaboration",
+    "requirements",
+    "pm",
+    "mcp"
+  ],
+  "foundry": {
+    "category": "project-management",
+    "mcp_server": "foundry",
+    "files": {
+      "SKILL.md": "SKILL.md"
+    },
+    "requires": {
+      "mcp": ["foundry"]
+    },
+    "triggers": [
+      "idea",
+      "claim idea",
+      "elaboration",
+      "elaborate",
+      "requirements",
+      "create idea"
+    ]
+  }
+}

@@ -1,0 +1,844 @@
+{
+  "scenario": "50-matrix-daemon",
+  "steps": [
+    {
+      "id": "anon:POST /api/daemon/connection-heartbeat",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/connection-heartbeat"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/daemon/connection-heartbeat",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/connection-heartbeat"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "connectedAt": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "connectionUuid": [
+                  "Invalid input: expected string, received undefined"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:POST /api/daemon/connection-heartbeat",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/connection-heartbeat"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "anon:POST /api/daemon/control",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/control"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/daemon/control",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/control"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "command": [
+                  "Invalid option: expected one of \"interrupt\"|\"resume\"|\"pause\"|\"unpause\""
+                ],
+                "entityType": [
+                  "Invalid option: expected one of \"task\"|\"idea\"|\"proposal\"|\"document\"|\"daemon_session\""
+                ],
+                "entityUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "targetConnectionUuid": [
+                  "Invalid input: expected string, received undefined"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:POST /api/daemon/control",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/control"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "command": [
+                  "Invalid option: expected one of \"interrupt\"|\"resume\"|\"pause\"|\"unpause\""
+                ],
+                "entityType": [
+                  "Invalid option: expected one of \"task\"|\"idea\"|\"proposal\"|\"document\"|\"daemon_session\""
+                ],
+                "entityUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "targetConnectionUuid": [
+                  "Invalid input: expected string, received undefined"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "anon:POST /api/daemon/directory-request/report",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/directory-request/report"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/daemon/directory-request/report",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/directory-request/report"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "status": [
+                  "Invalid discriminator value. Expected 'succeeded' | 'failed'"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:POST /api/daemon/directory-request/report",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/directory-request/report"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Agent API key required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 403
+      }
+    },
+    {
+      "id": "anon:GET /api/daemon/execution-state",
+      "request": {
+        "method": "GET",
+        "path": "/api/daemon/execution-state"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/daemon/execution-state",
+      "request": {
+        "method": "GET",
+        "path": "/api/daemon/execution-state"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "connectionUuid is required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "user:GET /api/daemon/execution-state",
+      "request": {
+        "method": "GET",
+        "path": "/api/daemon/execution-state"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "connectionUuid is required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "anon:POST /api/daemon/execution-state",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/execution-state"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/daemon/execution-state",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/execution-state"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "connectionUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "executions": [
+                  "Invalid input: expected array, received undefined"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:POST /api/daemon/execution-state",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/execution-state"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "connectionUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "executions": [
+                  "Invalid input: expected array, received undefined"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "anon:GET /api/daemon/executions",
+      "request": {
+        "method": "GET",
+        "path": "/api/daemon/executions"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/daemon/executions",
+      "request": {
+        "method": "GET",
+        "path": "/api/daemon/executions"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "executions": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "user:GET /api/daemon/executions",
+      "request": {
+        "method": "GET",
+        "path": "/api/daemon/executions"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "executions": []
+          },
+          "success": true
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "id": "anon:GET /api/daemon/pending-turns",
+      "request": {
+        "method": "GET",
+        "path": "/api/daemon/pending-turns"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:GET /api/daemon/pending-turns",
+      "request": {
+        "method": "GET",
+        "path": "/api/daemon/pending-turns"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "connectionUuid is required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "user:GET /api/daemon/pending-turns",
+      "request": {
+        "method": "GET",
+        "path": "/api/daemon/pending-turns"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "BAD_REQUEST",
+            "message": "connectionUuid is required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 400
+      }
+    },
+    {
+      "id": "anon:POST /api/daemon/report-interrupt",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/report-interrupt"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/daemon/report-interrupt",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/report-interrupt"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "connectionUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "entityType": [
+                  "Invalid option: expected one of \"task\"|\"idea\"|\"proposal\"|\"document\"|\"daemon_session\""
+                ],
+                "entityUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "reason": [
+                  "Invalid option: expected one of \"user\"|\"crash\""
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:POST /api/daemon/report-interrupt",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/report-interrupt"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "connectionUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "entityType": [
+                  "Invalid option: expected one of \"task\"|\"idea\"|\"proposal\"|\"document\"|\"daemon_session\""
+                ],
+                "entityUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "reason": [
+                  "Invalid option: expected one of \"user\"|\"crash\""
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "anon:POST /api/daemon/resume",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/resume"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/daemon/resume",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/resume"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "connectionUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "entityType": [
+                  "Invalid option: expected one of \"task\"|\"idea\"|\"proposal\"|\"document\"|\"daemon_session\""
+                ],
+                "entityUuid": [
+                  "Invalid input: expected string, received undefined"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:POST /api/daemon/resume",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/resume"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "connectionUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "entityType": [
+                  "Invalid option: expected one of \"task\"|\"idea\"|\"proposal\"|\"document\"|\"daemon_session\""
+                ],
+                "entityUuid": [
+                  "Invalid input: expected string, received undefined"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "anon:POST /api/daemon/transcript",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/transcript"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/daemon/transcript",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/transcript"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "messages": [
+                  "Invalid input: expected array, received undefined"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:POST /api/daemon/transcript",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/transcript"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "messages": [
+                  "Invalid input: expected array, received undefined"
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "anon:POST /api/daemon/turn-advance",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/turn-advance"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Authentication required"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 401
+      }
+    },
+    {
+      "id": "key:POST /api/daemon/turn-advance",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/turn-advance"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "connectionUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "sessionId": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "status": [
+                  "Invalid option: expected one of \"pending\"|\"running\"|\"ended\"|\"interrupted\""
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    },
+    {
+      "id": "user:POST /api/daemon/turn-advance",
+      "request": {
+        "method": "POST",
+        "path": "/api/daemon/turn-advance"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "details": {
+              "fieldErrors": {
+                "connectionUuid": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "sessionId": [
+                  "Invalid input: expected string, received undefined"
+                ],
+                "status": [
+                  "Invalid option: expected one of \"pending\"|\"running\"|\"ended\"|\"interrupted\""
+                ]
+              },
+              "formErrors": []
+            },
+            "message": "Validation failed"
+          },
+          "success": false
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 422
+      }
+    }
+  ]
+}
