@@ -28,6 +28,46 @@ Foundry's idea is the **reversed conversation**: the AI proposes, you decide.
 
 ---
 
+## The short version: your first run, in order
+
+If this is your first time, follow these nine checkpoints in order and do not skip ahead. Each one ends with a **check**.
+If the check does not pass, stop and fix it (see [Troubleshooting](#troubleshooting)) before the next step. The long
+parts below explain each step in detail.
+
+**Know where you are.** You use three places. Mixing them up is the most common first-time mistake.
+
+| Place | What it is | Used for |
+| --- | --- | --- |
+| **Code folder** | `~/repos/foundry`, the downloaded Foundry code | Starting the platform, the `foundry` alias. Never put your own work here |
+| **Working folder** | `~/repos/foundry-playground`, an **empty folder next to it** (never inside it) | Where the daemon runs and where the AI writes your apps |
+| **Browser** | <http://localhost:8637> | Creating the agent key, projects, ideas, review and verify |
+
+| # | Do this | Check (you should see) |
+| --- | --- | --- |
+| 1 | **Prerequisites** (Part 0): Git, Docker Desktop running, Node 22+, and your AI tool | Each `--version` prints a number, and `docker info` prints a report |
+| 2 | **Start Foundry** (Part 1, steps 1 to 4). In a terminal: `cd ~/repos`, then `git clone https://github.com/surenganne/foundry.git`, `cd foundry`, `scripts/stack.sh up`. Then sign in at the browser | The dashboard loads |
+| 3 | **Add the `foundry` command** (Part 1, step 5), from the code folder | `foundry --version` prints a version, from any folder |
+| 4 | **Create an agent and key** in the browser (Part 3): Settings -> Agents -> Create API Key. Copy the key now, it is shown once. Never paste it into a chat or a file | You have a key starting with `fnd_` in a password manager |
+| 5 | **Connect your tool** (Part 4). In one terminal: `export FOUNDRY_URL="http://localhost:8637"`, then `read -rs FOUNDRY_API_KEY && export FOUNDRY_API_KEY` (paste the key, press Enter), then `foundry agents add --agents claude --yes` (use `cursor`, `devin` or `qoder` for those tools) | `foundry agents` lists your agent. In the tool, `check in to foundry` answers with your agent name |
+| 6 | **Create the working folder:** `mkdir -p ~/repos/foundry-playground` | The folder exists and is empty. It is **not** inside `~/repos/foundry` |
+| 7 | **Start the daemon from the working folder** (Part 5; Claude Code and Cursor only. Devin and Qoder skip this). `cd ~/repos/foundry-playground`, then `foundry login --agent claude-code`, then `foundry daemon -d --agent claude-code`, then `foundry daemon status` | Status says running. In the browser, **Agent Connections** shows your agent **Online** with the folder `.../foundry-playground` |
+| 8 | **Create a project** called `Playground` (Part 6), then run **Idea 1** in [TEST_IDEAS.md](TEST_IDEAS.md) as your smoke test | Idea, proposal, task and Done appear in the project's **Activity** tab |
+| 9 | **Build the apps:** run Ideas 2 to 5 in [TEST_IDEAS.md](TEST_IDEAS.md), one after the other. The daemon keeps running, so you never restart it between ideas | Five folders under `foundry-playground/ideas/`, each with a running Docker stack |
+
+Rules that prevent most first-run failures:
+
+- **Order matters.** Create the agent and key (4), connect the tool (5), and only then start the daemon (7). Starting the
+  daemon before step 5 fails with `API key not found`.
+- **Do not clone into the working folder.** If you ran `git clone` inside `foundry-playground`, delete that copy and use
+  the one in `~/repos/foundry`.
+- **Same terminal for the key.** The `export` lines live only in the terminal window where you ran them. In a new window,
+  repeat them before `agents add`.
+- **The key is a password.** Use `read -rs` as above, so it is not saved in your shell history or shown on screen.
+- **Stopping for the day:** `foundry daemon stop`. Next time: `cd ~/repos/foundry-playground`, `foundry daemon -d --agent claude-code`.
+  Start the platform again with `scripts/stack.sh up` from the code folder if Docker was closed.
+
+---
+
 ## Which tool works how
 
 Pick your tool(s) from this table first. It decides what you do in Parts 4 to 7.
@@ -316,7 +356,12 @@ First save your key for the daemon (this is how it knows who it is). Use the sam
 foundry login --agent claude-code
 ```
 
-(it reads `FOUNDRY_URL` and `FOUNDRY_API_KEY` from your terminal; use `--agent cursor` for a Cursor key.) Then:
+(it reads `FOUNDRY_URL` and `FOUNDRY_API_KEY` from your terminal; use `--agent cursor` for a Cursor key.) 
+Check the backend before starting: `foundry agents` must show `claude-code` (or `cursor`) in brackets after your agent,
+not `offline`. `offline` agents are never woken. `foundry login` does not change the backend of an agent that already
+exists. If it still says `offline`, stop the daemon, open `~/.foundry/daemon.json` (do not paste it anywhere), set that
+agent's `"agentType"` to `"claude-code"` or `"cursor"` and its `"cwds"` to `["/Users/you/repos/foundry-playground"]`,
+then continue. Then:
 
 ```bash
 foundry daemon -d --agent claude-code     # for Cursor: --agent cursor
@@ -502,6 +547,10 @@ later with `scripts/stack.sh up`, then the daemon.
 
 | Symptom | What to do |
 | --- | --- |
+| `credential validation failed ... API key not found` when starting the daemon | The daemon is using an old or missing key. Do checkpoints 4 and 5 first: create a **new** key, `export` it in this terminal, run `foundry agents add --agents claude --yes`, then `foundry login --agent claude-code` and start the daemon again. Never reuse a key from a deleted agent. |
+| Daemon says `API key not found` although you just created a new key | Leftover `FOUNDRY_API_KEY`, `FOUNDRY_URL` or `FOUNDRY_AGENT_PROFILE` values from an old agent override the saved login (the log says `credentials resolved from: env`). Find them with `env | grep FOUNDRY` and in the `env` block of `~/.claude/settings.json`, remove the old ones, open a new terminal, and start the daemon again. |
+| `foundry agents` shows `offline` for my agent | See the backend check in 5.2. Set the agent's `agentType` in `~/.foundry/daemon.json`. |
+| `Cannot find module '.../cli/foundry.mjs'` | You ran `node cli/foundry.mjs` from the wrong folder. Use the `foundry` alias (Part 1, step 5) from any folder, or `cd ~/repos/foundry` first. Do not clone Foundry inside the working folder. |
 | `Cannot connect to the Docker daemon` | Open Docker Desktop and wait until it says it is running, then retry. |
 | `scripts/stack.sh: Permission denied` | Run `chmod +x scripts/stack.sh`, then try again. |
 | Page at `localhost:8637` will not load | Run `scripts/stack.sh status`, then `scripts/stack.sh logs`. Port 8637 may be in use by another app. |

@@ -31,6 +31,10 @@ You need Docker Desktop (or Docker Engine with the Compose plugin) running. Chec
 
 ## Before you start
 
+First time? Complete checkpoints 1 to 7 of [the short version in GETTING_STARTED_E2E.md](GETTING_STARTED_E2E.md#the-short-version-your-first-run-in-order)
+(platform running, `foundry` command, agent key, tool connected, working folder, daemon **Online**). The steps below
+repeat the parts you need again and assume those are done.
+
 1. **Use a playground folder.** All five apps are built in subfolders of one working folder, so you never restart the
    daemon between ideas. If you followed the guide this is `~/repos/foundry-playground`. Make it if needed:
 

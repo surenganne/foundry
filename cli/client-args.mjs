@@ -128,7 +128,7 @@ OPTIONS
   --url <url>              Remote Foundry server URL            (env: FOUNDRY_URL)
   --api-key <fnd_...>      Agent API key                       (env: FOUNDRY_API_KEY)
   --agent <type>           Local agent backend to wake         (env: FOUNDRY_AGENT)
-                           (claude-code | codex | kiro | trae;
+                           (claude-code | codex | kiro | trae | cursor;
                            default: claude-code)
                            (Also configurable as "agent":"…" in ~/.foundry/daemon.json;
                            'foundry daemon install' and 'foundry login' (incl. --add)
@@ -179,7 +179,7 @@ SERVICE (install)
   on restart. Before writing the unit, install resolves + persists + validates
   your credentials into ~/.foundry/daemon.json (so the clean boot environment can
   authenticate), configures the served working directories there too, and prompts
-  for the agent backend to wake (claude-code | codex | kiro | trae — Enter accepts the
+  for the agent backend to wake (claude-code | codex | kiro | trae | cursor — Enter accepts the
   claude-code default), then checks that backend's CLI is on PATH. Pass -y/--yes or
   run non-TTY to skip all prompts (credentials are still validated). The served
   cwds AND the chosen agent live in daemon.json — the unit captures only
@@ -221,7 +221,7 @@ OPTIONS
   --add                    Add this key as an ADDITIONAL agent (multi-agent daemon)
                            instead of overwriting the single credential
   --agent <type>           Agent backend for THIS agent         (env: FOUNDRY_AGENT)
-                           (claude-code | codex | kiro | trae). On a TTY, login (and
+                           (claude-code | codex | kiro | trae | cursor). On a TTY, login (and
                            --add) prompt for it when omitted; Enter inherits the
                            daemon default (claude-code) and writes no backend.
   -h, --help               Show this help message
