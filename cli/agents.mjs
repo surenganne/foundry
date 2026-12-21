@@ -231,6 +231,9 @@ export function removeAgent(argv = [], opts = {}) {
 
   const file = readJson(loginPath);
   const agents = file && Array.isArray(file.agents) ? file.agents.filter((a) => a && typeof a === "object") : [];
+  // Flat single-agent config (what `foundry agents` lists when agents[] is empty).
+  const flat = agents.length === 0 && file && (nonEmpty(file.apiKey) || nonEmpty(file.agentUuid));
+  if (flat) agents.push(file);
   const keysOf = (a) => [a.agentUuid, a.agentName, a.label, a.name].map(nonEmpty).filter((k) => k !== undefined);
   const matches = [];
   agents.forEach((a, i) => {
@@ -259,9 +262,14 @@ export function removeAgent(argv = [], opts = {}) {
   const idx = matches[0];
   const removed = agents[idx];
   const remaining = agents.filter((_, i) => i !== idx);
-  // Replace agents[] wholesale (updateDaemonConfig shallow-merges the patch, so a
-  // new `agents` array overwrites the old one) — preserves every top-level field.
-  writeConfig({ agents: remaining });
+  if (flat) {
+    // undefined values are dropped by JSON.stringify, clearing the legacy top-level agent fields.
+    writeConfig({ agents: [], url: undefined, apiKey: undefined, agentUuid: undefined, agentName: undefined, agent: undefined });
+  } else {
+    // Replace agents[] wholesale (updateDaemonConfig shallow-merges the patch, so a
+    // new `agents` array overwrites the old one) — preserves every top-level field.
+    writeConfig({ agents: remaining });
+  }
 
   out.write(
     `Removed agent ${nonEmpty(removed.agentName) ?? "(unnamed)"} (${nonEmpty(removed.agentUuid) ?? "no uuid"}) ` +

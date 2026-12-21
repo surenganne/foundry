@@ -203,6 +203,16 @@ describe("foundry agents remove", () => {
     expect(captured.partial.agents.map((a) => a.agentName)).toEqual(["Codex"]);
   });
 
+  it("removes the flat single-agent config that `agents` lists", () => {
+    const io = cap();
+    const flat = { url: "https://x.dev", apiKey: "fnd_X", agentUuid: "u-flat", agentName: "Solo", agent: "kiro", agents: [] };
+    const { dep, captured } = rmDeps(flat, io);
+    expect(removeAgent(["u-flat"], dep)).toBe(0);
+    expect(captured.partial.agents).toEqual([]);
+    expect(captured.partial.apiKey).toBeUndefined();
+    expect("apiKey" in captured.partial).toBe(true);
+  });
+
   it("no match → exit 1, lists configured agents, writes nothing", () => {
     const io = cap();
     const { dep, captured } = rmDeps(TWO_AGENTS, io);
